@@ -1,0 +1,16 @@
+using NbaBetMotor.Domain.Constants;
+
+namespace NbaBetMotor.Domain.Entities;
+
+/// <summary>Maps scrape_runs; primary key: RunId.</summary>
+public sealed class ScrapeRun
+{
+    public long RunId { get; set; }
+    public required string Mode { get; set; }
+    // Database-generated timestamp; read and write in UTC.
+    public DateTimeOffset StartedAt { get; set; }
+    public DateTimeOffset? FinishedAt { get; set; }
+    public string Status { get; set; } = ScrapeRunStatuses.Running;
+    public required string ParserVersion { get; set; }
+    public string? ErrorText { get; set; }
+}
