@@ -12,6 +12,8 @@ builder.Logging.AddDebug();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 builder.Services.AddHostedService<DatabaseStartupCheckService>();
+builder.Services.AddSingleton<ScrapeJobCoordinator>();
+builder.Services.AddHostedService(provider => provider.GetRequiredService<ScrapeJobCoordinator>());
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -24,8 +26,14 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("postgresql");
+var uiOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"];
+builder.Services.AddCors(options => options.AddPolicy("ReactUi", policy =>
+    policy.WithOrigins(uiOrigins).WithMethods("GET", "POST").AllowAnyHeader()));
 
 var app = builder.Build();
+app.UseMiddleware<ApiExceptionMiddleware>();
+app.UseCors("ReactUi");
 
 if (app.Environment.IsDevelopment())
 {
@@ -35,5 +43,4 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
-
 app.Run();

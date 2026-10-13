@@ -20,6 +20,15 @@ internal sealed class ScrapeRunRepository : PostgresRepository, IScrapeRunReposi
             """,
             Map, cancellationToken, Parameter(NpgsqlDbType.Bigint, runId));
 
+    public Task<IReadOnlyList<ScrapeRun>> GetRunningAsync(CancellationToken cancellationToken = default) =>
+        QueryAsync(
+            """
+            SELECT run_id, mode, started_at, finished_at, status, parser_version, error_text
+            FROM nba.scrape_runs WHERE status = 'running'
+            ORDER BY started_at, run_id;
+            """,
+            Map, cancellationToken);
+
     public Task<IReadOnlyList<ScrapeRun>> GetRecentAsync(
         int limit = 100, CancellationToken cancellationToken = default)
     {

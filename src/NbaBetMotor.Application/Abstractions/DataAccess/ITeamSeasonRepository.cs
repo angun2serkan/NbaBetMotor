@@ -10,6 +10,8 @@ public interface ITeamSeasonRepository
 
     Task<TeamSeason?> GetByCodeAsync(long seasonId, string brefCode, CancellationToken cancellationToken = default);
 
+    Task<TeamSeason?> GetLatestByCodeAsync(string brefCode, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Saves by SeasonId and FranchiseId, retaining the database identity.
     /// Null metadata preserves known city, conference, division and source URL values.

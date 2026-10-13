@@ -4,6 +4,10 @@ import os
 import re
 import subprocess
 import uuid
+import socket
+import time
+import urllib.request
+import urllib.error
 
 stage = Path(__file__).resolve().parent
 import tempfile
@@ -64,11 +68,55 @@ try:
     test_env = os.environ.copy()
     test_env['NBA_SCRAPE_TEST_CONNECTION_STRING'] = ';'.join(test_parts) + ';Database=' + test_database
     result = subprocess.run(['dotnet', str(stage / 'bin/Debug/net8.0/NbaBetMotor.Scraping.Verification.dll')],
-                            env=test_env, capture_output=True, text=True, timeout=50)
+                            env=test_env, capture_output=True, text=True, timeout=120)
     if result.returncode:
-        (artifact_dir / 'verification-failure.log').write_text(result.stderr)
-        raise RuntimeError('Workflow verification failed; exit ' + str(result.returncode) + '.')
-    print(result.stdout.strip())
+        diagnostics = result.stderr.replace(source, '[redacted connection]')
+        if fields.get('password'):
+            diagnostics = diagnostics.replace(fields['password'], '[redacted password]')
+        raise RuntimeError('Workflow verification failed; exit ' + str(result.returncode) + '.\n' + diagnostics[-6000:])
+    print('\n'.join(line for line in result.stdout.splitlines() if 'verification passed' in line.lower()))
+    # Boot the actual API entry point as well: Swagger/controller wiring and health
+    # must work with the configured DI, not only the verification host.
+    with socket.socket() as port_probe:
+        port_probe.bind(('127.0.0.1', 0))
+        api_port = port_probe.getsockname()[1]
+    api_env = os.environ.copy()
+    api_env['ASPNETCORE_ENVIRONMENT'] = 'Development'
+    api_env['ASPNETCORE_URLS'] = 'http://127.0.0.1:' + str(api_port)
+    api_env['ConnectionStrings__NbaBetMotor'] = test_env['NBA_SCRAPE_TEST_CONNECTION_STRING']
+    api_env['Scraping__RawHtmlDirectory'] = str(artifact_dir / 'raw-html')
+    api_process = None
+    try:
+        with tempfile.TemporaryFile() as private_log:
+            api_process = subprocess.Popen(['dotnet', str(api / 'bin/Debug/net8.0/NbaBetMotor.Api.dll')],
+                                           cwd=api, env=api_env, stdout=private_log, stderr=subprocess.STDOUT)
+            deadline = time.monotonic() + 20
+            base_url = 'http://127.0.0.1:' + str(api_port)
+            while True:
+                if api_process.poll() is not None:
+                    raise RuntimeError('The actual API exited during its startup verification.')
+                try:
+                    with urllib.request.urlopen(base_url + '/health/database', timeout=2) as response:
+                        assert response.status == 200 and response.read() == b'Healthy'
+                    break
+                except urllib.error.URLError:
+                    if time.monotonic() > deadline:
+                        raise RuntimeError('The actual API health verification timed out.') from None
+                    time.sleep(0.1)
+            with urllib.request.urlopen(base_url + '/swagger/v1/swagger.json', timeout=3) as response:
+                swagger = json.load(response)
+            expected_paths = {'/api/scraping/runs', '/api/scraping/runs/{runId}',
+                              '/api/scraping/runs/{runId}/cancel', '/api/games', '/api/games/{gameId}'}
+            assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
+            print('Actual API entry point verification passed: startup, database health and all UI routes in Swagger.')
+    finally:
+        if api_process is not None and api_process.poll() is None:
+            api_process.terminate()
+            try:
+                api_process.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                api_process.kill()
+                api_process.wait(timeout=5)
 finally:
     if created:
         query(fields['database'], 'DROP DATABASE ' + test_database + ' WITH (FORCE);')

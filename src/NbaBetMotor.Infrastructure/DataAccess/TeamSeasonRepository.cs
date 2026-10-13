@@ -49,6 +49,20 @@ internal sealed class TeamSeasonRepository : PostgresRepository, ITeamSeasonRepo
             Parameter(NpgsqlDbType.Text, brefCode));
     }
 
+    public Task<TeamSeason?> GetLatestByCodeAsync(string brefCode, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(brefCode);
+        return QuerySingleAsync(
+            """
+            SELECT team_season_id, season_id, franchise_id, bref_code, name,
+                   city, conference, division, source_url
+            FROM nba.team_seasons
+            WHERE bref_code = $1
+            ORDER BY (SELECT s.end_year FROM nba.seasons s WHERE s.season_id = team_seasons.season_id) DESC LIMIT 1;
+            """,
+            Map, cancellationToken, Parameter(NpgsqlDbType.Text, brefCode));
+    }
+
     public Task<TeamSeason> UpsertAsync(TeamSeason teamSeason, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(teamSeason);

@@ -1,0 +1,39 @@
+using System.Data.Common;
+using Microsoft.AspNetCore.Mvc;
+
+namespace NbaBetMotor.Api.Services;
+
+/// <summary>Returns stable JSON errors without exposing connection strings or exception details.</summary>
+public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExceptionMiddleware> logger)
+{
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try { await next(context); }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { }
+        catch (Exception exception) when (!context.Response.HasStarted)
+        {
+            var (status, title, detail) = exception switch
+            {
+                ScrapeAlreadyActiveException active => (409, "A scrape run is already active",
+                    $"Wait for run {active.RunId} to finish, or cancel that run."),
+                ScrapeWorkerUnavailableException => (503, "Scrape worker unavailable",
+                    "The backend is initializing or stopping. Try again shortly."),
+                DbException or TimeoutException => (503, "Database unavailable",
+                    "The database operation could not be completed. Try again shortly."),
+                ArgumentException => (400, "Invalid request", "The scrape request is invalid."),
+                _ => (500, "Unexpected backend error", "The operation could not be completed.")
+            };
+            if (status >= 500)
+                logger.LogError("API request failed. Path={Path}; ErrorType={ErrorType}.",
+                    context.Request.Path, exception.GetType().Name);
+            context.Response.Clear();
+            context.Response.StatusCode = status;
+            var problem = new ProblemDetails
+            {
+                Status = status, Title = title, Detail = detail, Instance = context.Request.Path
+            };
+            await context.Response.WriteAsJsonAsync(problem, options: null,
+                contentType: "application/problem+json", cancellationToken: context.RequestAborted);
+        }
+    }
+}

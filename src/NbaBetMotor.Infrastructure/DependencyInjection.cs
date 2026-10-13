@@ -6,6 +6,7 @@ using NbaBetMotor.Infrastructure.DataAccess;
 using Npgsql;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Infrastructure.Scraping;
+using NbaBetMotor.Infrastructure.Scraping.Parsing;
 using System.Globalization;
 using System.Net;
 
@@ -84,6 +85,9 @@ public static class DependencyInjection
         services.AddSingleton<IBasketballReferenceClient, BasketballReferenceClient>();
         services.AddSingleton<IRawHtmlStore, FileRawHtmlStore>();
         services.AddScoped<IGameImportWriter, GameImportWriter>();
+        services.AddSingleton<IScheduleHtmlParser, ScheduleHtmlParser>();
+        services.AddSingleton<IBoxScoreHtmlParser, BoxScoreHtmlParser>();
+        services.AddSingleton<IPlayerProfileHtmlParser, PlayerProfileHtmlParser>();
         return services;
     }
 

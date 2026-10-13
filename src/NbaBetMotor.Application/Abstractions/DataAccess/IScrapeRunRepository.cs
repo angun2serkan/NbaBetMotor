@@ -6,6 +6,8 @@ public interface IScrapeRunRepository
 {
     Task<ScrapeRun?> GetByIdAsync(long runId, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<ScrapeRun>> GetRunningAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Lists recent runs from newest to oldest; limit must be positive.</summary>
     Task<IReadOnlyList<ScrapeRun>> GetRecentAsync(int limit = 100, CancellationToken cancellationToken = default);
 

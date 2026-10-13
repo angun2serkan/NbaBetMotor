@@ -7,5 +7,6 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../src/NbaBetMotor.Infrastructure/NbaBetMotor.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/NbaBetMotor.Api/NbaBetMotor.Api.csproj" />
   </ItemGroup>
 </Project>
