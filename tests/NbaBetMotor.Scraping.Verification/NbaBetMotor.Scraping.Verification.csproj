@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline rate-limit verification using fake HTTP and simulated time. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/NbaBetMotor.Infrastructure/NbaBetMotor.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

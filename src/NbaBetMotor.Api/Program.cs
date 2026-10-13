@@ -1,6 +1,7 @@
 using Microsoft.OpenApi;
 using NbaBetMotor.Api.HealthChecks;
 using NbaBetMotor.Api.Services;
+using NbaBetMotor.Application;
 using NbaBetMotor.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,7 @@ builder.Logging.AddConsole();
 builder.Logging.AddDebug();
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();
 builder.Services.AddHostedService<DatabaseStartupCheckService>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

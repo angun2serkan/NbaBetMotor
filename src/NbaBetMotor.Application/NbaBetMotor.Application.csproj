@@ -2,5 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="../NbaBetMotor.Domain/NbaBetMotor.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
 </Project>
-

@@ -4,6 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Infrastructure.DataAccess;
 using Npgsql;
+using NbaBetMotor.Application.Abstractions.Scraping;
+using NbaBetMotor.Infrastructure.Scraping;
+using System.Globalization;
+using System.Net;
 
 namespace NbaBetMotor.Infrastructure;
 
@@ -37,6 +41,57 @@ public static class DependencyInjection
         });
 
         services.AddSingleton<IDatabaseConnectionChecker, PostgresConnectionChecker>();
+        services.AddScoped<PostgresSession>();
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<PostgresSession>());
+        services.AddScoped<ISeasonRepository, SeasonRepository>();
+        services.AddScoped<IFranchiseRepository, FranchiseRepository>();
+        services.AddScoped<ITeamSeasonRepository, TeamSeasonRepository>();
+        services.AddScoped<IPlayerRepository, PlayerRepository>();
+        services.AddScoped<IVenueRepository, VenueRepository>();
+        services.AddScoped<IGameRepository, GameRepository>();
+        services.AddScoped<IGameTeamRepository, GameTeamRepository>();
+        services.AddScoped<IGameScopeRepository, GameScopeRepository>();
+        services.AddScoped<IGamePlayerRepository, GamePlayerRepository>();
+        services.AddScoped<IScrapeRunRepository, ScrapeRunRepository>();
+        services.AddScoped<ISourceSnapshotRepository, SourceSnapshotRepository>();
+        services.AddScoped<ITeamBoxScoreRepository, TeamBoxScoreRepository>();
+        services.AddScoped<IPlayerBoxScoreRepository, PlayerBoxScoreRepository>();
+        services.AddScoped<IPlayerBoxScoreAdvancedRepository, PlayerBoxScoreAdvancedRepository>();
+        services.AddScoped<ITeamBoxScoreAdvancedRepository, TeamBoxScoreAdvancedRepository>();
+        services.AddScoped<ILineScoreRepository, LineScoreRepository>();
+        services.AddScoped<IBoxScoreCoverageRepository, BoxScoreCoverageRepository>();
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddSingleton(provider => new ScrapingOptions
+        {
+            DelayMilliseconds = ReadScrapingInt(configuration, "DelayMilliseconds", 3100),
+            RequestTimeoutSeconds = ReadScrapingInt(configuration, "RequestTimeoutSeconds", 30),
+            MaxAttempts = ReadScrapingInt(configuration, "MaxAttempts", 3),
+            RawHtmlDirectory = configuration["Scraping:RawHtmlDirectory"] ?? Path.Combine("data", "raw-html")
+        });
+        services.AddSingleton<BasketballReferenceRequestLimiter>();
+        services.AddSingleton(_ =>
+        {
+            var handler = new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate | DecompressionMethods.Brotli
+            };
+            var client = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("NbaBetMotorScraper/1.0");
+            client.DefaultRequestHeaders.Accept.ParseAdd("text/html");
+            return client;
+        });
+        services.AddSingleton<IBasketballReferenceClient, BasketballReferenceClient>();
+        services.AddSingleton<IRawHtmlStore, FileRawHtmlStore>();
+        services.AddScoped<IGameImportWriter, GameImportWriter>();
         return services;
+    }
+
+    private static int ReadScrapingInt(IConfiguration configuration, string key, int fallback)
+    {
+        var value = configuration[$"Scraping:{key}"];
+        if (value is null) return fallback;
+        return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed : throw new InvalidOperationException($"Scraping:{key} must be an integer.");
     }
 }

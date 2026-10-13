@@ -1,0 +1,78 @@
+from pathlib import Path
+import json
+import os
+import re
+import subprocess
+import uuid
+
+stage = Path(__file__).resolve().parent
+import tempfile
+artifact_dir = Path(tempfile.mkdtemp(prefix='nba-workflow-check-'))
+api = stage.parents[1] / 'src/NbaBetMotor.Api'
+source = json.loads((api / 'appsettings.json').read_text())['ConnectionStrings']['NbaBetMotor']
+fields = {key.strip().lower(): value.strip() for part in source.split(';') if part.strip()
+          for key, value in [part.split('=', 1)]}
+env = os.environ.copy()
+env['PGPASSWORD'] = fields.get('password', '')
+env['PGCONNECT_TIMEOUT'] = '5'
+import shutil
+psql = shutil.which('psql')
+pg_dump = shutil.which('pg_dump')
+if not psql or not pg_dump:
+    raise RuntimeError('PostgreSQL psql and pg_dump must be available on PATH.')
+connection_args = ['-h', fields['host'], '-p', fields.get('port', '5432'), '-U', fields['username']]
+test_database = 'nba_scrape_workflow_test_' + uuid.uuid4().hex[:16]
+
+
+def query(database, sql):
+    completed = subprocess.run([psql, '-X', '-A', '-t', '-w', '-v', 'ON_ERROR_STOP=1',
+                                *connection_args, '-d', database, '-c', sql],
+                               env=env, capture_output=True, text=True, timeout=25)
+    if completed.returncode:
+        raise RuntimeError('PostgreSQL test setup/cleanup failed (exit ' + str(completed.returncode) + ').')
+    return completed.stdout.strip()
+
+
+tables = json.loads(query(fields['database'], "SELECT json_agg(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='nba' AND table_type='BASE TABLE';"))
+assert len(tables) == 17 and all(re.fullmatch('[a-z_]+', name) for name in tables)
+
+
+def fingerprint():
+    return {table: query(fields['database'], "SELECT count(*)::text || ':' || md5(coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text)::text,'')) FROM nba." + table + " t;")
+            for table in tables}
+
+
+before = fingerprint()
+dump = subprocess.run([pg_dump, '--schema-only', '--schema=nba', '--no-owner',
+                       '--no-privileges', '-w', *connection_args, '-d', fields['database']],
+                      env=env, capture_output=True, text=True, timeout=25)
+if dump.returncode:
+    raise RuntimeError('Reading the installed NBA schema failed.')
+ddl = artifact_dir / 'isolated-nba-schema.sql'
+ddl.write_text(dump.stdout)
+created = False
+try:
+    query(fields['database'], 'CREATE DATABASE ' + test_database + ' TEMPLATE template0;')
+    created = True
+    initialized = subprocess.run([psql, '-X', '-w', '-v', 'ON_ERROR_STOP=1',
+                                  *connection_args, '-d', test_database, '-f', str(ddl)],
+                                 env=env, capture_output=True, text=True, timeout=25)
+    if initialized.returncode:
+        raise RuntimeError('Initializing the isolated NBA schema failed.')
+    test_parts = [part for part in source.split(';') if part.strip()
+                  and part.split('=', 1)[0].strip().lower() not in ['database', 'initial catalog']]
+    test_env = os.environ.copy()
+    test_env['NBA_SCRAPE_TEST_CONNECTION_STRING'] = ';'.join(test_parts) + ';Database=' + test_database
+    result = subprocess.run(['dotnet', str(stage / 'bin/Debug/net8.0/NbaBetMotor.Scraping.Verification.dll')],
+                            env=test_env, capture_output=True, text=True, timeout=50)
+    if result.returncode:
+        (artifact_dir / 'verification-failure.log').write_text(result.stderr)
+        raise RuntimeError('Workflow verification failed; exit ' + str(result.returncode) + '.')
+    print(result.stdout.strip())
+finally:
+    if created:
+        query(fields['database'], 'DROP DATABASE ' + test_database + ' WITH (FORCE);')
+        print('Isolated workflow database removed.')
+    assert fingerprint() == before, 'Existing NBA records changed during verification.'
+    print('Existing rows in all 17 nba_bet_motor tables are unchanged.')
+    shutil.rmtree(artifact_dir)
