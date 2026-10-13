@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../NbaBetMotor.Application/NbaBetMotor.Application.csproj" />
+    <ProjectReference Include="../NbaBetMotor.Infrastructure/NbaBetMotor.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+  </ItemGroup>
+</Project>
+

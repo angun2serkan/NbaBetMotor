@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../NbaBetMotor.Domain/NbaBetMotor.Domain.csproj" />
+  </ItemGroup>
+</Project>
+

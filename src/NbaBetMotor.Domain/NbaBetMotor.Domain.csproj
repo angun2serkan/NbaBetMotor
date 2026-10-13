@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Basketball entities and business rules will live in this independent layer. -->
+</Project>
+
