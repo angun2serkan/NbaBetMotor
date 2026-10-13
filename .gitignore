@@ -6,3 +6,4 @@ obj/
 *.userprefs
 appsettings.json
 appsettings.Development.json
+**/data/raw-html/
