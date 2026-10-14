@@ -54,6 +54,9 @@ public static class DependencyInjection
         services.AddScoped<IGameScopeRepository, GameScopeRepository>();
         services.AddScoped<IGamePlayerRepository, GamePlayerRepository>();
         services.AddScoped<IScrapeRunRepository, ScrapeRunRepository>();
+        services.AddScoped<IScrapeRunGameRepository, ScrapeRunGameRepository>();
+        services.AddScoped<IGameCompletionRepository, GameCompletionRepository>();
+        services.AddScoped<ISavedScheduleReader, SavedScheduleReader>();
         services.AddScoped<ISourceSnapshotRepository, SourceSnapshotRepository>();
         services.AddScoped<ITeamBoxScoreRepository, TeamBoxScoreRepository>();
         services.AddScoped<IPlayerBoxScoreRepository, PlayerBoxScoreRepository>();

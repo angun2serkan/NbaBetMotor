@@ -10,4 +10,7 @@ public sealed class ScrapeRequest
     /// <summary>Dates use the source schedule calendar, not a UTC or Istanbul date conversion.</summary>
     public DateOnly? FromDate { get; init; }
     public DateOnly? ToDate { get; init; }
+    public bool ForceRefresh { get; init; }
+    public string[]? TargetGameKeys { get; init; }
+    public long? ParentRunId { get; init; }
 }

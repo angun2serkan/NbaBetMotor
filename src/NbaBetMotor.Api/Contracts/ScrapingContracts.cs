@@ -24,10 +24,16 @@ public sealed class StartScrapeRequest : IValidatableObject
                 [nameof(FromDate), nameof(ToDate)]);
     }
 
+    public bool ForceRefresh { get; init; }
+
     public ScrapeRequest ToScrapeRequest() => new()
     {
-        SeasonEndYear = checked((short)SeasonEndYear), Mode = Mode,
-        FromDate = FromDate, ToDate = ToDate, ParserVersion = "bref-html-v1"
+        SeasonEndYear = checked((short)SeasonEndYear),
+        Mode = Mode,
+        FromDate = FromDate,
+        ToDate = ToDate,
+        ParserVersion = "bref-html-v1",
+        ForceRefresh = ForceRefresh
     };
 }
 
@@ -37,7 +43,9 @@ public sealed record ScrapeRunResponse(
     long RunId, string Mode, string Status, string ParserVersion,
     DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string? ErrorText,
     short? SeasonEndYear, DateOnly? FromDate, DateOnly? ToDate,
-    string? ExecutionState, bool CanCancel, ScrapeProgress? Progress);
+    string? ExecutionState, bool CanCancel, ScrapeProgress? Progress, bool HistoryInferred = false, long? ParentRunId = null);
+
+public sealed record RetryScrapeRequest(string? GameKey);
 
 public sealed record SourceSnapshotResponse(
     long SnapshotId, string Url, DateTimeOffset FetchedAt, short? HttpStatus,

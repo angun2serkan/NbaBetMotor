@@ -34,6 +34,35 @@ static class BoxScoreParserVerification
         var zero = batch.PlayerBoxScores.Single(row => row.PlayerId == 2 && row.ScopeNo == 0);
         Assert(zero.SecondsPlayed == 0 && zero.ParticipatedInScope == true, "A numeric 0:00 full-game row still means participation");
         Assert(batch.PlayerBoxScores.Single(row => row.PlayerId == 2 && row.ScopeNo == 1).ParticipatedInScope == false, "Explicit quarter non-appearance differs from a numeric 0:00 appearance");
+        foreach (var blankReason in new[] { "&nbsp;", "&#160;", "", " \t\r\n" })
+        {
+            var blankPeriods = parser.Parse(html.Replace(ReasonRow("visitor02", "Did Not Play"),
+                ReasonRow("visitor02", blankReason), StringComparison.Ordinal), context);
+            GameImportValidator.Validate(RunContext(), blankPeriods);
+            var nonAppearances = blankPeriods.PlayerBoxScores.Where(row => row.PlayerId == 2 && row.ScopeNo > 0).ToArray();
+            Assert(nonAppearances.Length == 6 && nonAppearances.All(row => row.ParticipatedInScope == false),
+                "A present blank reason cell identifies quarter and overtime non-appearances");
+            Assert(nonAppearances.All(row => row.SecondsPlayed is null && row.Pts is null && row.Fgm is null && row.PlusMinus is null && row.GameScore is null),
+                "Blank period reason cells never fabricate numeric statistics");
+            Assert(blankPeriods.GamePlayers.Single(row => row.PlayerId == 2).ParticipationStatus == ParticipationStatuses.Played &&
+                blankPeriods.PlayerBoxScores.Single(row => row.PlayerId == 2 && row.ScopeNo == 0).ParticipatedInScope == true,
+                "A period non-appearance does not change full-game participation");
+        }
+        var numericPeriods = parser.Parse(html.Replace(ReasonRow("visitor02", "Did Not Play"),
+            BasicRow("visitor02", "0:00", false, true), StringComparison.Ordinal), context);
+        GameImportValidator.Validate(RunContext(), numericPeriods);
+        Assert(numericPeriods.PlayerBoxScores.Where(row => row.PlayerId == 2 && row.ScopeNo > 0)
+            .All(row => row.ParticipatedInScope == true && row.SecondsPlayed == 0 && row.Pts == 0),
+            "Numeric 0:00 quarter and overtime rows retain real zero-valued appearances");
+        Throws(() => parser.Parse(html.Replace(ReasonRow("visitor02", "Did Not Play"),
+            ReasonRow("visitor02", "&nbsp;").Replace("</tr>", "<td data-stat='pts'>1</td></tr>", StringComparison.Ordinal),
+            StringComparison.Ordinal), context), "A blank period reason cannot hide positive recorded activity");
+        Throws(() => parser.Parse(html.Replace(ReasonRow("visitor02", "Did Not Play"),
+            ReasonRow("visitor02", "&nbsp;").Replace("data-stat='reason'", "data-stat='unknown_reason'", StringComparison.Ordinal),
+            StringComparison.Ordinal), context), "A malformed empty row without a recognized reason cell remains invalid");
+        Throws(() => parser.Parse(html.Replace(BasicRow("visitor02", "0:00", false, true),
+            ReasonRow("visitor02", "&nbsp;"), StringComparison.Ordinal), context),
+            "A blank full-game reason cannot be mistaken for a valid played row");
         var advanced = batch.PlayerAdvanced.Single(row => row.PlayerId == 1 && row.ScopeNo == 0);
         Assert(advanced.TsRatio == 1.250m && advanced.OrbRatio == .331m && advanced.UsgRatio == .254m && advanced.Bpm == -4.3m, "Decimal fractions, percentage ratios, and signed advanced stats use correct units");
         var team = batch.TeamAdvanced.Single(row => row.TeamSeasonId == 101 && row.ScopeNo == 0);
@@ -109,8 +138,13 @@ static class BoxScoreParserVerification
 
     public static BoxScoreParseContext Context() => new(new Game
     {
-        GameId = 7, SeasonId = 8, BrefGameId = "202510210OKC", SourceUrl = "https://www.basketball-reference.com/boxscores/202510210OKC.html",
-        GameDate = new DateOnly(2025, 10, 21), GameType = GameTypes.RegularSeason, CountsTowardRegularSeason = true
+        GameId = 7,
+        SeasonId = 8,
+        BrefGameId = "202510210OKC",
+        SourceUrl = "https://www.basketball-reference.com/boxscores/202510210OKC.html",
+        GameDate = new DateOnly(2025, 10, 21),
+        GameType = GameTypes.RegularSeason,
+        CountsTowardRegularSeason = true
     }, 22, 21, new Dictionary<string, long> { ["HOU"] = 101, ["OKC"] = 102 },
         new Dictionary<string, long> { ["visitor01"] = 1, ["visitor02"] = 2, ["notplayed01"] = 3, ["notdress01"] = 4, ["inactive01"] = 5, ["homeguard01"] = 6, ["visitor03"] = 7, ["homeguard02"] = 8 }, "HOU", "OKC", 124, 125);
     private static ScrapeRunContext RunContext() => new(1, 8, 2026, ScrapeRunModes.Historical, "fixture-v1", null, null);

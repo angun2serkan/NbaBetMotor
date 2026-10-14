@@ -280,9 +280,12 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
             if (identity is null) continue;
             foundPlayer = true;
             if (!context.PlayerIds.TryGetValue(identity.BrefPlayerId, out var playerId) || playerId <= 0) throw Invalid("A source player identity is unresolved.");
-            var reason = Text(Field(row, "reason"));
+            var reasonCell = Field(row, "reason");
+            var reason = Text(reasonCell);
+            // Period non-appearances can have a reason cell containing only &nbsp;.
+            var isNonPlayingRow = reason.Length > 0 || (scope > 0 && reasonCell is not null);
             var participation = Participation(reason);
-            if (reason.Length > 0 && HasRecordedActivity(row))
+            if (isNonPlayingRow && HasRecordedActivity(row))
                 throw Invalid("A non-playing source row contains recorded activity.");
             if (scope == 0)
             {
@@ -297,7 +300,7 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
                     throw Invalid("A period row contradicts the full-game non-playing status.");
                 continue;
             }
-            if (reason.Length > 0)
+            if (isNonPlayingRow)
             {
                 if (scope == 0) throw Invalid("A played full-game row cannot contain a non-playing reason.");
                 players.Add(new PlayerBoxScore { GameId = context.Game.GameId, PlayerId = playerId, TeamSeasonId = teamId, ScopeNo = scope, ParticipatedInScope = false, SourceSnapshotId = context.SourceSnapshotId });

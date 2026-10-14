@@ -15,6 +15,7 @@ namespace NbaBetMotor.Infrastructure.Scraping;
 /// </summary>
 internal sealed class GameImportWriter : IGameImportWriter
 {
+    private readonly IScrapeRunGameRepository _tracking;
     private readonly IUnitOfWork _unitOfWork;
     private readonly PostgresSession _session;
     private readonly IGameRepository _games;
@@ -29,6 +30,7 @@ internal sealed class GameImportWriter : IGameImportWriter
     private readonly IBoxScoreCoverageRepository _coverage;
 
     public GameImportWriter(
+        IScrapeRunGameRepository tracking,
         IUnitOfWork unitOfWork,
         PostgresSession session,
         IGameRepository games,
@@ -42,6 +44,7 @@ internal sealed class GameImportWriter : IGameImportWriter
         ILineScoreRepository lineScores,
         IBoxScoreCoverageRepository coverage)
     {
+        _tracking = tracking;
         _unitOfWork = unitOfWork;
         _session = session;
         _games = games;
@@ -249,6 +252,9 @@ internal sealed class GameImportWriter : IGameImportWriter
             {
                 await _coverage.UpsertAsync(row, transactionToken);
             }
+            if (batch.TrackingRunId is { } runId && batch.TrackingGameKey is { } key)
+                await _tracking.SetStateAsync(runId, key, ScrapeGameStatuses.Succeeded, gameId, batch.SourceSnapshotId,
+                    cancellationToken: transactionToken);
         }, cancellationToken);
 
         return savedGame ?? throw new InvalidOperationException("The game import did not complete.");

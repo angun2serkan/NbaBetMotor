@@ -8,15 +8,17 @@ namespace NbaBetMotor.Application.Scraping;
 
 public sealed class ScrapeRunService : IScrapeRunService
 {
+    private readonly IScrapeRunGameRepository _tracking;
     private readonly ISeasonRepository _seasons;
     private readonly IScrapeRunRepository _runs;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _clock;
     private readonly ILogger<ScrapeRunService> _logger;
 
-    public ScrapeRunService(ISeasonRepository seasons, IScrapeRunRepository runs,
+    public ScrapeRunService(ISeasonRepository seasons, IScrapeRunRepository runs, IScrapeRunGameRepository tracking,
         IUnitOfWork unitOfWork, TimeProvider clock, ILogger<ScrapeRunService> logger)
     {
+        _tracking = tracking;
         _seasons = seasons;
         _runs = runs;
         _unitOfWork = unitOfWork;
@@ -39,18 +41,51 @@ public sealed class ScrapeRunService : IScrapeRunService
             (request.FromDate is null || request.ToDate != request.FromDate))
             throw new ArgumentException("Daily scraping requires one explicit source-calendar date.", nameof(request));
 
+        if (request.TargetGameKeys is { } keys && (keys.Length is 0 or > 5000 || keys.Any(string.IsNullOrWhiteSpace)))
+            throw new ArgumentException("Retry must identify between 1 and 5000 games.", nameof(request));
         ScrapeRunContext? context = null;
         await _unitOfWork.ExecuteAsync(async ct =>
         {
             var season = await _seasons.UpsertAsync(new Season
             {
-                StartYear = (short)(request.SeasonEndYear - 1), EndYear = request.SeasonEndYear,
+                StartYear = (short)(request.SeasonEndYear - 1),
+                EndYear = request.SeasonEndYear,
                 Label = $"{request.SeasonEndYear - 1}-{request.SeasonEndYear % 100:00}"
             }, ct);
             var run = await _runs.AddAsync(new ScrapeRun
-                { Mode = request.Mode, ParserVersion = request.ParserVersion }, ct);
+            {
+                Mode = request.Mode,
+                ParserVersion = request.ParserVersion,
+                SeasonEndYear = request.SeasonEndYear,
+                FromDate = request.FromDate,
+                ToDate = request.ToDate,
+                ForceRefresh = request.ForceRefresh,
+                TargetGameKeys = request.TargetGameKeys?.Distinct(StringComparer.Ordinal).ToArray(),
+                ParentRunId = request.ParentRunId
+            }, ct);
+            if (request.ParentRunId is { } parentId && request.TargetGameKeys is { } targets)
+            {
+                var previous = await _tracking.GetByRunAsync(parentId, ct);
+                var retryRows = previous.Where(g => targets.Contains(g.GameKey, StringComparer.Ordinal)).Select(g => new ScrapeRunGame
+                {
+                    RunId = run.RunId,
+                    GameKey = g.GameKey,
+                    BrefGameId = g.BrefGameId,
+                    GameDate = g.GameDate,
+                    AwayTeam = g.AwayTeam,
+                    HomeTeam = g.HomeTeam,
+                    AwayBrefCode = g.AwayBrefCode,
+                    HomeBrefCode = g.HomeBrefCode,
+                    SourceUrl = g.SourceUrl,
+                    AwayScore = g.AwayScore,
+                    HomeScore = g.HomeScore
+                }).ToArray();
+                if (retryRows.Length != targets.Distinct(StringComparer.Ordinal).Count())
+                    throw new ArgumentException("Retry games must belong to the parent run.");
+                await _tracking.RegisterAsync(retryRows, ct);
+            }
             context = new ScrapeRunContext(run.RunId, season.SeasonId, season.EndYear, run.Mode,
-                run.ParserVersion, request.FromDate, request.ToDate);
+                run.ParserVersion, request.FromDate, request.ToDate, run.ForceRefresh, run.TargetGameKeys);
         }, cancellationToken);
         _logger.LogInformation("Scrape started. RunId={RunId}; Season={Season}; Mode={Mode}.",
             context!.RunId, context.SeasonEndYear, context.Mode);
@@ -73,14 +108,19 @@ public sealed class ScrapeRunService : IScrapeRunService
         if (run.Mode != context.Mode || run.ParserVersion != context.ParserVersion)
             throw new InvalidOperationException("The scrape context does not match the stored run.");
         run.Status = outcome.FailedGames == 0 ? ScrapeRunStatuses.Succeeded
-            : outcome.ImportedGames > 0 ? ScrapeRunStatuses.Partial : ScrapeRunStatuses.Failed;
+            : outcome.ImportedGames + outcome.SkippedGames > 0 ? ScrapeRunStatuses.Partial : ScrapeRunStatuses.Failed;
         var now = _clock.GetUtcNow();
         run.FinishedAt = now >= run.StartedAt ? now : run.StartedAt;
         run.ErrorText = outcome.FailedGames == 0 ? null
             : outcome.ErrorText ?? $"{outcome.FailedGames} game(s) failed.";
-        var stored = await _runs.UpdateAsync(run, cancellationToken);
+        ScrapeRun? stored = null;
+        await _unitOfWork.ExecuteAsync(async ct =>
+        {
+            await _tracking.FinishPendingAsync(run.RunId, outcome.ErrorText ?? "Scrape ended before this game was processed.", ct);
+            stored = await _runs.UpdateAsync(run, ct);
+        }, cancellationToken);
         _logger.LogInformation("Scrape finished. RunId={RunId}; Status={Status}; Imported={Imported}; Skipped={Skipped}; Failed={Failed}.",
-            run.RunId, stored.Status, outcome.ImportedGames, outcome.SkippedGames, outcome.FailedGames);
+            run.RunId, stored!.Status, outcome.ImportedGames, outcome.SkippedGames, outcome.FailedGames);
         return stored;
     }
 

@@ -39,7 +39,9 @@ internal sealed class PostgresConnectionChecker : IDatabaseConnectionChecker
                 """
                 SELECT current_database(), current_schema(),
                        EXISTS (SELECT 1 FROM nba.seasons),
-                       EXISTS (SELECT 1 FROM nba.v_game_summary);
+                       EXISTS (SELECT 1 FROM nba.v_game_summary),
+                       EXISTS (SELECT 1 FROM nba.scrape_run_games),
+                       EXISTS (SELECT 1 FROM nba.scrape_runs WHERE season_end_year IS NOT NULL);
                 """);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (!await reader.ReadAsync(cancellationToken))
@@ -72,6 +74,8 @@ internal sealed class PostgresConnectionChecker : IDatabaseConnectionChecker
                     "Veritabanı veya şema erişim izni yok.",
                 PostgresException { SqlState: "42P01" or "3F000" } =>
                     "Gerekli nba şeması, tablo veya view bulunamadı.",
+                PostgresException { SqlState: "42703" } =>
+                    "Gerekli scrape takip kolonları bulunamadı; database migration kontrol edilmeli.",
                 PostgresException postgres =>
                     $"PostgreSQL hatası (SQLSTATE: {postgres.SqlState}).",
                 TimeoutException =>

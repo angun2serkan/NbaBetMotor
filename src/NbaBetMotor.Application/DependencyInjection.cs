@@ -11,6 +11,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IScrapeRunService, ScrapeRunService>();
+        services.AddScoped<IScrapeTrackingService, ScrapeTrackingService>();
         services.AddScoped<ISourceDocumentService, SourceDocumentService>();
         services.AddScoped<IScheduleGameService, ScheduleGameService>();
         services.AddScoped<IGameImportService, GameImportService>();

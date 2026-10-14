@@ -13,4 +13,11 @@ public sealed class ScrapeRun
     public string Status { get; set; } = ScrapeRunStatuses.Running;
     public required string ParserVersion { get; set; }
     public string? ErrorText { get; set; }
+    public short? SeasonEndYear { get; set; }
+    public DateOnly? FromDate { get; set; }
+    public DateOnly? ToDate { get; set; }
+    public bool ForceRefresh { get; set; }
+    public string[]? TargetGameKeys { get; set; }
+    public long? ParentRunId { get; set; }
+    public bool HistoryInferred { get; set; }
 }

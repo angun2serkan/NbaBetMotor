@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using NbaBetMotor.Api.Contracts;
 using NbaBetMotor.Api.Services;
 using NbaBetMotor.Application.Abstractions.DataAccess;
+using NbaBetMotor.Application.Abstractions.Scraping;
+using NbaBetMotor.Application.Scraping;
 
 namespace NbaBetMotor.Api.Controllers;
 
@@ -9,7 +11,8 @@ namespace NbaBetMotor.Api.Controllers;
 [Route("api/scraping/runs")]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class ScrapingController(
-    ScrapeJobCoordinator jobs, IScrapeRunRepository runs, ISourceSnapshotRepository snapshots) : ControllerBase
+    ScrapeJobCoordinator jobs, IScrapeRunRepository runs, ISourceSnapshotRepository snapshots,
+    IScrapeRunGameRepository tracking, IScrapeTrackingService trackingService) : ControllerBase
 {
     [HttpPost]
     [ProducesResponseType(typeof(ScrapeAcceptedResponse), StatusCodes.Status202Accepted)]
@@ -29,7 +32,9 @@ public sealed class ScrapingController(
         if (limit is < 1 or > 200)
             return Problem(statusCode: 400, title: "Invalid limit", detail: "Limit must be between 1 and 200.");
         var result = await runs.GetRecentAsync(limit, cancellationToken);
-        return Ok(result.Select(jobs.Describe).ToArray());
+        var responses = new List<ScrapeRunResponse>();
+        foreach (var run in result) responses.Add(await jobs.DescribeAsync(run, tracking, cancellationToken));
+        return Ok(responses);
     }
 
     [HttpGet("{runId:long}")]
@@ -40,7 +45,27 @@ public sealed class ScrapingController(
         var run = await runs.GetByIdAsync(runId, cancellationToken);
         if (run is null) return Problem(statusCode: 404, title: "Scrape run not found");
         var sources = await snapshots.GetByRunAsync(runId, cancellationToken);
-        return Ok(new ScrapeRunDetailResponse(jobs.Describe(run), sources.Select(SourceSnapshotResponse.From).ToArray()));
+        return Ok(new ScrapeRunDetailResponse(await jobs.DescribeAsync(run, tracking, cancellationToken), sources.Select(SourceSnapshotResponse.From).ToArray()));
+    }
+
+    [HttpGet("{runId:long}/games")]
+    [ProducesResponseType(typeof(ScrapeGamePage), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Games(long runId, [FromQuery] string group = "saved",
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken cancellationToken = default)
+    {
+        var result = await trackingService.GetGamesAsync(runId, group, page, pageSize, cancellationToken);
+        return result is null ? Problem(statusCode: 404, title: "Scrape run not found") : Ok(result);
+    }
+
+    [HttpPost("{runId:long}/retry")]
+    [ProducesResponseType(typeof(ScrapeAcceptedResponse), StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> Retry(long runId, RetryScrapeRequest request, CancellationToken cancellationToken)
+    {
+        if (await runs.GetByIdAsync(runId, cancellationToken) is null)
+            return Problem(statusCode: 404, title: "Scrape run not found");
+        var retry = await trackingService.CreateRetryAsync(runId, request.GameKey, cancellationToken);
+        var result = await jobs.EnqueueAsync(retry, cancellationToken);
+        return AcceptedAtAction(nameof(Get), new { runId = result.RunId }, result);
     }
 
     [HttpPost("{runId:long}/cancel")]
@@ -54,6 +79,6 @@ public sealed class ScrapingController(
         if (!jobs.RequestCancellation(runId))
             return Problem(statusCode: 409, title: "This run cannot be cancelled",
                 detail: "The run has finished or is already saving its final state.");
-        return AcceptedAtAction(nameof(Get), new { runId }, jobs.Describe(run));
+        return AcceptedAtAction(nameof(Get), new { runId }, await jobs.DescribeAsync(run, tracking, cancellationToken));
     }
 }

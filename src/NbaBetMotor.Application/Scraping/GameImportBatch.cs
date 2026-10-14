@@ -10,6 +10,8 @@ public sealed class GameImportBatch
 {
     public required Game Game { get; init; }
     public long SourceSnapshotId { get; init; }
+    public long? TrackingRunId { get; set; }
+    public string? TrackingGameKey { get; set; }
     public IReadOnlyList<GameTeam> GameTeams { get; init; } = [];
     public IReadOnlyList<GameScope> GameScopes { get; init; } = [];
     public IReadOnlyList<GamePlayer> GamePlayers { get; init; } = [];

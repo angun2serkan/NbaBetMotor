@@ -30,8 +30,14 @@ internal static class ApiWorkflowVerification
         // Simulate a process that died after it wrote its running row.
         long staleId;
         await using (var scope = app.Services.CreateAsyncScope())
+        {
             staleId = (await scope.ServiceProvider.GetRequiredService<IScrapeRunService>()
                 .StartAsync(new ScrapeRequest { SeasonEndYear = 2026 })).RunId;
+            var repo = scope.ServiceProvider.GetRequiredService<IScrapeRunGameRepository>();
+            await repo.RegisterAsync(new[] { "pending-game", "processing-game" }.Select(key => new ScrapeRunGame
+            { RunId = staleId, GameKey = key, GameDate = new DateOnly(2025, 10, 21), AwayTeam = "Houston", HomeTeam = "Oklahoma City", AwayBrefCode = "HOU", HomeBrefCode = "OKC" }).ToArray());
+            await repo.SetStateAsync(staleId, "processing-game", "processing");
+        }
         await app.StartAsync();
         var jobs = app.Services.GetRequiredService<ScrapeJobCoordinator>();
         await WaitAsync(() => Task.FromResult(jobs.IsReady));
@@ -41,6 +47,9 @@ internal static class ApiWorkflowVerification
         using (var recovered = await client.GetFromJsonAsync<JsonDocument>($"/api/scraping/runs/{staleId}"))
             Check(recovered!.RootElement.GetProperty("run").GetProperty("status").GetString() == "failed",
                 "A stale running job was not finalized on startup.");
+        using (var recoveredGames = await client.GetFromJsonAsync<JsonDocument>($"/api/scraping/runs/{staleId}/games?group=unsaved"))
+            Check(recoveredGames!.RootElement.GetProperty("items").EnumerateArray().All(row => row.GetProperty("status").GetString() == "interrupted"),
+                "A restart lost pending/processing game history instead of marking it interrupted.");
         foreach (var request in new[]
         {
             new { seasonEndYear = 2026, mode = "daily", fromDate = (string?)null, toDate = (string?)null },
@@ -60,8 +69,12 @@ internal static class ApiWorkflowVerification
         await using (var scope = app.Services.CreateAsyncScope())
             await scope.ServiceProvider.GetRequiredService<ISourceSnapshotRepository>().AddAsync(new SourceSnapshot
             {
-                RunId = firstId, Url = "https://www.basketball-reference.com/fixture.html", HttpStatus = 200,
-                BodySha256 = new string('a', 64), RawHtmlPath = "/private/secret/fixture.html", ParserVersion = "bref-html-v1"
+                RunId = firstId,
+                Url = "https://www.basketball-reference.com/fixture.html",
+                HttpStatus = 200,
+                BodySha256 = new string('a', 64),
+                RawHtmlPath = "/private/secret/fixture.html",
+                ParserVersion = "bref-html-v1"
             });
         using (var detail = await client.GetAsync($"/api/scraping/runs/{firstId}"))
         {
@@ -124,12 +137,13 @@ internal static class ApiWorkflowVerification
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
             ApplicationName = typeof(ScrapingController).Assembly.GetName().Name,
-            ContentRootPath = Path.GetTempPath(), EnvironmentName = "Testing"
+            ContentRootPath = Path.GetTempPath(),
+            EnvironmentName = "Testing"
         });
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
-            { ["ConnectionStrings:NbaBetMotor"] = connectionString });
+        { ["ConnectionStrings:NbaBetMotor"] = connectionString });
         builder.Services.AddInfrastructure(builder.Configuration);
         builder.Services.AddApplication();
         builder.Services.AddSingleton<IScrapeWorkflow>(workflow);

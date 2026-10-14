@@ -11,7 +11,7 @@ namespace NbaBetMotor.Api.Services;
 
 /// <summary>
 /// Hosts one scrape at a time in one API process. Accepted work survives client disconnects.
-/// Progress remains in memory; the run's terminal status is stored in PostgreSQL.
+/// Live progress is cached in memory; game states and run scope are retained in PostgreSQL.
 /// Multiple API replicas require a distributed queue and rate limiter before deployment.
 /// </summary>
 public sealed class ScrapeJobCoordinator : BackgroundService
@@ -21,7 +21,7 @@ public sealed class ScrapeJobCoordinator : BackgroundService
     private readonly TimeProvider _clock;
     private readonly SemaphoreSlim _startGate = new(1, 1);
     private readonly Channel<Job> _queue = Channel.CreateBounded<Job>(new BoundedChannelOptions(1)
-        { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
+    { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
     private readonly ConcurrentDictionary<long, Job> _jobs = new();
     private Job? _active;
     private volatile bool _ready;
@@ -78,13 +78,27 @@ public sealed class ScrapeJobCoordinator : BackgroundService
         if (!_jobs.TryGetValue(persisted.RunId, out var job))
             return new(persisted.RunId, persisted.Mode, persisted.Status, persisted.ParserVersion,
                 persisted.StartedAt, persisted.FinishedAt, persisted.ErrorText,
-                null, null, null, null, false, null);
+                persisted.SeasonEndYear, persisted.FromDate, persisted.ToDate, "finished", false, null,
+                persisted.HistoryInferred, persisted.ParentRunId);
         lock (job.Sync)
             return new(persisted.RunId, persisted.Mode, persisted.Status, persisted.ParserVersion,
                 persisted.StartedAt, persisted.FinishedAt, persisted.ErrorText,
                 job.Context.SeasonEndYear, job.Context.FromDate, job.Context.ToDate,
                 job.ExecutionState, ReferenceEquals(Volatile.Read(ref _active), job) && !job.Finalizing && !job.Finished && !job.CancellationRequested,
-                job.Progress);
+                job.Progress, persisted.HistoryInferred, persisted.ParentRunId);
+    }
+
+    public async Task<ScrapeRunResponse> DescribeAsync(ScrapeRun persisted, IScrapeRunGameRepository tracking, CancellationToken cancellationToken)
+    {
+        var response = Describe(persisted);
+        var summary = await tracking.GetSummaryAsync(persisted.RunId, cancellationToken);
+        if (summary.Total == 0) return response;
+        var progress = (response.Progress ?? summary.ToProgress(persisted.Status)) with
+        {
+            TotalGames = summary.Total, ImportedGames = summary.Saved,
+            SkippedGames = summary.AlreadySaved + summary.NotReady, FailedGames = summary.Failed
+        };
+        return response with { Progress = progress };
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -149,15 +163,21 @@ public sealed class ScrapeJobCoordinator : BackgroundService
     {
         await using var scope = _scopes.CreateAsyncScope();
         var runs = scope.ServiceProvider.GetRequiredService<IScrapeRunRepository>();
+        var tracking = scope.ServiceProvider.GetRequiredService<IScrapeRunGameRepository>();
         foreach (var run in await runs.GetRunningAsync(cancellationToken))
         {
             run.Status = ScrapeRunStatuses.Failed;
             var now = _clock.GetUtcNow();
             run.FinishedAt = now >= run.StartedAt ? now : run.StartedAt;
             run.ErrorText = "Scrape interrupted by a backend restart.";
-            await runs.UpdateAsync(run, cancellationToken);
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().ExecuteAsync(async ct =>
+            {
+                await tracking.FinishPendingAsync(run.RunId, run.ErrorText, ct);
+                await runs.UpdateAsync(run, ct);
+            }, cancellationToken);
             _logger.LogInformation("Interrupted scrape finalized. RunId={RunId}.", run.RunId);
         }
+        await scope.ServiceProvider.GetRequiredService<IScrapeTrackingService>().BackfillHistoryAsync(cancellationToken);
     }
 
     private async Task RunJobAsync(Job job, CancellationToken stoppingToken)
@@ -195,9 +215,12 @@ public sealed class ScrapeJobCoordinator : BackgroundService
             job.ExecutionState = "finalizing";
             job.Progress = job.Progress with
             {
-                Stage = "finalizing", ImportedGames = outcome.ImportedGames,
-                SkippedGames = outcome.SkippedGames, FailedGames = outcome.FailedGames,
-                CurrentGameId = null, Message = outcome.ErrorText
+                Stage = "finalizing",
+                ImportedGames = outcome.ImportedGames,
+                SkippedGames = outcome.SkippedGames,
+                FailedGames = outcome.FailedGames,
+                CurrentGameId = null,
+                Message = outcome.ErrorText
             };
         }
         // Keep the active slot until the terminal state is durably stored. A transient
@@ -220,8 +243,11 @@ public sealed class ScrapeJobCoordinator : BackgroundService
                 job.Finalizing = true; job.Outcome = outcome;
                 job.Progress = job.Progress with
                 {
-                    ImportedGames = outcome.ImportedGames, SkippedGames = outcome.SkippedGames,
-                    FailedGames = outcome.FailedGames, CurrentGameId = null, Message = outcome.ErrorText
+                    ImportedGames = outcome.ImportedGames,
+                    SkippedGames = outcome.SkippedGames,
+                    FailedGames = outcome.FailedGames,
+                    CurrentGameId = null,
+                    Message = outcome.ErrorText
                 };
             }
             using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));

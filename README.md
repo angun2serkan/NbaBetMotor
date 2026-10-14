@@ -69,4 +69,18 @@ python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.py
 
 İkinci komut `psql` ve `pg_dump` gerektirir. Yerel ayarlardan bağlantıyı okur, mevcut şemayı geçici bir test veritabanına kopyalar ve gerçek parser → iş akışı → PostgreSQL → HTTP API akışını temsilî HTML ile test eder. Test veritabanını kaldırır ve mevcut 17 tablodaki verilerin değişmediğini kontrol eder. Kalıcı veritabanı testlerinin tek başına çalıştırılması için önce doğrulama projesi derlenmiş olmalıdır.
 
-Bu geliştirme sırasında örnek canlı Basketball Reference sayfaları `403` döndürdü. Sentetik fixture ve izole veritabanı doğrulaması canlı kaynak HTML'iyle başarılı scrape yapıldığı anlamına gelmez; ilk UI denemesinde gerçek kaynak erişimi ayrıca kontrol edilmelidir.
+Otomatik entegrasyon kontrolleri sentetik kaynak HTML’i kullanır ve Basketball Reference’a istek göndermez. Kaydedilmiş canlı 2022–23 HTML’leri ayrıca çevrimdışı incelenmiştir; kaynak erişimi ve yeni sezonların HTML yapısı ayrı koşullardır.
+
+## Maç bazında scrape takibi
+
+Mevcut veritabanı için [002_scrape_game_tracking.sql](../database/migrations/002_scrape_game_tracking.sql) migration’ını çalıştırın. Bu geliştirmede yerel `nba_bet_motor` veritabanına uygulanmıştır; yeniden çalıştırılması güvenlidir. Yeni kurulumda güncel `tables.sql` aynı alanları içerir.
+
+`scrape_run_games`, takvimde bulunan maçları işlenmeden önce kaydeder. Durumlar: `pending`, `processing`, `succeeded`, `already_saved`, `failed`, `interrupted`, `not_ready`, `excluded`. Başarılı durum, box-score kayıtlarıyla aynı işlemde kaydedilir. İptal veya backend yeniden başlatması bekleyen/işlenen maçları `interrupted` olarak kapatır. Her maçın hata nedeni kalıcı saklanır; çalışma özetindeki ilk beş hata sınırı maç listesini etkilemez.
+
+- `GET /api/scraping/runs/{runId}/games?group=saved&page=1&pageSize=50`: kaydedilenler ve zaten kayıtlı olanlar.
+- `GET /api/scraping/runs/{runId}/games?group=unsaved&page=1&pageSize=50`: hatalı, yarıda kalan, bekleyen ve henüz tamamlanmamış maçlar. Sayfa boyutu en fazla 100’dür.
+- `POST /api/scraping/runs/{runId}/retry` ve `{ "gameKey": "202210190UTA" }`: yalnızca bu maçı yeni çalışmada tekrar dene. `{ "gameKey": null }`: çalışmanın yeniden denenebilir tüm eksik maçlarını seç. Eski çalışma geçmişi korunur; yeni çalışmada `parentRunId` bulunur.
+
+Aynı sezon/aralık tekrar başlatıldığında, final skoru ile maç toplamı, Q1–Q4 ve varsa bütün uzatmaların takım/oyuncu temel verileri ve coverage kayıtları kontrol edilir. Tamamlanmış maç için box-score HTTP isteği gönderilmez. Sezon takvimi yine okunur. Eksik bir çeyrek tekrar çekilmeyi gerektirir; isteğe bağlı gelişmiş istatistiklerin kaynakta bulunmaması tamamlanmış bir maçı yeniden çekmeye zorlamaz. Bilinçli düzeltme için API isteğinde `forceRefresh: true` kullanılabilir; UI’nın normal başlatması bu seçeneği göndermez.
+
+Eski çalışmaların tarih aralığı saklanmadığından, backend saklanan takvim HTML’lerinden geçmişi kaynak isteği göndermeden oluşturur ve `historyInferred` ile işaretler. Eski kesin hata nedenleri geri getirilemeyebilir; yeni çalışmaların sezon, tarih aralığı, sayaçları ve maç durumları kalıcıdır. Saklanan kaynak dosyaları silinirse eski geçmişin geri yüklenmesi sınırlanır. Normal sezon sınırı, takvimdeki play-in/playoff başlangıcından önceki maçlarla belirlenir; box-score sınıflandırması da korunur.
