@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -15,40 +16,11 @@ internal sealed class LineScoreRepository : PostgresRepository, ILineScoreReposi
     {
     }
 
-    public Task<LineScore?> GetAsync(
-        long gameId, long teamSeasonId, short scopeNo,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
+    public Task<LineScore?> GetAsync(long gameId, long teamSeasonId, short scopeNo, CancellationToken cancellationToken = default) =>
+        Db.LineScores.SingleOrDefaultAsync(x => x.GameId == gameId && x.TeamSeasonId == teamSeasonId && x.ScopeNo == scopeNo, cancellationToken);
 
-        var sql = $"""
-            SELECT {Columns}
-            FROM nba.line_scores
-            WHERE game_id = $1 AND team_season_id = $2 AND scope_no = $3;
-            """;
-
-        return QuerySingleAsync(sql, Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId),
-            Parameter(NpgsqlDbType.Bigint, teamSeasonId),
-            Parameter(NpgsqlDbType.Smallint, scopeNo));
-    }
-
-    public Task<IReadOnlyList<LineScore>> GetByGameAsync(
-        long gameId,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var sql = $"""
-            SELECT {Columns}
-            FROM nba.line_scores
-            WHERE game_id = $1
-            ORDER BY game_id, team_season_id, scope_no;
-            """;
-
-        return QueryAsync(sql, Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId));
-    }
+    public Task<IReadOnlyList<LineScore>> GetByGameAsync(long gameId, CancellationToken cancellationToken = default) =>
+        ReadAsync(Db.LineScores.Where(x => x.GameId == gameId).OrderBy(x => x.TeamSeasonId).ThenBy(x => x.ScopeNo), cancellationToken);
 
     public Task<LineScore> UpsertAsync(
         LineScore entity,

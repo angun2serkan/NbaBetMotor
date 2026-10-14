@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -16,40 +17,11 @@ internal sealed class TeamBoxScoreRepository : PostgresRepository, ITeamBoxScore
     {
     }
 
-    public Task<TeamBoxScore?> GetAsync(
-        long gameId, long teamSeasonId, short scopeNo,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
+    public Task<TeamBoxScore?> GetAsync(long gameId, long teamSeasonId, short scopeNo, CancellationToken cancellationToken = default) =>
+        Db.TeamBoxScores.SingleOrDefaultAsync(x => x.GameId == gameId && x.TeamSeasonId == teamSeasonId && x.ScopeNo == scopeNo, cancellationToken);
 
-        var sql = $"""
-            SELECT {Columns}
-            FROM nba.team_box_scores
-            WHERE game_id = $1 AND team_season_id = $2 AND scope_no = $3;
-            """;
-
-        return QuerySingleAsync(sql, Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId),
-            Parameter(NpgsqlDbType.Bigint, teamSeasonId),
-            Parameter(NpgsqlDbType.Smallint, scopeNo));
-    }
-
-    public Task<IReadOnlyList<TeamBoxScore>> GetByGameAsync(
-        long gameId,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var sql = $"""
-            SELECT {Columns}
-            FROM nba.team_box_scores
-            WHERE game_id = $1
-            ORDER BY game_id, team_season_id, scope_no;
-            """;
-
-        return QueryAsync(sql, Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId));
-    }
+    public Task<IReadOnlyList<TeamBoxScore>> GetByGameAsync(long gameId, CancellationToken cancellationToken = default) =>
+        ReadAsync(Db.TeamBoxScores.Where(x => x.GameId == gameId).OrderBy(x => x.TeamSeasonId).ThenBy(x => x.ScopeNo), cancellationToken);
 
     public Task<TeamBoxScore> UpsertAsync(
         TeamBoxScore entity,

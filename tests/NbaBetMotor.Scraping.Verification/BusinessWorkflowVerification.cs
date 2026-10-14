@@ -59,6 +59,57 @@ internal static class BusinessWorkflowVerification
             var franchises = services.GetRequiredService<IFranchiseRepository>();
             var teams = services.GetRequiredService<ITeamSeasonRepository>();
             var players = services.GetRequiredService<IPlayerRepository>();
+            var unitOfWork = services.GetRequiredService<IUnitOfWork>();
+            var seasons = services.GetRequiredService<ISeasonRepository>();
+            var marker = "EF-SQL transaction " + Guid.NewGuid().ToString("N");
+            try
+            {
+                await unitOfWork.ExecuteAsync(async token =>
+                {
+                    await franchises.AddAsync(new Franchise { Name = marker }, token);
+                    await seasons.UpsertAsync(new Season { StartYear = 1998, EndYear = 1999, Label = marker }, token);
+                    throw new InvalidDataException("Mixed transaction rollback fixture.");
+                });
+            }
+            catch (InvalidDataException) { }
+            Check(!(await franchises.GetAllAsync()).Any(x => x.Name == marker)
+                && await seasons.GetByEndYearAsync(1999) is null,
+                "EF and raw SQL did not roll back together.");
+            using (var cancellation = new CancellationTokenSource())
+            {
+                try
+                {
+                    await unitOfWork.ExecuteAsync(async token =>
+                    {
+                        await franchises.AddAsync(new Franchise { Name = marker }, token);
+                        await seasons.UpsertAsync(new Season { StartYear = 1998, EndYear = 1999, Label = marker }, token);
+                        cancellation.Cancel();
+                    }, cancellation.Token);
+                }
+                catch (OperationCanceledException) { }
+            }
+            Check(!(await franchises.GetAllAsync()).Any(x => x.Name == marker)
+                && await seasons.GetByEndYearAsync(1999) is null,
+                "Cancellation left committed EF or SQL rows.");
+            await unitOfWork.ExecuteAsync(async token =>
+            {
+                await franchises.AddAsync(new Franchise { Name = marker }, token);
+                await seasons.UpsertAsync(new Season { StartYear = 1998, EndYear = 1999, Label = marker }, token);
+            });
+            Check((await franchises.GetAllAsync()).Count(x => x.Name == marker) == 1
+                && (await seasons.GetByEndYearAsync(1999))?.Label == marker,
+                "EF and raw SQL did not commit together or the context remained stale after rollback.");
+            var databaseFailure = false;
+            try
+            {
+                await services.GetRequiredService<IVenueRepository>().AddAsync(
+                    new Venue { Name = "Invalid country fixture", CountryCode = "TOO_LONG" });
+            }
+            catch (PostgresException exception) when (exception.SqlState == "22001") { databaseFailure = true; }
+            Check(databaseFailure && !(await services.GetRequiredService<IVenueRepository>().GetAllAsync())
+                .Any(x => x.Name == "Invalid country fixture"),
+                "EF repository did not preserve the database error contract or failed insert was committed.");
+            Console.WriteLine("EF/SQL unit-of-work verification passed: shared commit, exception/cancellation rollback, context reuse and database error contract.");
             var homeFranchise = await franchises.AddAsync(new Franchise { Name = "Home" });
             var awayFranchise = await franchises.AddAsync(new Franchise { Name = "Away" });
             var home = await teams.UpsertAsync(new TeamSeason { SeasonId = context.SeasonId,

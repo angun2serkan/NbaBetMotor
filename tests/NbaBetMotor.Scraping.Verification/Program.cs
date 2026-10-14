@@ -10,6 +10,7 @@ BoxScoreParserVerification.Run();
 await TransportVerification.RunAsync();
 if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")))
 {
+    await EfCoreVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await BusinessWorkflowVerification.RunAsync();
     await EndToEndScrapingVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await ApiWorkflowVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);

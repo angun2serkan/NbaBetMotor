@@ -1,53 +1,50 @@
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using Npgsql;
 
 namespace NbaBetMotor.Infrastructure.DataAccess;
 
-internal sealed class PostgresSession : IUnitOfWork
+internal sealed class PostgresSession(NbaDbContext context) : IUnitOfWork
 {
-    private readonly NpgsqlDataSource _dataSource;
-    private NpgsqlConnection? _connection;
-    private NpgsqlTransaction? _transaction;
     private int _executing;
+    public NbaDbContext Context { get; } = context;
 
-    public PostgresSession(NpgsqlDataSource dataSource)
+    // Raw scraper SQL uses the same connection and transaction as EF operations.
+    public async Task<NpgsqlCommand> CreateCommandAsync(string sql, CancellationToken cancellationToken)
     {
-        _dataSource = dataSource;
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Context.Database.GetDbConnection().State != ConnectionState.Open)
+            await Context.Database.OpenConnectionAsync(cancellationToken);
+        return new NpgsqlCommand(sql, (NpgsqlConnection)Context.Database.GetDbConnection(),
+            Context.Database.CurrentTransaction?.GetDbTransaction() as NpgsqlTransaction);
     }
 
-    public NpgsqlCommand CreateCommand(string sql) => _connection is null
-        ? _dataSource.CreateCommand(sql)
-        : new NpgsqlCommand(sql, _connection, _transaction);
-
-    public async Task ExecuteAsync(
-        Func<CancellationToken, Task> operation,
-        CancellationToken cancellationToken = default)
+    public async Task ExecuteAsync(Func<CancellationToken, Task> operation, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(operation);
         if (Interlocked.CompareExchange(ref _executing, 1, 0) != 0)
-        {
             throw new InvalidOperationException("Nested or concurrent transactions in one scope are not supported.");
-        }
-
         try
         {
-            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-            _connection = connection;
-            _transaction = transaction;
+            await using var transaction = await Context.Database.BeginTransactionAsync(cancellationToken);
             try
             {
                 await operation(cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 await transaction.CommitAsync(cancellationToken);
             }
+            catch
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                throw;
+            }
             finally
             {
-                _transaction = null;
-                _connection = null;
+                Context.ChangeTracker.Clear();
             }
-            // Disposing an uncommitted transaction also rolls back on exceptions or cancellation.
         }
         finally
         {

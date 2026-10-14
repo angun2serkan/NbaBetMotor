@@ -37,7 +37,7 @@ def query(database, sql):
     return completed.stdout.strip()
 
 
-tables = json.loads(query(fields['database'], "SELECT json_agg(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='nba' AND table_type='BASE TABLE';"))
+tables = json.loads(query(fields['database'], "SELECT json_agg(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='nba' AND table_type='BASE TABLE' AND table_name <> '__EFMigrationsHistory';"))
 assert len(tables) >= 17 and all(re.fullmatch('[a-z_]+', name) for name in tables)
 
 
@@ -47,6 +47,7 @@ def fingerprint():
 
 
 before = fingerprint()
+migration_history_before = query(fields['database'], """SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h."MigrationId")::text,'[]') FROM nba."__EFMigrationsHistory" h;""")
 dump = subprocess.run([pg_dump, '--schema-only', '--schema=nba', '--no-owner',
                        '--no-privileges', '-w', *connection_args, '-d', fields['database']],
                       env=env, capture_output=True, text=True, timeout=25)
@@ -63,15 +64,6 @@ try:
                                  env=env, capture_output=True, text=True, timeout=25)
     if initialized.returncode:
         raise RuntimeError('Initializing the isolated NBA schema failed.')
-    migration = stage.parents[2] / 'database/migrations/002_scrape_game_tracking.sql'
-    migrated = subprocess.run([psql, '-X', '-w', '-v', 'ON_ERROR_STOP=1', *connection_args,
-                               '-d', test_database, '-f', str(migration)], env=env, capture_output=True, text=True, timeout=25)
-    if migrated.returncode:
-        raise RuntimeError('Applying the isolated scrape tracking migration failed.')
-    repeated = subprocess.run([psql, '-X', '-w', '-v', 'ON_ERROR_STOP=1', *connection_args,
-                               '-d', test_database, '-f', str(migration)], env=env, capture_output=True, text=True, timeout=25)
-    if repeated.returncode:
-        raise RuntimeError('The tracking migration is not idempotent.')
     test_parts = [part for part in source.split(';') if part.strip()
                   and part.split('=', 1)[0].strip().lower() not in ['database', 'initial catalog']]
     test_env = os.environ.copy()
@@ -131,5 +123,6 @@ finally:
         query(fields['database'], 'DROP DATABASE ' + test_database + ' WITH (FORCE);')
         print('Isolated workflow database removed.')
     assert fingerprint() == before, 'Existing NBA records changed during verification.'
-    print(f'Existing rows in all {len(tables)} nba_bet_motor tables are unchanged.')
+    assert query(fields['database'], """SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h."MigrationId")::text,'[]') FROM nba."__EFMigrationsHistory" h;""") == migration_history_before, 'Existing EF migration history changed during verification.'
+    print(f'Existing rows in all {len(tables)} nba_bet_motor tables and EF migration history are unchanged.')
     shutil.rmtree(artifact_dir)

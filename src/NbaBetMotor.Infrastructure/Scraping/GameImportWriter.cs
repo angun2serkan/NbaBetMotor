@@ -284,7 +284,7 @@ internal sealed class GameImportWriter : IGameImportWriter
     private async Task ExecuteAsync(string sql, CancellationToken cancellationToken, params NpgsqlParameter[] parameters)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await using var command = _session.CreateCommand(sql);
+        await using var command = await _session.CreateCommandAsync(sql, cancellationToken);
         command.Parameters.AddRange(parameters);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }

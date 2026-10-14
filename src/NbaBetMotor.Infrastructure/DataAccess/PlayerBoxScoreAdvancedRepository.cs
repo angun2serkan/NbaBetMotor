@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -17,40 +18,11 @@ internal sealed class PlayerBoxScoreAdvancedRepository : PostgresRepository, IPl
     {
     }
 
-    public Task<PlayerBoxScoreAdvanced?> GetAsync(
-        long gameId, long playerId, short scopeNo,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
+    public Task<PlayerBoxScoreAdvanced?> GetAsync(long gameId, long playerId, short scopeNo, CancellationToken cancellationToken = default) =>
+        Db.PlayerBoxScoreAdvanced.SingleOrDefaultAsync(x => x.GameId == gameId && x.PlayerId == playerId && x.ScopeNo == scopeNo, cancellationToken);
 
-        var sql = $"""
-            SELECT {Columns}
-            FROM nba.player_box_score_advanced
-            WHERE game_id = $1 AND player_id = $2 AND scope_no = $3;
-            """;
-
-        return QuerySingleAsync(sql, Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId),
-            Parameter(NpgsqlDbType.Bigint, playerId),
-            Parameter(NpgsqlDbType.Smallint, scopeNo));
-    }
-
-    public Task<IReadOnlyList<PlayerBoxScoreAdvanced>> GetByGameAsync(
-        long gameId,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var sql = $"""
-            SELECT {Columns}
-            FROM nba.player_box_score_advanced
-            WHERE game_id = $1
-            ORDER BY game_id, player_id, scope_no;
-            """;
-
-        return QueryAsync(sql, Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId));
-    }
+    public Task<IReadOnlyList<PlayerBoxScoreAdvanced>> GetByGameAsync(long gameId, CancellationToken cancellationToken = default) =>
+        ReadAsync(Db.PlayerBoxScoreAdvanced.Where(x => x.GameId == gameId).OrderBy(x => x.PlayerId).ThenBy(x => x.ScopeNo), cancellationToken);
 
     public Task<PlayerBoxScoreAdvanced> UpsertAsync(
         PlayerBoxScoreAdvanced entity,

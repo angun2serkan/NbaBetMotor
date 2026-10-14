@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -12,25 +13,9 @@ internal sealed class SourceSnapshotRepository : PostgresRepository, ISourceSnap
     }
 
     public Task<SourceSnapshot?> GetByIdAsync(long snapshotId, CancellationToken cancellationToken = default) =>
-        QuerySingleAsync(
-            """
-            SELECT snapshot_id, run_id, url, fetched_at, http_status,
-                   body_sha256, raw_html_path, parser_version, error_text
-            FROM nba.source_snapshots
-            WHERE snapshot_id = $1;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Bigint, snapshotId));
-
+        Db.SourceSnapshots.SingleOrDefaultAsync(x => x.SnapshotId == snapshotId, cancellationToken);
     public Task<IReadOnlyList<SourceSnapshot>> GetByRunAsync(long runId, CancellationToken cancellationToken = default) =>
-        QueryAsync(
-            """
-            SELECT snapshot_id, run_id, url, fetched_at, http_status,
-                   body_sha256, raw_html_path, parser_version, error_text
-            FROM nba.source_snapshots
-            WHERE run_id = $1
-            ORDER BY fetched_at, snapshot_id;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Bigint, runId));
+        ReadAsync(Db.SourceSnapshots.Where(x => x.RunId == runId).OrderBy(x => x.FetchedAt).ThenBy(x => x.SnapshotId), cancellationToken);
 
     public Task<SourceSnapshot> AddAsync(SourceSnapshot snapshot, CancellationToken cancellationToken = default)
     {

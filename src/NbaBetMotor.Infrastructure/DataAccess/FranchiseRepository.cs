@@ -1,7 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
-using Npgsql;
-using NpgsqlTypes;
 
 namespace NbaBetMotor.Infrastructure.DataAccess;
 
@@ -12,58 +11,27 @@ internal sealed class FranchiseRepository : PostgresRepository, IFranchiseReposi
     }
 
     public Task<IReadOnlyList<Franchise>> GetAllAsync(CancellationToken cancellationToken = default) =>
-        QueryAsync(
-            """
-            SELECT franchise_id, name
-            FROM nba.franchises
-            ORDER BY name, franchise_id;
-            """,
-            Map, cancellationToken);
-
+        ReadAsync(Db.Franchises.OrderBy(x => x.Name).ThenBy(x => x.FranchiseId), cancellationToken);
     public Task<Franchise?> GetByIdAsync(long franchiseId, CancellationToken cancellationToken = default) =>
-        QuerySingleAsync(
-            """
-            SELECT franchise_id, name
-            FROM nba.franchises
-            WHERE franchise_id = $1;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Bigint, franchiseId));
-
+        Db.Franchises.SingleOrDefaultAsync(x => x.FranchiseId == franchiseId, cancellationToken);
     public Task<Franchise> AddAsync(Franchise franchise, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(franchise);
         ArgumentException.ThrowIfNullOrWhiteSpace(franchise.Name);
-
-        return SaveAsync(
-            """
-            INSERT INTO nba.franchises (name)
-            VALUES ($1)
-            RETURNING franchise_id, name;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Text, franchise.Name));
+        return InsertAsync(new Franchise { Name = franchise.Name }, cancellationToken);
     }
-
     public async Task<Franchise> UpdateAsync(Franchise franchise, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(franchise);
         ArgumentException.ThrowIfNullOrWhiteSpace(franchise.Name);
-
-        return await QuerySingleAsync(
-            """
-            UPDATE nba.franchises
-            SET name = $2
-            WHERE franchise_id = $1
-            RETURNING franchise_id, name;
-            """,
-            Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, franchise.FranchiseId),
-            Parameter(NpgsqlDbType.Text, franchise.Name))
+        var stored = await Db.Franchises.AsTracking().SingleOrDefaultAsync(x => x.FranchiseId == franchise.FranchiseId, cancellationToken)
             ?? throw new KeyNotFoundException($"Franchise {franchise.FranchiseId} was not found.");
+        stored.Name = franchise.Name;
+        try
+        {
+            await SaveChangesAsync(cancellationToken);
+            return stored;
+        }
+        finally { Db.ChangeTracker.Clear(); }
     }
-
-    private static Franchise Map(NpgsqlDataReader reader) => new()
-    {
-        FranchiseId = reader.GetInt64(0),
-        Name = reader.GetString(1)
-    };
 }

@@ -4,7 +4,7 @@
 
 ## Çalıştırma
 
-`src/NbaBetMotor.Api/appsettings.json` içinde `ConnectionStrings:NbaBetMotor` yapılandırılmalıdır. Bu dosya Git tarafından yok sayılır. Mevcut `tables.sql` ve `views.sql` yeterlidir; bu adım için yeni SQL scripti gerekmez.
+`src/NbaBetMotor.Api/appsettings.json` içinde `ConnectionStrings:NbaBetMotor` yapılandırılmalıdır. Bu dosya Git tarafından yok sayılır. Şema ve sürüm takibi EF Core migrations ile yönetilir; yeni kurulumda aşağıdaki migration komutunu çalıştırın.
 
 ```sh
 dotnet run --project src/NbaBetMotor.Api --launch-profile http
@@ -12,6 +12,42 @@ dotnet run --project src/NbaBetMotor.Api --launch-profile http
 
 API: `http://localhost:5080`; Swagger: `http://localhost:5080/swagger`.
 Veritabanı kontrolü: `GET /health/database`.
+
+
+## EF Core ve migration kullanımı
+
+.NET 8 ile uyumlu EF Core 9 ve Npgsql EF provider 9 kullanılır. `DataAccess/NbaDbContext.cs` mevcut 18 tabloyu ve 14 view’ı eşler. Ayrı `Configurations` dosyaları kolonları, birleşik anahtarları, ilişkileri, kimlik üretimini, varsayılanları, indeksleri ve check kısıtlarını tanımlar. View modelleri `DataAccess/Views` altında keyless ve salt okunurdur; LINQ ile sorgulanabilir.
+
+Standart okumalar LINQ ve `AsNoTracking` davranışıyla yapılır. Franchise ve venue kayıtları EF üzerinden yazılır. Scraper’ın `ON CONFLICT`, toplu kayıt, kaynak/provenance ve kısmi veri koruma işlemleri SQL olarak kalır. `PostgresSession`, bu komutları aynı scoped `NbaDbContext` bağlantısı ve transaction’ına bağlar; EF ve SQL kayıtları birlikte commit/rollback olur. Katmanlar arasındaki repository arayüzleri değişmez. EF paketleri Infrastructure katmanındadır.
+
+`stat_count`, `stat_ratio` ve `nonnegative_numeric` PostgreSQL domain’leri korunur; özel type mapping ile EF’den okunup yazılır. `game_scopes.label`, veritabanındaki üretilmiş kolona shadow property olarak eşlenir; Domain nesnesi etiketi scope numarasından hesaplamayı sürdürür.
+
+Komutları **server** klasöründe çalıştırın:
+
+```sh
+dotnet tool restore
+dotnet ef database update --project src/NbaBetMotor.Infrastructure
+```
+
+`AdoptExistingNbaSchema`, boş veritabanında bütün tablo, domain ve view’ları kurar. Mevcut şemada kolonları, anahtarları, varsayılanları, indeksleri ve domain yapısını kontrol eder; uyumsuz bir şemayı devralmaz. Referanslanmayan UNIQUE constraint’ler aynı isimli unique index’lere çevrilir; benzersizlik kuralları korunur ve sonraki EF index migration’larıyla uyum sağlanır. Referanslanan alternate key constraint’leri korunur. Mevcut maç ve istatistik kayıtları değiştirilmez. Uygulanan migration’lar `nba.__EFMigrationsHistory` tablosunda tutulur. İlk migration’ın SQL/JSON kaynakları assembly içine gömülüdür; kardeş `database` klasörüne ihtiyaç duymaz.
+
+Entity veya configuration değişikliğinden sonra:
+
+```sh
+dotnet ef migrations add DegisiklikAdi --project src/NbaBetMotor.Infrastructure --output-dir DataAccess/Migrations
+dotnet ef migrations script --project src/NbaBetMotor.Infrastructure --output migration.sql
+dotnet ef database update --project src/NbaBetMotor.Infrastructure
+```
+
+Oluşan migration’ı inceleyip uygulayın. Migration dosyaları ve `NbaDbContextModelSnapshot.cs` Git’e eklenir. Yalnızca uygulama kodu değiştiyse yeni migration gerekmez. Kontrol için:
+
+```sh
+dotnet ef migrations has-pending-model-changes --project src/NbaBetMotor.Infrastructure
+```
+
+Design-time factory API’yi veya scraper’ı başlatmadan bağlantıyı API `appsettings.json` dosyasından okur. `ConnectionStrings__NbaBetMotor` ortam değişkeni verilirse onu kullanır. Parola migration dosyalarına yazılmaz. API açılışında otomatik migration çalıştırılmaz.
+
+View SQL’i veya domain tanımı değişecekse yeni migration’ın `Up`/`Down` metodunda `migrationBuilder.Sql(...)` ile açıkça yönetin; EF bunların SQL gövdesindeki değişikliği kendiliğinden üretmez. İlk migration’daki gömülü kaynakları değiştirmeyin. Dolu veritabanını devralan başlangıç migration’ının `Down` işlemi engellenir; sonraki migration’lar kendi `Down` işlemleriyle geri alınabilir.
 
 ## Scrape başlatma
 
@@ -45,7 +81,7 @@ Yanıt `202 Accepted`, `{ "runId": 123, "status": "running" }` ve durum adresini
 
 Durum yanıtı `{ "run": { ... }, "sourceSnapshots": [...] }` biçimindedir. `run.status` PostgreSQL'deki `running`, `succeeded`, `partial` veya `failed` değeridir. `run.progress` toplam, kaydedilen, atlanan ve başarısız maç sayılarını, aşamayı ve işlenen kaynak maç kimliğini taşır. UI, 1–2 saniyede bir sorgulayabilir. `canCancel` düğmenin kullanılabilirliğini gösterir. `executionState=finalization_pending` durumunda veri tabanına son durum yazılması tekrar denenir; yeni iş kabul edilmez.
 
-`partial` bazı maçların kaydedildiğini, bazı maçların hata verdiğini belirtir. İptal edilen çalışma mevcut şema nedeniyle `failed` ve `Scrape cancelled.` mesajıyla kapanır. İlerleme sayaçları ve istek tarihleri bellekte tutulur; yeniden başlatmadan sonra eski çalışmalarda bu alanlar `null` olabilir. Kalıcı durum ve kaynak snapshot kayıtları PostgreSQL'den okunur. Backend yeniden başladığında yarıda kalmış işler hata durumuna alınır; otomatik yeniden çalıştırılmaz.
+`partial` bazı maçların kaydedildiğini, bazı maçların hata verdiğini belirtir. İptal edilen çalışma mevcut şema nedeniyle `failed` ve `Scrape cancelled.` mesajıyla kapanır. Yeni çalışmaların ilerleme sayaçları ve istek tarihleri PostgreSQL’de saklanır; yeniden başlatmadan sonra okunabilir. Eski çalışmalarda tarih aralığı tahmin edilerek geri yüklenir. Kalıcı durum ve kaynak snapshot kayıtları PostgreSQL'den okunur. Backend yeniden başladığında yarıda kalmış işler hata durumuna alınır; otomatik yeniden çalıştırılmaz.
 
 ## Kaynak erişimi
 
@@ -67,13 +103,13 @@ Bu komut sentetik, kaynak yapısına benzeyen HTML fixture'larını ve HTTP/limi
 python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.py
 ```
 
-İkinci komut `psql` ve `pg_dump` gerektirir. Yerel ayarlardan bağlantıyı okur, mevcut şemayı geçici bir test veritabanına kopyalar ve gerçek parser → iş akışı → PostgreSQL → HTTP API akışını temsilî HTML ile test eder. Test veritabanını kaldırır ve mevcut 17 tablodaki verilerin değişmediğini kontrol eder. Kalıcı veritabanı testlerinin tek başına çalıştırılması için önce doğrulama projesi derlenmiş olmalıdır.
+İkinci komut `psql` ve `pg_dump` gerektirir. Yerel ayarlardan bağlantıyı okur, mevcut şemayı geçici bir test veritabanına kopyalar ve gerçek parser → iş akışı → PostgreSQL → HTTP API akışını temsilî HTML ile test eder. EF migration’ını mevcut şemada ve boş bir veritabanında doğrular. Test veritabanlarını kaldırır ve mevcut 18 tablodaki verilerin değişmediğini kontrol eder. Kalıcı veritabanı testlerinin tek başına çalıştırılması için önce doğrulama projesi derlenmiş olmalıdır.
 
 Otomatik entegrasyon kontrolleri sentetik kaynak HTML’i kullanır ve Basketball Reference’a istek göndermez. Kaydedilmiş canlı 2022–23 HTML’leri ayrıca çevrimdışı incelenmiştir; kaynak erişimi ve yeni sezonların HTML yapısı ayrı koşullardır.
 
 ## Maç bazında scrape takibi
 
-Mevcut veritabanı için [002_scrape_game_tracking.sql](../database/migrations/002_scrape_game_tracking.sql) migration’ını çalıştırın. Bu geliştirmede yerel `nba_bet_motor` veritabanına uygulanmıştır; yeniden çalıştırılması güvenlidir. Yeni kurulumda güncel `tables.sql` aynı alanları içerir.
+Önceki `002_scrape_game_tracking.sql` değişiklikleri ilk EF migration’ına dahildir. Yeni kurulum ve sonraki şema değişiklikleri için EF migration komutlarını kullanın.
 
 `scrape_run_games`, takvimde bulunan maçları işlenmeden önce kaydeder. Durumlar: `pending`, `processing`, `succeeded`, `already_saved`, `failed`, `interrupted`, `not_ready`, `excluded`. Başarılı durum, box-score kayıtlarıyla aynı işlemde kaydedilir. İptal veya backend yeniden başlatması bekleyen/işlenen maçları `interrupted` olarak kapatır. Her maçın hata nedeni kalıcı saklanır; çalışma özetindeki ilk beş hata sınırı maç listesini etkilemez.
 

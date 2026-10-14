@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -12,24 +13,9 @@ internal sealed class SeasonRepository : PostgresRepository, ISeasonRepository
     }
 
     public Task<IReadOnlyList<Season>> GetAllAsync(CancellationToken cancellationToken = default) =>
-        QueryAsync(
-            """
-            SELECT season_id, start_year, end_year, label,
-                   regular_season_start, regular_season_end
-            FROM nba.seasons
-            ORDER BY end_year DESC;
-            """, MapSeason, cancellationToken);
-
-    public Task<Season?> GetByEndYearAsync(
-        short endYear,
-        CancellationToken cancellationToken = default) =>
-        QuerySingleAsync(
-            """
-            SELECT season_id, start_year, end_year, label,
-                   regular_season_start, regular_season_end
-            FROM nba.seasons
-            WHERE end_year = $1;
-            """, MapSeason, cancellationToken, Parameter(NpgsqlDbType.Smallint, endYear));
+        ReadAsync(Db.Seasons.OrderByDescending(x => x.EndYear), cancellationToken);
+    public Task<Season?> GetByEndYearAsync(short endYear, CancellationToken cancellationToken = default) =>
+        Db.Seasons.SingleOrDefaultAsync(x => x.EndYear == endYear, cancellationToken);
 
     public Task<Season> UpsertAsync(
         Season season,

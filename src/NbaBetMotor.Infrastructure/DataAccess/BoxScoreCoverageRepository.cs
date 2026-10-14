@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -16,42 +17,11 @@ internal sealed class BoxScoreCoverageRepository : PostgresRepository, IBoxScore
     {
     }
 
-    public Task<BoxScoreCoverage?> GetAsync(
-        long gameId, long teamSeasonId, short scopeNo, string dataset,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(dataset);
-        cancellationToken.ThrowIfCancellationRequested();
+    public Task<BoxScoreCoverage?> GetAsync(long gameId, long teamSeasonId, short scopeNo, string dataset, CancellationToken cancellationToken = default) =>
+        Db.BoxScoreCoverage.SingleOrDefaultAsync(x => x.GameId == gameId && x.TeamSeasonId == teamSeasonId && x.ScopeNo == scopeNo && x.Dataset == dataset, cancellationToken);
 
-        var sql = $"""
-            SELECT {Columns}
-            FROM nba.box_score_coverage
-            WHERE game_id = $1 AND team_season_id = $2 AND scope_no = $3 AND dataset = $4;
-            """;
-
-        return QuerySingleAsync(sql, Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId),
-            Parameter(NpgsqlDbType.Bigint, teamSeasonId),
-            Parameter(NpgsqlDbType.Smallint, scopeNo),
-            Parameter(NpgsqlDbType.Text, dataset));
-    }
-
-    public Task<IReadOnlyList<BoxScoreCoverage>> GetByGameAsync(
-        long gameId,
-        CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var sql = $"""
-            SELECT {Columns}
-            FROM nba.box_score_coverage
-            WHERE game_id = $1
-            ORDER BY game_id, team_season_id, scope_no, dataset;
-            """;
-
-        return QueryAsync(sql, Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId));
-    }
+    public Task<IReadOnlyList<BoxScoreCoverage>> GetByGameAsync(long gameId, CancellationToken cancellationToken = default) =>
+        ReadAsync(Db.BoxScoreCoverage.Where(x => x.GameId == gameId).OrderBy(x => x.TeamSeasonId).ThenBy(x => x.ScopeNo).ThenBy(x => x.Dataset), cancellationToken);
 
     public Task<BoxScoreCoverage> UpsertAsync(
         BoxScoreCoverage entity,

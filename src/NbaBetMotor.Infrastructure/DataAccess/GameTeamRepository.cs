@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -14,13 +15,10 @@ internal sealed class GameTeamRepository : PostgresRepository, IGameTeamReposito
     }
 
     public Task<GameTeam?> GetAsync(long gameId, long teamSeasonId, CancellationToken cancellationToken = default) =>
-        QuerySingleAsync($"SELECT {Columns} FROM nba.game_teams WHERE game_id = $1 AND team_season_id = $2;",
-            MapGameTeam, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, gameId), Parameter(NpgsqlDbType.Bigint, teamSeasonId));
+        Db.GameTeams.SingleOrDefaultAsync(x => x.GameId == gameId && x.TeamSeasonId == teamSeasonId, cancellationToken);
 
     public Task<IReadOnlyList<GameTeam>> GetByGameAsync(long gameId, CancellationToken cancellationToken = default) =>
-        QueryAsync($"SELECT {Columns} FROM nba.game_teams WHERE game_id = $1 ORDER BY side, team_season_id;",
-            MapGameTeam, cancellationToken, Parameter(NpgsqlDbType.Bigint, gameId));
+        ReadAsync(Db.GameTeams.Where(x => x.GameId == gameId).OrderBy(x => x.Side).ThenBy(x => x.TeamSeasonId), cancellationToken);
 
     public Task<GameTeam> UpsertAsync(GameTeam gameTeam, CancellationToken cancellationToken = default)
     {

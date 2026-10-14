@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -20,26 +21,15 @@ internal sealed class GameRepository : PostgresRepository, IGameRepository
     }
 
     public Task<Game?> GetByIdAsync(long gameId, CancellationToken cancellationToken = default) =>
-        QuerySingleAsync($"SELECT {Columns} FROM nba.games WHERE game_id = $1;",
-            MapGame, cancellationToken, Parameter(NpgsqlDbType.Bigint, gameId));
-
+        Db.Games.SingleOrDefaultAsync(x => x.GameId == gameId, cancellationToken);
     public Task<Game?> GetByBrefIdAsync(string brefGameId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(brefGameId);
-        return QuerySingleAsync($"SELECT {Columns} FROM nba.games WHERE bref_game_id = $1;",
-            MapGame, cancellationToken, Parameter(NpgsqlDbType.Text, brefGameId));
+        return Db.Games.SingleOrDefaultAsync(x => x.BrefGameId == brefGameId, cancellationToken);
     }
-
-    public Task<IReadOnlyList<Game>> GetBySeasonAsync(
-        long seasonId, bool regularSeasonOnly = true, CancellationToken cancellationToken = default) =>
-        QueryAsync($"""
-            SELECT {Columns}
-            FROM nba.games
-            WHERE season_id = $1
-              AND (NOT $2 OR (game_type = 'regular_season' AND counts_toward_regular_season))
-            ORDER BY game_date, scheduled_start_at NULLS LAST, game_id;
-            """, MapGame, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, seasonId), Parameter(NpgsqlDbType.Boolean, regularSeasonOnly));
+    public Task<IReadOnlyList<Game>> GetBySeasonAsync(long seasonId, bool regularSeasonOnly = true, CancellationToken cancellationToken = default) =>
+        ReadAsync(Db.Games.Where(x => x.SeasonId == seasonId && (!regularSeasonOnly || (x.GameType == "regular_season" && x.CountsTowardRegularSeason)))
+            .OrderBy(x => x.GameDate).ThenBy(x => x.ScheduledStartAt == null).ThenBy(x => x.ScheduledStartAt).ThenBy(x => x.GameId), cancellationToken);
 
     public Task<Game> AddAsync(Game game, CancellationToken cancellationToken = default)
     {

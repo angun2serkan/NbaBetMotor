@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -12,36 +13,13 @@ internal sealed class ScrapeRunRepository : PostgresRepository, IScrapeRunReposi
     }
 
     public Task<ScrapeRun?> GetByIdAsync(long runId, CancellationToken cancellationToken = default) =>
-        QuerySingleAsync(
-            """
-            SELECT run_id, mode, started_at, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred
-            FROM nba.scrape_runs
-            WHERE run_id = $1;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Bigint, runId));
-
+        Db.ScrapeRuns.SingleOrDefaultAsync(x => x.RunId == runId, cancellationToken);
     public Task<IReadOnlyList<ScrapeRun>> GetRunningAsync(CancellationToken cancellationToken = default) =>
-        QueryAsync(
-            """
-            SELECT run_id, mode, started_at, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred
-            FROM nba.scrape_runs WHERE status = 'running'
-            ORDER BY started_at, run_id;
-            """,
-            Map, cancellationToken);
-
-    public Task<IReadOnlyList<ScrapeRun>> GetRecentAsync(
-        int limit = 100, CancellationToken cancellationToken = default)
+        ReadAsync(Db.ScrapeRuns.Where(x => x.Status == "running").OrderBy(x => x.StartedAt).ThenBy(x => x.RunId), cancellationToken);
+    public Task<IReadOnlyList<ScrapeRun>> GetRecentAsync(int limit = 100, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
-
-        return QueryAsync(
-            """
-            SELECT run_id, mode, started_at, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred
-            FROM nba.scrape_runs
-            ORDER BY started_at DESC, run_id DESC
-            LIMIT $1;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Integer, limit));
+        return ReadAsync(Db.ScrapeRuns.OrderByDescending(x => x.StartedAt).ThenByDescending(x => x.RunId).Take(limit), cancellationToken);
     }
 
     public Task<ScrapeRun> AddAsync(ScrapeRun run, CancellationToken cancellationToken = default)

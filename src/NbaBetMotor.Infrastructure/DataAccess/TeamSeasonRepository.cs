@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -12,55 +13,19 @@ internal sealed class TeamSeasonRepository : PostgresRepository, ITeamSeasonRepo
     }
 
     public Task<IReadOnlyList<TeamSeason>> GetBySeasonAsync(long seasonId, CancellationToken cancellationToken = default) =>
-        QueryAsync(
-            """
-            SELECT team_season_id, season_id, franchise_id, bref_code, name,
-                   city, conference, division, source_url
-            FROM nba.team_seasons
-            WHERE season_id = $1
-            ORDER BY name, team_season_id;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Bigint, seasonId));
-
+        ReadAsync(Db.TeamSeasons.Where(x => x.SeasonId == seasonId).OrderBy(x => x.Name).ThenBy(x => x.TeamSeasonId), cancellationToken);
     public Task<TeamSeason?> GetByIdAsync(long teamSeasonId, CancellationToken cancellationToken = default) =>
-        QuerySingleAsync(
-            """
-            SELECT team_season_id, season_id, franchise_id, bref_code, name,
-                   city, conference, division, source_url
-            FROM nba.team_seasons
-            WHERE team_season_id = $1;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Bigint, teamSeasonId));
-
-    public Task<TeamSeason?> GetByCodeAsync(
-        long seasonId, string brefCode, CancellationToken cancellationToken = default)
+        Db.TeamSeasons.SingleOrDefaultAsync(x => x.TeamSeasonId == teamSeasonId, cancellationToken);
+    public Task<TeamSeason?> GetByCodeAsync(long seasonId, string brefCode, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(brefCode);
-
-        return QuerySingleAsync(
-            """
-            SELECT team_season_id, season_id, franchise_id, bref_code, name,
-                   city, conference, division, source_url
-            FROM nba.team_seasons
-            WHERE season_id = $1 AND bref_code = $2;
-            """,
-            Map, cancellationToken,
-            Parameter(NpgsqlDbType.Bigint, seasonId),
-            Parameter(NpgsqlDbType.Text, brefCode));
+        return Db.TeamSeasons.SingleOrDefaultAsync(x => x.SeasonId == seasonId && x.BrefCode == brefCode, cancellationToken);
     }
-
     public Task<TeamSeason?> GetLatestByCodeAsync(string brefCode, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(brefCode);
-        return QuerySingleAsync(
-            """
-            SELECT team_season_id, season_id, franchise_id, bref_code, name,
-                   city, conference, division, source_url
-            FROM nba.team_seasons
-            WHERE bref_code = $1
-            ORDER BY (SELECT s.end_year FROM nba.seasons s WHERE s.season_id = team_seasons.season_id) DESC LIMIT 1;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Text, brefCode));
+        return (from team in Db.TeamSeasons join season in Db.Seasons on team.SeasonId equals season.SeasonId
+                where team.BrefCode == brefCode orderby season.EndYear descending select team).FirstOrDefaultAsync(cancellationToken);
     }
 
     public Task<TeamSeason> UpsertAsync(TeamSeason teamSeason, CancellationToken cancellationToken = default)

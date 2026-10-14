@@ -1,0 +1,52 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+using NbaBetMotor.Domain.Entities;
+using NbaBetMotor.Infrastructure.DataAccess.Views;
+
+namespace NbaBetMotor.Infrastructure.DataAccess;
+
+public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbContext(options)
+{
+    public DbSet<Season> Seasons => Set<Season>();
+    public DbSet<Franchise> Franchises => Set<Franchise>();
+    public DbSet<TeamSeason> TeamSeasons => Set<TeamSeason>();
+    public DbSet<Player> Players => Set<Player>();
+    public DbSet<Venue> Venues => Set<Venue>();
+    public DbSet<Game> Games => Set<Game>();
+    public DbSet<GameTeam> GameTeams => Set<GameTeam>();
+    public DbSet<GameScope> GameScopes => Set<GameScope>();
+    public DbSet<GamePlayer> GamePlayers => Set<GamePlayer>();
+    public DbSet<ScrapeRun> ScrapeRuns => Set<ScrapeRun>();
+    public DbSet<SourceSnapshot> SourceSnapshots => Set<SourceSnapshot>();
+    public DbSet<ScrapeRunGame> ScrapeRunGames => Set<ScrapeRunGame>();
+    public DbSet<TeamBoxScore> TeamBoxScores => Set<TeamBoxScore>();
+    public DbSet<PlayerBoxScore> PlayerBoxScores => Set<PlayerBoxScore>();
+    public DbSet<PlayerBoxScoreAdvanced> PlayerBoxScoreAdvanced => Set<PlayerBoxScoreAdvanced>();
+    public DbSet<TeamBoxScoreAdvanced> TeamBoxScoreAdvanced => Set<TeamBoxScoreAdvanced>();
+    public DbSet<LineScore> LineScores => Set<LineScore>();
+    public DbSet<BoxScoreCoverage> BoxScoreCoverage => Set<BoxScoreCoverage>();
+
+    public DbSet<BoxscoreValidationView> BoxscoreValidation => Set<BoxscoreValidationView>();
+    public DbSet<GameSummaryView> GameSummary => Set<GameSummaryView>();
+    public DbSet<PlayerGameBoxscoreView> PlayerGameBoxscore => Set<PlayerGameBoxscoreView>();
+    public DbSet<PlayerPeriodBoxscoreView> PlayerPeriodBoxscore => Set<PlayerPeriodBoxscoreView>();
+    public DbSet<PlayerSeasonPerGameView> PlayerSeasonPerGame => Set<PlayerSeasonPerGameView>();
+    public DbSet<PlayerSeasonPeriodStatsView> PlayerSeasonPeriodStats => Set<PlayerSeasonPeriodStatsView>();
+    public DbSet<PlayerSeasonTotalsView> PlayerSeasonTotals => Set<PlayerSeasonTotalsView>();
+    public DbSet<PlayerTeamSeasonTotalsView> PlayerTeamSeasonTotals => Set<PlayerTeamSeasonTotalsView>();
+    public DbSet<RegularSeasonGamesView> RegularSeasonGames => Set<RegularSeasonGamesView>();
+    public DbSet<ScrapeGapsView> ScrapeGaps => Set<ScrapeGapsView>();
+    public DbSet<TeamGameBoxscoreView> TeamGameBoxscore => Set<TeamGameBoxscoreView>();
+    public DbSet<TeamPeriodBoxscoreView> TeamPeriodBoxscore => Set<TeamPeriodBoxscoreView>();
+    public DbSet<TeamSeasonPeriodStatsView> TeamSeasonPeriodStats => Set<TeamSeasonPeriodStatsView>();
+    public DbSet<TeamSeasonStatsView> TeamSeasonStats => Set<TeamSeasonStatsView>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasDefaultSchema("nba");
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(NbaDbContext).Assembly);
+    }
+}

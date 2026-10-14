@@ -1,4 +1,5 @@
 using System;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NbaBetMotor.Application.Abstractions.DataAccess;
@@ -42,6 +43,8 @@ public static class DependencyInjection
         });
 
         services.AddSingleton<IDatabaseConnectionChecker, PostgresConnectionChecker>();
+        services.AddDbContext<NbaDbContext>((provider, options) =>
+            NbaDbContextOptions.Configure(options, provider.GetRequiredService<NpgsqlDataSource>()));
         services.AddScoped<PostgresSession>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<PostgresSession>());
         services.AddScoped<ISeasonRepository, SeasonRepository>();

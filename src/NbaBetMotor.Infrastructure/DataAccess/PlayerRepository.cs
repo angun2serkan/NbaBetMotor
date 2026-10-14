@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Domain.Entities;
 using Npgsql;
@@ -12,37 +13,13 @@ internal sealed class PlayerRepository : PostgresRepository, IPlayerRepository
     }
 
     public Task<IReadOnlyList<Player>> GetAllAsync(CancellationToken cancellationToken = default) =>
-        QueryAsync(
-            """
-            SELECT player_id, bref_player_id, full_name, birth_date,
-                   height_cm, listed_weight_kg, shoots, source_url
-            FROM nba.players
-            ORDER BY full_name, player_id;
-            """,
-            Map, cancellationToken);
-
+        ReadAsync(Db.Players.OrderBy(x => x.FullName).ThenBy(x => x.PlayerId), cancellationToken);
     public Task<Player?> GetByIdAsync(long playerId, CancellationToken cancellationToken = default) =>
-        QuerySingleAsync(
-            """
-            SELECT player_id, bref_player_id, full_name, birth_date,
-                   height_cm, listed_weight_kg, shoots, source_url
-            FROM nba.players
-            WHERE player_id = $1;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Bigint, playerId));
-
+        Db.Players.SingleOrDefaultAsync(x => x.PlayerId == playerId, cancellationToken);
     public Task<Player?> GetByBrefIdAsync(string brefPlayerId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(brefPlayerId);
-
-        return QuerySingleAsync(
-            """
-            SELECT player_id, bref_player_id, full_name, birth_date,
-                   height_cm, listed_weight_kg, shoots, source_url
-            FROM nba.players
-            WHERE bref_player_id = $1;
-            """,
-            Map, cancellationToken, Parameter(NpgsqlDbType.Text, brefPlayerId));
+        return Db.Players.SingleOrDefaultAsync(x => x.BrefPlayerId == brefPlayerId, cancellationToken);
     }
 
     public Task<Player> UpsertAsync(Player player, CancellationToken cancellationToken = default)
