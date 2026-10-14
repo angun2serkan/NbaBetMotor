@@ -15,6 +15,7 @@ namespace NbaBetMotor.Infrastructure.Scraping;
 /// </summary>
 internal sealed class GameImportWriter : IGameImportWriter
 {
+    private readonly IBoxScoreWarningRepository _warnings;
     private readonly IScrapeRunGameRepository _tracking;
     private readonly IUnitOfWork _unitOfWork;
     private readonly PostgresSession _session;
@@ -30,6 +31,7 @@ internal sealed class GameImportWriter : IGameImportWriter
     private readonly IBoxScoreCoverageRepository _coverage;
 
     public GameImportWriter(
+        IBoxScoreWarningRepository warnings,
         IScrapeRunGameRepository tracking,
         IUnitOfWork unitOfWork,
         PostgresSession session,
@@ -44,6 +46,7 @@ internal sealed class GameImportWriter : IGameImportWriter
         ILineScoreRepository lineScores,
         IBoxScoreCoverageRepository coverage)
     {
+        _warnings = warnings;
         _tracking = tracking;
         _unitOfWork = unitOfWork;
         _session = session;
@@ -252,6 +255,28 @@ internal sealed class GameImportWriter : IGameImportWriter
             {
                 await _coverage.UpsertAsync(row, transactionToken);
             }
+            foreach (var (teamId, scopeNo, dataset) in available)
+                await _warnings.ReplaceAsync(gameId, teamId, scopeNo, dataset,
+                    batch.Warnings.Where(x => x.TeamSeasonId == teamId && x.ScopeNo == scopeNo && x.Dataset == dataset).ToArray(),
+                    transactionToken);
+            // An unavailable advanced dataset can retain only facts whose players still have a basic row.
+            // Remove warnings whose associated fact was removed or superseded during this reparse.
+            await ExecuteAsync("""
+                DELETE FROM nba.box_score_warnings w WHERE w.game_id=$1 AND NOT (
+                    (w.dataset='player_basic' AND EXISTS (SELECT 1 FROM nba.player_box_scores b
+                        WHERE b.game_id=w.game_id AND b.player_id=w.player_id AND b.team_season_id=w.team_season_id
+                            AND b.scope_no=w.scope_no AND b.source_snapshot_id=w.source_snapshot_id)) OR
+                    (w.dataset='player_advanced' AND EXISTS (SELECT 1 FROM nba.player_box_score_advanced b
+                        WHERE b.game_id=w.game_id AND b.player_id=w.player_id AND b.scope_no=w.scope_no
+                            AND b.source_snapshot_id=w.source_snapshot_id)) OR
+                    (w.dataset='team_basic' AND EXISTS (SELECT 1 FROM nba.team_box_scores b
+                        WHERE b.game_id=w.game_id AND b.team_season_id=w.team_season_id AND b.scope_no=w.scope_no
+                            AND b.source_snapshot_id=w.source_snapshot_id)) OR
+                    (w.dataset='team_advanced' AND EXISTS (SELECT 1 FROM nba.team_box_score_advanced b
+                        WHERE b.game_id=w.game_id AND b.team_season_id=w.team_season_id AND b.scope_no=w.scope_no
+                            AND b.source_snapshot_id=w.source_snapshot_id))
+                );
+                """, transactionToken, Parameter(NpgsqlDbType.Bigint, gameId));
             if (batch.TrackingRunId is { } runId && batch.TrackingGameKey is { } key)
                 await _tracking.SetStateAsync(runId, key, ScrapeGameStatuses.Succeeded, gameId, batch.SourceSnapshotId,
                     cancellationToken: transactionToken);

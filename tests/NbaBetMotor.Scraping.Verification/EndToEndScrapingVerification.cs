@@ -94,6 +94,43 @@ internal static class EndToEndScrapingVerification
                     .GetProperty("basic").GetProperty("pts").GetInt32() == 30, "Quarter data could not be selected through the API.");
             using var overtime = await client.GetFromJsonAsync<JsonDocument>($"/api/games/{gameId}?scopeNo=6");
             Check(overtime!.RootElement.GetProperty("scopeLabel").GetString() == "OT2", "Overtime selection failed.");
+            source.Mode = SourceMode.Anomalous;
+            var warningRun = await RunAsync(client, "succeeded", 1, 0, 0);
+            using (var warned = await client.GetFromJsonAsync<JsonDocument>($"/api/games/{gameId}"))
+            {
+                Check(warned!.RootElement.GetProperty("warnings").GetArrayLength() == 2
+                    && warned.RootElement.GetProperty("warnings")[0].GetProperty("rawValue").GetString() == "-505.3",
+                    "Source anomalies were not persisted and returned by the game API.");
+                var warnedPlayer = warned.RootElement.GetProperty("players").EnumerateArray().Single(x => x.GetProperty("brefPlayerId").GetString() == "visitor01");
+                Check(warnedPlayer.GetProperty("advanced").GetProperty("astRatio").ValueKind == JsonValueKind.Null
+                    && warnedPlayer.GetProperty("basic").GetProperty("ast").GetInt32() == 7,
+                    "A rejected advanced percentage erased valid basic facts or became a synthetic zero.");
+            }
+            using (var warnedRows = await client.GetFromJsonAsync<JsonDocument>($"/api/scraping/runs/{warningRun}/games?group=saved"))
+                Check(warnedRows!.RootElement.GetProperty("items").GetArrayLength() == 1, "A warning incorrectly marked the game as failed.");
+            using (var otherScope = await client.GetFromJsonAsync<JsonDocument>($"/api/games/{gameId}?scopeNo=1"))
+                Check(otherScope!.RootElement.GetProperty("warnings").GetArrayLength() == 0, "Warning leaked to another period.");
+            source.Paths.Clear();
+            await RunAsync(client, "succeeded", 0, 1, 0, forceRefresh: false);
+            Check(source.Paths.All(path => !path.Contains("boxscores")), "A known source anomaly caused endless automatic re-scraping.");
+            source.Mode = SourceMode.Good;
+            await RunAsync(client, "succeeded", 1, 0, 0);
+            using (var repaired = await client.GetFromJsonAsync<JsonDocument>($"/api/games/{gameId}"))
+                Check(repaired!.RootElement.GetProperty("warnings").GetArrayLength() == 0, "Corrected source still showed an obsolete warning.");
+            source.Mode = SourceMode.NegativeTotal;
+            await RunAsync(client, "succeeded", 1, 0, 0);
+            using (var badTotal = await client.GetFromJsonAsync<JsonDocument>($"/api/games/{gameId}"))
+            {
+                var team = badTotal!.RootElement.GetProperty("teams").EnumerateArray().Single(x => x.GetProperty("brefCode").GetString() == "HOU");
+                Check(team.GetProperty("reportedScore").GetInt32() == 124 && team.GetProperty("basic").GetProperty("pts").ValueKind == JsonValueKind.Null
+                    && badTotal.RootElement.GetProperty("warnings")[0].GetProperty("rawValue").GetString() == "-1",
+                    "An invalid basic points field changed the authoritative line-score result.");
+            }
+            source.Paths.Clear();
+            await RunAsync(client, "succeeded", 0, 1, 0, forceRefresh: false);
+            Check(source.Paths.All(path => !path.Contains("boxscores")), "An explicitly warned null points field caused endless re-fetches.");
+            source.Mode = SourceMode.Good;
+            await RunAsync(client, "succeeded", 1, 0, 0);
             using var absent = await client.GetAsync($"/api/games/{gameId}?scopeNo=7");
             Check(absent.StatusCode == HttpStatusCode.NotFound, "A nonexistent overtime returned fabricated data.");
 
@@ -329,7 +366,7 @@ internal static class EndToEndScrapingVerification
         while (!await condition()) await Task.Delay(20, timeout.Token);
     }
     private static void Check(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
-    private enum SourceMode { Good, MissingQuarter, Malformed, CupFinal, Playoffs, Blocked, Mixed, Hold }
+    private enum SourceMode { NegativeTotal, Anomalous, Good, MissingQuarter, Malformed, CupFinal, Playoffs, Blocked, Mixed, Hold }
     private sealed class FixtureSource : IBasketballReferenceClient
     {
         public SourceMode Mode { get; set; }
@@ -346,6 +383,8 @@ internal static class EndToEndScrapingVerification
             if (Mode == SourceMode.Blocked)
                 return Task.FromResult(new FetchedDocument(url, 403, Encoding.UTF8.GetBytes("<html>Source blocked</html>"), "Source access blocked."));
             var html = BoxScoreParserVerification.Fixture(omitQuarter: Mode == SourceMode.MissingQuarter);
+            if (Mode == SourceMode.NegativeTotal) html = html.Replace("data-stat='pts'>124", "data-stat='pts'>-1");
+            if (Mode == SourceMode.Anomalous) html = html.Replace("data-stat='ast_pct'>11.1", "data-stat='ast_pct'>-505.3");
             if (url.AbsolutePath.Contains("202510220OKC"))
             {
                 html = html.Replace("202510210OKC", "202510220OKC").Replace("October 21, 2025", "October 22, 2025");

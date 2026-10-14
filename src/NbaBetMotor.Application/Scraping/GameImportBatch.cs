@@ -20,6 +20,7 @@ public sealed class GameImportBatch
     public IReadOnlyList<TeamBoxScoreAdvanced> TeamAdvanced { get; init; } = [];
     public IReadOnlyList<PlayerBoxScoreAdvanced> PlayerAdvanced { get; init; } = [];
     public IReadOnlyList<LineScore> LineScores { get; init; } = [];
+    public IReadOnlyList<BoxScoreWarning> Warnings { get; set; } = [];
     public IReadOnlyList<BoxScoreCoverage> Coverage { get; init; } = [];
 }
 

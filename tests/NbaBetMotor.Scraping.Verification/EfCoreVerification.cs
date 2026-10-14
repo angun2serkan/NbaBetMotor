@@ -25,7 +25,7 @@ internal static class EfCoreVerification
         {
             await db.Database.MigrateAsync();
             await db.Database.MigrateAsync();
-            Check((await db.Database.GetAppliedMigrationsAsync()).Count() == 1, "Baseline was applied more than once.");
+            Check((await db.Database.GetAppliedMigrationsAsync()).Count() == db.Database.GetMigrations().Count(), "Baseline was applied more than once.");
             Check(!db.Database.HasPendingModelChanges(), "Model snapshot differs from the runtime EF model.");
             Check(await db.Seasons.CountAsync(x => x.EndYear == 1999 && x.Label == "EF baseline sentinel") == 1,
                 "Adoption changed the existing record.");
@@ -48,7 +48,7 @@ internal static class EfCoreVerification
                 await db.Database.MigrateAsync();
                 await VerifyMappingsAsync(db);
                 Check(!db.Database.HasPendingModelChanges(), "Fresh installation differs from the snapshot.");
-                Check((await db.Database.GetAppliedMigrationsAsync()).Count() == 1, "Fresh migration is not repeatable.");
+                Check((await db.Database.GetAppliedMigrationsAsync()).Count() == db.Database.GetMigrations().Count(), "Fresh migration is not repeatable.");
 
                 // Mutate the model's domain fields through EF, preserving decimal precision and nullable counts.
                 var season = new Season { StartYear = 2024, EndYear = 2025, Label = "2024-25" };
@@ -122,7 +122,7 @@ internal static class EfCoreVerification
             await using var drop = new NpgsqlCommand($"DROP DATABASE {freshName} WITH (FORCE);", admin);
             await drop.ExecuteNonQueryAsync();
         }
-        Console.WriteLine("EF Core verification passed: existing data adoption, fresh installation, repeatable migration, 18 tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.");
+        Console.WriteLine("EF Core verification passed: existing data adoption, fresh installation, repeatable migration, 19 tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.");
     }
 
     private static NbaDbContext Context(string connectionString)
@@ -135,7 +135,7 @@ internal static class EfCoreVerification
 
     private static async Task VerifyMappingsAsync(NbaDbContext db)
     {
-        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null) == 18, "A table is missing from EF.");
+        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null) == 19, "A table is missing from EF.");
         Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is not null) == 14, "A view is missing from EF.");
         foreach (var entity in db.Model.GetEntityTypes())
         {

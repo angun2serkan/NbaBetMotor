@@ -27,8 +27,11 @@ internal sealed class GameCompletionRepository(PostgresSession session) : Postgr
                     SELECT 1 FROM nba.game_teams t CROSS JOIN nba.game_scopes sc
                     WHERE t.game_id=g.game_id AND sc.game_id=g.game_id AND (
                         NOT EXISTS (SELECT 1 FROM nba.team_box_scores b WHERE b.game_id=g.game_id
-                            AND b.team_season_id=t.team_season_id AND b.scope_no=sc.scope_no AND b.pts IS NOT NULL
-                            AND (sc.scope_no<>0 OR b.pts=t.reported_score))
+                            AND b.team_season_id=t.team_season_id AND b.scope_no=sc.scope_no
+                            AND ((b.pts IS NOT NULL AND (sc.scope_no<>0 OR b.pts=t.reported_score))
+                                OR (b.pts IS NULL AND EXISTS (SELECT 1 FROM nba.box_score_warnings w
+                                    WHERE w.game_id=b.game_id AND w.team_season_id=b.team_season_id AND w.scope_no=b.scope_no
+                                        AND w.dataset='team_basic' AND w.statistic='pts' AND w.source_snapshot_id=b.source_snapshot_id))))
                         OR NOT EXISTS (SELECT 1 FROM nba.player_box_scores b WHERE b.game_id=g.game_id
                             AND b.team_season_id=t.team_season_id AND b.scope_no=sc.scope_no)
                         OR (SELECT count(*) FROM nba.box_score_coverage c WHERE c.game_id=g.game_id

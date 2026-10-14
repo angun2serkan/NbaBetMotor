@@ -252,6 +252,42 @@ public static class GameWorkflowVerification
         await importer.ImportAsync(context, Batch(secondSnapshotId));
         Assert((await games.GetByIdAsync(gameId))?.Status == GameStatuses.Final,
             "Repositories must remain reusable after the failed transaction rolls back.");
+        var warningRepository = services.GetRequiredService<IBoxScoreWarningRepository>();
+        var warnedBatch = Batch(snapshotId);
+        warnedBatch.PlayerAdvanced.Single(x => x.PlayerId == homePlayerId && x.ScopeNo == 0).AstRatio = null;
+        warnedBatch.Warnings = [new BoxScoreWarning
+        {
+            GameId = gameId, TeamSeasonId = homeTeamId, PlayerId = homePlayerId, ScopeNo = 0,
+            Dataset = BoxScoreDatasets.PlayerAdvanced, Statistic = "astRatio", SourceStatistic = "ast_pct",
+            RawValue = "-505.3", Reason = "negative_value", SourceSnapshotId = snapshotId
+        }];
+        var warnedInput = JsonSerializer.Serialize(warnedBatch);
+        await importer.ImportAsync(context, warnedBatch);
+        await importer.ImportAsync(context, warnedBatch);
+        var warnings = await warningRepository.GetByGameAsync(gameId);
+        Assert(warnings.Count == 1 && warnings[0].RawValue == "-505.3" && warnings[0].SourceSnapshotId == snapshotId,
+            "Warning persistence must survive reload without duplicate rows on reimport.");
+        Assert(JsonSerializer.Serialize(warnedBatch) == warnedInput, "Generated warning identities must not mutate caller input.");
+        var details = services.GetRequiredService<NbaBetMotor.Application.Abstractions.Games.IGameQueryService>();
+        var detail = (await details.GetByIdAsync(gameId)).Detail!;
+        Assert(detail.Warnings.Count == 1 && detail.Players.Single(x => x.PlayerId == homePlayerId).Advanced!.AstRatio is null,
+            "Game details must expose null data and its original warning together.");
+        Assert((await details.GetByIdAsync(gameId, 1)).Detail!.Warnings.Count == 0,
+            "Full-game warnings must not appear on another quarter.");
+        await importer.ImportAsync(context, Batch(secondSnapshotId, advancedAvailable: false));
+        Assert((await warningRepository.GetByGameAsync(gameId)).Single().SourceSnapshotId == snapshotId,
+            "Warnings for retained unavailable advanced facts must keep their original snapshot.");
+        var warnedBeforeFailure = await CaptureGraphAsync(services, gameId);
+        await ExpectExceptionAsync<PostgresException>(() => importer.ImportAsync(context, databaseFailure), "Warning preservation after failed reimport");
+        Assert(await CaptureGraphAsync(services, gameId) == warnedBeforeFailure,
+            "Failed replacement must preserve the previous warning as well as facts.");
+        var correctedWarning = Batch(secondSnapshotId);
+        correctedWarning.PlayerAdvanced.Single(x => x.PlayerId == homePlayerId && x.ScopeNo == 0).AstRatio = .211m;
+        await importer.ImportAsync(context, correctedWarning);
+        Assert((await warningRepository.GetByGameAsync(gameId)).Count == 0
+            && (await playerAdvanced.GetAsync(gameId, homePlayerId, 0))!.AstRatio == .211m,
+            "A corrected available dataset must remove its stale warning.");
+        Console.WriteLine("Statistic warning storage verification passed: null facts, original value/source, per-period API, repeatable imports, retained evidence, rollback and correction.");
         Console.WriteLine("Game workflow verification passed: imports, reparses, provenance, coverage, cleanup, validation, skips and rollback.");
     }
 
@@ -394,8 +430,9 @@ public static class GameWorkflowVerification
         var playerAdvanced = await services.GetRequiredService<IPlayerBoxScoreAdvancedRepository>().GetByGameAsync(gameId);
         var lines = await services.GetRequiredService<ILineScoreRepository>().GetByGameAsync(gameId);
         var coverage = await services.GetRequiredService<IBoxScoreCoverageRepository>().GetByGameAsync(gameId);
+        var warnings = await services.GetRequiredService<IBoxScoreWarningRepository>().GetByGameAsync(gameId);
         return JsonSerializer.Serialize(new { game, teams, scopes, players, teamBasic, playerBasic,
-            teamAdvanced, playerAdvanced, lines, coverage });
+            teamAdvanced, playerAdvanced, lines, coverage, warnings });
     }
 
     private static async Task ExpectExceptionAsync<TException>(Func<Task> operation, string description)

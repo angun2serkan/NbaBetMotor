@@ -65,6 +65,38 @@ static class BoxScoreParserVerification
             "A blank full-game reason cannot be mistaken for a valid played row");
         var advanced = batch.PlayerAdvanced.Single(row => row.PlayerId == 1 && row.ScopeNo == 0);
         Assert(advanced.TsRatio == 1.250m && advanced.OrbRatio == .331m && advanced.UsgRatio == .254m && advanced.Bpm == -4.3m, "Decimal fractions, percentage ratios, and signed advanced stats use correct units");
+        Assert(batch.Warnings.Count == 0, "Valid signed values and ratios above one are not anomalies");
+        var badPercent = parser.Parse(html.Replace("data-stat='ast_pct'>11.1", "data-stat='ast_pct'>-505.3", StringComparison.Ordinal), context);
+        GameImportValidator.Validate(RunContext(), badPercent);
+        var astWarning = badPercent.Warnings.Single(x => x.PlayerId == 1 && x.Statistic == "astRatio");
+        Assert(badPercent.PlayerAdvanced.Single(x => x.PlayerId == 1 && x.ScopeNo == 0).AstRatio is null
+            && badPercent.PlayerBoxScores.Single(x => x.PlayerId == 1 && x.ScopeNo == 0).Ast == 7,
+            "An invalid advanced ratio is null without erasing the basic assist count");
+        Assert(astWarning.RawValue == "-505.3" && astWarning.SourceStatistic == "ast_pct"
+            && astWarning.SourceSnapshotId == 22 && astWarning.ScopeNo == 0 && astWarning.Reason == "negative_value",
+            "The original source percentage, scope, reason and snapshot remain recoverable");
+        Assert(badPercent.PlayerAdvanced.Single(x => x.PlayerId == 1 && x.ScopeNo == 0).Bpm == -4.3m
+            && badPercent.PlayerAdvanced.Single(x => x.PlayerId == 1 && x.ScopeNo == 0).TsRatio == 1.250m,
+            "Sanitizing an invalid ratio leaves legitimate signed and estimated metrics intact");
+        var upperBound = parser.Parse(html.Replace("data-stat='fg3a_per_fga_pct'>.333", "data-stat='fg3a_per_fga_pct'>1.1", StringComparison.Ordinal), context);
+        GameImportValidator.Validate(RunContext(), upperBound);
+        Assert(upperBound.PlayerAdvanced.All(x => x.ThreePaRate is null)
+            && upperBound.Warnings.All(x => x.Statistic == "threePaRate" && x.Reason == "above_one"),
+            "Only the strictly bounded attempt-share ratio has an upper bound of one");
+        var badCount = parser.Parse(html.Replace("data-stat='ast'>7", "data-stat='ast'>-1", StringComparison.Ordinal), context);
+        GameImportValidator.Validate(RunContext(), badCount);
+        Assert(badCount.PlayerBoxScores.Single(x => x.PlayerId == 1 && x.ScopeNo == 1).Ast is null
+            && badCount.Warnings.Any(x => x.PlayerId == 1 && x.ScopeNo == 1 && x.RawValue == "-1"),
+            "Negative quarter counts produce scoped warnings, never invented zeros");
+        var conflictingShots = parser.Parse(html.Replace("data-stat='fg'>12", "data-stat='fg'>30", StringComparison.Ordinal), context);
+        GameImportValidator.Validate(RunContext(), conflictingShots);
+        Assert(conflictingShots.PlayerBoxScores.Single(x => x.PlayerId == 1 && x.ScopeNo == 0) is { Fgm: null, Fga: null }
+            && conflictingShots.Warnings.Any(x => x.Statistic == "fgm" && x.RawValue == "30" && x.Reason == "inconsistent_shooting_counts"),
+            "Contradictory shooting counts are both withheld and preserve their original values");
+        var bigRating = parser.Parse(html.Replace("data-stat='off_rtg'>110", "data-stat='off_rtg'>100000000", StringComparison.Ordinal), context);
+        Assert(bigRating.PlayerAdvanced.All(x => x.OffensiveRating is null)
+            && bigRating.Warnings.Any(x => x.Reason == "out_of_range"), "Decimal overflow cannot abort the whole game import");
+
         var team = batch.TeamAdvanced.Single(row => row.TeamSeasonId == 101 && row.ScopeNo == 0);
         Assert(team.Pace == 92.8m && team.EfgRatio == .500m && team.TovRatio == .184m && team.OrbRatio == .372m && team.FtPerFga == .278m, "Four Factors merge into full-game team advanced source values");
         Assert(batch.Coverage.Any(row => row.ScopeNo == 1 && row.Dataset == BoxScoreDatasets.PlayerAdvanced && row.State == BoxScoreCoverageStates.Unavailable), "Missing quarter advanced tables remain unavailable");

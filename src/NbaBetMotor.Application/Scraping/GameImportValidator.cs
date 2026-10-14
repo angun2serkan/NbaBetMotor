@@ -159,6 +159,30 @@ public static class GameImportValidator
                 "The sum of quarter and overtime line scores must equal the reported final score.");
         }
 
+        var warningKeys = new HashSet<(long Team, long? Player, short Scope, string Dataset, string Statistic)>();
+        foreach (var warning in batch.Warnings)
+        {
+            ValidateTeamFact(warning.GameId, warning.TeamSeasonId, warning.ScopeNo, warning.SourceSnapshotId, batch, teams, scopes);
+            Require(!string.IsNullOrWhiteSpace(warning.Statistic) && !string.IsNullOrWhiteSpace(warning.SourceStatistic)
+                && !string.IsNullOrWhiteSpace(warning.RawValue) && !string.IsNullOrWhiteSpace(warning.Reason),
+                "Statistic warnings require the original value and a reason.");
+            Unique(warningKeys, (warning.TeamSeasonId, warning.PlayerId, warning.ScopeNo, warning.Dataset, warning.Statistic), "statistic warning");
+            Require(coverage.TryGetValue((warning.TeamSeasonId, warning.ScopeNo, warning.Dataset), out var entry)
+                && entry.State == BoxScoreCoverageStates.Available, "A warning must belong to an available incoming dataset.");
+            object? fact = warning.Dataset switch
+            {
+                BoxScoreDatasets.TeamBasic when warning.PlayerId is null => batch.TeamBoxScores.SingleOrDefault(x => x.TeamSeasonId == warning.TeamSeasonId && x.ScopeNo == warning.ScopeNo),
+                BoxScoreDatasets.TeamAdvanced when warning.PlayerId is null => batch.TeamAdvanced.SingleOrDefault(x => x.TeamSeasonId == warning.TeamSeasonId && x.ScopeNo == warning.ScopeNo),
+                BoxScoreDatasets.PlayerBasic when warning.PlayerId is not null => batch.PlayerBoxScores.SingleOrDefault(x => x.PlayerId == warning.PlayerId && x.TeamSeasonId == warning.TeamSeasonId && x.ScopeNo == warning.ScopeNo),
+                BoxScoreDatasets.PlayerAdvanced when warning.PlayerId is not null && players.TryGetValue(warning.PlayerId.Value, out var subject) && subject.TeamSeasonId == warning.TeamSeasonId
+                    => batch.PlayerAdvanced.SingleOrDefault(x => x.PlayerId == warning.PlayerId && x.ScopeNo == warning.ScopeNo),
+                _ => null
+            };
+            var property = fact?.GetType().GetProperty(char.ToUpperInvariant(warning.Statistic[0]) + warning.Statistic[1..]);
+            Require(property is not null && (property.PropertyType == typeof(int?) || property.PropertyType == typeof(decimal?))
+                && property.GetValue(fact) is null, "A warned statistic must be null in its incoming fact.");
+        }
+
         foreach (var player in players.Values.Where(player => player.ParticipationStatus == ParticipationStatuses.Played))
         {
             if (coverage[(player.TeamSeasonId, 0, BoxScoreDatasets.PlayerBasic)].State == BoxScoreCoverageStates.Available)

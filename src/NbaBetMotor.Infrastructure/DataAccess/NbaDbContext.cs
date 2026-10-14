@@ -7,6 +7,7 @@ namespace NbaBetMotor.Infrastructure.DataAccess;
 
 public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbContext(options)
 {
+    public DbSet<BoxScoreWarning> BoxScoreWarnings => Set<BoxScoreWarning>();
     public DbSet<Season> Seasons => Set<Season>();
     public DbSet<Franchise> Franchises => Set<Franchise>();
     public DbSet<TeamSeason> TeamSeasons => Set<TeamSeason>();

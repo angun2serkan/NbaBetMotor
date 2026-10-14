@@ -64,6 +64,11 @@ try:
                                  env=env, capture_output=True, text=True, timeout=25)
     if initialized.returncode:
         raise RuntimeError('Initializing the isolated NBA schema failed.')
+    # Copy only migration metadata, so a current schema is not mistaken for the old baseline.
+    for history in json.loads(migration_history_before):
+        migration_id = history['MigrationId'].replace("'", "''")
+        product_version = history['ProductVersion'].replace("'", "''")
+        query(test_database, "INSERT INTO nba.\"__EFMigrationsHistory\"(\"MigrationId\",\"ProductVersion\") VALUES ('" + migration_id + "','" + product_version + "');")
     test_parts = [part for part in source.split(';') if part.strip()
                   and part.split('=', 1)[0].strip().lower() not in ['database', 'initial catalog']]
     test_env = os.environ.copy()

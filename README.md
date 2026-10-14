@@ -16,7 +16,7 @@ Veritabanı kontrolü: `GET /health/database`.
 
 ## EF Core ve migration kullanımı
 
-.NET 8 ile uyumlu EF Core 9 ve Npgsql EF provider 9 kullanılır. `DataAccess/NbaDbContext.cs` mevcut 18 tabloyu ve 14 view’ı eşler. Ayrı `Configurations` dosyaları kolonları, birleşik anahtarları, ilişkileri, kimlik üretimini, varsayılanları, indeksleri ve check kısıtlarını tanımlar. View modelleri `DataAccess/Views` altında keyless ve salt okunurdur; LINQ ile sorgulanabilir.
+.NET 8 ile uyumlu EF Core 9 ve Npgsql EF provider 9 kullanılır. `DataAccess/NbaDbContext.cs` mevcut 19 tabloyu ve 14 view’ı eşler. Ayrı `Configurations` dosyaları kolonları, birleşik anahtarları, ilişkileri, kimlik üretimini, varsayılanları, indeksleri ve check kısıtlarını tanımlar. View modelleri `DataAccess/Views` altında keyless ve salt okunurdur; LINQ ile sorgulanabilir.
 
 Standart okumalar LINQ ve `AsNoTracking` davranışıyla yapılır. Franchise ve venue kayıtları EF üzerinden yazılır. Scraper’ın `ON CONFLICT`, toplu kayıt, kaynak/provenance ve kısmi veri koruma işlemleri SQL olarak kalır. `PostgresSession`, bu komutları aynı scoped `NbaDbContext` bağlantısı ve transaction’ına bağlar; EF ve SQL kayıtları birlikte commit/rollback olur. Katmanlar arasındaki repository arayüzleri değişmez. EF paketleri Infrastructure katmanındadır.
 
@@ -103,7 +103,7 @@ Bu komut sentetik, kaynak yapısına benzeyen HTML fixture'larını ve HTTP/limi
 python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.py
 ```
 
-İkinci komut `psql` ve `pg_dump` gerektirir. Yerel ayarlardan bağlantıyı okur, mevcut şemayı geçici bir test veritabanına kopyalar ve gerçek parser → iş akışı → PostgreSQL → HTTP API akışını temsilî HTML ile test eder. EF migration’ını mevcut şemada ve boş bir veritabanında doğrular. Test veritabanlarını kaldırır ve mevcut 18 tablodaki verilerin değişmediğini kontrol eder. Kalıcı veritabanı testlerinin tek başına çalıştırılması için önce doğrulama projesi derlenmiş olmalıdır.
+İkinci komut `psql` ve `pg_dump` gerektirir. Yerel ayarlardan bağlantıyı okur, mevcut şemayı geçici bir test veritabanına kopyalar ve gerçek parser → iş akışı → PostgreSQL → HTTP API akışını temsilî HTML ile test eder. EF migration’ını mevcut şemada ve boş bir veritabanında doğrular. Test veritabanlarını kaldırır ve mevcut NBA tablolarındaki verilerin ve EF migration geçmişinin değişmediğini kontrol eder. Kalıcı veritabanı testlerinin tek başına çalıştırılması için önce doğrulama projesi derlenmiş olmalıdır.
 
 Otomatik entegrasyon kontrolleri sentetik kaynak HTML’i kullanır ve Basketball Reference’a istek göndermez. Kaydedilmiş canlı 2022–23 HTML’leri ayrıca çevrimdışı incelenmiştir; kaynak erişimi ve yeni sezonların HTML yapısı ayrı koşullardır.
 
@@ -120,3 +120,21 @@ Otomatik entegrasyon kontrolleri sentetik kaynak HTML’i kullanır ve Basketbal
 Aynı sezon/aralık tekrar başlatıldığında, final skoru ile maç toplamı, Q1–Q4 ve varsa bütün uzatmaların takım/oyuncu temel verileri ve coverage kayıtları kontrol edilir. Tamamlanmış maç için box-score HTTP isteği gönderilmez. Sezon takvimi yine okunur. Eksik bir çeyrek tekrar çekilmeyi gerektirir; isteğe bağlı gelişmiş istatistiklerin kaynakta bulunmaması tamamlanmış bir maçı yeniden çekmeye zorlamaz. Bilinçli düzeltme için API isteğinde `forceRefresh: true` kullanılabilir; UI’nın normal başlatması bu seçeneği göndermez.
 
 Eski çalışmaların tarih aralığı saklanmadığından, backend saklanan takvim HTML’lerinden geçmişi kaynak isteği göndermeden oluşturur ve `historyInferred` ile işaretler. Eski kesin hata nedenleri geri getirilemeyebilir; yeni çalışmaların sezon, tarih aralığı, sayaçları ve maç durumları kalıcıdır. Saklanan kaynak dosyaları silinirse eski geçmişin geri yüklenmesi sınırlanır. Normal sezon sınırı, takvimdeki play-in/playoff başlangıcından önceki maçlarla belirlenir; box-score sınıflandırması da korunur.
+
+## Hatalı kaynak istatistikleri
+
+`AddBoxScoreWarnings` migration’ı `nba.box_score_warnings` tablosunu ekler. Yerel veritabanına uygulandıktan sonra backend yeniden başlatılmalıdır. Başka bir ortamda `dotnet ef database update --project src/NbaBetMotor.Infrastructure` komutuyla uygulanır.
+
+Parser, kaynak sayıları alanın anlamına göre kontrol eder. Negatif temel sayımlar ve negatif oran/rating değerleri `null` yapılır; negatif `plusMinus`, `gameScore` ve `bpm` korunur. `threePaRate` 0–1 aralığıyla sınırlıdır; TS%, eFG% ve diğer tahmini oranlara topluca %100 üst sınırı uygulanmaz. Çelişen atış sayılarında hangi değerin doğru olduğu seçilmez; ilgili iki değer `null` tutulur. Desteklenen decimal hassasiyetini aşan değerler de uyarıya dönüşür. Eksik kaynak verilerinde ve geçerli sıfırlarda uyarı üretilmez.
+
+Uyarı; maç, takım, oyuncu (varsa), dönem, dataset, alan adı, özgün `data-stat`, kaynak değeri, neden ve snapshot kimliğini taşır. Örneğin Denver–Utah 19 Ekim 2022 maçında Nickeil Alexander-Walker’ın kaynak AST% değeri `-505.3` olarak saklanır; `astRatio=null`, temel `ast=1` kalır. Kaynağın orijinal HTML’i korunur.
+
+Uyarılar ve maç verileri aynı transaction’da kaydedilir. Yeni başarılı dataset, önceki uyarılarını değiştirir; kaynak düzeldiğinde uyarı kaldırılır. Dataset eksikse tutulan eski verinin uyarısı ve snapshot’ı da tutulur. Silinen oyuncu/dönem/faktların eski uyarıları temizlenir. Veri kalitesi uyarısı maçın durumunu `failed` yapmaz; bilinen anomali sürekli otomatik yeniden çekime yol açmaz. Bilinçli bir düzeltme çekimi için `forceRefresh=true` kullanılabilir.
+
+`GET /api/games/{gameId}?scopeNo=...` yanıtında `warnings` seçilen döneme göre döner. React, ilgili hücrede `— ⚠` ve açıklama gösterir; maç detayında kaynak değerini ve nedenini listeler. Tanınmayan HTML yapısı, okunamayan sayılar ve skor/kimlik uyuşmazlıkları mevcut parser doğrulamasına tabidir; sessizce düzeltilmez.
+
+Saklanan gerçek sayfayı ağ isteği göndermeden ayrı test veritabanında doğrulamak için:
+
+```sh
+NBA_SAVED_UTA_HTML=/tam/yol/202210190UTA.html python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.py
+```

@@ -79,6 +79,72 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BoxScoreWarning", b =>
+                {
+                    b.Property<long>("WarningId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("warning_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("WarningId"));
+
+                    b.Property<string>("Dataset")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("dataset");
+
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<long?>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("RawValue")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("raw_value");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<short>("ScopeNo")
+                        .HasColumnType("smallint")
+                        .HasColumnName("scope_no");
+
+                    b.Property<long>("SourceSnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_snapshot_id");
+
+                    b.Property<string>("SourceStatistic")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_statistic");
+
+                    b.Property<string>("Statistic")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("statistic");
+
+                    b.Property<long>("TeamSeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_season_id");
+
+                    b.HasKey("WarningId")
+                        .HasName("box_score_warnings_pkey");
+
+                    b.HasIndex("GameId", "ScopeNo", "TeamSeasonId")
+                        .HasDatabaseName("box_score_warnings_game_scope_idx");
+
+                    b.ToTable("box_score_warnings", "nba", t =>
+                        {
+                            t.HasCheckConstraint("box_score_warnings_subject_check", "(dataset IN ('player_basic','player_advanced') AND player_id IS NOT NULL) OR (dataset IN ('team_basic','team_advanced') AND player_id IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.Franchise", b =>
                 {
                     b.Property<long>("FranchiseId")
@@ -3650,6 +3716,36 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("box_score_coverage_game_id_team_season_id_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BoxScoreWarning", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("SourceSnapshotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("box_score_warnings_snapshot_fk");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.GamePlayer", null)
+                        .WithMany()
+                        .HasForeignKey("GameId", "PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("box_score_warnings_player_fk");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.GameScope", null)
+                        .WithMany()
+                        .HasForeignKey("GameId", "ScopeNo")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("box_score_warnings_scope_fk");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.GameTeam", null)
+                        .WithMany()
+                        .HasForeignKey("GameId", "TeamSeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("box_score_warnings_team_fk");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.Game", b =>

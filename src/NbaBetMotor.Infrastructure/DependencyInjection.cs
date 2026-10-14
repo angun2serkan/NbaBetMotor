@@ -67,6 +67,7 @@ public static class DependencyInjection
         services.AddScoped<ITeamBoxScoreAdvancedRepository, TeamBoxScoreAdvancedRepository>();
         services.AddScoped<ILineScoreRepository, LineScoreRepository>();
         services.AddScoped<IBoxScoreCoverageRepository, BoxScoreCoverageRepository>();
+        services.AddScoped<IBoxScoreWarningRepository, BoxScoreWarningRepository>();
         services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddSingleton(provider => new ScrapingOptions
         {

@@ -147,6 +147,16 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
             if (match.Success && ScopeNo(match.Groups["scope"].Value) >= scopes.Length)
                 throw Invalid("A box-score table references an overtime absent from the line score.");
         }
+        var sourceValues = ReadSourceValues(tableMap.Values, context);
+        var batch = new GameImportBatch
+        {
+            Game = game, SourceSnapshotId = context.SourceSnapshotId,
+            GameTeams = teams, GameScopes = scopes, GamePlayers = roster.Values.ToArray(),
+            TeamBoxScores = teamBasic, PlayerBoxScores = playerBasic, TeamAdvanced = teamAdvanced,
+            PlayerAdvanced = playerAdvanced, LineScores = line.Rows, Coverage = coverage
+        };
+        batch.Warnings = BoxScoreValueSanitizer.Sanitize(batch, (teamId, playerId, scope, dataset, statistic) =>
+            sourceValues.GetValueOrDefault((teamId, playerId, scope, dataset, statistic)));
         foreach (var total in teamBasic.Where(total => total.Pts is not null))
         {
             var expectedPoints = total.ScopeNo == 0
@@ -154,13 +164,41 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
                 : line.Rows.Single(row => row.TeamSeasonId == total.TeamSeasonId && row.ScopeNo == total.ScopeNo).Pts;
             if (total.Pts != expectedPoints) throw Invalid("A basic team total disagrees with its source line-score points.");
         }
-        return new GameImportBatch
+        return batch;
+    }
+
+    private static Dictionary<(long Team, long? Player, short Scope, string Dataset, string Statistic), RawStatistic?>
+        ReadSourceValues(IEnumerable<HtmlNode> tables, BoxScoreParseContext context)
+    {
+        var values = new Dictionary<(long, long?, short, string, string), RawStatistic?>();
+        foreach (var table in tables)
         {
-            Game = game, SourceSnapshotId = context.SourceSnapshotId,
-            GameTeams = teams, GameScopes = scopes, GamePlayers = roster.Values.ToArray(),
-            TeamBoxScores = teamBasic, PlayerBoxScores = playerBasic, TeamAdvanced = teamAdvanced,
-            PlayerAdvanced = playerAdvanced, LineScores = line.Rows, Coverage = coverage
-        };
+            var match = TableId.Match(table.Id);
+            var factors = table.Id == "four_factors";
+            if (!match.Success && !factors) continue;
+            foreach (var row in Rows(table))
+            {
+                var code = factors ? ReadTeamCode(row) : match.Groups["team"].Value;
+                if (code is null || !context.TeamSeasonIds.TryGetValue(code, out var teamId)) continue;
+                long? playerId = null;
+                if (!factors && !IsTotal(row))
+                {
+                    var player = ReadPlayer(row);
+                    if (player is null || !context.PlayerIds.TryGetValue(player.BrefPlayerId, out var id)) continue;
+                    playerId = id;
+                }
+                var scope = factors ? (short)0 : ScopeNo(match.Groups["scope"].Value);
+                var dataset = factors ? BoxScoreDatasets.TeamAdvanced
+                    : (playerId is null ? "team_" : "player_") + match.Groups["dataset"].Value;
+                foreach (var (statistic, sourceField) in BoxScoreValueSanitizer.SourceFields)
+                {
+                    var field = factors && statistic == "FtPerFga" ? "ft_rate" : sourceField;
+                    var raw = Text(Field(row, field));
+                    if (raw.Length > 0) values[(teamId, playerId, scope, dataset, statistic)] = new RawStatistic(field, raw);
+                }
+            }
+        }
+        return values;
     }
 
     private static string Classify(HtmlDocument document)
@@ -394,7 +432,7 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
     private static HtmlNode? Field(HtmlNode row, string stat) => row.SelectSingleNode($"./th[@data-stat='{stat}']|./td[@data-stat='{stat}']");
     private static string Text(HtmlNode? node) => HtmlSourceDocument.Text(node);
     private static bool IsTotal(HtmlNode row) => Text(Field(row, "player")) == "Team Totals";
-    private static int?[] BasicCounts(HtmlNode row) => BasicFields.Select(stat => OptionalInt(Field(row, stat))).ToArray();
+    private static int?[] BasicCounts(HtmlNode row) => BasicFields.Select(stat => OptionalInt(Field(row, stat), signed: true)).ToArray();
     private static bool HasRecordedActivity(HtmlNode row) => Minutes(Field(row, "mp")) is > 0 ||
         BasicCounts(row).Any(value => value is > 0) || OptionalInt(Field(row, "plus_minus"), true) is not (null or 0) ||
         Decimal(Field(row, "game_score")) is not (null or 0);
