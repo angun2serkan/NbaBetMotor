@@ -85,7 +85,7 @@ Durum yanıtı `{ "run": { ... }, "sourceSnapshots": [...] }` biçimindedir. `ru
 
 ## Kaynak erişimi
 
-Takvim ayları keşfedilir, tamamlanmış maçlar tek tek okunur. Playoff, play-in, preseason ve NBA Cup finali kaydedilmez; normal sezona sayılan diğer Cup maçları alınır. Tamamlanmamış maçlar şimdilik atlanır. Oyuncu kimlikleri box-score bağlantılarından oluşturulur; oyuncu profil parser'ı mevcut olsa da her oyuncu için ayrı profil isteği yapılmaz.
+Takvim ayları keşfedilir, tamamlanmış maçlar tek tek okunur. Box-score başlıklarında hem `at` hem `vs` desteklenir; Londra/Berlin gibi tarafsız sahadaki normal sezon maçları başlık farkı nedeniyle reddedilmez. Playoff, play-in, preseason ve NBA Cup finali kaydedilmez; normal sezona sayılan diğer Cup maçları alınır. Tamamlanmamış maçlar şimdilik atlanır. Oyuncu kimlikleri box-score bağlantılarından oluşturulur; oyuncu profil parser'ı mevcut olsa da her oyuncu için ayrı profil isteği yapılmaz.
 
 Tek backend sürecinde tüm kaynak HTTP istekleri aynı limiter'dan geçer. İstekler arasında en az 3,1 saniye beklenir; yönlendirmeler ve yeniden denemeler de 20/dakika sınırına dahildir. `429` yanıtında `Retry-After` beklenir. `403` erişimi durdurur; backend yeniden başlatılana veya limiter açıkça sıfırlanana kadar yeni kaynak isteği gönderilmez. Yeniden başlatmak kaynak engelini kaldırmaz; kaynak erişimi düzelmeden tekrar başlatılmamalıdır. Bu düzen bir API süreci içindir; birden fazla backend süreci için ortak kuyruk ve dağıtılmış limiter gerekir.
 
@@ -111,7 +111,7 @@ Otomatik entegrasyon kontrolleri sentetik kaynak HTML’i kullanır ve Basketbal
 
 Önceki `002_scrape_game_tracking.sql` değişiklikleri ilk EF migration’ına dahildir. Yeni kurulum ve sonraki şema değişiklikleri için EF migration komutlarını kullanın.
 
-`scrape_run_games`, takvimde bulunan maçları işlenmeden önce kaydeder. Durumlar: `pending`, `processing`, `succeeded`, `already_saved`, `failed`, `interrupted`, `not_ready`, `excluded`. Başarılı durum, box-score kayıtlarıyla aynı işlemde kaydedilir. İptal veya backend yeniden başlatması bekleyen/işlenen maçları `interrupted` olarak kapatır. Her maçın hata nedeni kalıcı saklanır; çalışma özetindeki ilk beş hata sınırı maç listesini etkilemez.
+`scrape_run_games`, takvimde bulunan maçları işlenmeden önce kaydeder. Durumlar: `pending`, `processing`, `succeeded`, `already_saved`, `failed`, `interrupted`, `not_ready`, `excluded`, `needs_review`. Başarılı durum, box-score kayıtlarıyla aynı işlemde kaydedilir. İptal veya backend yeniden başlatması bekleyen/işlenen maçları `interrupted` olarak kapatır. Her maçın hata nedeni kalıcı saklanır; çalışma özetindeki ilk beş hata sınırı maç listesini etkilemez.
 
 - `GET /api/scraping/runs/{runId}/games?group=saved&page=1&pageSize=50`: kaydedilenler ve zaten kayıtlı olanlar.
 - `GET /api/scraping/runs/{runId}/games?group=unsaved&page=1&pageSize=50`: hatalı, yarıda kalan, bekleyen ve henüz tamamlanmamış maçlar. Sayfa boyutu en fazla 100’dür.
@@ -131,10 +131,64 @@ Uyarı; maç, takım, oyuncu (varsa), dönem, dataset, alan adı, özgün `data-
 
 Uyarılar ve maç verileri aynı transaction’da kaydedilir. Yeni başarılı dataset, önceki uyarılarını değiştirir; kaynak düzeldiğinde uyarı kaldırılır. Dataset eksikse tutulan eski verinin uyarısı ve snapshot’ı da tutulur. Silinen oyuncu/dönem/faktların eski uyarıları temizlenir. Veri kalitesi uyarısı maçın durumunu `failed` yapmaz; bilinen anomali sürekli otomatik yeniden çekime yol açmaz. Bilinçli bir düzeltme çekimi için `forceRefresh=true` kullanılabilir.
 
-`GET /api/games/{gameId}?scopeNo=...` yanıtında `warnings` seçilen döneme göre döner. React, ilgili hücrede `— ⚠` ve açıklama gösterir; maç detayında kaynak değerini ve nedenini listeler. Tanınmayan HTML yapısı, okunamayan sayılar ve skor/kimlik uyuşmazlıkları mevcut parser doğrulamasına tabidir; sessizce düzeltilmez.
+`GET /api/games/{gameId}?scopeNo=...` yanıtında `warnings` seçilen döneme göre döner. React, ilgili hücrede `— ⚠` ve açıklama gösterir; maç detayında kaynak değerini ve nedenini listeler. Tanınmayan HTML yapısı, okunamayan sayılar, kimlik uyuşmazlıkları ve kendi içinde tutarsız line-score mevcut parser doğrulamasına tabidir; sessizce düzeltilmez. Box-score ile güvenilir line-score arasındaki farklar aşağıdaki inceleme akışına alınır.
 
 Saklanan gerçek sayfayı ağ isteği göndermeden ayrı test veritabanında doğrulamak için:
 
 ```sh
 NBA_SAVED_UTA_HTML=/tam/yol/202210190UTA.html python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.py
 ```
+
+## Line-score / box-score incelemesi
+
+`AddDataReviews` migration’ı `nba.data_review_cases` ve `nba.data_review_changes` tablolarını, `needs_review` maç durumunu ve incelemeyi dikkate alan view tanımlarını ekler. Maç sonucunda tam line-score, ardından raporlanan skor esas alınır. Kimlik ve line-score bütünlük kontrolleri korunur.
+
+Box-score takım sayısı line-score’dan farklıysa, takımın çeyrek sayıları maç toplamını vermiyorsa veya eksiksiz süre bilgisiyle karşılaştırılabilen oyuncu sayıları uyuşmuyorsa maç için inceleme açılır. İlk sürümde maçın box-score istatistiklerinin tamamı onaya kadar normal sorgulardan ayrılır; güvenilir maç ve periyot skorları gösterilir. Önceden kaydedilmiş box-score satırları inceleme açılırken silinmez. EF sorgu filtreleri ve SQL view’ları bunları gizler; ham tabloları doğrudan sorgulayanlar bu inceleme koşulunu ayrıca dikkate almalıdır.
+
+| Uç | Amaç |
+| --- | --- |
+| `GET /api/data-reviews?seasonEndYear=2023&status=pending&page=1&pageSize=20` | Güncel incelemeler; ayrıca `team`, `fromDate`, `toDate` filtreleri |
+| `GET /api/data-reviews/{id}` | Kaynak, taslak, sorunlar, isimler ve onay geçmişi |
+| `PUT /api/data-reviews/{id}/draft` | İstatistikleri değiştirmeden taslak kaydetme |
+| `POST /api/data-reviews/{id}/approve` | Doğrulanmış düzeltmeleri atomik yayınlama |
+| `POST /api/data-reviews/{id}/reopen` | Önceki onaylı verileri koruyarak yeni düzeltme taslağı açma |
+
+Taslak/onay isteği: `{ "version": 1, "edits": [{ "teamSeasonId": 123, "playerId": null, "scopeNo": 1, "field": "pts", "value": 41 }], "reason": "Kontrol açıklaması", "reviewer": "Yerel kullanıcı" }`. Takım toplamı için `playerId=null`, oyuncu için ilgili kimlik kullanılır. Düzenlenebilen alanlar temel tam sayı istatistikleridir; kimlik, süre, line-score ve gelişmiş rating alanları düzenlenmez. Bilinen değer silinerek uyuşmazlık kapatılamaz. Yeni taslak açma isteği `{ "version": 3 }` biçimindedir.
+
+Onay için gerekçe ve onaylayan adı zorunludur. Bu ad yerel kullanıcı tarafından girilir; kimlik doğrulama sistemi değildir. Şut ilişkileri, şut-sayı formülü, line-score ve eksiksiz periyot toplamları kontrol edilir. Oyuncu sayı toplamları yalnızca eksiksiz süre kapsamıyla karşılaştırılır; takım ribaundu/faulü gibi bütün istatistiklerin oyuncu toplamına eşitliği varsayılmaz. Eksik değerler sıfır kabul edilmez. Uyuşmazlık `400`, eski sürümle işlem `409` döndürür.
+
+Onay, box-score yayını, geçmiş ve `needs_review` takip satırlarının kaydedilenlere taşınması aynı transaction ve maç kilidi içindedir. Kaynak HTML ve kaynak JSON korunur. Temel veri değiştiğinde eski gelişmiş istatistikler ve Game Score sorgulara verilmez; şut yüzdeleri temel sayılardan view’larda hesaplanır. Yeniden hesaplanamayan rating değerleri tahmin edilmez.
+
+Aynı normalize edilmiş kaynak istatistikleri yeni inceleme açmaz ve onaylı düzeltmeyi ezmez. HTML hash’i yerine istatistik içeriği karşılaştırılır. İlgili kaynak değişirse önceki inceleme/onay geçmişi korunarak yeni inceleme açılır. İnceleme bekleyen maçlar olağan tekrar çekimde atlanır; bu davranış onların istatistiklerinin eksiksiz/onaylı olduğu anlamına gelmez. Önceden parser hatasıyla kalmış maçlar güncel backend üzerinden yeniden denenmelidir.
+
+Gerçek saklanmış Houston–Milwaukee örneğini çevrimdışı, yalnızca geçici test veritabanında doğrulamak için:
+
+```sh
+NBA_SAVED_MIL_HTML=/tam/yol/202210220MIL.html python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.py
+```
+
+### İnceleme kontrol kutuları
+
+`AddReviewChecklist` migration’ı inceleme taslağına ve onay geçmişine `confirmed_checks_json` alanını ekler. Önceden saklanan istatistikler ve taslak düzeltmeler korunur; eski kayıtların kontrol listesi boş başlar. Geçmişte verilmiş onaylar geri alınmaz.
+
+Detay yanıtındaki `checklist`, kaynakta tespit edilen tüm kontrol maddelerini içerir. Sayısal sorun giderilse de madde kaybolmaz; `resolved=true` olur. `checked` kullanıcının geçerli değerleri açıkça kontrol ettiğini belirtir. Her maddeyi tanımlayan `key` ve kontrol edilen değerleri bağlayan `evidence` döner. Taslak/onay isteklerine işaretlenmiş maddeler `checks: [{ "key": "...", "evidence": "..." }]` olarak eklenir. Tüm maddeler çözülüp işaretlenmeden, gerekçe ve onaylayan adı girilmeden onay verilmez. Kutular sayısal doğrulamaların yerini almaz.
+
+İlgili değer değiştiğinde kontrol işareti geçersizleşir; ilgisiz alanları değiştirmek diğer işaretleri kaldırmaz. İşaretler taslakla saklanır ve tekrar açıldığında yüklenir. API eksik, bilinmeyen, yinelenen ve eski değerlere ait işaretlerle onayı reddeder. Yeni bir düzeltme taslağı veya değişen kaynak için yeniden kontrol gerekir; önceki insan kontrolü otomatik taşınmaz. Onay geçmişinde o onay sırasında işaretlenen maddeler de saklanır.
+
+### Takıma yazılan top kayıpları
+
+Takım TOV maç toplamı, bir oyuncuya yazılmayan takım top kayıplarını da içerebilir. Basketball Reference'ın çeyrek tabloları bu kayıpları aynı kapsamda içermeyebilir. Bu nedenle oyuncu TOV toplamı ile takım toplamı arasında ve takımın çeyrek TOV toplamıyla maç toplamı arasında zorunlu eşitlik aranmaz. Oyuncunun kendi çeyrek TOV toplamı ile kendi maç toplamı kontrolü korunur. Kaynaktaki gerçek takım TOV değeri değiştirilmez; bu eski yanlış kontrol maddeleri inceleme ve onay listesinden çıkarılır. Kaynak: https://faq.sports-reference.com/portal/en/kb/articles/team
+
+### Oyuncu düzeltmelerinde toplamların güncellenmesi
+
+Veri İnceleme ekranında bilinen bir oyuncu sayısı değiştirildiğinde, değişiklik farkı aynı dönemin takım değerine uygulanır. Q1–Q4 veya uzatma düzenlemesi aynı oyuncunun ve takımın maç toplamına da uygulanır. Maç toplamı düzenlemesi çeyreklere dağıtılmaz. Takım toplamları oyunculardan yeniden hesaplanmaz; oyuncuya yazılmayan takım top kayıpları gibi mevcut farklar korunur. Yalnızca düzenlenen istatistik alanı etkilenir; şut değişikliği PTS gibi başka alanları tahminen değiştirmez. Takım hücresinin doğrudan düzenlenmesi yalnızca o hücreyi değiştirir.
+
+Bilinmeyen önceki oyuncu değeri için fark hesaplanmaz. Eksik/bilinmeyen hedef toplamlar oluşturulmaz veya sıfır sayılmaz; ekranda manuel kontrol açıklaması gösterilir. Herhangi bir hesaplanan toplam negatif veya tam sayı sınırının dışında olursa düzenlemenin tamamı reddedilir. Sayı alanını geçici olarak temizlemek toplamları değiştirmez; boş bırakıp çıkıldığında son geçerli değer geri gelir.
+
+Line-score, orijinal kaynak ve diğer oyuncular değişmez. Otomatik değişen hücreler de kaynak farklarıyla vurgulanır, taslak isteğinin `edits` listesine son değerleriyle katılır ve mevcut API üzerinden kaydedilip onay geçmişine girer. Backend bu son değerlere farkı tekrar uygulamaz. İlgili kontrol kutuları yeniden doğrulanır. Var olan tutarsızlıklar fark uygulamakla kendiliğinden giderilmiş sayılmaz; tüm kontroller ve insan onayı geçerlidir. Bu davranış için yeni migration gerekmez.
+
+### İnceleme taslağını sıfırlama
+
+Veri İnceleme ekranındaki **Taslağı sıfırla** düğmesi, ekrandaki onaydan sonra kaydedilmiş taslağı ve kaydedilmemiş düzenlemeleri orijinal kaynak değerlerine döndürür. Oyuncu/takım düzeltmeleri (otomatik toplam değişiklikleri dahil), kontrol işaretleri, gerekçe ve onaylayan adı temizlenir. İnceleme **İnceleme bekliyor** durumuna döner. İşlem veritabanında saklanır; sayfa yenilendiğinde eski taslak geri gelmez.
+
+`POST /api/data-reviews/{id}/reset` isteği `{ "version": 4 }` alır. Application servisi işlemi maç kilidi ve transaction içinde yürütür, sürümü artırır. Güncel olmayan veya onaylanmış kayıtlar `409` ile reddedilir. Orijinal kaynak, sorun kayıtları, onay geçmişi ve maç istatistikleri değiştirilmez. Önceki onaydan sonra açılmış bir taslak sıfırlanırsa önceki onaylı veriler normal sorgularda kullanılmaya devam eder. Sıfırlama sonrası önceki onaylı verinin gelişmiş istatistik koruması `ProtectApprovedStatsOnReviewReset` migration’ıyla view’lara da uygulanır. Bu migration yalnızca sorgu tanımlarını günceller; tablo/sütun veya maç verisi değiştirmez.
