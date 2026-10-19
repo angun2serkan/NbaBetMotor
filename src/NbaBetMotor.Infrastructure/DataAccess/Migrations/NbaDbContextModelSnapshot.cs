@@ -145,6 +145,159 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.DataReviewCase", b =>
+                {
+                    b.Property<long>("ReviewId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("review_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("ReviewId"));
+
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<string>("ConfirmedChecksJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("[]")
+                        .HasColumnName("confirmed_checks_json");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DraftJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("draft_json");
+
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_current");
+
+                    b.Property<string>("IssuesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("issues_json");
+
+                    b.Property<bool>("KeepsApprovedData")
+                        .HasColumnType("boolean")
+                        .HasColumnName("keeps_approved_data");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Reviewer")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reviewer");
+
+                    b.Property<string>("SourceFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("source_fingerprint");
+
+                    b.Property<string>("SourceJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("source_json");
+
+                    b.Property<long>("SourceSnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_snapshot_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("ReviewId")
+                        .HasName("data_review_cases_pkey");
+
+                    b.HasIndex("GameId")
+                        .IsUnique()
+                        .HasDatabaseName("data_review_cases_current_idx")
+                        .HasFilter("is_current");
+
+                    b.ToTable("data_review_cases", "nba", t =>
+                        {
+                            t.HasCheckConstraint("data_review_cases_status_check", "status IN ('pending','draft','approved','superseded')");
+
+                            t.HasCheckConstraint("data_review_cases_version_check", "version > 0");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.DataReviewChange", b =>
+                {
+                    b.Property<long>("ChangeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("ChangeId"));
+
+                    b.Property<DateTimeOffset>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<string>("ChangesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("changes_json");
+
+                    b.Property<string>("ConfirmedChecksJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("[]")
+                        .HasColumnName("confirmed_checks_json");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<long>("ReviewId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("review_id");
+
+                    b.Property<string>("Reviewer")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reviewer");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("ChangeId")
+                        .HasName("data_review_changes_pkey");
+
+                    b.HasIndex("ReviewId", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("data_review_changes_version_idx");
+
+                    b.ToTable("data_review_changes", "nba");
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.Franchise", b =>
                 {
                     b.Property<long>("FranchiseId")
@@ -877,7 +1030,7 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                             t.HasCheckConstraint("scrape_run_games_check1", "(finished_at >= started_at)");
 
-                            t.HasCheckConstraint("scrape_run_games_status_check", "(status = ANY (ARRAY['pending'::text, 'processing'::text, 'succeeded'::text, 'already_saved'::text, 'failed'::text, 'interrupted'::text, 'not_ready'::text, 'excluded'::text]))");
+                            t.HasCheckConstraint("scrape_run_games_status_check", "(status = ANY (ARRAY['pending'::text, 'processing'::text, 'succeeded'::text, 'already_saved'::text, 'failed'::text, 'interrupted'::text, 'not_ready'::text, 'excluded'::text, 'needs_review'::text]))");
                         });
                 });
 
@@ -3746,6 +3899,30 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("box_score_warnings_team_fk");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.DataReviewCase", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("SourceSnapshotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.DataReviewChange", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.DataReviewCase", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.Game", b =>

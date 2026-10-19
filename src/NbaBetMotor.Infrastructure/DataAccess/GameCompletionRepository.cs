@@ -10,13 +10,14 @@ internal sealed class GameCompletionRepository(PostgresSession session) : Postgr
             SELECT g.game_id,g.bref_game_id,ats.bref_code,hts.bref_code,at.reported_score,ht.reported_score,
                 (SELECT CASE WHEN min(s.run_id)=max(s.run_id) THEN min(s.run_id) END
                  FROM nba.team_box_scores b JOIN nba.source_snapshots s ON s.snapshot_id=b.source_snapshot_id
-                 WHERE b.game_id=g.game_id AND b.scope_no=0)
+                 WHERE b.game_id=g.game_id AND b.scope_no=0), false
             FROM nba.games g
             JOIN nba.game_teams at ON at.game_id=g.game_id AND at.side='away'
             JOIN nba.game_teams ht ON ht.game_id=g.game_id AND ht.side='home'
             JOIN nba.team_seasons ats ON ats.team_season_id=at.team_season_id
             JOIN nba.team_seasons hts ON hts.team_season_id=ht.team_season_id
-            WHERE g.season_id=$1 AND g.status='final' AND g.game_type='regular_season'
+            WHERE NOT EXISTS (SELECT 1 FROM nba.data_review_cases review WHERE review.game_id=g.game_id AND review.is_current)
+                AND g.season_id=$1 AND g.status='final' AND g.game_type='regular_season'
                 AND g.counts_toward_regular_season AND g.bref_game_id IS NOT NULL
                 AND at.reported_score IS NOT NULL AND ht.reported_score IS NOT NULL
                 AND (SELECT count(*) FROM nba.game_teams t WHERE t.game_id=g.game_id)=2
@@ -46,7 +47,17 @@ internal sealed class GameCompletionRepository(PostgresSession session) : Postgr
                     WHERE p.game_id=g.game_id AND sc.game_id=g.game_id AND p.participation_status='played'
                         AND NOT EXISTS (SELECT 1 FROM nba.player_box_scores b WHERE b.game_id=g.game_id
                             AND b.player_id=p.player_id AND b.team_season_id=p.team_season_id AND b.scope_no=sc.scope_no))
-            ORDER BY g.bref_game_id;
-            """, r => new CompletedGame(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt32(4), r.GetInt32(5), ReadNullable<long>(r, 6)),
+            UNION
+            SELECT g.game_id,g.bref_game_id,ats.bref_code,hts.bref_code,at.reported_score,ht.reported_score,s.run_id,(r.status<>'approved' AND NOT r.keeps_approved_data)
+            FROM nba.data_review_cases r JOIN nba.games g ON g.game_id=r.game_id
+            JOIN nba.source_snapshots s ON s.snapshot_id=r.source_snapshot_id
+            JOIN nba.game_teams at ON at.game_id=g.game_id AND at.side='away'
+            JOIN nba.game_teams ht ON ht.game_id=g.game_id AND ht.side='home'
+            JOIN nba.team_seasons ats ON ats.team_season_id=at.team_season_id
+            JOIN nba.team_seasons hts ON hts.team_season_id=ht.team_season_id
+            WHERE r.is_current AND g.season_id=$1 AND g.status='final' AND g.game_type='regular_season'
+                AND g.counts_toward_regular_season AND at.reported_score IS NOT NULL AND ht.reported_score IS NOT NULL
+            ORDER BY 2;
+            """, r => new CompletedGame(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt32(4), r.GetInt32(5), ReadNullable<long>(r, 6), r.GetBoolean(7)),
             cancellationToken, Parameter(NpgsqlDbType.Bigint, seasonId));
 }

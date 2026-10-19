@@ -42,7 +42,9 @@ internal sealed class PostgresConnectionChecker : IDatabaseConnectionChecker
                        EXISTS (SELECT 1 FROM nba.v_game_summary),
                        EXISTS (SELECT 1 FROM nba.scrape_run_games),
                        EXISTS (SELECT 1 FROM nba.scrape_runs WHERE season_end_year IS NOT NULL),
-                       EXISTS (SELECT 1 FROM nba.box_score_warnings);
+                       EXISTS (SELECT 1 FROM nba.box_score_warnings),
+                       EXISTS (SELECT 1 FROM nba.data_review_cases),
+                       EXISTS (SELECT 1 FROM nba.data_review_changes);
                 """);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             if (!await reader.ReadAsync(cancellationToken))

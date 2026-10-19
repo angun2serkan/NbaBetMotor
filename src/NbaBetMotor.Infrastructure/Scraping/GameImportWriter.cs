@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using NbaBetMotor.Application.Reviews;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Application.Scraping;
@@ -15,6 +17,7 @@ namespace NbaBetMotor.Infrastructure.Scraping;
 /// </summary>
 internal sealed class GameImportWriter : IGameImportWriter
 {
+    private readonly IReviewImportPolicy _reviewPolicy;
     private readonly IBoxScoreWarningRepository _warnings;
     private readonly IScrapeRunGameRepository _tracking;
     private readonly IUnitOfWork _unitOfWork;
@@ -31,6 +34,7 @@ internal sealed class GameImportWriter : IGameImportWriter
     private readonly IBoxScoreCoverageRepository _coverage;
 
     public GameImportWriter(
+        IReviewImportPolicy reviewPolicy,
         IBoxScoreWarningRepository warnings,
         IScrapeRunGameRepository tracking,
         IUnitOfWork unitOfWork,
@@ -46,6 +50,7 @@ internal sealed class GameImportWriter : IGameImportWriter
         ILineScoreRepository lineScores,
         IBoxScoreCoverageRepository coverage)
     {
+        _reviewPolicy = reviewPolicy;
         _warnings = warnings;
         _tracking = tracking;
         _unitOfWork = unitOfWork;
@@ -74,13 +79,6 @@ internal sealed class GameImportWriter : IGameImportWriter
             throw new ArgumentException("The import requires an existing game identity.", nameof(batch));
         }
 
-        var available = batch.Coverage
-            .Where(row => row.State == BoxScoreCoverageStates.Available)
-            .Select(row => (row.TeamSeasonId, row.ScopeNo, row.Dataset))
-            .ToHashSet();
-        bool IsAvailable(long teamId, short scopeNo, string dataset) =>
-            available.Contains((teamId, scopeNo, dataset));
-
         Game? savedGame = null;
         await _unitOfWork.ExecuteAsync(async transactionToken =>
         {
@@ -94,6 +92,33 @@ internal sealed class GameImportWriter : IGameImportWriter
             {
                 throw new InvalidOperationException("An import cannot move a game to another season.");
             }
+
+            var reviewDecision = await _reviewPolicy.PrepareAsync(batch, transactionToken);
+            if (reviewDecision != ReviewImportDecision.Save)
+            {
+                if (reviewDecision == ReviewImportDecision.Quarantine)
+                {
+                    // Preserve existing facts; pending-review filters hide them from public statistics.
+                    savedGame = await _games.UpdateAsync(batch.Game, transactionToken);
+                    foreach (var team in batch.GameTeams) await _gameTeams.UpsertAsync(team, transactionToken);
+                    foreach (var scope in batch.GameScopes) await _gameScopes.UpsertAsync(scope, transactionToken);
+                    foreach (var line in batch.LineScores) await _lineScores.UpsertAsync(line, transactionToken);
+                }
+                else savedGame = existing;
+                if (batch.TrackingRunId is { } reviewRun && batch.TrackingGameKey is { } reviewKey)
+                {
+                    var review = await _session.Context.DataReviewCases.SingleAsync(x => x.GameId == gameId && x.IsCurrent, transactionToken);
+                    await _tracking.SetStateAsync(reviewRun, reviewKey, review.Status == "approved" || review.KeepsApprovedData
+                        ? ScrapeGameStatuses.Succeeded : ScrapeGameStatuses.NeedsReview, gameId, batch.SourceSnapshotId, cancellationToken: transactionToken);
+                }
+                return;
+            }
+            var available = batch.Coverage
+                .Where(row => row.State == BoxScoreCoverageStates.Available)
+                .Select(row => (row.TeamSeasonId, row.ScopeNo, row.Dataset))
+                .ToHashSet();
+            bool IsAvailable(long teamId, short scopeNo, string dataset) =>
+                available.Contains((teamId, scopeNo, dataset));
 
             // The final period set is authoritative, even when a corrected page
             // removes an overtime that appeared in an earlier parse.
@@ -109,7 +134,7 @@ internal sealed class GameImportWriter : IGameImportWriter
                 {
                     if (oldTeams.TryGetValue((advanced.PlayerId, advanced.ScopeNo), out var teamId)
                         && IsAvailable(teamId, advanced.ScopeNo, BoxScoreDatasets.PlayerBasic)
-                        && !IsAvailable(teamId, advanced.ScopeNo, BoxScoreDatasets.PlayerAdvanced))
+                        && !IsAvailable(teamId, advanced.ScopeNo, BoxScoreDatasets.PlayerAdvanced) && batch.ReviewApproval is null)
                     {
                         savedPlayerAdvanced.Add((teamId, advanced));
                     }
@@ -122,7 +147,7 @@ internal sealed class GameImportWriter : IGameImportWriter
                 foreach (var advanced in await _teamAdvanced.GetByGameAsync(gameId, transactionToken))
                 {
                     if (IsAvailable(advanced.TeamSeasonId, advanced.ScopeNo, BoxScoreDatasets.TeamBasic)
-                        && !IsAvailable(advanced.TeamSeasonId, advanced.ScopeNo, BoxScoreDatasets.TeamAdvanced))
+                        && !IsAvailable(advanced.TeamSeasonId, advanced.ScopeNo, BoxScoreDatasets.TeamAdvanced) && batch.ReviewApproval is null)
                     {
                         savedTeamAdvanced.Add(advanced);
                     }
@@ -277,6 +302,7 @@ internal sealed class GameImportWriter : IGameImportWriter
                             AND b.source_snapshot_id=w.source_snapshot_id))
                 );
                 """, transactionToken, Parameter(NpgsqlDbType.Bigint, gameId));
+            if (batch.ReviewApproval is not null) await _tracking.MarkReviewedAsync(gameId, transactionToken);
             if (batch.TrackingRunId is { } runId && batch.TrackingGameKey is { } key)
                 await _tracking.SetStateAsync(runId, key, ScrapeGameStatuses.Succeeded, gameId, batch.SourceSnapshotId,
                     cancellationToken: transactionToken);

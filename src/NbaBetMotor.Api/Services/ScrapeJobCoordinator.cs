@@ -95,8 +95,10 @@ public sealed class ScrapeJobCoordinator : BackgroundService
         if (summary.Total == 0) return response;
         var progress = (response.Progress ?? summary.ToProgress(persisted.Status)) with
         {
-            TotalGames = summary.Total, ImportedGames = summary.Saved,
-            SkippedGames = summary.AlreadySaved + summary.NotReady, FailedGames = summary.Failed
+            TotalGames = summary.Total,
+            ImportedGames = summary.Saved,
+            SkippedGames = summary.AlreadySaved + summary.NotReady + summary.NeedsReview,
+            FailedGames = summary.Failed
         };
         return response with { Progress = progress };
     }

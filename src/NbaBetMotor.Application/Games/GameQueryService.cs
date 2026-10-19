@@ -11,7 +11,7 @@ public sealed class GameQueryService(
     IGameTeamRepository gameTeams, IGameScopeRepository gameScopes, IGamePlayerRepository gamePlayers,
     IPlayerRepository players, ITeamBoxScoreRepository teamBasic, ITeamBoxScoreAdvancedRepository teamAdvanced,
     IPlayerBoxScoreRepository playerBasic, IPlayerBoxScoreAdvancedRepository playerAdvanced,
-    ILineScoreRepository lineScores, IBoxScoreCoverageRepository coverage, IBoxScoreWarningRepository warnings) : IGameQueryService
+    ILineScoreRepository lineScores, IBoxScoreCoverageRepository coverage, IBoxScoreWarningRepository warnings, IDataReviewRepository reviews) : IGameQueryService
 {
     public async Task<IReadOnlyList<GameListResponse>> GetBySeasonAsync(int seasonEndYear,
         DateOnly? fromDate = null, DateOnly? toDate = null, CancellationToken cancellationToken = default)
@@ -45,7 +45,7 @@ public sealed class GameQueryService(
         var game = await games.GetByIdAsync(gameId, cancellationToken);
         if (game is null || !game.CountsTowardRegularSeason)
             return new GameDetailQueryResult(null, "Regular season game not found");
-        var scopes = await gameScopes.GetByGameAsync(gameId, cancellationToken);
+        var scopes = (await gameScopes.GetByGameAsync(gameId, cancellationToken)).Where(x => x.ScopeNo <= 4 + (game.OvertimeCount ?? 0)).ToArray();
         var selected = scopes.SingleOrDefault(x => x.ScopeNo == scopeNo);
         if (selected is null) return new GameDetailQueryResult(null, "Game scope not found");
         // The repositories share one scoped PostgreSQL session; keep these reads sequential.
@@ -71,6 +71,15 @@ public sealed class GameQueryService(
         }
         var periods = await lineScores.GetByGameAsync(gameId, cancellationToken);
         var datasetCoverage = await coverage.GetByGameAsync(gameId, cancellationToken);
+        var review = await reviews.GetCurrentAsync(gameId, cancellationToken);
+        var effectiveApproval = review;
+        if (review is { KeepsApprovedData: true } && review.DraftJson == "[]")
+        {
+            var latest = (await reviews.HistoryAsync(gameId, cancellationToken)).FirstOrDefault();
+            if (latest is not null) effectiveApproval = await reviews.GetAsync(latest.ReviewId, cancellationToken) ?? review;
+        }
+        if (effectiveApproval is not null && effectiveApproval.DraftJson != "[]")
+            foreach (var basic in playerBasicRows.Values) basic.GameScore = null;
         var statisticWarnings = await warnings.GetByGameAsync(gameId, cancellationToken);
         var namedTeams = sideRows.Select(side => new TeamBoxScoreResponse(side.TeamSeasonId,
             teams[side.TeamSeasonId].Name, teams[side.TeamSeasonId].BrefCode, side.Side, side.ReportedScore,
@@ -78,7 +87,7 @@ public sealed class GameQueryService(
             .OrderBy(x => x.Side).ToArray();
         return new GameDetailQueryResult(new GameDetailResponse(game, scopeNo, selected.Label!, scopes, namedTeams,
             namedPlayers.OrderBy(x => x.TeamSeasonId).ThenByDescending(x => x.IsStarter).ThenBy(x => x.Name).ToArray(),
-            periods, datasetCoverage.Where(x => x.ScopeNo == scopeNo).ToArray(),
-            statisticWarnings.Where(x => x.ScopeNo == scopeNo).ToArray()));
+            periods.Where(x => x.ScopeNo <= 4 + (game.OvertimeCount ?? 0)).ToArray(), datasetCoverage.Where(x => x.ScopeNo == scopeNo).ToArray(),
+            statisticWarnings.Where(x => x.ScopeNo == scopeNo).ToArray(), review is null ? null : new GameReviewStatus(review.ReviewId, review.Status)));
     }
 }

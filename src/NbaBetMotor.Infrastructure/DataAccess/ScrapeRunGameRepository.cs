@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Application.Scraping;
 using NbaBetMotor.Domain.Entities;
@@ -7,6 +8,9 @@ using NpgsqlTypes;
 namespace NbaBetMotor.Infrastructure.DataAccess;
 internal sealed class ScrapeRunGameRepository : PostgresRepository, IScrapeRunGameRepository
 {
+    public async Task MarkReviewedAsync(long gameId, CancellationToken cancellationToken = default) =>
+        await Db.ScrapeRunGames.Where(x => x.GameId == gameId && x.Status == "needs_review")
+            .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, "succeeded").SetProperty(x => x.ErrorText, (string?)null), cancellationToken);
     private readonly PostgresSession _session;
     public ScrapeRunGameRepository(PostgresSession session) : base(session) => _session = session;
     private const string Columns = "run_id,game_key,bref_game_id,game_id,game_date,away_team,home_team,away_bref_code,home_bref_code,source_url,away_score,home_score,status,attempts,source_snapshot_id,error_text,started_at,finished_at";
@@ -79,9 +83,10 @@ internal sealed class ScrapeRunGameRepository : PostgresRepository, IScrapeRunGa
                 count(*) FILTER (WHERE status='pending')::int,
                 count(*) FILTER (WHERE status='processing')::int,
                 count(*) FILTER (WHERE status='interrupted')::int,
-                count(*) FILTER (WHERE status='not_ready')::int
+                count(*) FILTER (WHERE status='not_ready')::int,
+                count(*) FILTER (WHERE status='needs_review')::int
             FROM nba.scrape_run_games WHERE run_id=$1;
-            """, r => new ScrapeGameSummary(r.GetInt32(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4), r.GetInt32(5), r.GetInt32(6), r.GetInt32(7)),
+            """, r => new ScrapeGameSummary(r.GetInt32(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4), r.GetInt32(5), r.GetInt32(6), r.GetInt32(7), r.GetInt32(8)),
             cancellationToken, Parameter(NpgsqlDbType.Bigint, runId)))!;
     public Task<IReadOnlyList<ScrapeRunGame>> GetByRunAsync(long runId, CancellationToken cancellationToken = default) =>
         ReadAsync(Db.ScrapeRunGames.Where(x => x.RunId == runId).OrderBy(x => x.GameDate).ThenBy(x => x.GameKey), cancellationToken);

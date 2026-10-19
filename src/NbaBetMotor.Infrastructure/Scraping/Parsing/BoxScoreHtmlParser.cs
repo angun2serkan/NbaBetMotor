@@ -157,13 +157,6 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
         };
         batch.Warnings = BoxScoreValueSanitizer.Sanitize(batch, (teamId, playerId, scope, dataset, statistic) =>
             sourceValues.GetValueOrDefault((teamId, playerId, scope, dataset, statistic)));
-        foreach (var total in teamBasic.Where(total => total.Pts is not null))
-        {
-            var expectedPoints = total.ScopeNo == 0
-                ? teams.Single(team => team.TeamSeasonId == total.TeamSeasonId).ReportedScore
-                : line.Rows.Single(row => row.TeamSeasonId == total.TeamSeasonId && row.ScopeNo == total.ScopeNo).Pts;
-            if (total.Pts != expectedPoints) throw Invalid("A basic team total disagrees with its source line-score points.");
-        }
         return batch;
     }
 
@@ -215,7 +208,7 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
         var playoffLinks = document.DocumentNode.SelectNodes("//*[@id='content']//a[contains(@href, '/playoffs/')]");
         if (playoffLinks is not null && playoffLinks.Any(link => Regex.IsMatch(link.GetAttributeValue("href", ""), @"/playoffs/[0-9]{4}-(nba|eastern|western)|/playoffs/[0-9]{4}/", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
             return GameTypes.Playoffs;
-        return Regex.IsMatch(title, @"\s+at\s+.+\s+Box Score,\s+\w+\s+[0-9]{1,2},\s+[0-9]{4}\z", RegexOptions.CultureInvariant)
+        return Regex.IsMatch(title, @"\s+(?:at|vs)\s+.+\s+Box Score,\s+\w+\s+[0-9]{1,2},\s+[0-9]{4}\z", RegexOptions.CultureInvariant)
             ? GameTypes.RegularSeason : GameTypes.Unknown;
     }
 

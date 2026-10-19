@@ -10,6 +10,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<NbaBetMotor.Application.Reviews.IDataReviewService, NbaBetMotor.Application.Reviews.DataReviewService>();
+        services.AddScoped<NbaBetMotor.Application.Reviews.IReviewImportPolicy, NbaBetMotor.Application.Reviews.ReviewImportPolicy>();
         services.AddScoped<IScrapeRunService, ScrapeRunService>();
         services.AddScoped<IScrapeTrackingService, ScrapeTrackingService>();
         services.AddScoped<ISourceDocumentService, SourceDocumentService>();

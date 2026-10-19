@@ -14,6 +14,9 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
         {
             var (status, title, detail) = exception switch
             {
+                NbaBetMotor.Application.Reviews.ReviewConflictException conflict => (409, "Review changed", conflict.Message),
+                NbaBetMotor.Application.Reviews.ReviewValidationException validation => (400, "Invalid correction", validation.Message),
+                KeyNotFoundException => (404, "Record not found", "İstenen kayıt bulunamadı."),
                 ScrapeAlreadyActiveException active => (409, "A scrape run is already active",
                     $"Wait for run {active.RunId} to finish, or cancel that run."),
                 ScrapeWorkerUnavailableException => (503, "Scrape worker unavailable",
@@ -30,7 +33,10 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
             context.Response.StatusCode = status;
             var problem = new ProblemDetails
             {
-                Status = status, Title = title, Detail = detail, Instance = context.Request.Path
+                Status = status,
+                Title = title,
+                Detail = detail,
+                Instance = context.Request.Path
             };
             await context.Response.WriteAsJsonAsync(problem, options: null,
                 contentType: "application/problem+json", cancellationToken: context.RequestAborted);

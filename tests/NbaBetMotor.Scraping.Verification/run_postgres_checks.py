@@ -112,7 +112,8 @@ try:
             with urllib.request.urlopen(base_url + '/swagger/v1/swagger.json', timeout=3) as response:
                 swagger = json.load(response)
             expected_paths = {'/api/scraping/runs', '/api/scraping/runs/{runId}',
-                              '/api/scraping/runs/{runId}/cancel', '/api/games', '/api/games/{gameId}'}
+                              '/api/scraping/runs/{runId}/cancel', '/api/games', '/api/games/{gameId}', '/api/data-reviews', '/api/data-reviews/{id}',
+                              '/api/data-reviews/{id}/draft', '/api/data-reviews/{id}/approve', '/api/data-reviews/{id}/reopen'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
             print('Actual API entry point verification passed: startup, database health and all UI routes in Swagger.')
     finally:

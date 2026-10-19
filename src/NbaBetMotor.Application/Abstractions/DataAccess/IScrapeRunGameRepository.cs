@@ -3,6 +3,7 @@ using NbaBetMotor.Domain.Entities;
 namespace NbaBetMotor.Application.Abstractions.DataAccess;
 public interface IScrapeRunGameRepository
 {
+    Task MarkReviewedAsync(long gameId, CancellationToken cancellationToken = default);
     Task RegisterAsync(IReadOnlyList<ScrapeRunGame> games, CancellationToken cancellationToken = default);
     Task SetStateAsync(long runId, string gameKey, string status, long? gameId = null,
         long? snapshotId = null, string? error = null, CancellationToken cancellationToken = default);

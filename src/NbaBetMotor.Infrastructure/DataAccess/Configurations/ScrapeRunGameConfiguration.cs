@@ -13,7 +13,7 @@ internal sealed class ScrapeRunGameConfiguration : IEntityTypeConfiguration<Scra
             table.HasCheckConstraint("scrape_run_games_attempts_check", "(attempts >= 0)");
             table.HasCheckConstraint("scrape_run_games_check", "((away_score >= 0) AND (home_score >= 0))");
             table.HasCheckConstraint("scrape_run_games_check1", "(finished_at >= started_at)");
-            table.HasCheckConstraint("scrape_run_games_status_check", "(status = ANY (ARRAY['pending'::text, 'processing'::text, 'succeeded'::text, 'already_saved'::text, 'failed'::text, 'interrupted'::text, 'not_ready'::text, 'excluded'::text]))");
+            table.HasCheckConstraint("scrape_run_games_status_check", "(status = ANY (ARRAY['pending'::text, 'processing'::text, 'succeeded'::text, 'already_saved'::text, 'failed'::text, 'interrupted'::text, 'not_ready'::text, 'excluded'::text, 'needs_review'::text]))");
         });
         builder.HasKey(x => new { x.RunId, x.GameKey }).HasName("scrape_run_games_pkey");
         builder.Property(x => x.RunId).HasColumnName("run_id").HasColumnType("bigint");

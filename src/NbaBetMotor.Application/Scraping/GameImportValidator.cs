@@ -74,11 +74,6 @@ public static class GameImportValidator
             ValidateTeamFact(row.GameId, row.TeamSeasonId, row.ScopeNo, row.SourceSnapshotId, batch, teams, scopes);
             Unique(teamBasicKeys, (row.TeamSeasonId, row.ScopeNo), "team basic fact");
             CountFact(factCounts, row.TeamSeasonId, row.ScopeNo, BoxScoreDatasets.TeamBasic);
-            if (row.ScopeNo == 0 && row.Pts is { } points)
-            {
-                Require(points == teams[row.TeamSeasonId].ReportedScore,
-                    "Full-game team points must match the reported final score.");
-            }
         }
 
         foreach (var row in batch.PlayerBoxScores)

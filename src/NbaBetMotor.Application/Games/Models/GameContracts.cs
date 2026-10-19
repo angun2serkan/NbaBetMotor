@@ -18,7 +18,9 @@ public sealed record GameDetailResponse(
     Game Game, short ScopeNo, string ScopeLabel, IReadOnlyList<GameScope> Scopes,
     IReadOnlyList<TeamBoxScoreResponse> Teams, IReadOnlyList<PlayerBoxScoreResponse> Players,
     IReadOnlyList<LineScore> LineScores, IReadOnlyList<BoxScoreCoverage> Coverage,
-    IReadOnlyList<BoxScoreWarning> Warnings);
+    IReadOnlyList<BoxScoreWarning> Warnings, GameReviewStatus? Review = null);
+
+public sealed record GameReviewStatus(long ReviewId, string Status);
 
 /// <summary>Keeps a missing game or period distinct without depending on HTTP response types.</summary>
 public sealed record GameDetailQueryResult(GameDetailResponse? Detail, string? NotFoundReason = null);

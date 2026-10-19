@@ -127,7 +127,9 @@ static class BoxScoreParserVerification
         Throws(() => parser.Parse(html.Replace("48:53", "48:99", StringComparison.Ordinal), context), "Invalid minutes:seconds source data is rejected");
         Throws(() => parser.Parse(html.Replace("<td data-stat='game_score'>-2.7</td>", "<td data-stat='game_score'>oops</td>", StringComparison.Ordinal), context), "Malformed numeric data is rejected");
         Throws(() => parser.Parse(html.Replace("<td data-stat='reason' colspan='20'>Did Not Play</td>", "<td data-stat='reason' colspan='20'>Did Not Play</td><td data-stat='pts'>1</td>", StringComparison.Ordinal), context), "A non-playing source row cannot contain positive numeric activity");
-        Throws(() => parser.Parse(html.Replace("<td data-stat='pts'>30</td>", "<td data-stat='pts'>31</td>", StringComparison.Ordinal), context), "A quarter team total must agree with the source line score");
+        var inconsistent = parser.Parse(html.Replace("<td data-stat='pts'>30</td>", "<td data-stat='pts'>31</td>", StringComparison.Ordinal), context);
+        Assert(NbaBetMotor.Application.Reviews.ReviewRules.Find(inconsistent).Any(x => x.Code == "line_score" && x.ScopeNo == 1 && x.Expected == 30 && x.Actual == 31),
+            "A conflicting basic total is preserved as review evidence without changing the trusted line score");
         Throws(() => parser.Parse(html + "<table id='box-HOU-game-basic'></table>", context), "Duplicate tables are rejected including tables expanded from comments");
         Throws(() => parser.Parse(html + "<table id='box-LAL-game-basic'></table>", context), "Foreign-game team box-score tables are rejected");
         Throws(() => parser.Parse(html + "<table id='box-HOU-ot3-basic'></table>", context), "Extra overtime tables absent from the line score are rejected");
@@ -140,7 +142,68 @@ static class BoxScoreParserVerification
         Assert(parser.ClassifyGame(html.Replace("<div class='scorebox_meta'></div>", "<div class='scorebox_meta'>NBA Cup Group Play</div>", StringComparison.Ordinal)) == GameTypes.RegularSeason, "Ordinary NBA Cup group games still count as regular season");
         Assert(parser.ClassifyGame("<h1>Access Denied</h1>") == GameTypes.Unknown, "An access-denied response is not mistaken for a box score");
         Throws(() => parser.Parse(html.Replace("<div class='scorebox_meta'></div>", "<div class='scorebox_meta'>Western Conference First Round</div>", StringComparison.Ordinal), context), "A postseason box score cannot enter regular-season import");
+        var vsHtml = html.Replace("Houston Rockets at Oklahoma City Thunder", "Houston Rockets vs Oklahoma City Thunder", StringComparison.Ordinal);
+        var neutralContext = Context(); neutralContext.Game.NeutralSite = true;
+        var neutralBatch = parser.Parse(vsHtml, neutralContext);
+        GameImportValidator.Validate(RunContext(), neutralBatch);
+        Assert(parser.ClassifyGame(vsHtml) == GameTypes.RegularSeason && neutralBatch.Game.NeutralSite,
+            "A vs heading parses fully while preserving the scheduled neutral-site flag");
+        Assert(NbaBetMotor.Application.Reviews.ReviewRules.Serialize(neutralBatch) ==
+            NbaBetMotor.Application.Reviews.ReviewRules.Serialize(parser.Parse(html, neutralContext)),
+            "Changing only at to vs does not change teams, scores, player facts or period coverage");
+        Throws(() => parser.Parse(vsHtml.Replace("October 21, 2025", "October 22, 2025", StringComparison.Ordinal), context), "A vs heading still requires the correct date");
+        Throws(() => parser.Parse(vsHtml.Replace("202510210OKC.html", "202510220OKC.html", StringComparison.Ordinal), context), "A vs heading still requires the correct canonical game");
+        Throws(() => parser.Parse(vsHtml, context with { AwayBrefCode = "LAL" }), "A vs heading still requires the scheduled teams");
+        foreach (var heading in new[]
+        {
+            "Orlando Magic vs Memphis Grizzlies Box Score, January 18, 2026",
+            "Memphis Grizzlies vs Orlando Magic Box Score, January 15, 2026"
+        }) Assert(parser.ClassifyGame($"<h1>{heading}</h1>") == GameTypes.RegularSeason, "London and Berlin source headings are recognized");
+        foreach (var variant in new[] { html, vsHtml })
+        {
+            foreach (var (metadata, expectedType) in new[]
+            {
+                ("Preseason", GameTypes.Preseason), ("Exhibition", GameTypes.Preseason),
+                ("NBA Play-In Tournament", GameTypes.PlayIn), ("NBA Cup Final", GameTypes.NbaCupFinal),
+                ("In-Season Tournament Championship", GameTypes.NbaCupFinal),
+                ("2025 NBA Finals Game 1", GameTypes.Playoffs), ("Western Conference First Round", GameTypes.Playoffs)
+            })
+            {
+                var excluded = variant.Replace("<div class='scorebox_meta'></div>", $"<div class='scorebox_meta'>{metadata}</div>", StringComparison.Ordinal);
+                Assert(parser.ClassifyGame(excluded) == expectedType, "Excluded game metadata takes priority over either at or vs heading");
+                Throws(() => parser.Parse(excluded, context), "Neither heading bypasses excluded-game validation");
+            }
+            var series = variant.Replace("<div id='content'>", "<div id='content'><a href='/playoffs/2025-nba-western-conference-first-round.html'>Series</a>", StringComparison.Ordinal);
+            Assert(parser.ClassifyGame(series) == GameTypes.Playoffs, "Playoff series links exclude both heading formats");
+            Throws(() => parser.Parse(series, context), "A playoff series cannot be parsed as a regular-season game");
+            Assert(parser.ClassifyGame(variant.Replace("<div class='scorebox_meta'></div>", "<div class='scorebox_meta'>NBA Cup Group Play</div>", StringComparison.Ordinal)) == GameTypes.RegularSeason,
+                "Regular-season Cup group games remain included with either heading");
+        }
+        VerifySavedNeutralSiteGame(parser, "NBA_SAVED_LONDON_HTML", "202601180MEM", new(2026, 1, 18), "ORL", "MEM", 109, 126);
+        VerifySavedNeutralSiteGame(parser, "NBA_SAVED_BERLIN_HTML", "202601150ORL", new(2026, 1, 15), "MEM", "ORL", 111, 118);
         Console.WriteLine($"Box-score parser verification passed: {_checks} assertions.");
+    }
+
+    // Optional local source snapshots: no live HTTP or database writes.
+    private static void VerifySavedNeutralSiteGame(BoxScoreHtmlParser parser, string variable, string gameId,
+        DateOnly date, string away, string home, int awayScore, int homeScore)
+    {
+        if (Environment.GetEnvironmentVariable(variable) is not { Length: > 0 } path) return;
+        var html = File.ReadAllText(path);
+        var players = parser.GetPlayers(html).Select((player, index) => (player.BrefPlayerId, Id: (long)index + 1))
+            .ToDictionary(x => x.BrefPlayerId, x => x.Id);
+        var context = new BoxScoreParseContext(new Game
+        {
+            GameId = 7, SeasonId = 8, BrefGameId = gameId, GameDate = date,
+            SourceUrl = $"https://www.basketball-reference.com/boxscores/{gameId}.html",
+            GameType = GameTypes.RegularSeason, CountsTowardRegularSeason = true, NeutralSite = true
+        }, 22, 21, new Dictionary<string, long> { [away] = 101, [home] = 102 }, players, away, home, awayScore, homeScore);
+        Assert(parser.ClassifyGame(html) == GameTypes.RegularSeason, $"Saved {gameId} is recognized as regular season");
+        var parsed = parser.Parse(html, context); GameImportValidator.Validate(RunContext(), parsed);
+        Assert(parsed.Game.NeutralSite && parsed.GameScopes.Count == 5 && parsed.LineScores.Count == 8
+            && parsed.TeamBoxScores.Count == 10 && parsed.PlayerBoxScores.Any(x => x.ScopeNo == 4),
+            $"Saved {gameId} parses both teams, players and all four quarters");
+        Console.WriteLine($"Saved neutral-site parser verification passed: {gameId}, {awayScore}-{homeScore}, full game and Q1-Q4.");
     }
 
     public static string Fixture(bool omitQuarter = false, bool omitAdvanced = false)

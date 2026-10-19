@@ -7,6 +7,7 @@ using NbaBetMotor.Infrastructure.Scraping;
 
 ScheduleParserVerification.Run();
 BoxScoreParserVerification.Run();
+TeamTurnoverReviewVerification.Run();
 await TransportVerification.RunAsync();
 if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")))
 {
@@ -14,6 +15,9 @@ if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TE
     await BusinessWorkflowVerification.RunAsync();
     await EndToEndScrapingVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await ApiWorkflowVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await DataReviewVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    if (Environment.GetEnvironmentVariable("NBA_SAVED_MIL_HTML") is { Length: > 0 } milHtml)
+        await SavedDataReviewVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!, milHtml);
     if (Environment.GetEnvironmentVariable("NBA_SAVED_UTA_HTML") is { Length: > 0 } savedHtml)
         await SavedBoxScoreWarningVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!, savedHtml);
 }

@@ -83,7 +83,7 @@ public sealed class ScrapeWorkflow(
         {
             var item = ScrapeScheduleSelection.Tracked(context.RunId, value.Row);
             if (!context.ForceRefresh && item.BrefGameId is { } id && complete.TryGetValue(id, out var saved) && saved.Matches(value.Row))
-            { item.Status = ScrapeGameStatuses.AlreadySaved; item.GameId = saved.GameId; }
+            { item.Status = saved.NeedsReview ? ScrapeGameStatuses.NeedsReview : ScrapeGameStatuses.AlreadySaved; item.GameId = saved.GameId; }
             else if (value.Row.Game.Status != GameStatuses.Final || item.SourceUrl is null)
             { item.Status = ScrapeGameStatuses.NotReady; item.ErrorText = "The game is not final or has no box-score URL."; }
             return item;

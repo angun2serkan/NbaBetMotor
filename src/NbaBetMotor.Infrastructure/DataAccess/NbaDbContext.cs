@@ -7,6 +7,8 @@ namespace NbaBetMotor.Infrastructure.DataAccess;
 
 public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbContext(options)
 {
+    public DbSet<DataReviewCase> DataReviewCases => Set<DataReviewCase>();
+    public DbSet<DataReviewChange> DataReviewChanges => Set<DataReviewChange>();
     public DbSet<BoxScoreWarning> BoxScoreWarnings => Set<BoxScoreWarning>();
     public DbSet<Season> Seasons => Set<Season>();
     public DbSet<Franchise> Franchises => Set<Franchise>();
@@ -49,5 +51,16 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     {
         modelBuilder.HasDefaultSchema("nba");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(NbaDbContext).Assembly);
+        modelBuilder.Entity<TeamBoxScore>().HasQueryFilter(x => !DataReviewCases.Any(r => r.GameId == x.GameId && r.IsCurrent && r.Status != "approved" && !r.KeepsApprovedData));
+        modelBuilder.Entity<PlayerBoxScore>().HasQueryFilter(x => !DataReviewCases.Any(r => r.GameId == x.GameId && r.IsCurrent && r.Status != "approved" && !r.KeepsApprovedData));
+        modelBuilder.Entity<TeamBoxScoreAdvanced>().HasQueryFilter(x => !DataReviewCases.Any(r => r.GameId == x.GameId && r.IsCurrent
+            && ((r.Status != "approved" && !r.KeepsApprovedData) || r.DraftJson != "[]" || r.SourceSnapshotId != x.SourceSnapshotId
+                || (r.KeepsApprovedData && DataReviewCases.Where(a => a.GameId == r.GameId && a.Status == "approved")
+                    .OrderByDescending(a => a.ReviewId).Select(a => a.DraftJson).FirstOrDefault() != "[]"))));
+        modelBuilder.Entity<PlayerBoxScoreAdvanced>().HasQueryFilter(x => !DataReviewCases.Any(r => r.GameId == x.GameId && r.IsCurrent
+            && ((r.Status != "approved" && !r.KeepsApprovedData) || r.DraftJson != "[]" || r.SourceSnapshotId != x.SourceSnapshotId
+                || (r.KeepsApprovedData && DataReviewCases.Where(a => a.GameId == r.GameId && a.Status == "approved")
+                    .OrderByDescending(a => a.ReviewId).Select(a => a.DraftJson).FirstOrDefault() != "[]"))));
+        modelBuilder.Entity<BoxScoreWarning>().HasQueryFilter(x => !DataReviewCases.Any(r => r.GameId == x.GameId && r.IsCurrent && r.Status != "approved" && !r.KeepsApprovedData));
     }
 }

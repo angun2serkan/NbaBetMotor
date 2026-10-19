@@ -8,6 +8,8 @@ namespace NbaBetMotor.Application.Scraping;
 /// </summary>
 public sealed class GameImportBatch
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public NbaBetMotor.Application.Reviews.ReviewApproval? ReviewApproval { get; set; }
     public required Game Game { get; init; }
     public long SourceSnapshotId { get; init; }
     public long? TrackingRunId { get; set; }
