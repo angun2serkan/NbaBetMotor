@@ -13,7 +13,7 @@ public sealed class ScrapeTrackingService(IScrapeRunRepository runs, IScrapeRunG
     {
         if (group is not ("saved" or "unsaved") || page is < 1 or > 100000 || pageSize is < 1 or > 100)
             throw new ArgumentException("Invalid game filter or page.");
-        if (await runs.GetByIdAsync(runId, cancellationToken) is null) return null;
+        if ((await runs.GetByIdAsync(runId, cancellationToken))?.JobType != ScrapeJobTypes.BoxScores) return null;
         var summary = await tracking.GetSummaryAsync(runId, cancellationToken);
         var items = await tracking.GetPageAsync(runId, group == "saved", page, pageSize, cancellationToken);
         return new(items, page, pageSize, group == "saved" ? summary.SavedTotal : summary.UnsavedTotal, summary);
@@ -21,6 +21,7 @@ public sealed class ScrapeTrackingService(IScrapeRunRepository runs, IScrapeRunG
     public async Task<ScrapeRequest> CreateRetryAsync(long runId, string? gameKey, CancellationToken cancellationToken = default)
     {
         var run = await runs.GetByIdAsync(runId, cancellationToken) ?? throw new KeyNotFoundException("Scrape run was not found.");
+        if (run.JobType != ScrapeJobTypes.BoxScores) throw new KeyNotFoundException("Box-score run was not found.");
         if (run.Status == ScrapeRunStatuses.Running) throw new ArgumentException("Stop the active run before retrying games.");
         if (run.SeasonEndYear is null) throw new ArgumentException("The source season is unavailable for this legacy run.");
         var games = await tracking.GetByRunAsync(runId, cancellationToken);

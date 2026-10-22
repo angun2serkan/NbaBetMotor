@@ -13,10 +13,51 @@ dotnet run --project src/NbaBetMotor.Api --launch-profile http
 API: `http://localhost:5080`; Swagger: `http://localhost:5080/swagger`.
 Veritabanı kontrolü: `GET /health/database`.
 
+## Takım keşfi ve depth chart
+
+`AddDepthCharts` migration'ı beş tabloyu ve `scrape_runs.job_type` alanını ekler. Yeni veya farklı ortamda `dotnet ef database update --project src/NbaBetMotor.Infrastructure` çalıştırılmalıdır. API açılışında otomatik migration yapılmaz. Yerel uygulama veritabanına migration uygulanmıştır.
+
+`GET /api/depth-charts/coverage`, normal sezon box-score'u bulunan sezonları döndürür. Seçilen sezonun bütün NBA takımları keşfedilir; her takımın kendi box-score kaydı olması gerekmez. Tam sezon kataloğu konferans ve division standings üyelikleri karşılaştırılarak doğrulanır; takım sayısı sabit kodlanmaz. Eksik `team_seasons` kayıtları mevcut franchise kimliklerine bağlanır. Katalog ve hedef kümesi atomik kaydedilir; kısmi keşif başarı sayılmaz.
+
+`POST /api/depth-charts/runs` isteği:
+
+```json
+{
+  "seasonEndYears": [2023, 2024, 2025, 2026, 2027],
+  "forceRefresh": false
+}
+```
+
+Yanıt `202 Accepted`, `runId` ve durum adresini veren `Location` başlığıdır. Keşif bitene kadar `progress.totalTargets=null` olabilir. Önce bütün sezon keşifleri sonuçlanır; ardından takım chart'ları çekilir. Bir sezonun keşfi başarısızsa diğer hedeflerin tamamlanması çalışmayı `succeeded` yapmaz.
+
+| Uç | Amaç |
+| --- | --- |
+| `GET /api/depth-charts/coverage` | Sezon uygunluğu, bilinen takım sayısı, tam katalog ve chart kapsamı |
+| `GET /api/depth-charts?seasonEndYear=2027&page=1&pageSize=50` | Takımlar ve mevcut/eksik chart kayıtları; takım ve durum filtresi |
+| `GET /api/depth-charts/teams/{teamSeasonId}` | Güncel chart, kaynak, uyarılar ve son deneme |
+| `GET /api/depth-charts/teams/{teamSeasonId}/versions` | Saklanan içerik sürümleri |
+| `GET /api/depth-charts/teams/{teamSeasonId}/versions/{versionId}` | Takıma ait belirli sürüm |
+| `GET /api/depth-charts/runs?limit=25` | Yalnız depth çalışma geçmişi |
+| `GET /api/depth-charts/runs/{runId}` | Keşif sonuçları ve chart ilerlemesi |
+| `GET /api/depth-charts/runs/{runId}/teams?group=unsaved&page=1&pageSize=50` | Kalıcı takım hedefleri; `all`, `saved`, `unsaved` |
+| `POST /api/depth-charts/runs/{runId}/cancel` | Aktif işi durdurma |
+| `POST /api/depth-charts/runs/{runId}/retry` | `{ "teamSeasonId": 123 }`, `{ "seasonEndYear": 2027 }` veya `{}` ile tek/toplu eksikleri yeni run'da deneme |
+| `GET /api/scraping/active-run` | Türden bağımsız aktif iş; boşsa `{ "run": null }` |
+
+Maç ve depth işleri tek coordinator ile aynı kaynak limiter'ını paylaşır. Çakışan başlatma `409` ve aktif `runId`/`jobType` döndürür. Son durum kaydı başarısızsa aktif slot korunur; kapanma sırasında başarılı işin sonucu kaybolmaz. Restart, chart hedefleri oluşmadan kesilen sezon keşiflerini de `interrupted` kapatır. Eski maç endpointleri yalnız `box_scores` işleri döndürür.
+
+Oyuncular `bref_player_id` ile eşleşir; mevcut profil alanları değiştirilmez. Başarılı güncel veri, sonradan gelen kaynak/parse hatasında korunur. Aynı içerik aynı parser ile yeni sürüm oluşturmaz; A → B → A dönüşünde eski A sürümü yeniden kullanılabilir. Kaynak HTML ile her denemenin snapshot'ı ayrı korunur. `forceRefresh=false` mevcut parser ile kaydı olan chart'ı indirmez; devam eden sezonu güncellemek için `forceRefresh=true` kullanılır.
+
+Chart `season_summary` verisidir. Kaynak sırası günlük ilk beş veya aktif kadro anlamına gelmez; çekim tarihi geçmiş maç gününün kadro tarihi olarak kullanılmaz. MP kaynak dakikasıdır; saniyeye çevrilmez. Eksik sayı `null`, geçerli sıfır `0`, negatif WS geçerlidir. Beş pozisyon kutusu doğrulanmışsa bazı grupların veya hepsinin boş olması geçerli kaynak verisidir. Eksik ana bölüm ya da engel sayfası geçerli boş chart sayılmaz.
+
+Altı gerçek HTTP 200 HTML örneği ve kaynak manifesti `tests/NbaBetMotor.Scraping.Verification/Fixtures/DepthCharts` içindedir. Normal doğrulama bunları çevrimdışı kullanır. PostgreSQL doğrulaması ayrıca tam takım keşfi, atomik rollback, sürüm tekrarları, kısmi işler, iptal/restart ve gerçek HTTP API kilidini geçici veritabanlarında sınar. Veri koruma fingerprint'i büyük tablolar için tam satırların hash'lerini sıralayıp birleştirir; bütün tabloyu tek JSON değerine dönüştürmez.
+
+Tablo alanları, kaynak selector'ları, ilişkiler ve 18 geliştirme adımının kaydı [geliştirme planında](docs/plans/depth-chart-gelistirme-plani.md) bulunur.
+
 
 ## EF Core ve migration kullanımı
 
-.NET 8 ile uyumlu EF Core 9 ve Npgsql EF provider 9 kullanılır. `DataAccess/NbaDbContext.cs` mevcut 19 tabloyu ve 14 view’ı eşler. Ayrı `Configurations` dosyaları kolonları, birleşik anahtarları, ilişkileri, kimlik üretimini, varsayılanları, indeksleri ve check kısıtlarını tanımlar. View modelleri `DataAccess/Views` altında keyless ve salt okunurdur; LINQ ile sorgulanabilir.
+.NET 8 ile uyumlu EF Core 9 ve Npgsql EF provider 9 kullanılır. `DataAccess/NbaDbContext.cs` mevcut 26 tabloyu ve 14 view’ı eşler. Ayrı `Configurations` dosyaları kolonları, birleşik anahtarları, ilişkileri, kimlik üretimini, varsayılanları, indeksleri ve check kısıtlarını tanımlar. View modelleri `DataAccess/Views` altında keyless ve salt okunurdur; LINQ ile sorgulanabilir.
 
 Standart okumalar LINQ ve `AsNoTracking` davranışıyla yapılır. Franchise ve venue kayıtları EF üzerinden yazılır. Scraper’ın `ON CONFLICT`, toplu kayıt, kaynak/provenance ve kısmi veri koruma işlemleri SQL olarak kalır. `PostgresSession`, bu komutları aynı scoped `NbaDbContext` bağlantısı ve transaction’ına bağlar; EF ve SQL kayıtları birlikte commit/rollback olur. Katmanlar arasındaki repository arayüzleri değişmez. EF paketleri Infrastructure katmanındadır.
 

@@ -881,6 +881,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasColumnName("history_inferred")
                         .HasDefaultValueSql("false");
 
+                    b.Property<string>("JobType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasColumnName("job_type")
+                        .HasDefaultValueSql("'box_scores'::text");
+
                     b.Property<string>("Mode")
                         .IsRequired()
                         .HasColumnType("text")
@@ -926,6 +933,8 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.ToTable("scrape_runs", "nba", t =>
                         {
                             t.HasCheckConstraint("scrape_runs_check", "(finished_at >= started_at)");
+
+                            t.HasCheckConstraint("scrape_runs_job_type_check", "job_type IN ('box_scores','depth_charts')");
 
                             t.HasCheckConstraint("scrape_runs_mode_check", "(mode = ANY (ARRAY['historical'::text, 'daily'::text, 'manual'::text]))");
 
@@ -1031,6 +1040,151 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                             t.HasCheckConstraint("scrape_run_games_check1", "(finished_at >= started_at)");
 
                             t.HasCheckConstraint("scrape_run_games_status_check", "(status = ANY (ARRAY['pending'::text, 'processing'::text, 'succeeded'::text, 'already_saved'::text, 'failed'::text, 'interrupted'::text, 'not_ready'::text, 'excluded'::text, 'needs_review'::text]))");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ScrapeRunSeason", b =>
+                {
+                    b.Property<long>("RunId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("run_id");
+
+                    b.Property<long>("SeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("season_id");
+
+                    b.Property<string>("CatalogSha256")
+                        .HasColumnType("text")
+                        .HasColumnName("catalog_sha256");
+
+                    b.Property<long?>("CatalogSourceRunId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("catalog_source_run_id");
+
+                    b.Property<long?>("DiscoverySnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("discovery_snapshot_id");
+
+                    b.Property<string>("DiscoveryStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("discovery_status");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ErrorText")
+                        .HasColumnType("text")
+                        .HasColumnName("error_text");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<string>("ParserVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("parser_version");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<int?>("ValidatedTeamCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("validated_team_count");
+
+                    b.HasKey("RunId", "SeasonId")
+                        .HasName("scrape_run_seasons_pkey");
+
+                    b.HasIndex("RunId", "DiscoveryStatus", "SeasonId")
+                        .HasDatabaseName("scrape_run_seasons_status_idx");
+
+                    b.HasIndex("SeasonId", "FinishedAt", "RunId")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("scrape_run_seasons_season_time_idx");
+
+                    b.ToTable("scrape_run_seasons", "nba", t =>
+                        {
+                            t.HasCheckConstraint("scrape_run_seasons_count_check", "validated_team_count > 0");
+
+                            t.HasCheckConstraint("scrape_run_seasons_evidence_check", "discovery_status NOT IN ('succeeded','reused') OR (discovery_snapshot_id IS NOT NULL AND validated_team_count IS NOT NULL AND catalog_sha256 IS NOT NULL)");
+
+                            t.HasCheckConstraint("scrape_run_seasons_hash_check", "catalog_sha256 ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("scrape_run_seasons_reuse_check", "(discovery_status = 'reused') = (catalog_source_run_id IS NOT NULL) AND (catalog_source_run_id IS NULL OR catalog_source_run_id <> run_id)");
+
+                            t.HasCheckConstraint("scrape_run_seasons_status_check", "discovery_status IN ('pending','processing','succeeded','reused','failed','interrupted','cancelled')");
+
+                            t.HasCheckConstraint("scrape_run_seasons_time_check", "finished_at >= started_at");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ScrapeRunTeamSeason", b =>
+                {
+                    b.Property<long>("RunId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("run_id");
+
+                    b.Property<long>("TeamSeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_season_id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ErrorText")
+                        .HasColumnType("text")
+                        .HasColumnName("error_text");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<long?>("ResultVersionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("result_version_id");
+
+                    b.Property<long?>("SourceSnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_snapshot_id");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("RunId", "TeamSeasonId")
+                        .HasName("scrape_run_team_seasons_pkey");
+
+                    b.HasIndex("RunId", "Status", "TeamSeasonId")
+                        .HasDatabaseName("scrape_run_team_seasons_status_idx");
+
+                    b.HasIndex("TeamSeasonId", "FinishedAt", "RunId")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("scrape_run_team_seasons_team_time_idx");
+
+                    b.ToTable("scrape_run_team_seasons", "nba", t =>
+                        {
+                            t.HasCheckConstraint("scrape_run_team_seasons_attempts_check", "attempts >= 0");
+
+                            t.HasCheckConstraint("scrape_run_team_seasons_result_check", "status NOT IN ('succeeded','unchanged','already_saved') OR result_version_id IS NOT NULL");
+
+                            t.HasCheckConstraint("scrape_run_team_seasons_snapshot_check", "status NOT IN ('succeeded','unchanged') OR source_snapshot_id IS NOT NULL");
+
+                            t.HasCheckConstraint("scrape_run_team_seasons_status_check", "status IN ('pending','processing','succeeded','unchanged','already_saved','source_unavailable','failed','interrupted','cancelled')");
+
+                            t.HasCheckConstraint("scrape_run_team_seasons_time_check", "finished_at >= started_at");
                         });
                 });
 
@@ -1300,6 +1454,182 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasName("team_box_score_advanced_pkey");
 
                     b.ToTable("team_box_score_advanced", "nba");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChart", b =>
+                {
+                    b.Property<long>("TeamSeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_season_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long>("CurrentVersionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("current_version_id");
+
+                    b.Property<long>("LastSuccessfulSnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_successful_snapshot_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("TeamSeasonId")
+                        .HasName("team_depth_charts_pkey");
+
+                    b.ToTable("team_depth_charts", "nba", t =>
+                        {
+                            t.HasCheckConstraint("team_depth_charts_time_check", "updated_at >= created_at");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartEntry", b =>
+                {
+                    b.Property<long>("VersionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("version_id");
+
+                    b.Property<string>("PositionCode")
+                        .HasColumnType("text")
+                        .HasColumnName("position_code");
+
+                    b.Property<short>("SourceOrder")
+                        .HasColumnType("smallint")
+                        .HasColumnName("source_order");
+
+                    b.Property<decimal?>("AssistsPerGame")
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("assists_per_game");
+
+                    b.Property<decimal?>("MinutesPlayed")
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("minutes_played");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<decimal?>("PointsPerGame")
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("points_per_game");
+
+                    b.Property<string>("PositionRaw")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("position_raw");
+
+                    b.Property<decimal?>("ReboundsPerGame")
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("rebounds_per_game");
+
+                    b.Property<string>("SourcePlayerName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_player_name");
+
+                    b.Property<string>("SourceStatsRaw")
+                        .HasColumnType("text")
+                        .HasColumnName("source_stats_raw");
+
+                    b.Property<decimal?>("WinShares")
+                        .HasColumnType("numeric(12,3)")
+                        .HasColumnName("win_shares");
+
+                    b.HasKey("VersionId", "PositionCode", "SourceOrder")
+                        .HasName("team_depth_chart_entries_pkey");
+
+                    b.HasIndex("PlayerId", "VersionId")
+                        .HasDatabaseName("team_depth_chart_entries_player_idx");
+
+                    b.HasIndex("VersionId", "PositionCode", "PlayerId")
+                        .IsUnique()
+                        .HasDatabaseName("team_depth_chart_entries_position_player_key");
+
+                    b.ToTable("team_depth_chart_entries", "nba", t =>
+                        {
+                            t.HasCheckConstraint("team_depth_chart_entries_order_check", "source_order > 0");
+
+                            t.HasCheckConstraint("team_depth_chart_entries_position_check", "position_code IN ('PG','SG','SF','PF','C')");
+
+                            t.HasCheckConstraint("team_depth_chart_entries_stats_check", "minutes_played >= 0 AND points_per_game >= 0 AND rebounds_per_game >= 0 AND assists_per_game >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", b =>
+                {
+                    b.Property<long>("VersionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("VersionId"));
+
+                    b.Property<string>("ChartKind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("chart_kind");
+
+                    b.Property<string>("ContentSha256")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_sha256");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("ParserVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("parser_version");
+
+                    b.Property<long>("SourceSnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_snapshot_id");
+
+                    b.Property<long>("TeamSeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_season_id");
+
+                    b.Property<string>("WarningsJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("warnings_json")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.HasKey("VersionId")
+                        .HasName("team_depth_chart_versions_pkey");
+
+                    b.HasAlternateKey("TeamSeasonId", "VersionId")
+                        .HasName("team_depth_chart_versions_team_version_key");
+
+                    b.HasIndex("TeamSeasonId", "CreatedAt", "VersionId")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("team_depth_chart_versions_team_time_idx");
+
+                    b.HasIndex("TeamSeasonId", "ParserVersion", "ContentSha256")
+                        .IsUnique()
+                        .HasDatabaseName("team_depth_chart_versions_content_key");
+
+                    b.ToTable("team_depth_chart_versions", "nba", t =>
+                        {
+                            t.HasCheckConstraint("team_depth_chart_versions_hash_check", "content_sha256 ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("team_depth_chart_versions_kind_check", "chart_kind = 'season_summary'");
+
+                            t.HasCheckConstraint("team_depth_chart_versions_warnings_check", "jsonb_typeof(warnings_json) = 'array'");
+                        });
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamSeason", b =>
@@ -4097,6 +4427,65 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasConstraintName("scrape_run_games_source_snapshot_id_fkey");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ScrapeRunSeason", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("DiscoverySnapshotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("scrape_run_seasons_snapshot_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.ScrapeRun", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("scrape_run_seasons_run_id_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("scrape_run_seasons_season_id_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.ScrapeRunSeason", null)
+                        .WithMany()
+                        .HasForeignKey("CatalogSourceRunId", "SeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("scrape_run_seasons_catalog_source_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ScrapeRunTeamSeason", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.ScrapeRun", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("scrape_run_team_seasons_run_id_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("SourceSnapshotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("scrape_run_team_seasons_snapshot_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamSeason", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("scrape_run_team_seasons_team_season_id_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId", "ResultVersionId")
+                        .HasPrincipalKey("TeamSeasonId", "VersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("scrape_run_team_seasons_result_version_fkey");
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.SourceSnapshot", b =>
                 {
                     b.HasOne("NbaBetMotor.Domain.Entities.ScrapeRun", null)
@@ -4146,6 +4535,65 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("team_box_score_advanced_game_id_team_season_id_scope_no_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChart", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("LastSuccessfulSnapshotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_charts_last_snapshot_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamSeason", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_charts_team_season_id_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId", "CurrentVersionId")
+                        .HasPrincipalKey("TeamSeasonId", "VersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_charts_current_version_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartEntry", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_entries_player_id_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", null)
+                        .WithMany()
+                        .HasForeignKey("VersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_entries_version_id_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("SourceSnapshotId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_versions_snapshot_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamSeason", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_versions_team_season_id_fkey");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamSeason", b =>

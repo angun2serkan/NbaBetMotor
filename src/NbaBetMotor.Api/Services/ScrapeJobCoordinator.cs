@@ -4,6 +4,7 @@ using NbaBetMotor.Api.Contracts;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Application.Scraping;
+using NbaBetMotor.Application.DepthCharts;
 using NbaBetMotor.Domain.Constants;
 using NbaBetMotor.Domain.Entities;
 
@@ -14,7 +15,7 @@ namespace NbaBetMotor.Api.Services;
 /// Live progress is cached in memory; game states and run scope are retained in PostgreSQL.
 /// Multiple API replicas require a distributed queue and rate limiter before deployment.
 /// </summary>
-public sealed class ScrapeJobCoordinator : BackgroundService
+public sealed class ScrapeJobCoordinator : BackgroundService, IDepthChartJobRunner
 {
     private readonly IServiceScopeFactory _scopes;
     private readonly ILogger<ScrapeJobCoordinator> _logger;
@@ -43,7 +44,7 @@ public sealed class ScrapeJobCoordinator : BackgroundService
         {
             if (!IsReady) throw new ScrapeWorkerUnavailableException();
             if (Volatile.Read(ref _active) is { } active)
-                throw new ScrapeAlreadyActiveException(active.Context.RunId);
+                throw new ScrapeAlreadyActiveException(active.RunId, active.JobType);
             await using var scope = _scopes.CreateAsyncScope();
             var context = await scope.ServiceProvider.GetRequiredService<IScrapeRunService>()
                 .StartAsync(request, cancellationToken);
@@ -60,9 +61,56 @@ public sealed class ScrapeJobCoordinator : BackgroundService
         finally { _startGate.Release(); }
     }
 
+    public Task<DepthChartAcceptedResponse> StartAsync(StartDepthChartRequest request, CancellationToken cancellationToken = default) =>
+        EnqueueDepthAsync(service => service.StartAsync(request, cancellationToken), cancellationToken);
+
+    public Task<DepthChartAcceptedResponse> RetryAsync(long runId, RetryDepthChartRequest request, CancellationToken cancellationToken = default) =>
+        EnqueueDepthAsync(service => service.CreateRetryAsync(runId, request, cancellationToken), cancellationToken);
+
+    private async Task<DepthChartAcceptedResponse> EnqueueDepthAsync(Func<IDepthChartService, Task<long>> create, CancellationToken cancellationToken)
+    {
+        await _startGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (!IsReady) throw new ScrapeWorkerUnavailableException();
+            if (Volatile.Read(ref _active) is { } active)
+                throw new ScrapeAlreadyActiveException(active.RunId, active.JobType);
+            await using var scope = _scopes.CreateAsyncScope();
+            var runId = await create(scope.ServiceProvider.GetRequiredService<IDepthChartService>());
+            var job = new Job(runId);
+            _jobs[runId] = job;
+            Volatile.Write(ref _active, job);
+            if (!_queue.Writer.TryWrite(job)) throw new InvalidOperationException("The scrape worker queue is unavailable.");
+            TrimHistory();
+            return new DepthChartAcceptedResponse(runId, ScrapeRunStatuses.Running);
+        }
+        finally { _startGate.Release(); }
+    }
+
+    public bool CanCancel(long runId)
+    {
+        if (Volatile.Read(ref _active) is not { } job || job.RunId != runId) return false;
+        lock (job.Sync) return !job.Finalizing && !job.Finished && !job.CancellationRequested;
+    }
+
+    public bool Cancel(long runId) => RequestCancellation(runId);
+
+    public string GetExecutionState(long runId)
+    {
+        if (!_jobs.TryGetValue(runId, out var job)) return "finished";
+        lock (job.Sync) return job.ExecutionState;
+    }
+
+    public ActiveScrapeRunResponse? GetActiveRun()
+    {
+        if (Volatile.Read(ref _active) is not { } job) return null;
+        lock (job.Sync) return new ActiveScrapeRunResponse(job.RunId, job.JobType, "running", job.ExecutionState,
+            !job.Finalizing && !job.Finished && !job.CancellationRequested);
+    }
+
     public bool RequestCancellation(long runId)
     {
-        if (Volatile.Read(ref _active) is not { } job || job.Context.RunId != runId) return false;
+        if (Volatile.Read(ref _active) is not { } job || job.RunId != runId) return false;
         lock (job.Sync)
         {
             if (job.Finalizing || job.Finished || job.CancellationRequested) return false;
@@ -83,7 +131,7 @@ public sealed class ScrapeJobCoordinator : BackgroundService
         lock (job.Sync)
             return new(persisted.RunId, persisted.Mode, persisted.Status, persisted.ParserVersion,
                 persisted.StartedAt, persisted.FinishedAt, persisted.ErrorText,
-                job.Context.SeasonEndYear, job.Context.FromDate, job.Context.ToDate,
+                job.Context?.SeasonEndYear, job.Context?.FromDate, job.Context?.ToDate,
                 job.ExecutionState, ReferenceEquals(Volatile.Read(ref _active), job) && !job.Finalizing && !job.Finished && !job.CancellationRequested,
                 job.Progress, persisted.HistoryInferred, persisted.ParentRunId);
     }
@@ -166,8 +214,14 @@ public sealed class ScrapeJobCoordinator : BackgroundService
         await using var scope = _scopes.CreateAsyncScope();
         var runs = scope.ServiceProvider.GetRequiredService<IScrapeRunRepository>();
         var tracking = scope.ServiceProvider.GetRequiredService<IScrapeRunGameRepository>();
-        foreach (var run in await runs.GetRunningAsync(cancellationToken))
+        foreach (var run in await runs.GetAllRunningAsync(cancellationToken))
         {
+            if (run.JobType == ScrapeJobTypes.DepthCharts)
+            {
+                await scope.ServiceProvider.GetRequiredService<IDepthChartService>()
+                    .CompleteAsync(run.RunId, "Scrape interrupted by a backend restart.", true, cancellationToken);
+                continue;
+            }
             run.Status = ScrapeRunStatuses.Failed;
             var now = _clock.GetUtcNow();
             run.FinishedAt = now >= run.StartedAt ? now : run.StartedAt;
@@ -184,6 +238,11 @@ public sealed class ScrapeJobCoordinator : BackgroundService
 
     private async Task RunJobAsync(Job job, CancellationToken stoppingToken)
     {
+        if (job.JobType == ScrapeJobTypes.DepthCharts)
+        {
+            await RunDepthJobAsync(job, stoppingToken);
+            return;
+        }
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, job.Cancellation.Token);
         ScrapeRunOutcome outcome;
         lock (job.Sync)
@@ -193,7 +252,7 @@ public sealed class ScrapeJobCoordinator : BackgroundService
             linked.Token.ThrowIfCancellationRequested();
             await using var scope = _scopes.CreateAsyncScope();
             outcome = await scope.ServiceProvider.GetRequiredService<IScrapeWorkflow>()
-                .ExecuteAsync(job.Context, progress => Report(job, progress), linked.Token);
+                .ExecuteAsync(job.Context!, progress => Report(job, progress), linked.Token);
             linked.Token.ThrowIfCancellationRequested();
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
@@ -207,7 +266,7 @@ public sealed class ScrapeJobCoordinator : BackgroundService
                     Math.Max(1, job.Progress.FailedGames), exception is InvalidDataException
                         ? exception.Message : $"Scrape failed ({exception.GetType().Name}).");
             _logger.LogError("Scrape workflow failed. RunId={RunId}; ErrorType={ErrorType}.",
-                job.Context.RunId, exception.GetType().Name);
+                job.RunId, exception.GetType().Name);
         }
         lock (job.Sync)
         {
@@ -238,6 +297,28 @@ public sealed class ScrapeJobCoordinator : BackgroundService
 
     private async Task<bool> TryFinalizeAsync(Job job, ScrapeRunOutcome outcome)
     {
+        if (job.JobType == ScrapeJobTypes.DepthCharts)
+        {
+            string? error;
+            bool interrupted;
+            lock (job.Sync)
+            {
+                error = job.DepthOutcomeKnown ? job.DepthError : outcome.ErrorText;
+                interrupted = job.DepthOutcomeKnown ? job.DepthInterrupted : _stopping;
+            }
+            return await TryFinalizeDepthAsync(job, error, interrupted);
+        }
+        await job.FinalizationGate.WaitAsync();
+        try
+        {
+            if (job.Finished) return true;
+            return await TryFinalizeBoxCoreAsync(job, outcome);
+        }
+        finally { job.FinalizationGate.Release(); }
+    }
+
+    private async Task<bool> TryFinalizeBoxCoreAsync(Job job, ScrapeRunOutcome outcome)
+    {
         try
         {
             lock (job.Sync)
@@ -255,11 +336,11 @@ public sealed class ScrapeJobCoordinator : BackgroundService
             using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             await using var scope = _scopes.CreateAsyncScope();
             var stored = await scope.ServiceProvider.GetRequiredService<IScrapeRunRepository>()
-                .GetByIdAsync(job.Context.RunId, cleanup.Token)
+                .GetByIdAsync(job.RunId, cleanup.Token)
                 ?? throw new InvalidOperationException("The scrape run was not found.");
             if (stored.Status == ScrapeRunStatuses.Running)
                 await scope.ServiceProvider.GetRequiredService<IScrapeRunService>()
-                    .CompleteAsync(job.Context, outcome, cleanup.Token);
+                    .CompleteAsync(job.Context!, outcome, cleanup.Token);
             lock (job.Sync)
             {
                 job.Finished = true; job.Finalizing = true; job.ExecutionState = "finished";
@@ -271,7 +352,84 @@ public sealed class ScrapeJobCoordinator : BackgroundService
         catch (Exception exception)
         {
             _logger.LogError("Scrape finalization will be retried. RunId={RunId}; ErrorType={ErrorType}.",
-                job.Context.RunId, exception.GetType().Name);
+                job.RunId, exception.GetType().Name);
+            return false;
+        }
+    }
+
+    private async Task RunDepthJobAsync(Job job, CancellationToken stoppingToken)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, job.Cancellation.Token);
+        string? error = null;
+        var interrupted = false;
+        lock (job.Sync) if (!job.CancellationRequested) job.ExecutionState = "running";
+        try
+        {
+            linked.Token.ThrowIfCancellationRequested();
+            await using var scope = _scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IDepthChartService>().ExecuteAsync(job.RunId, null, linked.Token);
+            linked.Token.ThrowIfCancellationRequested();
+        }
+        catch (OperationCanceledException) when (linked.IsCancellationRequested)
+        {
+            interrupted = stoppingToken.IsCancellationRequested;
+            error = "Scrape cancelled.";
+        }
+        catch (Exception exception)
+        {
+            error = exception is InvalidDataException ? exception.Message : $"Scrape failed ({exception.GetType().Name}).";
+            _logger.LogError("Depth-chart workflow failed. RunId={RunId}; ErrorType={ErrorType}.", job.RunId, exception.GetType().Name);
+        }
+        lock (job.Sync)
+        {
+            interrupted |= stoppingToken.IsCancellationRequested;
+            if (job.CancellationRequested || interrupted) error = "Scrape cancelled.";
+            job.DepthOutcomeKnown = true;
+            job.DepthError = error;
+            job.DepthInterrupted = interrupted;
+            job.Finalizing = true;
+            job.ExecutionState = "finalizing";
+        }
+        while (!await TryFinalizeDepthAsync(job, error, interrupted))
+        {
+            lock (job.Sync) job.ExecutionState = "finalization_pending";
+            if (stoppingToken.IsCancellationRequested) return;
+            try { await Task.Delay(TimeSpan.FromSeconds(5), _clock, stoppingToken); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
+        }
+    }
+
+    private async Task<bool> TryFinalizeDepthAsync(Job job, string? error, bool interrupted)
+    {
+        await job.FinalizationGate.WaitAsync();
+        try
+        {
+            if (job.Finished) return true;
+            return await FinalizeDepthCoreAsync(job, error, interrupted);
+        }
+        finally { job.FinalizationGate.Release(); }
+    }
+
+    private async Task<bool> FinalizeDepthCoreAsync(Job job, string? error, bool interrupted)
+    {
+        try
+        {
+            lock (job.Sync)
+            {
+                job.Finalizing = true; job.DepthOutcomeKnown = true;
+                job.DepthError = error; job.DepthInterrupted = interrupted;
+            }
+            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            await using var scope = _scopes.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IDepthChartService>()
+                .CompleteAsync(job.RunId, error, interrupted, cleanup.Token);
+            lock (job.Sync) { job.Finished = true; job.ExecutionState = "finished"; }
+            Interlocked.CompareExchange(ref _active, null, job);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError("Depth-chart finalization will be retried. RunId={RunId}; ErrorType={ErrorType}.", job.RunId, exception.GetType().Name);
             return false;
         }
     }
@@ -300,10 +458,18 @@ public sealed class ScrapeJobCoordinator : BackgroundService
             }
     }
 
-    private sealed class Job(ScrapeRunContext context)
+    private sealed class Job
     {
+        public Job(ScrapeRunContext context) { Context = context; RunId = context.RunId; JobType = ScrapeJobTypes.BoxScores; }
+        public Job(long depthRunId) { RunId = depthRunId; JobType = ScrapeJobTypes.DepthCharts; }
         public object Sync { get; } = new();
-        public ScrapeRunContext Context { get; } = context;
+        public SemaphoreSlim FinalizationGate { get; } = new(1, 1);
+        public long RunId { get; }
+        public string JobType { get; }
+        public ScrapeRunContext? Context { get; }
+        public string? DepthError { get; set; }
+        public bool DepthOutcomeKnown { get; set; }
+        public bool DepthInterrupted { get; set; }
         public CancellationTokenSource Cancellation { get; } = new();
         public ScrapeProgress Progress { get; set; } = new("queued", 0, 0, 0, 0, null, "Waiting for the worker.");
         public string ExecutionState { get; set; } = "queued";
@@ -314,9 +480,12 @@ public sealed class ScrapeJobCoordinator : BackgroundService
     }
 }
 
-public sealed class ScrapeAlreadyActiveException(long runId) : Exception("A scrape run is already active.")
+public sealed record ActiveScrapeRunResponse(long RunId, string JobType, string Status, string ExecutionState, bool CanCancel);
+
+public sealed class ScrapeAlreadyActiveException(long runId, string jobType = "box_scores") : Exception("A scrape run is already active.")
 {
     public long RunId { get; } = runId;
+    public string JobType { get; } = jobType;
 }
 
 public sealed class ScrapeWorkerUnavailableException : Exception

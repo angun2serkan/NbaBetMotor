@@ -33,7 +33,10 @@ def query(database, sql):
                                 *connection_args, '-d', database, '-c', sql],
                                env=env, capture_output=True, text=True, timeout=25)
     if completed.returncode:
-        raise RuntimeError('PostgreSQL test setup/cleanup failed (exit ' + str(completed.returncode) + ').')
+        diagnostics = completed.stderr.replace(source, '[redacted connection]')
+        if fields.get('password'):
+            diagnostics = diagnostics.replace(fields['password'], '[redacted password]')
+        raise RuntimeError('PostgreSQL test setup/cleanup failed (exit ' + str(completed.returncode) + '). ' + diagnostics[-1500:])
     return completed.stdout.strip()
 
 
@@ -42,7 +45,9 @@ assert len(tables) >= 17 and all(re.fullmatch('[a-z_]+', name) for name in table
 
 
 def fingerprint():
-    return {table: query(fields['database'], "SELECT count(*)::text || ':' || md5(coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text)::text,'')) FROM nba." + table + " t;")
+    # Hash each complete row before aggregation: full-table JSON can exceed PostgreSQL's
+    # single-value limit once several seasons of player/period facts have been imported.
+    return {table: query(fields['database'], "SELECT count(*)::text || ':' || md5(coalesce(string_agg(row_hash,'' ORDER BY row_hash),'')) FROM (SELECT md5(to_jsonb(t)::text) row_hash FROM nba." + table + " t) rows;")
             for table in tables}
 
 

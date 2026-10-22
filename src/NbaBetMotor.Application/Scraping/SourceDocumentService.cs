@@ -24,11 +24,20 @@ public sealed class SourceDocumentService : ISourceDocumentService
     public async Task<CapturedDocument> FetchAsync(ScrapeRunContext context, Uri url,
         CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
         GameImportValidator.ValidateContext(context);
+        return await FetchAsync(new SourceCaptureContext(context.RunId, context.ParserVersion, "box_scores"), url, cancellationToken);
+    }
+
+    public async Task<CapturedDocument> FetchAsync(SourceCaptureContext context, Uri url,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (context.RunId <= 0 || string.IsNullOrWhiteSpace(context.ParserVersion) || context.JobType is not ("box_scores" or "depth_charts"))
+            throw new ArgumentException("An active source capture context is required.", nameof(context));
+        cancellationToken.ThrowIfCancellationRequested();
         var run = await _runs.GetByIdAsync(context.RunId, cancellationToken)
             ?? throw new KeyNotFoundException("Scrape run was not found.");
-        if (run.Status != ScrapeRunStatuses.Running || run.ParserVersion != context.ParserVersion)
+        if (run.Status != ScrapeRunStatuses.Running || run.ParserVersion != context.ParserVersion || run.JobType != context.JobType)
             throw new InvalidOperationException("Source documents require an active matching scrape run.");
         var fetched = await _client.FetchAsync(url, cancellationToken);
         var stored = fetched.Body.Length == 0 ? null : await _store.SaveAsync(fetched.Body, cancellationToken);

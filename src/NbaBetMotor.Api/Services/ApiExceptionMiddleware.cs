@@ -38,6 +38,11 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
                 Detail = detail,
                 Instance = context.Request.Path
             };
+            if (exception is ScrapeAlreadyActiveException activeRun)
+            {
+                problem.Extensions["runId"] = activeRun.RunId;
+                problem.Extensions["jobType"] = activeRun.JobType;
+            }
             await context.Response.WriteAsJsonAsync(problem, options: null,
                 contentType: "application/problem+json", cancellationToken: context.RequestAborted);
         }

@@ -13,9 +13,11 @@ internal sealed class ScrapeRunConfiguration : IEntityTypeConfiguration<ScrapeRu
             table.HasCheckConstraint("scrape_runs_check", "(finished_at >= started_at)");
             table.HasCheckConstraint("scrape_runs_mode_check", "(mode = ANY (ARRAY['historical'::text, 'daily'::text, 'manual'::text]))");
             table.HasCheckConstraint("scrape_runs_status_check", "(status = ANY (ARRAY['running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text]))");
+            table.HasCheckConstraint("scrape_runs_job_type_check", "job_type IN ('box_scores','depth_charts')");
         });
         builder.HasKey(x => x.RunId).HasName("scrape_runs_pkey");
         builder.Property(x => x.RunId).HasColumnName("run_id").HasColumnType("bigint").UseIdentityAlwaysColumn();
+        builder.Property(x => x.JobType).HasColumnName("job_type").HasColumnType("text").IsRequired().HasDefaultValueSql("'box_scores'::text");
         builder.Property(x => x.Mode).HasColumnName("mode").HasColumnType("text").IsRequired();
         builder.Property(x => x.StartedAt).HasColumnName("started_at").HasColumnType("timestamp with time zone").HasDefaultValueSql("now()");
         builder.Property(x => x.FinishedAt).HasColumnName("finished_at").HasColumnType("timestamp with time zone");

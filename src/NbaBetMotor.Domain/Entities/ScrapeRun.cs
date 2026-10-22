@@ -6,6 +6,7 @@ namespace NbaBetMotor.Domain.Entities;
 public sealed class ScrapeRun
 {
     public long RunId { get; set; }
+    public string JobType { get; set; } = ScrapeJobTypes.BoxScores;
     public required string Mode { get; set; }
     // Database-generated timestamp; read and write in UTC.
     public DateTimeOffset StartedAt { get; set; }

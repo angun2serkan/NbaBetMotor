@@ -4,6 +4,7 @@ using NbaBetMotor.Api.Services;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Application.Scraping;
+using NbaBetMotor.Domain.Constants;
 
 namespace NbaBetMotor.Api.Controllers;
 
@@ -43,7 +44,7 @@ public sealed class ScrapingController(
     public async Task<IActionResult> Get(long runId, CancellationToken cancellationToken)
     {
         var run = await runs.GetByIdAsync(runId, cancellationToken);
-        if (run is null) return Problem(statusCode: 404, title: "Scrape run not found");
+        if (run is null || run.JobType != ScrapeJobTypes.BoxScores) return Problem(statusCode: 404, title: "Scrape run not found");
         var sources = await snapshots.GetByRunAsync(runId, cancellationToken);
         return Ok(new ScrapeRunDetailResponse(await jobs.DescribeAsync(run, tracking, cancellationToken), sources.Select(SourceSnapshotResponse.From).ToArray()));
     }
@@ -53,6 +54,8 @@ public sealed class ScrapingController(
     public async Task<IActionResult> Games(long runId, [FromQuery] string group = "saved",
         [FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken cancellationToken = default)
     {
+        if ((await runs.GetByIdAsync(runId, cancellationToken))?.JobType != ScrapeJobTypes.BoxScores)
+            return Problem(statusCode: 404, title: "Scrape run not found");
         var result = await trackingService.GetGamesAsync(runId, group, page, pageSize, cancellationToken);
         return result is null ? Problem(statusCode: 404, title: "Scrape run not found") : Ok(result);
     }
@@ -61,7 +64,7 @@ public sealed class ScrapingController(
     [ProducesResponseType(typeof(ScrapeAcceptedResponse), StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Retry(long runId, RetryScrapeRequest request, CancellationToken cancellationToken)
     {
-        if (await runs.GetByIdAsync(runId, cancellationToken) is null)
+        if ((await runs.GetByIdAsync(runId, cancellationToken))?.JobType != ScrapeJobTypes.BoxScores)
             return Problem(statusCode: 404, title: "Scrape run not found");
         var retry = await trackingService.CreateRetryAsync(runId, request.GameKey, cancellationToken);
         var result = await jobs.EnqueueAsync(retry, cancellationToken);
@@ -75,7 +78,7 @@ public sealed class ScrapingController(
     public async Task<IActionResult> Cancel(long runId, CancellationToken cancellationToken)
     {
         var run = await runs.GetByIdAsync(runId, cancellationToken);
-        if (run is null) return Problem(statusCode: 404, title: "Scrape run not found");
+        if (run is null || run.JobType != ScrapeJobTypes.BoxScores) return Problem(statusCode: 404, title: "Scrape run not found");
         if (!jobs.RequestCancellation(runId))
             return Problem(statusCode: 409, title: "This run cannot be cancelled",
                 detail: "The run has finished or is already saving its final state.");

@@ -1,0 +1,56 @@
+[
+  {
+    "file": "league-2023.html",
+    "url": "https://www.basketball-reference.com/leagues/NBA_2023.html",
+    "httpStatus": 200,
+    "sha256": "1da93273769f5db4df777067e8d7587a09bc921a6f4cfb36b087ea866f907058",
+    "bytes": 809935,
+    "capturedAtUtc": "2026-10-21T20:22:58.973787+00:00",
+    "title": "2022-23 NBA Season Summary | Basketball-Reference.com"
+  },
+  {
+    "file": "league-2027.html",
+    "url": "https://www.basketball-reference.com/leagues/NBA_2027.html",
+    "httpStatus": 200,
+    "sha256": "8cdfbf3d6f8d60cd27bae59eb051cecbe665cf3c83d7c50a8ea0dbf19c85439f",
+    "bytes": 715046,
+    "capturedAtUtc": "2026-10-21T20:23:02.400931+00:00",
+    "title": "2026-27 NBA Season Summary | Basketball-Reference.com"
+  },
+  {
+    "file": "lal-2023-depth.html",
+    "url": "https://www.basketball-reference.com/teams/LAL/2023_depth.html",
+    "httpStatus": 200,
+    "sha256": "71907645fd0d5b17a8beba33a2a9e38c4403d59a3ab1d2d8c4fe2d147da32a12",
+    "bytes": 144223,
+    "capturedAtUtc": "2026-10-21T20:23:05.743937+00:00",
+    "title": "2022-23 Los Angeles Lakers Depth Chart | Basketball-Reference.com"
+  },
+  {
+    "file": "bos-2024-depth.html",
+    "url": "https://www.basketball-reference.com/teams/BOS/2024_depth.html",
+    "httpStatus": 200,
+    "sha256": "453385933aeaa4159b0be813988e885c3f8cb2e15081dcee1943519cf58a5d25",
+    "bytes": 143601,
+    "capturedAtUtc": "2026-10-21T20:23:09.332932+00:00",
+    "title": "2023-24 Boston Celtics Depth Chart | Basketball-Reference.com"
+  },
+  {
+    "file": "bos-2027-depth.html",
+    "url": "https://www.basketball-reference.com/teams/BOS/2027_depth.html",
+    "httpStatus": 200,
+    "sha256": "6f5565016fccc7be269f57d3c01dc257119c9171c87634c6db70a0b86cd7c89f",
+    "bytes": 144102,
+    "capturedAtUtc": "2026-10-21T20:23:12.785998+00:00",
+    "title": "2026-27 Boston Celtics Depth Chart | Basketball-Reference.com"
+  },
+  {
+    "file": "chi-2027-depth.html",
+    "url": "https://www.basketball-reference.com/teams/CHI/2027_depth.html",
+    "httpStatus": 200,
+    "sha256": "8e96901131aa8c75e43b090ca111a62e378d553d731408ef43cce50f8072affd",
+    "bytes": 140757,
+    "capturedAtUtc": "2026-10-21T20:24:46.958716+00:00",
+    "title": "2026-27 Chicago Bulls Depth Chart | Basketball-Reference.com"
+  }
+]

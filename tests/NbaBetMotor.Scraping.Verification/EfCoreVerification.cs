@@ -20,6 +20,8 @@ internal static class EfCoreVerification
             await connection.OpenAsync();
             await using var insert = new NpgsqlCommand("INSERT INTO nba.seasons(start_year,end_year,label) VALUES(1998,1999,'EF baseline sentinel');", connection);
             await insert.ExecuteNonQueryAsync();
+            await using var legacyRun = new NpgsqlCommand("INSERT INTO nba.scrape_runs(mode,parser_version,status) VALUES('manual','EF legacy job-type sentinel','succeeded');", connection);
+            await legacyRun.ExecuteNonQueryAsync();
         }
         await using (var db = Context(connectionString))
         {
@@ -29,7 +31,10 @@ internal static class EfCoreVerification
             Check(!db.Database.HasPendingModelChanges(), "Model snapshot differs from the runtime EF model.");
             Check(await db.Seasons.CountAsync(x => x.EndYear == 1999 && x.Label == "EF baseline sentinel") == 1,
                 "Adoption changed the existing record.");
+            Check(await db.ScrapeRuns.CountAsync(x => x.ParserVersion == "EF legacy job-type sentinel" && x.JobType == "box_scores" && x.Status == "succeeded") == 1,
+                "Existing runs were not preserved with the box-score job type.");
             await VerifyMappingsAsync(db);
+            await db.ScrapeRuns.Where(x => x.ParserVersion == "EF legacy job-type sentinel").ExecuteDeleteAsync();
             await db.Seasons.Where(x => x.EndYear == 1999).ExecuteDeleteAsync();
         }
 
@@ -122,7 +127,7 @@ internal static class EfCoreVerification
             await using var drop = new NpgsqlCommand($"DROP DATABASE {freshName} WITH (FORCE);", admin);
             await drop.ExecuteNonQueryAsync();
         }
-        Console.WriteLine("EF Core verification passed: existing data adoption, fresh installation, repeatable migration, 21 tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.");
+        Console.WriteLine("EF Core verification passed: existing data adoption, legacy job types, fresh installation, repeatable migration, 26 tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.");
     }
 
     private static NbaDbContext Context(string connectionString)
@@ -135,7 +140,7 @@ internal static class EfCoreVerification
 
     private static async Task VerifyMappingsAsync(NbaDbContext db)
     {
-        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null) == 21, "A table is missing from EF.");
+        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null) == 26, "A table is missing from EF.");
         Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is not null) == 14, "A view is missing from EF.");
         foreach (var entity in db.Model.GetEntityTypes())
         {

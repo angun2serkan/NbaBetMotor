@@ -3,6 +3,7 @@ using NbaBetMotor.Api.HealthChecks;
 using NbaBetMotor.Api.Services;
 using NbaBetMotor.Application;
 using NbaBetMotor.Infrastructure;
+using NbaBetMotor.Application.DepthCharts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 builder.Services.AddHostedService<DatabaseStartupCheckService>();
 builder.Services.AddSingleton<ScrapeJobCoordinator>();
+builder.Services.AddSingleton<IDepthChartJobRunner>(provider => provider.GetRequiredService<ScrapeJobCoordinator>());
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ScrapeJobCoordinator>());
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

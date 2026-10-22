@@ -6,12 +6,15 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NbaBetMotor.Infrastructure.Scraping;
 
 ScheduleParserVerification.Run();
+DepthChartParserVerification.Run();
 BoxScoreParserVerification.Run();
 TeamTurnoverReviewVerification.Run();
 await TransportVerification.RunAsync();
 if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")))
 {
     await EfCoreVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await DepthChartPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await DepthChartWorkflowVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await BusinessWorkflowVerification.RunAsync();
     await EndToEndScrapingVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await ApiWorkflowVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
