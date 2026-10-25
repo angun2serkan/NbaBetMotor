@@ -3,6 +3,7 @@ using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Domain.Constants;
 using NbaBetMotor.Domain.Entities;
+using NbaBetMotor.Application.Scraping.Nba;
 
 namespace NbaBetMotor.Application.Scraping;
 
@@ -35,6 +36,20 @@ public sealed class ScrapeRunService : IScrapeRunService
             throw new ArgumentOutOfRangeException(nameof(request), "NBA season end year must be between 1947 and 9999.");
         if (request.Mode is not (ScrapeRunModes.Historical or ScrapeRunModes.Daily or ScrapeRunModes.Manual))
             throw new ArgumentException("Unknown scrape mode.", nameof(request));
+        if (!SourceProviders.IsKnown(request.Provider))
+            throw new ArgumentException("Unknown source provider.", nameof(request));
+        if (request.Provider == SourceProviders.Nba)
+        {
+            var address = NbaSourceAddress.Parse(request.SourceGameUrl);
+            if (request.Mode != ScrapeRunModes.Manual)
+                throw new ArgumentException("NBA için ilk sürüm tek maç URL'siyle manuel çekimi destekliyor.");
+            if (request.ParserVersion != "nba-next-game-v1")
+                throw new ArgumentException("NBA parser version does not match this provider.");
+            if (NbaSourceAddress.GameId(address).Substring(3, 2) != ((request.SeasonEndYear - 1) % 100).ToString("00", System.Globalization.CultureInfo.InvariantCulture))
+                throw new ArgumentException("NBA maç kimliği seçilen sezona ait değil.");
+        }
+        else if (!string.IsNullOrWhiteSpace(request.SourceGameUrl))
+            throw new ArgumentException("Source game URL is only supported for NBA runs.");
         if (request.FromDate > request.ToDate)
             throw new ArgumentException("The start date must not be after the end date.", nameof(request));
         if (request.Mode == ScrapeRunModes.Daily &&
@@ -46,6 +61,14 @@ public sealed class ScrapeRunService : IScrapeRunService
         ScrapeRunContext? context = null;
         await _unitOfWork.ExecuteAsync(async ct =>
         {
+            if (request.ParentRunId is { } parentRun)
+            {
+                var parent = await _runs.GetByIdAsync(parentRun, ct)
+                    ?? throw new ArgumentException("Retry parent was not found.");
+                if (parent.Provider != request.Provider || parent.JobType != ScrapeJobTypes.BoxScores ||
+                    parent.SeasonEndYear != request.SeasonEndYear || parent.SourceGameUrl != request.SourceGameUrl)
+                    throw new ArgumentException("Retry must retain its parent's provider and source scope.");
+            }
             var season = await _seasons.UpsertAsync(new Season
             {
                 StartYear = (short)(request.SeasonEndYear - 1),
@@ -61,7 +84,9 @@ public sealed class ScrapeRunService : IScrapeRunService
                 ToDate = request.ToDate,
                 ForceRefresh = request.ForceRefresh,
                 TargetGameKeys = request.TargetGameKeys?.Distinct(StringComparer.Ordinal).ToArray(),
-                ParentRunId = request.ParentRunId
+                ParentRunId = request.ParentRunId,
+                Provider = request.Provider,
+                SourceGameUrl = request.SourceGameUrl
             }, ct);
             if (request.ParentRunId is { } parentId && request.TargetGameKeys is { } targets)
             {
@@ -85,7 +110,8 @@ public sealed class ScrapeRunService : IScrapeRunService
                 await _tracking.RegisterAsync(retryRows, ct);
             }
             context = new ScrapeRunContext(run.RunId, season.SeasonId, season.EndYear, run.Mode,
-                run.ParserVersion, request.FromDate, request.ToDate, run.ForceRefresh, run.TargetGameKeys);
+                run.ParserVersion, request.FromDate, request.ToDate, run.ForceRefresh, run.TargetGameKeys,
+                run.Provider, run.SourceGameUrl);
         }, cancellationToken);
         _logger.LogInformation("Scrape started. RunId={RunId}; Season={Season}; Mode={Mode}.",
             context!.RunId, context.SeasonEndYear, context.Mode);
@@ -105,7 +131,7 @@ public sealed class ScrapeRunService : IScrapeRunService
             ?? throw new KeyNotFoundException("Scrape run was not found.");
         if (run.Status != ScrapeRunStatuses.Running)
             throw new InvalidOperationException("The scrape run has already finished.");
-        if (run.Mode != context.Mode || run.ParserVersion != context.ParserVersion)
+        if (run.Mode != context.Mode || run.ParserVersion != context.ParserVersion || run.Provider != context.Provider)
             throw new InvalidOperationException("The scrape context does not match the stored run.");
         run.Status = outcome.FailedGames == 0 ? ScrapeRunStatuses.Succeeded
             : outcome.ImportedGames + outcome.SkippedGames > 0 ? ScrapeRunStatuses.Partial : ScrapeRunStatuses.Failed;

@@ -4,7 +4,7 @@ namespace NbaBetMotor.Domain.Entities;
 public sealed class Player
 {
     public long PlayerId { get; set; }
-    public required string BrefPlayerId { get; set; }
+    public string? BrefPlayerId { get; set; }
     public required string FullName { get; set; }
     public DateOnly? BirthDate { get; set; }
     public decimal? HeightCm { get; set; }

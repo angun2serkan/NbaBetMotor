@@ -15,7 +15,7 @@ namespace NbaBetMotor.Infrastructure.Scraping;
 /// Persists a validated final-game batch atomically. Available datasets replace
 /// their earlier rows; unavailable datasets retain successful historical facts.
 /// </summary>
-internal sealed class GameImportWriter : IGameImportWriter
+internal sealed partial class GameImportWriter : IGameImportWriter
 {
     private readonly IReviewImportPolicy _reviewPolicy;
     private readonly IBoxScoreWarningRepository _warnings;
@@ -72,6 +72,7 @@ internal sealed class GameImportWriter : IGameImportWriter
         ArgumentNullException.ThrowIfNull(batch);
         ArgumentNullException.ThrowIfNull(batch.Game);
         cancellationToken.ThrowIfCancellationRequested();
+        if (batch.Provider == SourceProviders.Nba) return await SaveNbaAsync(batch, cancellationToken);
 
         var gameId = batch.Game.GameId;
         if (gameId <= 0)

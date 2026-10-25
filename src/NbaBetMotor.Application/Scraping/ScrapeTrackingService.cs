@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using NbaBetMotor.Application.Scraping.Nba;
 using Microsoft.Extensions.Logging;
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Application.Abstractions.Scraping;
@@ -25,6 +26,17 @@ public sealed class ScrapeTrackingService(IScrapeRunRepository runs, IScrapeRunG
         if (run.Status == ScrapeRunStatuses.Running) throw new ArgumentException("Stop the active run before retrying games.");
         if (run.SeasonEndYear is null) throw new ArgumentException("The source season is unavailable for this legacy run.");
         var games = await tracking.GetByRunAsync(runId, cancellationToken);
+        // Fetch can fail before the source establishes its date/teams; retry the original URL without inventing a game row.
+        if (run.Provider == SourceProviders.Nba && games.Count == 0 && gameKey is null)
+        {
+            NbaSourceAddress.Parse(run.SourceGameUrl);
+            return new ScrapeRequest
+            {
+                SeasonEndYear = run.SeasonEndYear.Value, Mode = ScrapeRunModes.Manual,
+                ParserVersion = "nba-next-game-v1", Provider = run.Provider, SourceGameUrl = run.SourceGameUrl,
+                FromDate = run.FromDate, ToDate = run.ToDate, ParentRunId = run.RunId, ForceRefresh = run.ForceRefresh
+            };
+        }
         var targets = games.Where(g => g.Status is ScrapeGameStatuses.Failed or ScrapeGameStatuses.Interrupted or ScrapeGameStatuses.Pending)
             .Where(g => gameKey is null || g.GameKey == gameKey).ToArray();
         if (targets.Length == 0) throw new ArgumentException("There are no retryable games in this selection.");
@@ -32,7 +44,9 @@ public sealed class ScrapeTrackingService(IScrapeRunRepository runs, IScrapeRunG
         {
             SeasonEndYear = run.SeasonEndYear.Value,
             Mode = ScrapeRunModes.Manual,
-            ParserVersion = "bref-html-v1",
+            ParserVersion = run.Provider == SourceProviders.Nba ? "nba-next-game-v1" : "bref-html-v1",
+            Provider = run.Provider,
+            SourceGameUrl = run.SourceGameUrl,
             FromDate = targets.Min(g => g.GameDate),
             ToDate = targets.Max(g => g.GameDate),
             TargetGameKeys = targets.Select(g => g.GameKey).ToArray(),
@@ -44,6 +58,7 @@ public sealed class ScrapeTrackingService(IScrapeRunRepository runs, IScrapeRunG
         // Legacy request bounds were not persisted. Label inferred histories explicitly rather than claiming exact old requests.
         foreach (var run in await runs.GetRecentAsync(200, cancellationToken))
         {
+            if (run.Provider != SourceProviders.BasketballReference) continue;
             if (run.Status == ScrapeRunStatuses.Running) continue;
             var stopped = run.ErrorText == "Scrape cancelled." || run.ErrorText == "Scrape interrupted by a backend restart.";
             if ((await tracking.GetSummaryAsync(run.RunId, cancellationToken)).Total > 0)

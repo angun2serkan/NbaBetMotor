@@ -21,6 +21,10 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<GamePlayer> GamePlayers => Set<GamePlayer>();
     public DbSet<ScrapeRun> ScrapeRuns => Set<ScrapeRun>();
     public DbSet<SourceSnapshot> SourceSnapshots => Set<SourceSnapshot>();
+    public DbSet<GameExternalId> GameExternalIds => Set<GameExternalId>();
+    public DbSet<PlayerExternalId> PlayerExternalIds => Set<PlayerExternalId>();
+    public DbSet<TeamSeasonExternalId> TeamSeasonExternalIds => Set<TeamSeasonExternalId>();
+    public DbSet<BoxScoreSourceImport> BoxScoreSourceImports => Set<BoxScoreSourceImport>();
     public DbSet<ScrapeRunGame> ScrapeRunGames => Set<ScrapeRunGame>();
     public DbSet<ScrapeRunSeason> ScrapeRunSeasons => Set<ScrapeRunSeason>();
     public DbSet<ScrapeRunTeamSeason> ScrapeRunTeamSeasons => Set<ScrapeRunTeamSeason>();

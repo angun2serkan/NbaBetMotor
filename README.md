@@ -57,7 +57,7 @@ Tablo alanları, kaynak selector'ları, ilişkiler ve 18 geliştirme adımının
 
 ## EF Core ve migration kullanımı
 
-.NET 8 ile uyumlu EF Core 9 ve Npgsql EF provider 9 kullanılır. `DataAccess/NbaDbContext.cs` mevcut 26 tabloyu ve 14 view’ı eşler. Ayrı `Configurations` dosyaları kolonları, birleşik anahtarları, ilişkileri, kimlik üretimini, varsayılanları, indeksleri ve check kısıtlarını tanımlar. View modelleri `DataAccess/Views` altında keyless ve salt okunurdur; LINQ ile sorgulanabilir.
+.NET 8 ile uyumlu EF Core 9 ve Npgsql EF provider 9 kullanılır. `DataAccess/NbaDbContext.cs` mevcut 32 tabloyu ve 14 view’ı eşler. Ayrı `Configurations` dosyaları kolonları, birleşik anahtarları, ilişkileri, kimlik üretimini, varsayılanları, indeksleri ve check kısıtlarını tanımlar. View modelleri `DataAccess/Views` altında keyless ve salt okunurdur; LINQ ile sorgulanabilir.
 
 Standart okumalar LINQ ve `AsNoTracking` davranışıyla yapılır. Franchise ve venue kayıtları EF üzerinden yazılır. Scraper’ın `ON CONFLICT`, toplu kayıt, kaynak/provenance ve kısmi veri koruma işlemleri SQL olarak kalır. `PostgresSession`, bu komutları aynı scoped `NbaDbContext` bağlantısı ve transaction’ına bağlar; EF ve SQL kayıtları birlikte commit/rollback olur. Katmanlar arasındaki repository arayüzleri değişmez. EF paketleri Infrastructure katmanındadır.
 
@@ -128,7 +128,7 @@ Durum yanıtı `{ "run": { ... }, "sourceSnapshots": [...] }` biçimindedir. `ru
 
 Takvim ayları keşfedilir, tamamlanmış maçlar tek tek okunur. Box-score başlıklarında hem `at` hem `vs` desteklenir; Londra/Berlin gibi tarafsız sahadaki normal sezon maçları başlık farkı nedeniyle reddedilmez. Playoff, play-in, preseason ve NBA Cup finali kaydedilmez; normal sezona sayılan diğer Cup maçları alınır. Tamamlanmamış maçlar şimdilik atlanır. Oyuncu kimlikleri box-score bağlantılarından oluşturulur; oyuncu profil parser'ı mevcut olsa da her oyuncu için ayrı profil isteği yapılmaz.
 
-Tek backend sürecinde tüm kaynak HTTP istekleri aynı limiter'dan geçer. İstekler arasında en az 3,1 saniye beklenir; yönlendirmeler ve yeniden denemeler de 20/dakika sınırına dahildir. `429` yanıtında `Retry-After` beklenir. `403` erişimi durdurur; backend yeniden başlatılana veya limiter açıkça sıfırlanana kadar yeni kaynak isteği gönderilmez. Yeniden başlatmak kaynak engelini kaldırmaz; kaynak erişimi düzelmeden tekrar başlatılmamalıdır. Bu düzen bir API süreci içindir; birden fazla backend süreci için ortak kuyruk ve dağıtılmış limiter gerekir.
+Tek backend sürecinde tüm Basketball Reference HTTP istekleri aynı limiter'dan geçer. İstekler arasında en az 3,1 saniye beklenir; yönlendirmeler ve yeniden denemeler de 20/dakika sınırına dahildir. `429` yanıtında `Retry-After` beklenir. `403` erişimi durdurur; backend yeniden başlatılana veya limiter açıkça sıfırlanana kadar yeni kaynak isteği gönderilmez. Yeniden başlatmak kaynak engelini kaldırmaz; kaynak erişimi düzelmeden tekrar başlatılmamalıdır. Bu düzen bir API süreci içindir; birden fazla backend süreci için ortak kuyruk ve dağıtılmış limiter gerekir.
 
 React geliştirme sunucuları `localhost` / `127.0.0.1` üzerindeki `5173` ve `3000` portlarından bağlanabilir. Başka adresler için `Cors:AllowedOrigins` yapılandırılmalıdır.
 
@@ -262,3 +262,63 @@ GET istatistiksiz `cards` ve güncel kaynağın `sourceCards` dizilerini, kaynak
 Yazmalar takım chart satırını transaction içinde kilitler. Eski kaynak/revizyon `409`, geçersiz düzen `400` alır. Kaynak scraper'ı manuel başlığı değiştirmez. Manuel düzen eski temel sürümünde korunur; yeni kaynak ayrıca bildirilir. Reset revizyonu concurrency token'ını korur ve etkin görünüm sonraki scrape'lerde güncel kaynağı izler. Kaynak istatistikleri ve sürüm geçmişi korunur.
 
 Migration: `dotnet ef database update --project src/NbaBetMotor.Infrastructure`. API'yi sonrasında yeniden başlatın. `DepthChartLayoutPersistenceVerification` ve layout workflow/API kontrolleri geçici test veritabanında çalışır.
+
+## NBA.com: ilk erişim ve alan eşleme kontrolü
+
+25 Ekim 2026 tarihinde CLE–PHI (`0022600006`, kaynak maç günü `2026-10-22`) için erişim ve alan eşlemeleri kontrol edildi. NBA.com desteğinin ilk sürümü, tek maç bağlantısıyla tamamlanmış normal sezon maçlarını işler. Basketball Reference mevcut varsayılan sağlayıcıdır; günlük/tarih aralığı akışı korunur. NBA günlük/tarih aralığı keşfi henüz tamamlanmadı: sayfada gözlenen takvim JSON kaynağına erişim 403 döndüğü için sezonu ve şeması doğrulanamadı.
+
+| Resmî kaynak | İlk doğrudan HTTP denemeleri |
+|---|---|
+| `https://cdn.nba.com/static/json/liveData/boxscore/boxscore_0022600006.json` | HTTP 403; HTML erişim engeli yanıtı |
+| `https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json` | HTTP 403 |
+| Tarayıcıda gözlenen `scheduleLeagueV2_33.json` | 14:59:40 UTC tarihli tek GET yine HTTP 403; 432 byte `Access Denied` |
+| `https://www.nba.com/game/cle-vs-phi-0022600006/box-score` | HTTP 403 |
+| NBA Stats `boxscoretraditionalv3` (aynı GameID) | 30 saniyede zaman aşımı; veri alınamadı |
+| `https://statsdmz.nba.com/pdfs/20261022/20261022_CLEPHI.pdf` | 30 saniyede zaman aşımı; veri alınamadı |
+
+Tarayıcıda aynı maçın sayfası açıldı ve DOM'daki `script#__NEXT_DATA__` belgesi alındı. `props.pageProps.game` ve `analyticsObject` gerçek takım/oyuncu kimliklerini, sezon türünü, temel istatistikleri ve periyot skorlarını sağlıyor. Kaynak değerleri değiştirilmeden azaltılmış fixture ile SHA256/provenance manifesti `tests/NbaBetMotor.Scraping.Verification/Fixtures/Nba/` altındadır. Araştırma aracı ayrıca resmî gamebook PDF'ini okuyabildi. İlk HTTP denemelerinden sonra yeni backend üzerinden gerçek pilot çalıştırıldı: run `23`, snapshot `5240`, `2026-10-25T14:57:28Z` tarihinde HTTP `200` ve `text/html; charset=utf-8` ile tamamlandı. Body SHA256: `0f4a88176172f1216faa3ce9b7bc09328d407985766b985ec993a971c59c42e9`. Parser aynı CLE–PHI finalini 106–114 ve 34 oyuncuyla okudu; kaynak kayıt `1`, açık kimlik eşleştirmeleri için `pending_identity` durumunda saklandı. Canonical maç/istatistik tablosuna henüz yayımlanmadı. Önceki 403 sonucu bu son pilotun sonucu değildir; erişimin bütün NBA uçları veya sonraki istekler için sürekli açık olduğu varsayılmaz.
+
+NBA HTTP istemcisi ayrı limiter, 10 MiB sınırı, timeout, güvenli yönlendirme ve sınırlı geçici hata denemeleri kullanır. 403 sonrasında otomatik yeni istek göndermez; NBA erişimi uygulama süresince duraklar ve BRef limiter'ı etkilenmez. Ağ erişimi düzeldikten sonra backend yeniden başlatılarak yeniden denenebilir. Engelli yanıtlar başarılı maç verisi olarak kaydedilmez. Gerçek yanıt alınmadan tarih/takım bilgisi içeren yapay bir run-game satırı oluşturulmaz; bu durumda yeniden deneme aynı NBA maç URL'sini kullanır.
+
+### PDF ile doğrulanan semantik eşlemeler
+
+Kaynaklar: [NBA CLE–PHI sayfası](https://www.nba.com/game/cle-vs-phi-0022600006/box-score) ve [resmî gamebook](https://statsdmz.nba.com/pdfs/20261022/20261022_CLEPHI.pdf). Parser gömülü NBA verisini kullanır; PDF otomatik import kaynağı değildir.
+
+| Kaynak bilgisi | Mevcut model / kontrol |
+|---|---|
+| Final skor CLE 106, PHI 114 | `game_teams.reported_score`, scope 0 `team_box_scores.pts` |
+| Periyot skorları CLE 35/34/21/16; PHI 18/27/37/32 | `line_scores`, scope 1–4; toplamları final skora eşit |
+| `MIN` oyuncu 30:27; takım 240:00 | `SecondsPlayed`: 1827 ve 14400; takım süresi beş oyuncunun toplam süresi |
+| `FG/FGA`, `3P/3PA`, `FT/FTA` | `Fgm/Fga`, `Fg3m/Fg3a`, `Ftm/Fta`; PHI `2*42 + 7 + 23 = 114` |
+| `OR/DR/TOT`, `A`, `ST`, `BS`, `PF`, `PTS`, `+/-` | `Orb/Drb/Trb`, `Ast`, `Stl`, `Blk`, `Pf`, `Pts`, `PlusMinus` |
+| PHI toplam satırı `TO=16`, alt satır `TOT TO=17`; sayfa JSON'u `turnovers=16` | Canonical takım `Tov` toplam anlamındadır; sayfa toplamı doğrulanmadığı için parser `null` + ham değerli warning üretir |
+| `TM REB` | Oyuncuların rebound toplamına eklenmez; ham kaynak kanıtında korunur |
+| `DNP - Coach's Decision`, inactive açıklamaları | `game_players.ParticipationStatus/StatusRaw`; oynamayan oyuncu için sıfır box-score satırı üretilmez |
+| Ayrıntılı periyot box-score'u ve advanced alanlar | Bu PDF'den doğrulanamadı; eksik veri sıfır kabul edilmez |
+
+Sayfa `personId`, `teamId` ve string `gameId` sağlar; `0022600006` başındaki sıfırlarla saklanır. `gameCode` içindeki maç günü kaynak takvim tarihidir. `gameTimeUTC` ayrıca saklanır (örnekte 22 Ekim 23:00 UTC, 23 Ekim 02:00 Türkiye). Eksik periyot basic/advanced verileri `unavailable` kalır; gerçek sıfır üretilmez.
+
+### Kaynak kimlikleri, inceleme ve API
+
+`20261025143133_AddNbaSourceImports` migration'ı; üç FK tabanlı external-ID tablosunu, `box_score_source_imports` kaynak gözlemlerini ve run/snapshot sağlayıcı bilgilerini ekler. Mevcut BRef kimlikleri backfill edilir; BRef alanı olmayan NBA oyuncu/takım kayıtları gerçek `null` kullanır. Kimlik triggerları sonraki BRef yazmalarını da eşleme tablolarına taşır. Migration 25 Ekim 2026 tarihinde yerel veritabanına uygulandı; önceki 28 tablonun mevcut kolonları/satırları ve 14 view tanımı değişmedi. 4.934 maç, 968 oyuncu ve 150 takım-sezon BRef kimliği eşleme tablolarına aktarıldı. Kaynak JSON'u/hash/snapshot değişmez; inceleme sonucu sürümlenir. Down migration, sağlayıcı verisi kaybedecek geri dönüşü reddeder.
+
+```json
+{
+  "seasonEndYear": 2027,
+  "provider": "nba",
+  "mode": "manual",
+  "sourceGameUrl": "https://www.nba.com/game/cle-vs-phi-0022600006/box-score"
+}
+```
+
+Bu gövde mevcut `POST /api/scraping/runs` endpoint'ine gider. `provider` belirtilmezse BRef kullanılır. İki kaynak aynı global scrape slot'unu paylaşır; retry kaynak/URL/sezon kapsamını korur. NBA kaynak başarısı BRef işini `already_saved` yapmaz.
+
+- `GET /api/source-imports?status=pending_identity&page=1&pageSize=25`: sürümlü NBA kaynak kayıtları.
+- `GET /api/source-imports/{id}`: ham kaynağın normalize edilmiş değerleri, kimlik adayları ve mevcut veriyle farkları.
+- `POST /api/source-imports/{id}/resolve`: `version`, açık `players`/`teams` eşleştirmeleri ve `reason`; isteğe bağlı `publishConflicts`.
+- `GET /api/games/{gameId}/sources`: aynı canonical maça bağlı NBA kaynak geçmişi.
+- `GET /api/box-scores?provider=nba`: NBA gözlemi bulunan maçlar; her maç tek satırdır. `sources` kullanılan tek sağlayıcı değil, elde bulunan kaynak kanıtlarını belirtir.
+
+İsim benzerliği yalnız aday gösterir; otomatik oyuncu birleştirme yapmaz. Yeni oyuncu veya franchise'tan sezon takımı oluşturmak açık seçim gerektirir. NBA-only oyuncuya doğrulanmış BRef kimliği `brefPlayerId` ile sonradan eklenebilir; bilinen kimlik başka oyuncuya atanamaz. Kaydedilmemiş seçimler ile gerekçe UI gezinmesinde korunur; stale version `409` döndürür.
+
+Eşit kaynak veri `matched`, çözümlenmemiş kimlikler `pending_identity`, uyuşmazlıklar `conflict`, güvenli yayın `published` olur. Yayın aynı maç kilidi/transaction'ı altında yapılır. Eksik NBA dataset'i eski BRef verisini/coverage'ını silmez; onaylı veya açık canonical review bulunan maçlar otomatik değiştirilmez. Mevcut bilinen alanları silecek veya eski Game Score/advanced verileri geçersiz kılacak eksik bir NBA replacement, kaynak uyuşmazlığı olarak korunur. Bu sürüm bu tür grupları yayınlamak yerine mevcut veriyi muhafaza eder.

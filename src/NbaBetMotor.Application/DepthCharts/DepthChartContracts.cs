@@ -15,10 +15,10 @@ public sealed record DepthChartAttemptResponse(long RunId, string Status, int At
     long? SourceSnapshotId, long? ResultVersionId, string? ErrorCode, string? ErrorText,
     DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt);
 public sealed record DepthChartTeamResponse(long TeamSeasonId, short SeasonEndYear, string TeamName,
-    string BrefCode, bool HasChart, long? CurrentVersionId, int PlayerCount,
+    string? BrefCode, bool HasChart, long? CurrentVersionId, int PlayerCount,
     DateTimeOffset? LastSuccessfulFetchedAt, DepthChartAttemptResponse? LastAttempt);
 public sealed record DepthChartEntryResponse(string PositionCode, short SourceOrder, long PlayerId,
-    string PlayerBrefId, string PlayerName, string PositionRaw, decimal? MinutesPlayed,
+    string? PlayerBrefId, string PlayerName, string PositionRaw, decimal? MinutesPlayed,
     decimal? PointsPerGame, decimal? ReboundsPerGame, decimal? AssistsPerGame, decimal? WinShares,
     string? SourceStatsRaw);
 public sealed record DepthChartVersionResponse(long VersionId, string ParserVersion, string ContentSha256,
@@ -38,7 +38,7 @@ public sealed record DepthChartRunResponse(long RunId, string JobType, string St
     string? ErrorText, DepthChartProgress Progress, IReadOnlyList<DepthChartDiscoveryResponse> Seasons,
     IReadOnlyList<DepthChartSourceResponse> Sources);
 public sealed record DepthChartRunTeamResponse(DepthChartTeamResponse Team, DepthChartAttemptResponse Attempt,
-    string SourceUrl);
+    string? SourceUrl);
 
 public interface IDepthChartService
 {

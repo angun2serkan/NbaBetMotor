@@ -65,7 +65,7 @@ internal sealed class TeamSeasonRepository : PostgresRepository, ITeamSeasonRepo
         TeamSeasonId = reader.GetInt64(0),
         SeasonId = reader.GetInt64(1),
         FranchiseId = reader.GetInt64(2),
-        BrefCode = reader.GetString(3),
+        BrefCode = ReadNullableString(reader, 3),
         Name = reader.GetString(4),
         City = ReadNullableString(reader, 5),
         Conference = ReadNullableString(reader, 6),

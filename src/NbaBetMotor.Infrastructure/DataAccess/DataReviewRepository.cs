@@ -28,7 +28,7 @@ internal sealed class DataReviewRepository : PostgresRepository, IDataReviewRepo
             var pattern = "%" + filter.Team.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
             query = query.Where(x => Db.GameTeams.Any(gt => gt.GameId == x.Game.GameId
                 && Db.TeamSeasons.Any(t => t.TeamSeasonId == gt.TeamSeasonId
-                    && (EF.Functions.ILike(t.Name, pattern, "\\") || EF.Functions.ILike(t.BrefCode, pattern, "\\")))));
+                    && (EF.Functions.ILike(t.Name, pattern, "\\") || (t.BrefCode != null && EF.Functions.ILike(t.BrefCode, pattern, "\\"))))));
         }
         var count = await query.CountAsync(ct);
         return (await query.OrderByDescending(x => x.Game.GameDate).ThenByDescending(x => x.Review.ReviewId)

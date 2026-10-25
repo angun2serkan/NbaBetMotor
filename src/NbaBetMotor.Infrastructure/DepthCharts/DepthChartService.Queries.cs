@@ -60,7 +60,7 @@ public sealed partial class DepthChartService
             // Treat percent, underscore and backslash as literal search characters, just as string.Contains did.
             var pattern = "%" + team.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
             query = query.Where(row => EF.Functions.ILike(row.Team.Name, pattern, "\\")
-                || EF.Functions.ILike(row.Team.BrefCode, pattern, "\\"));
+                || (row.Team.BrefCode != null && EF.Functions.ILike(row.Team.BrefCode, pattern, "\\")));
         }
         var lastAttempts = db.ScrapeRunTeamSeasons.AsNoTracking().Where(attempt =>
             !db.ScrapeRunTeamSeasons.Any(newer => newer.TeamSeasonId == attempt.TeamSeasonId && newer.RunId > attempt.RunId));
@@ -173,7 +173,7 @@ public sealed partial class DepthChartService
         var selected = await query.Skip((page - 1) * pageSize).Take(pageSize).ToArrayAsync(cancellationToken);
         var rows = new List<DepthChartRunTeamResponse>();
         foreach (var row in selected)
-            rows.Add(new(await TeamResponseAsync(row.Team, row.Year, cancellationToken), Attempt(row.Target), ChartUrl(row.Team.BrefCode, row.Year).AbsoluteUri));
+            rows.Add(new(await TeamResponseAsync(row.Team, row.Year, cancellationToken), Attempt(row.Target), row.Team.BrefCode is null ? null : ChartUrl(row.Team.BrefCode, row.Year).AbsoluteUri));
         return new(rows, page, pageSize, total);
     }
 

@@ -8,11 +8,17 @@ using NbaBetMotor.Infrastructure.Scraping;
 ScheduleParserVerification.Run();
 DepthChartParserVerification.Run();
 BoxScoreParserVerification.Run();
+NbaPageParserVerification.Run();
 TeamTurnoverReviewVerification.Run();
 await TransportVerification.RunAsync();
+await NbaTransportVerification.RunAsync();
+await NbaScrapeWorkflowVerification.RunAsync();
 if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")))
 {
     await EfCoreVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await NbaProviderBoundaryVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await NbaSourceImportVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await NbaApiWorkflowVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartLayoutPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartLayoutVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);

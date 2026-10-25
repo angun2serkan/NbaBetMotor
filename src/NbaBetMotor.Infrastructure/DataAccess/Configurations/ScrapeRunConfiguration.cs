@@ -10,6 +10,7 @@ internal sealed class ScrapeRunConfiguration : IEntityTypeConfiguration<ScrapeRu
     {
         builder.ToTable("scrape_runs", "nba", table =>
         {
+            table.HasCheckConstraint("scrape_runs_provider_check", "provider IN ('basketball_reference','nba')");
             table.HasCheckConstraint("scrape_runs_check", "(finished_at >= started_at)");
             table.HasCheckConstraint("scrape_runs_mode_check", "(mode = ANY (ARRAY['historical'::text, 'daily'::text, 'manual'::text]))");
             table.HasCheckConstraint("scrape_runs_status_check", "(status = ANY (ARRAY['running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text]))");
@@ -17,6 +18,9 @@ internal sealed class ScrapeRunConfiguration : IEntityTypeConfiguration<ScrapeRu
         });
         builder.HasKey(x => x.RunId).HasName("scrape_runs_pkey");
         builder.Property(x => x.RunId).HasColumnName("run_id").HasColumnType("bigint").UseIdentityAlwaysColumn();
+        builder.Property(x => x.Provider).HasColumnName("provider").HasColumnType("text").IsRequired().HasDefaultValue("basketball_reference");
+        builder.Property(x => x.SourceGameUrl).HasColumnName("source_game_url").HasColumnType("text");
+        builder.HasAlternateKey(x => new { x.RunId, x.Provider }).HasName("scrape_runs_run_provider_key");
         builder.Property(x => x.JobType).HasColumnName("job_type").HasColumnType("text").IsRequired().HasDefaultValueSql("'box_scores'::text");
         builder.Property(x => x.Mode).HasColumnName("mode").HasColumnType("text").IsRequired();
         builder.Property(x => x.StartedAt).HasColumnName("started_at").HasColumnType("timestamp with time zone").HasDefaultValueSql("now()");

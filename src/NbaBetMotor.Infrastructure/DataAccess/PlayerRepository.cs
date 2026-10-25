@@ -56,7 +56,7 @@ internal sealed class PlayerRepository : PostgresRepository, IPlayerRepository
     private static Player Map(NpgsqlDataReader reader) => new()
     {
         PlayerId = reader.GetInt64(0),
-        BrefPlayerId = reader.GetString(1),
+        BrefPlayerId = ReadNullableString(reader, 1),
         FullName = reader.GetString(2),
         BirthDate = ReadNullable<DateOnly>(reader, 3),
         HeightCm = ReadNullable<decimal>(reader, 4),

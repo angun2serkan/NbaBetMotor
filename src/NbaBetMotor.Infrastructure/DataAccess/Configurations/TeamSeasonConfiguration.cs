@@ -13,7 +13,7 @@ internal sealed class TeamSeasonConfiguration : IEntityTypeConfiguration<TeamSea
         builder.Property(x => x.TeamSeasonId).HasColumnName("team_season_id").HasColumnType("bigint").UseIdentityAlwaysColumn();
         builder.Property(x => x.SeasonId).HasColumnName("season_id").HasColumnType("bigint");
         builder.Property(x => x.FranchiseId).HasColumnName("franchise_id").HasColumnType("bigint");
-        builder.Property(x => x.BrefCode).HasColumnName("bref_code").HasColumnType("text").IsRequired();
+        builder.Property(x => x.BrefCode).HasColumnName("bref_code").HasColumnType("text").IsRequired(false);
         builder.Property(x => x.Name).HasColumnName("name").HasColumnType("text").IsRequired();
         builder.Property(x => x.City).HasColumnName("city").HasColumnType("text");
         builder.Property(x => x.Conference).HasColumnName("conference").HasColumnType("text");

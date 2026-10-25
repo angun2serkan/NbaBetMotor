@@ -8,6 +8,8 @@ namespace NbaBetMotor.Application.Scraping;
 /// </summary>
 public sealed class GameImportBatch
 {
+    public string Provider { get; init; } = NbaBetMotor.Domain.Constants.SourceProviders.BasketballReference;
+    public string? SourceGameId { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public NbaBetMotor.Application.Reviews.ReviewApproval? ReviewApproval { get; set; }
     public required Game Game { get; init; }

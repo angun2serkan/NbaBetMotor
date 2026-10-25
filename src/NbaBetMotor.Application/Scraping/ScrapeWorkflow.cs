@@ -22,7 +22,9 @@ public sealed class ScrapeWorkflow(
     IFranchiseRepository franchises,
     IPlayerRepository players,
     IVenueRepository venues,
-    ILogger<ScrapeWorkflow> logger) : IScrapeWorkflow
+    ILogger<ScrapeWorkflow> logger,
+    IBrefGameIdentityResolver? gameIdentityResolver = null,
+    IGameTeamRepository? gameTeamRepository = null) : IScrapeWorkflow
 {
     public async Task<ScrapeRunOutcome> ExecuteAsync(ScrapeRunContext context,
         Action<ScrapeProgress>? reportProgress = null, CancellationToken cancellationToken = default)
@@ -151,7 +153,9 @@ public sealed class ScrapeWorkflow(
                 }
                 var sourcePlayers = boxParser.GetPlayers(html);
                 if (sourcePlayers.Count == 0) throw new InvalidDataException("The box score contains no identifiable players.");
-                var duplicatePlayers = sourcePlayers.GroupBy(player => player.BrefPlayerId, StringComparer.Ordinal)
+                if (sourcePlayers.Any(player => string.IsNullOrWhiteSpace(player.BrefPlayerId)))
+                    throw new InvalidDataException("The box score contains a player without a BRef source identity.");
+                var duplicatePlayers = sourcePlayers.GroupBy(player => player.BrefPlayerId!, StringComparer.Ordinal)
                     .Any(group => group.Count() > 1);
                 if (duplicatePlayers) throw new InvalidDataException("The box score contains duplicate player identities.");
 
@@ -161,7 +165,7 @@ public sealed class ScrapeWorkflow(
                 candidate.CountsTowardRegularSeason = true;
                 var temporaryTeams = new Dictionary<string, long>(StringComparer.Ordinal)
                 { [row.AwayTeam.BrefCode] = 1, [row.HomeTeam.BrefCode] = 2 };
-                var temporaryPlayers = sourcePlayers.Select((player, index) => (player.BrefPlayerId, Id: (long)index + 1))
+                var temporaryPlayers = sourcePlayers.Select((player, index) => (BrefPlayerId: player.BrefPlayerId!, Id: (long)index + 1))
                     .ToDictionary(value => value.BrefPlayerId, value => value.Id, StringComparer.Ordinal);
                 var preflight = boxParser.Parse(html, new BoxScoreParseContext(candidate,
                     captured.Snapshot.SnapshotId, scheduleSnapshotId, temporaryTeams, temporaryPlayers,
@@ -174,12 +178,14 @@ public sealed class ScrapeWorkflow(
                 var playerIds = new Dictionary<string, long>(StringComparer.Ordinal);
                 foreach (var player in sourcePlayers)
                 {
-                    if (!resolvedPlayers.TryGetValue(player.BrefPlayerId, out var storedPlayer))
+                    if (!resolvedPlayers.TryGetValue(player.BrefPlayerId!, out var storedPlayer))
                     {
+                        if (gameIdentityResolver is not null)
+                            await gameIdentityResolver.ResolvePlayerAsync(player, cancellationToken);
                         storedPlayer = await players.UpsertAsync(player, cancellationToken);
-                        resolvedPlayers.Add(player.BrefPlayerId, storedPlayer);
+                        resolvedPlayers.Add(player.BrefPlayerId!, storedPlayer);
                     }
-                    playerIds.Add(player.BrefPlayerId, storedPlayer.PlayerId);
+                    playerIds.Add(player.BrefPlayerId!, storedPlayer.PlayerId);
                 }
                 var game = CopyGame(preflight.Game, context.SeasonId, 0);
                 if (!string.IsNullOrWhiteSpace(row.VenueName))
@@ -195,7 +201,28 @@ public sealed class ScrapeWorkflow(
                     }
                     game.VenueId = venue.VenueId;
                 }
-                var scheduled = await scheduleGames.SaveAsync(context, game, cancellationToken)
+                async Task<Game?> ResolveAndSave(CancellationToken token)
+                {
+                    if (gameIdentityResolver is not null)
+                    {
+                        var matched = await gameIdentityResolver.ResolveAsync(game, away.TeamSeasonId, home.TeamSeasonId, token);
+                        if (matched is not null) game.GameId = matched.GameId;
+                    }
+                    var saved = await scheduleGames.SaveAsync(context, game, token);
+                    if (saved is not null && saved.Status != GameStatuses.Final && gameTeamRepository is not null)
+                    {
+                        foreach (var (teamId, side, score) in new[] { (away.TeamSeasonId, GameSides.Away, row.AwayScore), (home.TeamSeasonId, GameSides.Home, row.HomeScore) })
+                            await gameTeamRepository.UpsertAsync(new GameTeam
+                            {
+                                GameId = saved.GameId, SeasonId = context.SeasonId, TeamSeasonId = teamId,
+                                Side = side, ReportedScore = score, ScheduleSnapshotId = scheduleSnapshotId
+                            }, token);
+                    }
+                    return saved;
+                }
+                var scheduled = (gameIdentityResolver is not null
+                    ? await gameIdentityResolver.WithFixtureLockAsync(game, away.TeamSeasonId, home.TeamSeasonId, ResolveAndSave, cancellationToken)
+                    : await ResolveAndSave(cancellationToken))
                     ?? throw new InvalidDataException("The validated regular-season game could not be scheduled.");
                 // Existing final metadata is changed only by the atomic importer.
                 game.GameId = scheduled.GameId;

@@ -4,6 +4,8 @@ namespace NbaBetMotor.Domain.Entities;
 public sealed class SourceSnapshot
 {
     public long SnapshotId { get; set; }
+    public string Provider { get; set; } = NbaBetMotor.Domain.Constants.SourceProviders.BasketballReference;
+    public string ContentType { get; set; } = "text/html";
     public long RunId { get; set; }
     public required string Url { get; set; }
     // Database-generated timestamp; read and write in UTC.

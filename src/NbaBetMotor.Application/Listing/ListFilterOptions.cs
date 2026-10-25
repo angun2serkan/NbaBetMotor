@@ -2,7 +2,7 @@ namespace NbaBetMotor.Application.Listing;
 
 public sealed record ListSeasonOption(short SeasonEndYear, string Label);
 public sealed record ListTeamOption(long TeamSeasonId, long FranchiseId, short SeasonEndYear,
-    string BrefCode, string Name);
+    string? BrefCode, string Name);
 public sealed record ListFilterOptionsResponse(IReadOnlyList<ListSeasonOption> Seasons,
     IReadOnlyList<ListTeamOption> Teams);
 

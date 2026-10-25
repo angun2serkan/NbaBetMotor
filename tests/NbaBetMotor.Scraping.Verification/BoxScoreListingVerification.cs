@@ -167,6 +167,8 @@ internal static class BoxScoreListingVerification
             && rows[FixtureId("approved")] is { DataStatus: "available", ReviewStatus: "approved" }
             && rows[FixtureId("historical-only")].ReviewStatus is null,
             "Review quarantine, protected approvals, or current-review identity was bypassed.");
+        Check(rows[FixtureId("quarantine")].Sources.Contains(SourceProviders.BasketballReference),
+            "Quarantined BRef review evidence disappeared from source badges.");
         var db = scope.ServiceProvider.GetRequiredService<NbaDbContext>();
         Check(await db.TeamBoxScores.IgnoreQueryFilters().CountAsync(score => score.GameId == rows[FixtureId("quarantine")].GameId) == 2,
             "Quarantine test did not contain hidden raw statistics.");

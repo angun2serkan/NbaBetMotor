@@ -41,7 +41,7 @@ internal static class SavedBoxScoreWarningVerification
         var sourcePlayers = parser.GetPlayers(html);
         var playerIds = new Dictionary<string, long>();
         foreach (var player in sourcePlayers)
-            playerIds.Add(player.BrefPlayerId, (await services.GetRequiredService<IPlayerRepository>().UpsertAsync(player)).PlayerId);
+            playerIds.Add(player.BrefPlayerId ?? throw new InvalidDataException("BRef source player identity is missing."), (await services.GetRequiredService<IPlayerRepository>().UpsertAsync(player)).PlayerId);
         var source = await services.GetRequiredService<ISourceSnapshotRepository>().AddAsync(new SourceSnapshot
         {
             RunId = context.RunId, Url = "https://www.basketball-reference.com/boxscores/202210190UTA.html", HttpStatus = 200,

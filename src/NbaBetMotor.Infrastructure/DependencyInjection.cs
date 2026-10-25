@@ -15,6 +15,9 @@ using NbaBetMotor.Infrastructure.DepthCharts;
 using NbaBetMotor.Application.Abstractions.Games;
 using NbaBetMotor.Application.Listing;
 using NbaBetMotor.Infrastructure.Games;
+using NbaBetMotor.Application.Scraping.Nba;
+using NbaBetMotor.Infrastructure.Scraping.Nba;
+using NbaBetMotor.Infrastructure.Nba;
 
 namespace NbaBetMotor.Infrastructure;
 
@@ -100,6 +103,29 @@ public static class DependencyInjection
             return client;
         });
         services.AddSingleton<IBasketballReferenceClient, BasketballReferenceClient>();
+        services.AddSingleton(provider => new NbaClientOptions
+        {
+            DelayMilliseconds = ReadScrapingInt(configuration, "DelayMilliseconds", 3100, "NbaScraping"),
+            RequestTimeoutSeconds = ReadScrapingInt(configuration, "RequestTimeoutSeconds", 30, "NbaScraping"),
+            MaxAttempts = ReadScrapingInt(configuration, "MaxAttempts", 3, "NbaScraping")
+        });
+        services.AddSingleton<NbaRequestLimiter>();
+        services.AddSingleton<INbaClient>(provider =>
+        {
+            var handler = new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate | DecompressionMethods.Brotli
+            };
+            var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("NbaBetMotorScraper/1.0");
+            http.DefaultRequestHeaders.Accept.ParseAdd("text/html");
+            return new NbaClient(http, provider.GetRequiredService<NbaRequestLimiter>(),
+                provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<NbaClient>>());
+        });
+        services.AddSingleton<INbaPageParser, NbaPageParser>();
+        services.AddScoped<IBrefGameIdentityResolver, BrefGameIdentityResolver>();
+        services.AddScoped<INbaSourceImportService, NbaSourceImportService>();
         services.AddSingleton<IRawHtmlStore, FileRawHtmlStore>();
         services.AddScoped<IGameImportWriter, GameImportWriter>();
         services.AddSingleton<IScheduleHtmlParser, ScheduleHtmlParser>();
@@ -110,11 +136,11 @@ public static class DependencyInjection
         return services;
     }
 
-    private static int ReadScrapingInt(IConfiguration configuration, string key, int fallback)
+    private static int ReadScrapingInt(IConfiguration configuration, string key, int fallback, string section = "Scraping")
     {
-        var value = configuration[$"Scraping:{key}"];
+        var value = configuration[$"{section}:{key}"];
         if (value is null) return fallback;
         return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
-            ? parsed : throw new InvalidOperationException($"Scraping:{key} must be an integer.");
+            ? parsed : throw new InvalidOperationException($"{section}:{key} must be an integer.");
     }
 }

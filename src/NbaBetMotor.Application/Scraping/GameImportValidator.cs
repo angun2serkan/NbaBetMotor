@@ -24,6 +24,7 @@ public static class GameImportValidator
         Require(context.Mode is ScrapeRunModes.Historical or ScrapeRunModes.Daily or ScrapeRunModes.Manual,
             "Scrape context has an invalid mode.");
         Require(!string.IsNullOrWhiteSpace(context.ParserVersion), "Parser version is required.");
+        Require(SourceProviders.IsKnown(context.Provider), "Unknown source provider.");
         Require(context.FromDate is null || context.ToDate is null || context.FromDate <= context.ToDate,
             "The requested date range is reversed.");
     }
@@ -50,9 +51,14 @@ public static class GameImportValidator
         Require(game.GameType == GameTypes.RegularSeason && game.CountsTowardRegularSeason,
             "Only games classified as counting regular-season games can be imported.");
         Require(game.Status == GameStatuses.Final, "Only final games can replace box-score facts.");
-        Require(game.BrefGameId is { Length: 12 } &&
+        Require(batch.Provider == context.Provider, "Batch and run source providers must match.");
+        if (batch.Provider == SourceProviders.BasketballReference)
+            Require(game.BrefGameId is { Length: 12 } &&
                 Regex.IsMatch(game.BrefGameId, "\\A[0-9]{9}[A-Z]{3}\\z", RegexOptions.CultureInvariant),
             "A final game must identify its Basketball Reference box score.");
+        else
+            Require(batch.SourceGameId is not null && Regex.IsMatch(batch.SourceGameId, "\\A002[0-9]{7}\\z", RegexOptions.CultureInvariant),
+                "An NBA regular-season import requires its source game ID.");
         Require((context.FromDate is null || game.GameDate >= context.FromDate) &&
                 (context.ToDate is null || game.GameDate <= context.ToDate),
             "Game date is outside the requested range.");

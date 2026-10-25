@@ -26,10 +26,10 @@ internal sealed class SourceSnapshotRepository : PostgresRepository, ISourceSnap
         return SaveAsync(
             """
             INSERT INTO nba.source_snapshots
-                (run_id, url, http_status, body_sha256, raw_html_path, parser_version, error_text)
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+                (run_id, url, http_status, body_sha256, raw_html_path, parser_version, error_text, provider, content_type)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
             RETURNING snapshot_id, run_id, url, fetched_at, http_status,
-                      body_sha256, raw_html_path, parser_version, error_text;
+                      body_sha256, raw_html_path, parser_version, error_text, provider, content_type;
             """,
             Map, cancellationToken,
             Parameter(NpgsqlDbType.Bigint, snapshot.RunId),
@@ -38,7 +38,9 @@ internal sealed class SourceSnapshotRepository : PostgresRepository, ISourceSnap
             Parameter(NpgsqlDbType.Text, snapshot.BodySha256),
             Parameter(NpgsqlDbType.Text, snapshot.RawHtmlPath),
             Parameter(NpgsqlDbType.Text, snapshot.ParserVersion),
-            Parameter(NpgsqlDbType.Text, snapshot.ErrorText));
+            Parameter(NpgsqlDbType.Text, snapshot.ErrorText),
+            Parameter(NpgsqlDbType.Text, snapshot.Provider),
+            Parameter(NpgsqlDbType.Text, snapshot.ContentType));
     }
 
     private static SourceSnapshot Map(NpgsqlDataReader reader) => new()
@@ -51,6 +53,8 @@ internal sealed class SourceSnapshotRepository : PostgresRepository, ISourceSnap
         BodySha256 = ReadNullableString(reader, 5),
         RawHtmlPath = ReadNullableString(reader, 6),
         ParserVersion = reader.GetString(7),
-        ErrorText = ReadNullableString(reader, 8)
+        ErrorText = ReadNullableString(reader, 8),
+        Provider = reader.GetString(9),
+        ContentType = reader.GetString(10)
     };
 }

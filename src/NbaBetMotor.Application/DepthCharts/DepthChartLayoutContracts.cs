@@ -4,7 +4,7 @@ public sealed record DepthChartLayoutPlacement(Guid CardId, long PlayerId, strin
 public sealed record SaveDepthChartLayoutRequest(long? ExpectedRevisionId, long ExpectedSourceVersionId,
     long BaseSourceVersionId, IReadOnlyList<DepthChartLayoutPlacement> Placements);
 public sealed record ResetDepthChartLayoutRequest(long? ExpectedRevisionId, long ExpectedSourceVersionId);
-public sealed record DepthChartLayoutTeam(long TeamSeasonId, short SeasonEndYear, string TeamName, string BrefCode);
+public sealed record DepthChartLayoutTeam(long TeamSeasonId, short SeasonEndYear, string TeamName, string? BrefCode);
 public sealed record DepthChartLayoutCard(Guid CardId, long PlayerId, string PlayerName, string PositionCode, int Order);
 public sealed record DepthChartLayoutResponse(DepthChartLayoutTeam Team, long? LayoutRevisionId,
     long CurrentSourceVersionId, long BaseSourceVersionId, string Mode, bool NewSourceAvailable,

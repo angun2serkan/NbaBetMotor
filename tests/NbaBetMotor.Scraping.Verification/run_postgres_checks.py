@@ -84,7 +84,8 @@ try:
         diagnostics = result.stderr.replace(source, '[redacted connection]')
         if fields.get('password'):
             diagnostics = diagnostics.replace(fields['password'], '[redacted password]')
-        raise RuntimeError('Workflow verification failed; exit ' + str(result.returncode) + '.\n' + diagnostics[-6000:])
+        diagnostic_excerpt = diagnostics if len(diagnostics) <= 10000 else diagnostics[:4000] + '\n[... middle of diagnostic omitted ...]\n' + diagnostics[-6000:]
+        raise RuntimeError('Workflow verification failed; exit ' + str(result.returncode) + '.\n' + diagnostic_excerpt)
     print('\n'.join(line for line in result.stdout.splitlines() if 'verification passed' in line.lower()))
     # Boot the actual API entry point as well: Swagger/controller wiring and health
     # must work with the configured DI, not only the verification host.
@@ -121,7 +122,9 @@ try:
                               '/api/data-reviews/{id}/draft', '/api/data-reviews/{id}/approve', '/api/data-reviews/{id}/reopen',
                               '/api/box-scores', '/api/box-scores/filter-options', '/api/data-reviews/filter-options',
                               '/api/depth-charts', '/api/depth-charts/teams/{teamSeasonId}/layout',
-                              '/api/depth-charts/teams/{teamSeasonId}/layout/reset'}
+                              '/api/depth-charts/teams/{teamSeasonId}/layout/reset',
+                              '/api/source-imports', '/api/source-imports/{id}', '/api/source-imports/{id}/resolve',
+                              '/api/games/{gameId}/sources'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
             for path in ['/api/box-scores', '/api/data-reviews', '/api/depth-charts']:
                 with urllib.request.urlopen(base_url + path + '?page=1&pageSize=25', timeout=5) as response:

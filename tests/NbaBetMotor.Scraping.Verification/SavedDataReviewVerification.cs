@@ -35,7 +35,7 @@ internal static class SavedDataReviewVerification
             teamIds[code] = team.TeamSeasonId;
         }
         var parser = services.GetRequiredService<IBoxScoreHtmlParser>(); var playerIds = new Dictionary<string, long>();
-        foreach (var player in parser.GetPlayers(html)) playerIds[player.BrefPlayerId] = (await services.GetRequiredService<IPlayerRepository>().UpsertAsync(player)).PlayerId;
+        foreach (var player in parser.GetPlayers(html)) playerIds[player.BrefPlayerId ?? throw new InvalidDataException("BRef source player identity is missing.")] = (await services.GetRequiredService<IPlayerRepository>().UpsertAsync(player)).PlayerId;
         var source = await services.GetRequiredService<ISourceSnapshotRepository>().AddAsync(new SourceSnapshot
         {
             RunId = context.RunId,

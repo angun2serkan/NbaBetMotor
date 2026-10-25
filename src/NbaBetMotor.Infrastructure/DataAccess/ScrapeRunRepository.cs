@@ -44,9 +44,9 @@ internal sealed class ScrapeRunRepository : PostgresRepository, IScrapeRunReposi
 
         return SaveAsync(
             """
-            INSERT INTO nba.scrape_runs (mode, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred, job_type)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-            RETURNING run_id, mode, started_at, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred, job_type;
+            INSERT INTO nba.scrape_runs (mode, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred, job_type, provider, source_game_url)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+            RETURNING run_id, mode, started_at, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred, job_type, provider, source_game_url;
             """,
             Map, cancellationToken,
             Parameter(NpgsqlDbType.Text, run.Mode),
@@ -57,7 +57,7 @@ internal sealed class ScrapeRunRepository : PostgresRepository, IScrapeRunReposi
             Parameter(NpgsqlDbType.Smallint, run.SeasonEndYear), Parameter(NpgsqlDbType.Date, run.FromDate),
             Parameter(NpgsqlDbType.Date, run.ToDate), Parameter(NpgsqlDbType.Boolean, run.ForceRefresh),
             Parameter(NpgsqlDbType.Array | NpgsqlDbType.Text, run.TargetGameKeys), Parameter(NpgsqlDbType.Bigint, run.ParentRunId),
-            Parameter(NpgsqlDbType.Boolean, run.HistoryInferred), Parameter(NpgsqlDbType.Text, run.JobType));
+            Parameter(NpgsqlDbType.Boolean, run.HistoryInferred), Parameter(NpgsqlDbType.Text, run.JobType), Parameter(NpgsqlDbType.Text, run.Provider), Parameter(NpgsqlDbType.Text, run.SourceGameUrl));
     }
 
     public async Task<ScrapeRun> UpdateAsync(ScrapeRun run, CancellationToken cancellationToken = default)
@@ -69,9 +69,9 @@ internal sealed class ScrapeRunRepository : PostgresRepository, IScrapeRunReposi
             UPDATE nba.scrape_runs
             SET mode = $2, finished_at = $3, status = $4, parser_version = $5, error_text = $6,
                 season_end_year = $7, from_date = $8, to_date = $9, force_refresh = $10,
-                target_game_keys = $11, parent_run_id = $12, history_inferred = $13, job_type = $14
+                target_game_keys = $11, parent_run_id = $12, history_inferred = $13, job_type = $14, provider = $15, source_game_url = $16
             WHERE run_id = $1
-            RETURNING run_id, mode, started_at, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred, job_type;
+            RETURNING run_id, mode, started_at, finished_at, status, parser_version, error_text, season_end_year, from_date, to_date, force_refresh, target_game_keys, parent_run_id, history_inferred, job_type, provider, source_game_url;
             """,
             Map, cancellationToken,
             Parameter(NpgsqlDbType.Bigint, run.RunId),
@@ -83,7 +83,7 @@ internal sealed class ScrapeRunRepository : PostgresRepository, IScrapeRunReposi
             Parameter(NpgsqlDbType.Smallint, run.SeasonEndYear), Parameter(NpgsqlDbType.Date, run.FromDate),
             Parameter(NpgsqlDbType.Date, run.ToDate), Parameter(NpgsqlDbType.Boolean, run.ForceRefresh),
             Parameter(NpgsqlDbType.Array | NpgsqlDbType.Text, run.TargetGameKeys), Parameter(NpgsqlDbType.Bigint, run.ParentRunId),
-            Parameter(NpgsqlDbType.Boolean, run.HistoryInferred), Parameter(NpgsqlDbType.Text, run.JobType))
+            Parameter(NpgsqlDbType.Boolean, run.HistoryInferred), Parameter(NpgsqlDbType.Text, run.JobType), Parameter(NpgsqlDbType.Text, run.Provider), Parameter(NpgsqlDbType.Text, run.SourceGameUrl))
             ?? throw new KeyNotFoundException($"Scrape run {run.RunId} was not found.");
     }
 
@@ -94,6 +94,7 @@ internal sealed class ScrapeRunRepository : PostgresRepository, IScrapeRunReposi
         ArgumentException.ThrowIfNullOrWhiteSpace(run.Status);
         ArgumentException.ThrowIfNullOrWhiteSpace(run.ParserVersion);
         ValidateJobType(run.JobType);
+        if (!SourceProviders.IsKnown(run.Provider)) throw new ArgumentException("Unknown source provider.");
     }
 
     private static void ValidateJobType(string jobType)
@@ -118,6 +119,8 @@ internal sealed class ScrapeRunRepository : PostgresRepository, IScrapeRunReposi
         TargetGameKeys = reader.IsDBNull(11) ? null : reader.GetFieldValue<string[]>(11),
         ParentRunId = ReadNullable<long>(reader, 12),
         HistoryInferred = reader.GetBoolean(13),
-        JobType = reader.GetString(14)
+        JobType = reader.GetString(14),
+        Provider = reader.GetString(15),
+        SourceGameUrl = ReadNullableString(reader, 16)
     };
 }

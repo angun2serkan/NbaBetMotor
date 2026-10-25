@@ -168,7 +168,11 @@ public sealed partial class DepthChartService(NbaDbContext db, ISourceDocumentSe
         ?? throw new KeyNotFoundException("Depth-chart run was not found.");
 
     private static Uri CatalogUrl(short year) => new($"https://www.basketball-reference.com/leagues/NBA_{year}.html");
-    private static Uri ChartUrl(string code, short year) => new($"https://www.basketball-reference.com/teams/{code}/{year}_depth.html");
+    private static Uri ChartUrl(string? code, short year)
+    {
+        if (string.IsNullOrWhiteSpace(code)) throw new DepthChartSourceException("identity_unresolved", "This team has no verified Basketball Reference identity for depth-chart scraping.");
+        return new($"https://www.basketball-reference.com/teams/{code}/{year}_depth.html");
+    }
     private static string ReadHtml(byte[] body) => Encoding.UTF8.GetString(body);
     private static void ValidateSnapshot(SourceSnapshot snapshot, long runId, Uri url)
     {

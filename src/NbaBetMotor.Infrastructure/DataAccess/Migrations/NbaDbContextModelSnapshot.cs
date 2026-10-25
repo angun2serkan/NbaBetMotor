@@ -79,6 +79,113 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BoxScoreSourceImport", b =>
+                {
+                    b.Property<long>("ImportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_import_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("ImportId"));
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("ExternalGameId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("external_game_id");
+
+                    b.Property<long?>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<string>("ParsedNbaGameJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("parsed_nba_game_json");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<long>("SeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("season_id");
+
+                    b.Property<long>("SourceSnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_snapshot_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("pending_identity")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
+                    b.HasKey("ImportId")
+                        .HasName("box_score_source_imports_pkey");
+
+                    b.HasIndex("GameId", "ImportId")
+                        .HasDatabaseName("box_score_source_imports_game_idx");
+
+                    b.HasIndex("Provider", "SourceSnapshotId")
+                        .IsUnique()
+                        .HasDatabaseName("box_score_source_imports_snapshot_key");
+
+                    b.HasIndex("Status", "ImportId")
+                        .HasDatabaseName("box_score_source_imports_status_idx");
+
+                    b.HasIndex("Provider", "ExternalGameId", "ImportId")
+                        .HasDatabaseName("box_score_source_imports_source_idx");
+
+                    b.ToTable("box_score_source_imports", "nba", t =>
+                        {
+                            t.HasCheckConstraint("box_score_source_imports_external_id_check", "external_game_id ~ '^002[0-9]{7}$'");
+
+                            t.HasCheckConstraint("box_score_source_imports_hash_check", "content_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("box_score_source_imports_provider_check", "provider = 'nba'");
+
+                            t.HasCheckConstraint("box_score_source_imports_published_game_check", "status NOT IN ('published','matched') OR game_id IS NOT NULL");
+
+                            t.HasCheckConstraint("box_score_source_imports_status_check", "status IN ('pending_identity','conflict','published','matched')");
+
+                            t.HasCheckConstraint("box_score_source_imports_version_check", "version > 0");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.BoxScoreWarning", b =>
                 {
                     b.Property<long>("WarningId")
@@ -441,6 +548,35 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.GameExternalId", b =>
+                {
+                    b.Property<string>("Provider")
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("text")
+                        .HasColumnName("external_id");
+
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.HasKey("Provider", "ExternalId")
+                        .HasName("game_external_ids_pkey");
+
+                    b.HasIndex("Provider", "GameId")
+                        .IsUnique()
+                        .HasDatabaseName("game_external_ids_canonical_key");
+
+                    b.ToTable("game_external_ids", "nba", t =>
+                        {
+                            t.HasCheckConstraint("game_external_ids_external_id_check", "length(btrim(external_id)) > 0");
+
+                            t.HasCheckConstraint("game_external_ids_provider_check", "provider IN ('basketball_reference','nba')");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.GamePlayer", b =>
                 {
                     b.Property<long>("GameId")
@@ -602,7 +738,6 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasColumnName("birth_date");
 
                     b.Property<string>("BrefPlayerId")
-                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("bref_player_id");
 
@@ -848,6 +983,35 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.ToTable("player_box_score_advanced", "nba");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerExternalId", b =>
+                {
+                    b.Property<string>("Provider")
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("text")
+                        .HasColumnName("external_id");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.HasKey("Provider", "ExternalId")
+                        .HasName("player_external_ids_pkey");
+
+                    b.HasIndex("Provider", "PlayerId")
+                        .IsUnique()
+                        .HasDatabaseName("player_external_ids_canonical_key");
+
+                    b.ToTable("player_external_ids", "nba", t =>
+                        {
+                            t.HasCheckConstraint("player_external_ids_external_id_check", "length(btrim(external_id)) > 0");
+
+                            t.HasCheckConstraint("player_external_ids_provider_check", "provider IN ('basketball_reference','nba')");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.ScrapeRun", b =>
                 {
                     b.Property<long>("RunId")
@@ -902,9 +1066,20 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasColumnType("text")
                         .HasColumnName("parser_version");
 
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("basketball_reference")
+                        .HasColumnName("provider");
+
                     b.Property<short?>("SeasonEndYear")
                         .HasColumnType("smallint")
                         .HasColumnName("season_end_year");
+
+                    b.Property<string>("SourceGameUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("source_game_url");
 
                     b.Property<DateTimeOffset>("StartedAt")
                         .ValueGeneratedOnAdd()
@@ -930,6 +1105,9 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.HasKey("RunId")
                         .HasName("scrape_runs_pkey");
 
+                    b.HasAlternateKey("RunId", "Provider")
+                        .HasName("scrape_runs_run_provider_key");
+
                     b.ToTable("scrape_runs", "nba", t =>
                         {
                             t.HasCheckConstraint("scrape_runs_check", "(finished_at >= started_at)");
@@ -937,6 +1115,8 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                             t.HasCheckConstraint("scrape_runs_job_type_check", "job_type IN ('box_scores','depth_charts')");
 
                             t.HasCheckConstraint("scrape_runs_mode_check", "(mode = ANY (ARRAY['historical'::text, 'daily'::text, 'manual'::text]))");
+
+                            t.HasCheckConstraint("scrape_runs_provider_check", "provider IN ('basketball_reference','nba')");
 
                             t.HasCheckConstraint("scrape_runs_status_check", "(status = ANY (ARRAY['running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text]))");
                         });
@@ -1249,6 +1429,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasColumnType("text")
                         .HasColumnName("body_sha256");
 
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("text/html")
+                        .HasColumnName("content_type");
+
                     b.Property<string>("ErrorText")
                         .HasColumnType("text")
                         .HasColumnName("error_text");
@@ -1268,6 +1455,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasColumnType("text")
                         .HasColumnName("parser_version");
 
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("basketball_reference")
+                        .HasColumnName("provider");
+
                     b.Property<string>("RawHtmlPath")
                         .HasColumnType("text")
                         .HasColumnName("raw_html_path");
@@ -1284,6 +1478,9 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.HasKey("SnapshotId")
                         .HasName("source_snapshots_pkey");
 
+                    b.HasAlternateKey("SnapshotId", "Provider")
+                        .HasName("source_snapshots_snapshot_provider_key");
+
                     b.HasIndex("Url", "FetchedAt")
                         .IsDescending(false, true)
                         .HasDatabaseName("source_snapshots_url_time_idx");
@@ -1293,6 +1490,8 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                             t.HasCheckConstraint("source_snapshots_body_sha256_check", "(body_sha256 ~ '^[a-f0-9]{64}$'::text)");
 
                             t.HasCheckConstraint("source_snapshots_http_status_check", "((http_status >= 100) AND (http_status <= 599))");
+
+                            t.HasCheckConstraint("source_snapshots_provider_check", "provider IN ('basketball_reference','nba')");
                         });
                 });
 
@@ -1736,7 +1935,6 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("TeamSeasonId"));
 
                     b.Property<string>("BrefCode")
-                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("bref_code");
 
@@ -1784,6 +1982,39 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasDatabaseName("team_seasons_season_id_franchise_id_key");
 
                     b.ToTable("team_seasons", "nba");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamSeasonExternalId", b =>
+                {
+                    b.Property<string>("Provider")
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.Property<long>("SeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("season_id");
+
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("text")
+                        .HasColumnName("external_id");
+
+                    b.Property<long>("TeamSeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_season_id");
+
+                    b.HasKey("Provider", "SeasonId", "ExternalId")
+                        .HasName("team_season_external_ids_pkey");
+
+                    b.HasIndex("Provider", "SeasonId", "TeamSeasonId")
+                        .IsUnique()
+                        .HasDatabaseName("team_season_external_ids_canonical_key");
+
+                    b.ToTable("team_season_external_ids", "nba", t =>
+                        {
+                            t.HasCheckConstraint("team_season_external_ids_external_id_check", "length(btrim(external_id)) > 0");
+
+                            t.HasCheckConstraint("team_season_external_ids_provider_check", "provider IN ('basketball_reference','nba')");
+                        });
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.Venue", b =>
@@ -4295,6 +4526,31 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasConstraintName("box_score_coverage_game_id_team_season_id_fkey");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BoxScoreSourceImport", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("box_score_source_imports_season_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId", "SeasonId")
+                        .HasPrincipalKey("GameId", "SeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("box_score_source_imports_game_season_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("SourceSnapshotId", "Provider")
+                        .HasPrincipalKey("SnapshotId", "Provider")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("box_score_source_imports_snapshot_provider_fkey");
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.BoxScoreWarning", b =>
                 {
                     b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
@@ -4363,6 +4619,16 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasForeignKey("VenueId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("games_venue_id_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.GameExternalId", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("game_external_ids_game_id_fkey");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.GamePlayer", b =>
@@ -4483,6 +4749,16 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasConstraintName("player_box_score_advanced_game_id_player_id_scope_no_fkey");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerExternalId", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("player_external_ids_player_id_fkey");
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.ScrapeRun", b =>
                 {
                     b.HasOne("NbaBetMotor.Domain.Entities.ScrapeRun", null)
@@ -4588,6 +4864,14 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("source_snapshots_run_id_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.ScrapeRun", null)
+                        .WithMany()
+                        .HasForeignKey("RunId", "Provider")
+                        .HasPrincipalKey("RunId", "Provider")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("source_snapshots_run_provider_fkey");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamBoxScore", b =>
@@ -4754,6 +5038,17 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("team_seasons_season_id_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamSeasonExternalId", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamSeason", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonId", "TeamSeasonId")
+                        .HasPrincipalKey("SeasonId", "TeamSeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_season_external_ids_season_team_fkey");
                 });
 #pragma warning restore 612, 618
         }

@@ -2,7 +2,8 @@ using NbaBetMotor.Domain.Entities;
 
 namespace NbaBetMotor.Application.Scraping;
 
-public sealed record FetchedDocument(Uri Url, int? HttpStatus, byte[] Body, string? ErrorText = null);
+public sealed record FetchedDocument(Uri Url, int? HttpStatus, byte[] Body, string? ErrorText = null,
+    string? ContentType = null);
 
 public sealed record StoredHtml(string Sha256, string Path);
 

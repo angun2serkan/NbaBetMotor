@@ -1,0 +1,29 @@
+{
+  "sourceUrl": "https://www.nba.com/game/cle-vs-phi-0022600006",
+  "captureMethod": "Browser DOM script#__NEXT_DATA__; reduced to props.pageProps.game and analyticsObject, source values unchanged",
+  "originalSha256": "634c726c188e48ac19f30f785adc323456a1023d8f4d11ebfd74978ac0fe5536",
+  "fixtureSha256": "a518359ffd95282ec189f698b5c534a8c22e1f770b39353f8e1d838b855c42bb",
+  "applicationNetworkProbe": "Initial direct GET returned HTTP403; the later real application workflow returned HTTP200. CDN schema not verified.",
+  "scope": "Observed NBA.com Next.js game schema; not an NBA CDN boxscore fixture.",
+  "retrievedDateUtc": "2026-10-25",
+  "applicationWorkflowCapture": {
+    "sourceUrl": "https://www.nba.com/game/cle-vs-phi-0022600006/box-score",
+    "retrievedAtUtc": "2026-10-25T14:57:28.469456Z",
+    "httpStatus": 200,
+    "contentType": "text/html; charset=utf-8",
+    "bodySha256": "0f4a88176172f1216faa3ce9b7bc09328d407985766b985ec993a971c59c42e9",
+    "localRunId": 23,
+    "localSnapshotId": 5240,
+    "localSourceImportId": 1,
+    "status": "pending_identity",
+    "note": "Successful production parser/capture path; canonical identity resolution intentionally awaits explicit choices."
+  },
+  "scheduleProbe": {
+    "sourceUrl": "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2_33.json",
+    "retrievedAtUtc": "2026-10-25T14:59:40Z",
+    "httpStatus": 403,
+    "contentType": "text/html",
+    "bytes": 432,
+    "schemaVerified": false
+  }
+}

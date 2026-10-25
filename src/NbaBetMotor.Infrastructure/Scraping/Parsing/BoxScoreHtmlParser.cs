@@ -23,6 +23,9 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
         return Classify(document);
     }
 
+    private static string RequireBrefId(Player player) => !string.IsNullOrWhiteSpace(player.BrefPlayerId)
+        ? player.BrefPlayerId : throw Invalid("A source player has no BRef identity.");
+
     public IReadOnlyList<Player> GetPlayers(string html)
     {
         var document = HtmlSourceDocument.Load(html);
@@ -34,16 +37,16 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
             {
                 var identity = ReadPlayer(row);
                 if (identity is null) continue;
-                if (players.TryGetValue(identity.BrefPlayerId, out var previous) && previous.FullName != identity.FullName)
+                if (players.TryGetValue(RequireBrefId(identity), out var previous) && previous.FullName != identity.FullName)
                     throw Invalid("A player ID has conflicting source names.");
-                players[identity.BrefPlayerId] = identity;
+                players[RequireBrefId(identity)] = identity;
             }
         }
         foreach (var inactive in ReadInactive(document))
         {
-            if (players.TryGetValue(inactive.Player.BrefPlayerId, out var previous) && previous.FullName != inactive.Player.FullName)
+            if (players.TryGetValue(RequireBrefId(inactive.Player), out var previous) && previous.FullName != inactive.Player.FullName)
                 throw Invalid("An inactive player ID has conflicting source names.");
-            players[inactive.Player.BrefPlayerId] = inactive.Player;
+            players[RequireBrefId(inactive.Player)] = inactive.Player;
         }
         if (players.Count == 0) throw Invalid("The box score has no full-game player rows.");
         return players.Values.ToArray();
@@ -102,7 +105,7 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
         {
             if ((inactive.TeamCode != context.AwayBrefCode && inactive.TeamCode != context.HomeBrefCode) ||
                 !context.TeamSeasonIds.TryGetValue(inactive.TeamCode, out var teamId) ||
-                !context.PlayerIds.TryGetValue(inactive.Player.BrefPlayerId, out var playerId) || playerId <= 0)
+                !context.PlayerIds.TryGetValue(RequireBrefId(inactive.Player), out var playerId) || playerId <= 0)
                 throw Invalid("An inactive player or team identity is unresolved for this game.");
             if (roster.TryGetValue(playerId, out var existing))
             {
@@ -177,7 +180,7 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
                 if (!factors && !IsTotal(row))
                 {
                     var player = ReadPlayer(row);
-                    if (player is null || !context.PlayerIds.TryGetValue(player.BrefPlayerId, out var id)) continue;
+                    if (player is null || !context.PlayerIds.TryGetValue(RequireBrefId(player), out var id)) continue;
                     playerId = id;
                 }
                 var scope = factors ? (short)0 : ScopeNo(match.Groups["scope"].Value);
@@ -310,7 +313,7 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
             var identity = ReadPlayer(row);
             if (identity is null) continue;
             foundPlayer = true;
-            if (!context.PlayerIds.TryGetValue(identity.BrefPlayerId, out var playerId) || playerId <= 0) throw Invalid("A source player identity is unresolved.");
+            if (!context.PlayerIds.TryGetValue(RequireBrefId(identity), out var playerId) || playerId <= 0) throw Invalid("A source player identity is unresolved.");
             var reasonCell = Field(row, "reason");
             var reason = Text(reasonCell);
             // Period non-appearances can have a reason cell containing only &nbsp;.
@@ -377,7 +380,7 @@ public sealed class BoxScoreHtmlParser : IBoxScoreHtmlParser
             }
             var identity = ReadPlayer(row);
             if (identity is null) continue;
-            if (!context.PlayerIds.TryGetValue(identity.BrefPlayerId, out var playerId) || !roster.TryGetValue(playerId, out var gamePlayer) || gamePlayer.TeamSeasonId != teamId)
+            if (!context.PlayerIds.TryGetValue(RequireBrefId(identity), out var playerId) || !roster.TryGetValue(playerId, out var gamePlayer) || gamePlayer.TeamSeasonId != teamId)
                 throw Invalid("An advanced row references an unknown game player.");
             if (gamePlayer.ParticipationStatus != ParticipationStatuses.Played || Text(Field(row, "reason")).Length > 0) continue;
             if (!basics.Any(basic => basic.PlayerId == playerId && basic.ScopeNo == scope && basic.ParticipatedInScope != false))

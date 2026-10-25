@@ -7,6 +7,7 @@ using NbaBetMotor.Application.Scraping;
 using NbaBetMotor.Application.DepthCharts;
 using NbaBetMotor.Domain.Constants;
 using NbaBetMotor.Domain.Entities;
+using NbaBetMotor.Application.Scraping.Nba;
 
 namespace NbaBetMotor.Api.Services;
 
@@ -127,13 +128,13 @@ public sealed class ScrapeJobCoordinator : BackgroundService, IDepthChartJobRunn
             return new(persisted.RunId, persisted.Mode, persisted.Status, persisted.ParserVersion,
                 persisted.StartedAt, persisted.FinishedAt, persisted.ErrorText,
                 persisted.SeasonEndYear, persisted.FromDate, persisted.ToDate, "finished", false, null,
-                persisted.HistoryInferred, persisted.ParentRunId);
+                persisted.HistoryInferred, persisted.ParentRunId, persisted.Provider, persisted.SourceGameUrl);
         lock (job.Sync)
             return new(persisted.RunId, persisted.Mode, persisted.Status, persisted.ParserVersion,
                 persisted.StartedAt, persisted.FinishedAt, persisted.ErrorText,
                 job.Context?.SeasonEndYear, job.Context?.FromDate, job.Context?.ToDate,
                 job.ExecutionState, ReferenceEquals(Volatile.Read(ref _active), job) && !job.Finalizing && !job.Finished && !job.CancellationRequested,
-                job.Progress, persisted.HistoryInferred, persisted.ParentRunId);
+                job.Progress, persisted.HistoryInferred, persisted.ParentRunId, persisted.Provider, persisted.SourceGameUrl);
     }
 
     public async Task<ScrapeRunResponse> DescribeAsync(ScrapeRun persisted, IScrapeRunGameRepository tracking, CancellationToken cancellationToken)
@@ -251,8 +252,11 @@ public sealed class ScrapeJobCoordinator : BackgroundService, IDepthChartJobRunn
         {
             linked.Token.ThrowIfCancellationRequested();
             await using var scope = _scopes.CreateAsyncScope();
-            outcome = await scope.ServiceProvider.GetRequiredService<IScrapeWorkflow>()
-                .ExecuteAsync(job.Context!, progress => Report(job, progress), linked.Token);
+            outcome = job.Context!.Provider == SourceProviders.Nba
+                ? await scope.ServiceProvider.GetRequiredService<INbaScrapeWorkflow>()
+                    .ExecuteAsync(job.Context, progress => Report(job, progress), linked.Token)
+                : await scope.ServiceProvider.GetRequiredService<IScrapeWorkflow>()
+                    .ExecuteAsync(job.Context, progress => Report(job, progress), linked.Token);
             linked.Token.ThrowIfCancellationRequested();
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)

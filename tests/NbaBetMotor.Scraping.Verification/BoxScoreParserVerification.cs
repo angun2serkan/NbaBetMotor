@@ -191,7 +191,7 @@ static class BoxScoreParserVerification
         if (Environment.GetEnvironmentVariable(variable) is not { Length: > 0 } path) return;
         var html = File.ReadAllText(path);
         var players = parser.GetPlayers(html).Select((player, index) => (player.BrefPlayerId, Id: (long)index + 1))
-            .ToDictionary(x => x.BrefPlayerId, x => x.Id);
+            .ToDictionary(x => x.BrefPlayerId ?? throw new InvalidDataException("BRef source player identity is missing."), x => x.Id);
         var context = new BoxScoreParseContext(new Game
         {
             GameId = 7, SeasonId = 8, BrefGameId = gameId, GameDate = date,

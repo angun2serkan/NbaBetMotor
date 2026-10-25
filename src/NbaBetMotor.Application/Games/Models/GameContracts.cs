@@ -7,11 +7,11 @@ public sealed record GameListResponse(
     string? AwayTeam, string? HomeTeam, int? AwayScore, int? HomeScore, int? OvertimeCount);
 
 public sealed record TeamBoxScoreResponse(
-    long TeamSeasonId, string Name, string BrefCode, string Side, int? ReportedScore,
+    long TeamSeasonId, string Name, string? BrefCode, string Side, int? ReportedScore,
     TeamBoxScore? Basic, TeamBoxScoreAdvanced? Advanced);
 
 public sealed record PlayerBoxScoreResponse(
-    long PlayerId, string Name, string BrefPlayerId, long TeamSeasonId,
+    long PlayerId, string Name, string? BrefPlayerId, long TeamSeasonId,
     string ParticipationStatus, bool? IsStarter, PlayerBoxScore? Basic, PlayerBoxScoreAdvanced? Advanced);
 
 public sealed record GameDetailResponse(

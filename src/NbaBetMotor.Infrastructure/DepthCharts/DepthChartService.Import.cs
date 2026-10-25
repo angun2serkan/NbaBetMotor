@@ -85,7 +85,7 @@ public sealed partial class DepthChartService
             var captured = await sources.FetchAsync(new SourceCaptureContext(run.RunId, run.ParserVersion, ScrapeJobTypes.DepthCharts), url, ct);
             snapshotId = captured.Snapshot.SnapshotId;
             ValidateSnapshot(captured.Snapshot, run.RunId, url);
-            var parsed = chartParser.Parse(ReadHtml(captured.Body), url, year, team.BrefCode, team.Name);
+            var parsed = chartParser.Parse(ReadHtml(captured.Body), url, year, team.BrefCode!, team.Name);
             await PublishAsync(run.RunId, team, parsed, captured.Snapshot, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { db.ChangeTracker.Clear(); throw; }
@@ -114,7 +114,7 @@ public sealed partial class DepthChartService
         {
             // Resolve by source identity only. Existing player profile fields are never overwritten.
             var identities = parsed.Entries.Select(e => e.PlayerBrefId).Distinct().ToArray();
-            var players = await db.Players.Where(p => identities.Contains(p.BrefPlayerId)).ToDictionaryAsync(p => p.BrefPlayerId, ct);
+            var players = await db.Players.Where(p => p.BrefPlayerId != null && identities.Contains(p.BrefPlayerId)).ToDictionaryAsync(p => p.BrefPlayerId!, ct);
             foreach (var entry in parsed.Entries)
                 if (!players.ContainsKey(entry.PlayerBrefId))
                 {

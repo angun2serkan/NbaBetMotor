@@ -22,7 +22,7 @@ public static class ReviewRules
     public static string Fingerprint(GameImportBatch batch)
     {
         var data = JsonSerializer.SerializeToNode(batch, Json)!.AsObject();
-        foreach (var key in new[] { "game", "trackingRunId", "trackingGameKey", "sourceSnapshotId", "warnings", "coverage" }) data.Remove(key);
+        foreach (var key in new[] { "game", "trackingRunId", "trackingGameKey", "sourceSnapshotId", "warnings", "coverage", "provider", "sourceGameId" }) data.Remove(key);
         foreach (var entry in data.ToArray())
         {
             if (entry.Value is not System.Text.Json.Nodes.JsonArray array) continue;
@@ -128,7 +128,7 @@ public static class ReviewRules
         try
         {
             GameImportValidator.Validate(new ScrapeRunContext(1, batch.Game.SeasonId, (short)batch.Game.GameDate.Year,
-                ScrapeRunModes.Manual, "manual-review", null, null), batch);
+                ScrapeRunModes.Manual, "manual-review", null, null, Provider: batch.Provider), batch);
         }
         catch (InvalidDataException exception) { throw new ReviewValidationException(exception.Message); }
     }

@@ -3,6 +3,7 @@ using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Application.Abstractions.Games;
 using NbaBetMotor.Application.Games;
 using NbaBetMotor.Application.Scraping;
+using NbaBetMotor.Application.Scraping.Nba;
 
 namespace NbaBetMotor.Application;
 
@@ -18,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IScheduleGameService, ScheduleGameService>();
         services.AddScoped<IGameImportService, GameImportService>();
         services.AddScoped<IScrapeWorkflow, ScrapeWorkflow>();
+        services.AddScoped<INbaScrapeWorkflow, NbaScrapeWorkflow>();
         services.AddScoped<IGameQueryService, GameQueryService>();
         return services;
     }

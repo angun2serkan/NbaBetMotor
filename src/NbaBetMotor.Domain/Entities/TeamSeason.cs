@@ -6,7 +6,7 @@ public sealed class TeamSeason
     public long TeamSeasonId { get; set; }
     public long SeasonId { get; set; }
     public long FranchiseId { get; set; }
-    public required string BrefCode { get; set; }
+    public string? BrefCode { get; set; }
     public required string Name { get; set; }
     public string? City { get; set; }
     public string? Conference { get; set; }

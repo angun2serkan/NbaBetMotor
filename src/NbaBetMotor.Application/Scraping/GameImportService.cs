@@ -1,6 +1,7 @@
 using NbaBetMotor.Application.Abstractions.DataAccess;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Domain.Constants;
+using NbaBetMotor.Application.Scraping.Nba;
 
 namespace NbaBetMotor.Application.Scraping;
 
@@ -60,13 +61,27 @@ public sealed class GameImportService : IGameImportService
 
         var snapshot = await _snapshots.GetByIdAsync(batch.SourceSnapshotId, cancellationToken)
             ?? throw new KeyNotFoundException($"Source snapshot {batch.SourceSnapshotId} was not found.");
-        if (snapshot.RunId != context.RunId || snapshot.HttpStatus != 200 ||
+        if (snapshot.RunId != context.RunId || snapshot.Provider != context.Provider || batch.Provider != context.Provider || snapshot.HttpStatus != 200 ||
             !string.IsNullOrWhiteSpace(snapshot.ErrorText) ||
             string.IsNullOrWhiteSpace(snapshot.BodySha256) || string.IsNullOrWhiteSpace(snapshot.RawHtmlPath))
         {
             throw new InvalidDataException("Game import requires a retained successful HTTP 200 snapshot from this scrape run.");
         }
-        if (!Uri.TryCreate(snapshot.Url, UriKind.Absolute, out var sourceUrl) ||
+        if (context.Provider == SourceProviders.Nba)
+        {
+            try
+            {
+                var source = NbaSourceAddress.Parse(snapshot.Url);
+                if (NbaSourceAddress.GameId(source) != batch.SourceGameId ||
+                    (context.SourceGameUrl is not null && NbaSourceAddress.GameId(NbaSourceAddress.Parse(context.SourceGameUrl)) != batch.SourceGameId))
+                    throw new InvalidDataException("NBA snapshot must identify the requested source game.");
+            }
+            catch (ArgumentException exception)
+            {
+                throw new InvalidDataException("Snapshot must come from this game's HTTPS NBA.com page.", exception);
+            }
+        }
+        else if (!Uri.TryCreate(snapshot.Url, UriKind.Absolute, out var sourceUrl) ||
             !string.Equals(sourceUrl.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
             sourceUrl.Port != 443 || !string.IsNullOrEmpty(sourceUrl.UserInfo) ||
             !(string.Equals(sourceUrl.Host, "www.basketball-reference.com", StringComparison.OrdinalIgnoreCase) ||
