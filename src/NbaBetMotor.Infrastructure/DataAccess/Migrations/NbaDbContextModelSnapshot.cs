@@ -1008,7 +1008,7 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("player_external_ids_external_id_check", "length(btrim(external_id)) > 0");
 
-                            t.HasCheckConstraint("player_external_ids_provider_check", "provider IN ('basketball_reference','nba')");
+                            t.HasCheckConstraint("player_external_ids_provider_check", "provider IN ('basketball_reference','nba','espn')");
                         });
                 });
 
@@ -1116,7 +1116,9 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                             t.HasCheckConstraint("scrape_runs_mode_check", "(mode = ANY (ARRAY['historical'::text, 'daily'::text, 'manual'::text]))");
 
-                            t.HasCheckConstraint("scrape_runs_provider_check", "provider IN ('basketball_reference','nba')");
+                            t.HasCheckConstraint("scrape_runs_provider_check", "provider IN ('basketball_reference','nba','espn')");
+                            t.HasCheckConstraint("scrape_runs_provider_job_check", "(job_type = 'box_scores' AND provider IN ('basketball_reference','nba')) OR (job_type = 'depth_charts' AND provider IN ('basketball_reference','espn'))");
+                            t.HasCheckConstraint("scrape_runs_espn_season_check", "provider <> 'espn' OR season_end_year IS NOT DISTINCT FROM 2027");
 
                             t.HasCheckConstraint("scrape_runs_status_check", "(status = ANY (ARRAY['running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text]))");
                         });
@@ -1491,7 +1493,7 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                             t.HasCheckConstraint("source_snapshots_http_status_check", "((http_status >= 100) AND (http_status <= 599))");
 
-                            t.HasCheckConstraint("source_snapshots_provider_check", "provider IN ('basketball_reference','nba')");
+                            t.HasCheckConstraint("source_snapshots_provider_check", "provider IN ('basketball_reference','nba','espn')");
                         });
                 });
 
@@ -1919,7 +1921,7 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("team_depth_chart_versions_hash_check", "content_sha256 ~ '^[a-f0-9]{64}$'");
 
-                            t.HasCheckConstraint("team_depth_chart_versions_kind_check", "chart_kind = 'season_summary'");
+                            t.HasCheckConstraint("team_depth_chart_versions_kind_check", "chart_kind IN ('season_summary','current_snapshot')");
 
                             t.HasCheckConstraint("team_depth_chart_versions_warnings_check", "jsonb_typeof(warnings_json) = 'array'");
                         });
@@ -2013,7 +2015,7 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("team_season_external_ids_external_id_check", "length(btrim(external_id)) > 0");
 
-                            t.HasCheckConstraint("team_season_external_ids_provider_check", "provider IN ('basketball_reference','nba')");
+                            t.HasCheckConstraint("team_season_external_ids_provider_check", "provider IN ('basketball_reference','nba','espn')");
                         });
                 });
 

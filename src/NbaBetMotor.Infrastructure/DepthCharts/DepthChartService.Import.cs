@@ -106,8 +106,14 @@ public sealed partial class DepthChartService
         ValidateSnapshot(snapshot, runId, ChartUrl(team.BrefCode,
             await db.Seasons.Where(s => s.SeasonId == team.SeasonId).Select(s => s.EndYear).SingleAsync(ct)));
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({"depth-chart:team:" + team.TeamSeasonId}, 0))", ct);
         var target = await db.ScrapeRunTeamSeasons.AsTracking().SingleAsync(t => t.RunId == runId && t.TeamSeasonId == team.TeamSeasonId, ct);
-        var current = await db.TeamDepthCharts.AsTracking().SingleOrDefaultAsync(t => t.TeamSeasonId == team.TeamSeasonId, ct);
+        var current = (await db.TeamDepthCharts.FromSqlInterpolated($"SELECT * FROM nba.team_depth_charts WHERE team_season_id={team.TeamSeasonId} FOR UPDATE")
+            .AsTracking().ToArrayAsync(ct)).SingleOrDefault();
+        if (current is not null) await db.Entry(current).ReloadAsync(ct);
+        if (await db.TeamDepthChartVersions.AnyAsync(v => v.TeamSeasonId == team.TeamSeasonId
+            && db.SourceSnapshots.Any(s => s.SnapshotId == v.SourceSnapshotId && s.Provider == NbaBetMotor.Domain.Constants.SourceProviders.Espn), ct))
+            throw new DepthChartSourceException("provider_policy", "This season's chart has transitioned to ESPN; Basketball Reference cannot replace it.");
         var version = await db.TeamDepthChartVersions.SingleOrDefaultAsync(v => v.TeamSeasonId == team.TeamSeasonId
             && v.ParserVersion == chartParser.ParserVersion && v.ContentSha256 == parsed.ContentSha256, ct);
         if (version is null)
@@ -160,8 +166,9 @@ public sealed partial class DepthChartService
     private static string ErrorCode(Exception error) => error switch
     {
         DepthChartSourceException source => source.Code,
+        EspnIdentityValidationException or EspnIdentityConflictException => "identity_unresolved",
         InvalidDataException => "invalid_source", DbUpdateException => "persistence_error", _ => "processing_error"
     };
-    private static string SafeError(Exception error) => error is InvalidDataException or DepthChartSourceException
+    private static string SafeError(Exception error) => error is InvalidDataException or DepthChartSourceException or EspnIdentityValidationException or EspnIdentityConflictException
         ? error.Message : $"Depth-chart processing failed ({error.GetType().Name}).";
 }

@@ -24,7 +24,7 @@ public static class GameImportValidator
         Require(context.Mode is ScrapeRunModes.Historical or ScrapeRunModes.Daily or ScrapeRunModes.Manual,
             "Scrape context has an invalid mode.");
         Require(!string.IsNullOrWhiteSpace(context.ParserVersion), "Parser version is required.");
-        Require(SourceProviders.IsKnown(context.Provider), "Unknown source provider.");
+        Require(SourceProviders.IsAllowedForJob(context.Provider, ScrapeJobTypes.BoxScores), "Unknown box-score source provider.");
         Require(context.FromDate is null || context.ToDate is null || context.FromDate <= context.ToDate,
             "The requested date range is reversed.");
     }

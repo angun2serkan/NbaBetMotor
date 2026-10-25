@@ -36,7 +36,7 @@ public sealed class ScrapeRunService : IScrapeRunService
             throw new ArgumentOutOfRangeException(nameof(request), "NBA season end year must be between 1947 and 9999.");
         if (request.Mode is not (ScrapeRunModes.Historical or ScrapeRunModes.Daily or ScrapeRunModes.Manual))
             throw new ArgumentException("Unknown scrape mode.", nameof(request));
-        if (!SourceProviders.IsKnown(request.Provider))
+        if (!SourceProviders.IsAllowedForJob(request.Provider, ScrapeJobTypes.BoxScores))
             throw new ArgumentException("Unknown source provider.", nameof(request));
         if (request.Provider == SourceProviders.Nba)
         {

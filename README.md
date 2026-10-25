@@ -2,6 +2,33 @@
 
 .NET 8 backend; PostgreSQL `nba_bet_motor` veritabanındaki mevcut `nba` şemasını kullanır.
 
+## ESPN depth charts — 2026–27
+
+ESPN desteği yalnız `seasonEndYears: [2027]` içindir. Geçmiş sezonların Basketball Reference kayıtları korunur. Yeni depth-chart tablosu eklenmez; `AddEspnDepthCharts` migration'ı sağlayıcı/iş/sezon kontrollerini ve `current_snapshot` kaynak türünü ekler. Uygulamadan önce `dotnet ef database update --project src/NbaBetMotor.Infrastructure` çalıştırılmalıdır.
+
+```json
+{
+  "seasonEndYears": [2027],
+  "provider": "espn",
+  "forceRefresh": true
+}
+```
+
+İstek mevcut `POST /api/depth-charts/runs` endpoint'ine gönderilir. Lakers sayfasındaki tam ESPN takım kataloğu doğrulanır; 30 takım kendi canonical 2026–27 kaydına bağlanır. Beş pozisyonda yalnız görünen Starter/2nd/3rd/4th/5th tercihleri alınır; gömülü JSON'daki görünmeyen altıncı ve sonraki oyuncular alınmaz. Boş hücre sonraki oyuncunun sırasını değiştirmez. Aynı oyuncu farklı pozisyonlarda ayrı yerleşimler taşır. İstatistik/sakatlık alanları işlenmez; ESPN kaynak sürümlerinde eski istatistik kolonları null kalır. Sayfadaki sezon, takım kimliği, oyuncu bağlantıları ve görünür tablo gömülü veriyle karşılaştırılır.
+
+ESPN ve NBA/BRef oyuncu kimlikleri birbirinin yerine kullanılamaz. Yalnız önceden doğrulanmış ESPN alias'ı otomatik çözülür. İlk çekimde yeni kimlikler `identity_unresolved` takım sonucu üretir; ham HTML/hash saklanır, mevcut chart değişmez. Scrape sayfasındaki kimlik panelinde mevcut oyuncu veya açık yeni oyuncu seçimi ve gerekçe kaydedilir; ardından takım yeniden denenir. İsim benzerliği yalnız aday önerir. Kaynak snapshot token'ı, bilinen alias'ın değişmezliği ve transaction kontrolleri stale/çakışan eşleştirmeleri reddeder.
+
+- `GET /api/depth-charts/runs/{runId}/identities`: tamamlanmış ESPN çalışmasının okunabilir kaynakları ve kimlik adayları.
+- `POST /api/depth-charts/runs/{runId}/teams/{teamSeasonId}/identities`: `{ "expectedSnapshotId": 123, "bindings": { "teamSeasonId": 138, "players": [{ "espnAthleteId": "3945274", "playerId": 42, "createNew": false }], "reason": "Kimlik eşleştirmesi doğrulandı." } }`.
+
+Bir takımın **ilk** ESPN yayını etkin düzeni ESPN'e geçirir; önceki manuel revision ve BRef kaynak sürümleri silinmez. Yeni reset revision önceki head'i parent olarak saklar. Sonraki ESPN yenilemeleri geçişten sonra kaydedilen manuel düzeni korur ve yeni kaynak uyarısı verir. Eski kaynak/revision üzerinden kaydetme `409` döndürür. Geçiş yapmış bir takımı BRef retry veya yeni BRef çalışması eski kaynağa çeviremez. Başarısız kaynak/parsing/identity işlemi son başarılı chart'ı değiştirmez.
+
+Liste/detail/version/layout/run yanıtları gerçek `provider` ve kaynak metadata'sını taşır. Aynı global iş slot'u iptal, retry ve çalışma ilerlemesini korur; ESPN'in HTTP limiter'ı BRef/NBA'dan ayrıdır. 403 sonrasında ESPN istekleri duraklatılır; hata sayfası boş veya başarılı chart sayılmaz.
+
+Yerel uygulama: 25 Ekim 2026 tarihinde migration uygulandı; 32 tablo/14 view sayısı korundu. Gerçek ilk kaynak çalışması `25` bütün 30 takımda HTTP 200 aldı. Lakers pilotu `26` ile 23 yerleşim/13 oyuncu doğrulandı. Tam yayın çalışması `27` 29 yeni takım + değişmeyen Lakers ile 30/30 tamamlandı: toplam 728 yerleşim, 455 ESPN oyuncu kimliği. 454 mevcut oyuncu kullanıldı; kaynak profiliyle doğrulanan RJ Nembhard Jr. için bir yeni canonical oyuncu oluşturuldu. Ronald Holland II, BRef `hollaro01` profilindeki Ronald Dewayne Holland II/Ron Holland ile açıkça eşleştirildi. İlk geçişten önceki 32 tabloya alınan koruma hashleriyle box-score satırları, diğer sezonlar, mevcut oyuncular ve önceki kaynak/manuel sürüm kayıtlarının değişmediği doğrulandı.
+
+Doğrulama sınıfları `EspnDepthChartParserVerification`, `EspnTransportVerification`, `EspnIdentityVerification` ve `EspnDepthChartWorkflowVerification`dır. Gerçek HTTP 200 Lakers fixture'ı `Fixtures/Espn` altındadır; parser/transport testleri çevrimdışı, kalıcılık ve ilk geçiş testleri geçici PostgreSQL veritabanlarında çalışır.
+
 ## Çalıştırma
 
 `src/NbaBetMotor.Api/appsettings.json` içinde `ConnectionStrings:NbaBetMotor` yapılandırılmalıdır. Bu dosya Git tarafından yok sayılır. Şema ve sürüm takibi EF Core migrations ile yönetilir; yeni kurulumda aşağıdaki migration komutunu çalıştırın.

@@ -11,7 +11,7 @@ internal sealed class TeamDepthChartVersionConfiguration : IEntityTypeConfigurat
         builder.ToTable("team_depth_chart_versions", "nba", table =>
         {
             table.HasCheckConstraint("team_depth_chart_versions_hash_check", "content_sha256 ~ '^[a-f0-9]{64}$'");
-            table.HasCheckConstraint("team_depth_chart_versions_kind_check", "chart_kind = 'season_summary'");
+            table.HasCheckConstraint("team_depth_chart_versions_kind_check", "chart_kind IN ('season_summary','current_snapshot')");
             table.HasCheckConstraint("team_depth_chart_versions_warnings_check", "jsonb_typeof(warnings_json) = 'array'");
         });
         builder.HasKey(x => x.VersionId).HasName("team_depth_chart_versions_pkey");

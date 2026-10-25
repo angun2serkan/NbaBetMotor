@@ -14,6 +14,8 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
         {
             var (status, title, detail) = exception switch
             {
+                NbaBetMotor.Application.DepthCharts.EspnIdentityConflictException conflict => (409, "ESPN depth identities changed", conflict.Message),
+                NbaBetMotor.Application.DepthCharts.EspnIdentityValidationException validation => (400, "Invalid ESPN depth identities", validation.Message),
                 NbaBetMotor.Application.Scraping.Nba.SourceImportConflictException conflict => (409, "Source import changed", conflict.Message),
                 NbaBetMotor.Application.Scraping.Nba.SourceImportValidationException validation => (400, "Invalid source import", validation.Message),
                 NbaBetMotor.Application.DepthCharts.DepthChartLayoutConflictException conflict => (409, "Depth chart layout changed", conflict.Message),

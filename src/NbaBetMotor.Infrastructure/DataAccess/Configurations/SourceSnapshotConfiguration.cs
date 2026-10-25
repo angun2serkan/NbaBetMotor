@@ -10,7 +10,7 @@ internal sealed class SourceSnapshotConfiguration : IEntityTypeConfiguration<Sou
     {
         builder.ToTable("source_snapshots", "nba", table =>
         {
-            table.HasCheckConstraint("source_snapshots_provider_check", "provider IN ('basketball_reference','nba')");
+            table.HasCheckConstraint("source_snapshots_provider_check", "provider IN ('basketball_reference','nba','espn')");
             table.HasCheckConstraint("source_snapshots_body_sha256_check", "(body_sha256 ~ '^[a-f0-9]{64}$'::text)");
             table.HasCheckConstraint("source_snapshots_http_status_check", "((http_status >= 100) AND (http_status <= 599))");
         });

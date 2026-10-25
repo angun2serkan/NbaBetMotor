@@ -124,7 +124,8 @@ try:
                               '/api/depth-charts', '/api/depth-charts/teams/{teamSeasonId}/layout',
                               '/api/depth-charts/teams/{teamSeasonId}/layout/reset',
                               '/api/source-imports', '/api/source-imports/{id}', '/api/source-imports/{id}/resolve',
-                              '/api/games/{gameId}/sources'}
+                              '/api/games/{gameId}/sources', '/api/depth-charts/runs/{runId}/identities',
+                              '/api/depth-charts/runs/{runId}/teams/{teamSeasonId}/identities'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
             for path in ['/api/box-scores', '/api/data-reviews', '/api/depth-charts']:
                 with urllib.request.urlopen(base_url + path + '?page=1&pageSize=25', timeout=5) as response:

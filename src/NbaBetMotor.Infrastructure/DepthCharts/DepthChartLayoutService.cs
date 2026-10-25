@@ -119,17 +119,18 @@ public sealed class DepthChartLayoutService(NbaDbContext db, TimeProvider clock)
                           where row.TeamSeasonId == chart.TeamSeasonId
                           select new DepthChartLayoutTeam(row.TeamSeasonId, season.EndYear, row.Name, row.BrefCode)).SingleAsync(ct);
         var sourceCards = await SourceCardsAsync(chart.CurrentVersionId, ct);
+        var source = await db.SourceSnapshots.AsNoTracking().SingleAsync(s => s.SnapshotId == chart.LastSuccessfulSnapshotId, ct);
         var head = await HeadAsync(chart, ct);
         if (head?.Kind != DepthChartLayoutKinds.Manual)
             return new(team, chart.CurrentLayoutRevisionId, chart.CurrentVersionId, chart.CurrentVersionId,
-                "source", false, sourceCards, sourceCards);
+                "source", false, sourceCards, sourceCards, source.Provider, source.Url, source.FetchedAt);
         var baseCards = head.BaseSourceVersionId == chart.CurrentVersionId ? sourceCards : await SourceCardsAsync(head.BaseSourceVersionId, ct);
         var names = baseCards.GroupBy(card => card.PlayerId).ToDictionary(group => group.Key, group => group.First().PlayerName);
         var entries = await db.TeamDepthChartLayoutEntries.AsNoTracking().Where(entry => entry.RevisionId == head.RevisionId).ToArrayAsync(ct);
         var cards = entries.Select(entry => new DepthChartLayoutCard(entry.CardId, entry.PlayerId, names[entry.PlayerId], entry.PositionCode, entry.DisplayOrder))
             .OrderBy(card => Array.IndexOf(Positions, card.PositionCode)).ThenBy(card => card.Order).ToArray();
         return new(team, head.RevisionId, chart.CurrentVersionId, head.BaseSourceVersionId, "manual",
-            head.BaseSourceVersionId != chart.CurrentVersionId, cards, sourceCards);
+            head.BaseSourceVersionId != chart.CurrentVersionId, cards, sourceCards, source.Provider, source.Url, source.FetchedAt);
     }
 
     private async Task<IReadOnlyList<DepthChartLayoutCard>> SourceCardsAsync(long versionId, CancellationToken ct)

@@ -10,7 +10,7 @@ internal sealed class PlayerExternalIdConfiguration : IEntityTypeConfiguration<P
     {
         builder.ToTable("player_external_ids", "nba", t =>
         {
-            t.HasCheckConstraint("player_external_ids_provider_check", "provider IN ('basketball_reference','nba')");
+            t.HasCheckConstraint("player_external_ids_provider_check", "provider IN ('basketball_reference','nba','espn')");
             t.HasCheckConstraint("player_external_ids_external_id_check", "length(btrim(external_id)) > 0");
         });
         builder.HasKey(x => new { x.Provider, x.ExternalId }).HasName("player_external_ids_pkey");

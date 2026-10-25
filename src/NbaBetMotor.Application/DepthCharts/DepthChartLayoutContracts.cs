@@ -8,7 +8,8 @@ public sealed record DepthChartLayoutTeam(long TeamSeasonId, short SeasonEndYear
 public sealed record DepthChartLayoutCard(Guid CardId, long PlayerId, string PlayerName, string PositionCode, int Order);
 public sealed record DepthChartLayoutResponse(DepthChartLayoutTeam Team, long? LayoutRevisionId,
     long CurrentSourceVersionId, long BaseSourceVersionId, string Mode, bool NewSourceAvailable,
-    IReadOnlyList<DepthChartLayoutCard> Cards, IReadOnlyList<DepthChartLayoutCard> SourceCards);
+    IReadOnlyList<DepthChartLayoutCard> Cards, IReadOnlyList<DepthChartLayoutCard> SourceCards,
+    string Provider = "basketball_reference", string? SourceUrl = null, DateTimeOffset? FetchedAt = null);
 
 public interface IDepthChartLayoutService
 {

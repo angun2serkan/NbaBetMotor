@@ -10,7 +10,9 @@ internal sealed class ScrapeRunConfiguration : IEntityTypeConfiguration<ScrapeRu
     {
         builder.ToTable("scrape_runs", "nba", table =>
         {
-            table.HasCheckConstraint("scrape_runs_provider_check", "provider IN ('basketball_reference','nba')");
+            table.HasCheckConstraint("scrape_runs_provider_check", "provider IN ('basketball_reference','nba','espn')");
+            table.HasCheckConstraint("scrape_runs_provider_job_check", "(job_type = 'box_scores' AND provider IN ('basketball_reference','nba')) OR (job_type = 'depth_charts' AND provider IN ('basketball_reference','espn'))");
+            table.HasCheckConstraint("scrape_runs_espn_season_check", "provider <> 'espn' OR season_end_year IS NOT DISTINCT FROM 2027");
             table.HasCheckConstraint("scrape_runs_check", "(finished_at >= started_at)");
             table.HasCheckConstraint("scrape_runs_mode_check", "(mode = ANY (ARRAY['historical'::text, 'daily'::text, 'manual'::text]))");
             table.HasCheckConstraint("scrape_runs_status_check", "(status = ANY (ARRAY['running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text]))");

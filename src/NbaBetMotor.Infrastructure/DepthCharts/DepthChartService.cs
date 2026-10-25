@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Application.DepthCharts;
+using NbaBetMotor.Application.DepthCharts.Espn;
 using NbaBetMotor.Application.Scraping;
 using NbaBetMotor.Domain.Constants;
 using NbaBetMotor.Domain.Entities;
@@ -12,7 +13,8 @@ namespace NbaBetMotor.Infrastructure.DepthCharts;
 
 /// <summary>Persists discovery and chart publication atomically; source snapshots survive failed publication.</summary>
 public sealed partial class DepthChartService(NbaDbContext db, ISourceDocumentService sources,
-    ITeamCatalogHtmlParser catalogParser, IDepthChartHtmlParser chartParser, TimeProvider clock) : IDepthChartService
+    ITeamCatalogHtmlParser catalogParser, IDepthChartHtmlParser chartParser, TimeProvider clock,
+    IEspnDepthChartParser? espnParser = null, IEspnIdentityService? espnIdentities = null) : IDepthChartService
 {
     private static readonly string[] SavedStatuses = [DepthChartTargetStatuses.Succeeded,
         DepthChartTargetStatuses.Unchanged, DepthChartTargetStatuses.AlreadySaved];
@@ -29,26 +31,36 @@ public sealed partial class DepthChartService(NbaDbContext db, ISourceDocumentSe
         if (request.SeasonEndYears is not { Length: > 0 and <= 100 })
             throw new ArgumentException("Select between 1 and 100 eligible seasons.");
         var years = request.SeasonEndYears.Distinct().ToArray();
+        if (!SourceProviders.IsAllowedForJob(request.Provider, ScrapeJobTypes.DepthCharts))
+            throw new ArgumentException("Unknown depth-chart source provider.");
+        if (request.Provider == SourceProviders.Espn && (years.Length != 1 || years[0] != 2027))
+            throw new ArgumentException("ESPN depth charts are supported only for the 2026–27 season.");
+        if (request.Provider == SourceProviders.BasketballReference && years.Contains((short)2027)
+            && await db.TeamDepthCharts.AnyAsync(c => db.TeamSeasons.Any(t => t.TeamSeasonId == c.TeamSeasonId
+                && db.Seasons.Any(s => s.SeasonId == t.SeasonId && s.EndYear == 2027))
+                && db.SourceSnapshots.Any(s => s.SnapshotId == c.LastSuccessfulSnapshotId && s.Provider == SourceProviders.Espn), cancellationToken))
+            throw new ArgumentException("The 2026–27 depth charts use ESPN. Basketball Reference cannot replace this season's active ESPN charts.");
         var eligibleSeasonIds = EligibleSeasonIds();
         var seasons = await db.Seasons.Where(s => eligibleSeasonIds.Contains(s.SeasonId) && years.Contains(s.EndYear))
             .ToArrayAsync(cancellationToken);
         if (seasons.Length != years.Length)
             throw new ArgumentException("Every selected season must contain a saved regular-season box score.");
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var run = NewRun(request.ForceRefresh);
+        var run = NewRun(request.ForceRefresh, provider: request.Provider);
         db.ScrapeRuns.Add(run);
         await db.SaveChangesAsync(cancellationToken);
         db.ScrapeRunSeasons.AddRange(seasons.Select(s => new ScrapeRunSeason
-        { RunId = run.RunId, SeasonId = s.SeasonId, ParserVersion = catalogParser.ParserVersion }));
+        { RunId = run.RunId, SeasonId = s.SeasonId, ParserVersion = CatalogParserVersion(run.Provider) }));
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return run.RunId;
     }
 
-    private ScrapeRun NewRun(bool forceRefresh, long? parentRunId = null) => new()
+    private ScrapeRun NewRun(bool forceRefresh, long? parentRunId = null, string provider = SourceProviders.BasketballReference) => new()
     {
         JobType = ScrapeJobTypes.DepthCharts, Mode = ScrapeRunModes.Manual,
-        ParserVersion = chartParser.ParserVersion, ForceRefresh = forceRefresh,
+        Provider = provider, SeasonEndYear = provider == SourceProviders.Espn ? (short)2027 : null,
+        ParserVersion = ChartParserVersion(provider), ForceRefresh = forceRefresh,
         ParentRunId = parentRunId, StartedAt = clock.GetUtcNow()
     };
 
@@ -88,11 +100,11 @@ public sealed partial class DepthChartService(NbaDbContext db, ISourceDocumentSe
             reused.Add((season, origin));
         }
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var run = NewRun(true, runId);
+        var run = NewRun(true, runId, parent.Provider);
         db.ScrapeRuns.Add(run);
         await db.SaveChangesAsync(cancellationToken);
         db.ScrapeRunSeasons.AddRange(rediscover.Select(s => new ScrapeRunSeason
-        { RunId = run.RunId, SeasonId = s.SeasonId, ParserVersion = catalogParser.ParserVersion }));
+        { RunId = run.RunId, SeasonId = s.SeasonId, ParserVersion = CatalogParserVersion(parent.Provider) }));
         db.ScrapeRunSeasons.AddRange(reused.Select(x => new ScrapeRunSeason
         {
             RunId = run.RunId, SeasonId = x.Origin.SeasonId, DiscoveryStatus = SeasonDiscoveryStatuses.Reused,
@@ -110,14 +122,15 @@ public sealed partial class DepthChartService(NbaDbContext db, ISourceDocumentSe
     public async Task ExecuteAsync(long runId, Action<DepthChartProgress>? report = null, CancellationToken cancellationToken = default)
     {
         var run = await RequireRunAsync(runId, cancellationToken);
-        if (run.Status != ScrapeRunStatuses.Running || run.ParserVersion != chartParser.ParserVersion)
+        if (run.Status != ScrapeRunStatuses.Running || run.ParserVersion != ChartParserVersion(run.Provider))
             throw new InvalidOperationException("The depth-chart run is inactive or uses a different parser.");
         var seasonIds = await db.ScrapeRunSeasons.Where(s => s.RunId == runId && s.DiscoveryStatus == SeasonDiscoveryStatuses.Pending)
             .OrderBy(s => s.SeasonId).Select(s => s.SeasonId).ToArrayAsync(cancellationToken);
         foreach (var seasonId in seasonIds)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await DiscoverAsync(runId, seasonId, cancellationToken);
+            if (run.Provider == SourceProviders.Espn) await DiscoverEspnAsync(run, seasonId, cancellationToken);
+            else await DiscoverAsync(runId, seasonId, cancellationToken);
             if (report is not null) report(await BuildProgressAsync(runId, cancellationToken));
         }
         // Discovery must finish for every requested season before any chart HTTP request.
@@ -126,7 +139,8 @@ public sealed partial class DepthChartService(NbaDbContext db, ISourceDocumentSe
         foreach (var teamId in targets)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await ImportAsync(run, teamId, cancellationToken);
+            if (run.Provider == SourceProviders.Espn) await ImportEspnAsync(run, teamId, cancellationToken);
+            else await ImportAsync(run, teamId, cancellationToken);
             if (report is not null) report(await BuildProgressAsync(runId, cancellationToken));
         }
     }
@@ -174,6 +188,10 @@ public sealed partial class DepthChartService(NbaDbContext db, ISourceDocumentSe
         return new($"https://www.basketball-reference.com/teams/{code}/{year}_depth.html");
     }
     private static string ReadHtml(byte[] body) => Encoding.UTF8.GetString(body);
+    private string ChartParserVersion(string provider) => provider == SourceProviders.Espn
+        ? (espnParser ?? throw new InvalidOperationException("ESPN parser is not configured.")).ParserVersion : chartParser.ParserVersion;
+    private string CatalogParserVersion(string provider) => provider == SourceProviders.Espn
+        ? ChartParserVersion(provider) : catalogParser.ParserVersion;
     private static void ValidateSnapshot(SourceSnapshot snapshot, long runId, Uri url)
     {
         if (snapshot.RunId != runId || !Uri.TryCreate(snapshot.Url, UriKind.Absolute, out var actual) || actual != url)

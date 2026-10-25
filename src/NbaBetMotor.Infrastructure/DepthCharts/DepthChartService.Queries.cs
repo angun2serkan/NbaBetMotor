@@ -25,7 +25,10 @@ public sealed partial class DepthChartService
                 .OrderByDescending(s => s.RunId).ToArrayAsync(cancellationToken);
             var complete = discoveries.FirstOrDefault(s => s.DiscoveryStatus == SeasonDiscoveryStatuses.Succeeded);
             var latest = discoveries.FirstOrDefault();
-            var chartIds = db.TeamDepthCharts.Select(c => c.TeamSeasonId);
+            var provider = complete is null ? SourceProviders.BasketballReference
+                : await db.ScrapeRuns.Where(r => r.RunId == complete.RunId).Select(r => r.Provider).SingleAsync(cancellationToken);
+            var chartIds = db.TeamDepthCharts.Where(c => db.SourceSnapshots.Any(s => s.SnapshotId == c.LastSuccessfulSnapshotId
+                && s.Provider == provider)).Select(c => c.TeamSeasonId);
             var chartCount = complete is null
                 ? await db.TeamSeasons.CountAsync(t => t.SeasonId == season.SeasonId && chartIds.Contains(t.TeamSeasonId), cancellationToken)
                 : await db.ScrapeRunTeamSeasons.CountAsync(t => t.RunId == complete.RunId
@@ -34,7 +37,7 @@ public sealed partial class DepthChartService
             result.Add(new(season.SeasonId, season.EndYear, season.Label, boxTeams, knownCount,
                 complete is null ? "unknown" : "complete", complete?.DiscoverySnapshotId,
                 complete?.FinishedAt, complete?.ValidatedTeamCount, chartCount,
-                latest is null ? null : Discovery(latest, season.EndYear)));
+                latest is null ? null : Discovery(latest, season.EndYear), provider));
         }
         return result;
     }
@@ -84,7 +87,7 @@ public sealed partial class DepthChartService
             where teamIds.Contains(chart.TeamSeasonId)
             select new
             {
-                chart.TeamSeasonId, chart.CurrentVersionId, source.FetchedAt,
+                chart.TeamSeasonId, chart.CurrentVersionId, source.FetchedAt, source.Provider, source.Url,
                 PlayerCount = db.TeamDepthChartEntries.Where(e => e.VersionId == chart.CurrentVersionId)
                     .Select(e => e.PlayerId).Distinct().Count()
             }).ToDictionaryAsync(row => row.TeamSeasonId, cancellationToken);
@@ -96,7 +99,7 @@ public sealed partial class DepthChartService
             attempts.TryGetValue(row.Team.TeamSeasonId, out var attempt);
             return new DepthChartTeamResponse(row.Team.TeamSeasonId, row.Year, row.Team.Name, row.Team.BrefCode,
                 chart is not null, chart?.CurrentVersionId, chart?.PlayerCount ?? 0, chart?.FetchedAt,
-                attempt is null ? null : Attempt(attempt));
+                attempt is null ? null : Attempt(attempt), chart?.Provider ?? SourceProviders.BasketballReference, chart?.Url);
         }).ToArray();
         return new(rows, page, pageSize, total);
     }
@@ -120,7 +123,7 @@ public sealed partial class DepthChartService
         var source = await db.SourceSnapshots.AsNoTracking().SingleAsync(s => s.SnapshotId == version.SourceSnapshotId, cancellationToken);
         var latestSource = await db.SourceSnapshots.AsNoTracking().SingleAsync(s => s.SnapshotId == current.LastSuccessfulSnapshotId, cancellationToken);
         var positions = new[] { "PG", "SG", "SF", "PF", "C" };
-        return new(await TeamResponseAsync(team, year, cancellationToken), Version(version),
+        return new(await TeamResponseAsync(team, year, cancellationToken), Version(version, source),
             entries.OrderBy(e => Array.IndexOf(positions, e.PositionCode)).ThenBy(e => e.SourceOrder).ToArray(),
             JsonSerializer.Deserialize<DepthChartWarning[]>(version.WarningsJson) ?? [], Source(source), Source(latestSource));
     }
@@ -128,8 +131,12 @@ public sealed partial class DepthChartService
     public async Task<IReadOnlyList<DepthChartVersionResponse>?> GetVersionsAsync(long teamSeasonId, CancellationToken cancellationToken = default)
     {
         if (!await db.TeamSeasons.AnyAsync(t => t.TeamSeasonId == teamSeasonId, cancellationToken)) return null;
-        return (await db.TeamDepthChartVersions.AsNoTracking().Where(v => v.TeamSeasonId == teamSeasonId)
-            .OrderByDescending(v => v.CreatedAt).ThenByDescending(v => v.VersionId).ToArrayAsync(cancellationToken)).Select(Version).ToArray();
+        var rows = await (from version in db.TeamDepthChartVersions.AsNoTracking()
+            join source in db.SourceSnapshots.AsNoTracking() on version.SourceSnapshotId equals source.SnapshotId
+            where version.TeamSeasonId == teamSeasonId
+            orderby version.CreatedAt descending, version.VersionId descending
+            select new { Version = version, Source = source }).ToArrayAsync(cancellationToken);
+        return rows.Select(row => Version(row.Version, row.Source)).ToArray();
     }
 
     public async Task<IReadOnlyList<DepthChartRunResponse>> GetRunsAsync(int limit, CancellationToken cancellationToken = default)
@@ -153,7 +160,7 @@ public sealed partial class DepthChartService
             .OrderBy(s => s.SnapshotId).ToArrayAsync(cancellationToken);
         return new(run.RunId, run.JobType, run.Status, run.ParserVersion, run.ForceRefresh, run.ParentRunId,
             run.StartedAt, run.FinishedAt, run.ErrorText, await BuildProgressAsync(runId, cancellationToken),
-            seasons.Select(s => Discovery(s.Row, s.Year)).ToArray(), snapshots.Select(Source).ToArray());
+            seasons.Select(s => Discovery(s.Row, s.Year)).ToArray(), snapshots.Select(Source).ToArray(), run.Provider);
     }
 
     public async Task<DepthChartPage<DepthChartRunTeamResponse>?> GetRunTeamsAsync(long runId, string group,
@@ -162,7 +169,8 @@ public sealed partial class DepthChartService
         ValidatePage(page, pageSize);
         if (group is not ("all" or "saved" or "unsaved")) throw new ArgumentException("Group must be all, saved, or unsaved.");
         var selectedGroup = group;
-        if (!await db.ScrapeRuns.AnyAsync(r => r.RunId == runId && r.JobType == ScrapeJobTypes.DepthCharts, cancellationToken)) return null;
+        var run = await db.ScrapeRuns.SingleOrDefaultAsync(r => r.RunId == runId && r.JobType == ScrapeJobTypes.DepthCharts, cancellationToken);
+        if (run is null) return null;
         var query = from target in db.ScrapeRunTeamSeasons.AsNoTracking()
             join team in db.TeamSeasons on target.TeamSeasonId equals team.TeamSeasonId
             join season in db.Seasons on team.SeasonId equals season.SeasonId
@@ -173,7 +181,12 @@ public sealed partial class DepthChartService
         var selected = await query.Skip((page - 1) * pageSize).Take(pageSize).ToArrayAsync(cancellationToken);
         var rows = new List<DepthChartRunTeamResponse>();
         foreach (var row in selected)
-            rows.Add(new(await TeamResponseAsync(row.Team, row.Year, cancellationToken), Attempt(row.Target), row.Team.BrefCode is null ? null : ChartUrl(row.Team.BrefCode, row.Year).AbsoluteUri));
+        {
+            string? sourceUrl = run.Provider == SourceProviders.Espn
+                ? (await EspnTeamAsync(runId, row.Team.TeamSeasonId, cancellationToken)).SourceUrl
+                : row.Team.BrefCode is null ? null : ChartUrl(row.Team.BrefCode, row.Year).AbsoluteUri;
+            rows.Add(new(await TeamResponseAsync(row.Team, row.Year, cancellationToken), Attempt(row.Target), sourceUrl));
+        }
         return new(rows, page, pageSize, total);
     }
 
@@ -203,23 +216,24 @@ public sealed partial class DepthChartService
         var chart = await db.TeamDepthCharts.AsNoTracking().SingleOrDefaultAsync(c => c.TeamSeasonId == team.TeamSeasonId, ct);
         var last = await db.ScrapeRunTeamSeasons.AsNoTracking().Where(t => t.TeamSeasonId == team.TeamSeasonId)
             .OrderByDescending(t => t.RunId).FirstOrDefaultAsync(ct);
-        int players = 0; DateTimeOffset? fetched = null;
+        int players = 0; SourceSnapshot? source = null;
         if (chart is not null)
         {
             players = await db.TeamDepthChartEntries.Where(e => e.VersionId == chart.CurrentVersionId).Select(e => e.PlayerId).Distinct().CountAsync(ct);
-            fetched = await db.SourceSnapshots.Where(s => s.SnapshotId == chart.LastSuccessfulSnapshotId).Select(s => (DateTimeOffset?)s.FetchedAt).SingleAsync(ct);
+            source = await db.SourceSnapshots.SingleAsync(s => s.SnapshotId == chart.LastSuccessfulSnapshotId, ct);
         }
         return new(team.TeamSeasonId, year, team.Name, team.BrefCode, chart is not null,
-            chart?.CurrentVersionId, players, fetched, last is null ? null : Attempt(last));
+            chart?.CurrentVersionId, players, source?.FetchedAt, last is null ? null : Attempt(last),
+            source?.Provider ?? SourceProviders.BasketballReference, source?.Url);
     }
     private static DepthChartAttemptResponse Attempt(ScrapeRunTeamSeason target) => new(target.RunId, target.Status,
         target.Attempts, target.SourceSnapshotId, target.ResultVersionId, target.ErrorCode, target.ErrorText, target.StartedAt, target.FinishedAt);
     private static DepthChartDiscoveryResponse Discovery(ScrapeRunSeason row, short year) => new(year, row.DiscoveryStatus,
         row.DiscoverySnapshotId, row.ValidatedTeamCount, row.CatalogSourceRunId, row.ErrorCode, row.ErrorText, row.StartedAt, row.FinishedAt);
     private static DepthChartSourceResponse Source(SourceSnapshot snapshot) => new(snapshot.SnapshotId, snapshot.Url,
-        snapshot.FetchedAt, snapshot.HttpStatus, snapshot.ErrorText);
-    private static DepthChartVersionResponse Version(TeamDepthChartVersion version) => new(version.VersionId, version.ParserVersion,
-        version.ContentSha256, version.ChartKind, version.CreatedAt, version.SourceSnapshotId);
+        snapshot.FetchedAt, snapshot.HttpStatus, snapshot.ErrorText, snapshot.Provider);
+    private static DepthChartVersionResponse Version(TeamDepthChartVersion version, SourceSnapshot source) => new(version.VersionId, version.ParserVersion,
+        version.ContentSha256, version.ChartKind, version.CreatedAt, version.SourceSnapshotId, source.Provider, source.Url, source.FetchedAt);
     private static void ValidatePage(int page, int pageSize)
     {
         if (page is < 1 or > 1000000 || pageSize is < 1 or > 100) throw new ArgumentException("Page must be positive and page size must be between 1 and 100.");

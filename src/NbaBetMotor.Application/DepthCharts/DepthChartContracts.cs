@@ -1,6 +1,7 @@
 namespace NbaBetMotor.Application.DepthCharts;
 
-public sealed record StartDepthChartRequest(short[] SeasonEndYears, bool ForceRefresh = false);
+public sealed record StartDepthChartRequest(short[] SeasonEndYears, bool ForceRefresh = false,
+    string Provider = "basketball_reference");
 public sealed record RetryDepthChartRequest(long? TeamSeasonId = null, short? SeasonEndYear = null);
 public sealed record DepthChartAcceptedResponse(long RunId, string Status);
 public sealed record DepthChartPage<T>(IReadOnlyList<T> Items, int Page, int PageSize, int Total);
@@ -10,21 +11,23 @@ public sealed record DepthChartDiscoveryResponse(short SeasonEndYear, string Dis
 public sealed record DepthChartCoverageResponse(long SeasonId, short SeasonEndYear, string SeasonLabel,
     int BoxScoreTeamCount, int KnownTeamCount, string CatalogStatus, long? CatalogSnapshotId,
     DateTimeOffset? CatalogValidatedAt, int? ExpectedTeamCount, int ChartCount,
-    DepthChartDiscoveryResponse? LastDiscovery);
+    DepthChartDiscoveryResponse? LastDiscovery, string Provider = "basketball_reference");
 public sealed record DepthChartAttemptResponse(long RunId, string Status, int Attempts,
     long? SourceSnapshotId, long? ResultVersionId, string? ErrorCode, string? ErrorText,
     DateTimeOffset? StartedAt, DateTimeOffset? FinishedAt);
 public sealed record DepthChartTeamResponse(long TeamSeasonId, short SeasonEndYear, string TeamName,
     string? BrefCode, bool HasChart, long? CurrentVersionId, int PlayerCount,
-    DateTimeOffset? LastSuccessfulFetchedAt, DepthChartAttemptResponse? LastAttempt);
+    DateTimeOffset? LastSuccessfulFetchedAt, DepthChartAttemptResponse? LastAttempt,
+    string Provider = "basketball_reference", string? SourceUrl = null);
 public sealed record DepthChartEntryResponse(string PositionCode, short SourceOrder, long PlayerId,
     string? PlayerBrefId, string PlayerName, string PositionRaw, decimal? MinutesPlayed,
     decimal? PointsPerGame, decimal? ReboundsPerGame, decimal? AssistsPerGame, decimal? WinShares,
     string? SourceStatsRaw);
 public sealed record DepthChartVersionResponse(long VersionId, string ParserVersion, string ContentSha256,
-    string ChartKind, DateTimeOffset CreatedAt, long SourceSnapshotId);
+    string ChartKind, DateTimeOffset CreatedAt, long SourceSnapshotId,
+    string Provider = "basketball_reference", string? SourceUrl = null, DateTimeOffset? FetchedAt = null);
 public sealed record DepthChartSourceResponse(long SnapshotId, string Url, DateTimeOffset FetchedAt,
-    short? HttpStatus, string? ErrorText);
+    short? HttpStatus, string? ErrorText, string Provider = "basketball_reference");
 public sealed record DepthChartDetailResponse(DepthChartTeamResponse Team,
     DepthChartVersionResponse Version, IReadOnlyList<DepthChartEntryResponse> Entries,
     IReadOnlyList<DepthChartWarning> Warnings, DepthChartSourceResponse Source,
@@ -36,7 +39,7 @@ public sealed record DepthChartProgress(int TotalSeasons, int DiscoveredSeasons,
 public sealed record DepthChartRunResponse(long RunId, string JobType, string Status, string ParserVersion,
     bool ForceRefresh, long? ParentRunId, DateTimeOffset StartedAt, DateTimeOffset? FinishedAt,
     string? ErrorText, DepthChartProgress Progress, IReadOnlyList<DepthChartDiscoveryResponse> Seasons,
-    IReadOnlyList<DepthChartSourceResponse> Sources);
+    IReadOnlyList<DepthChartSourceResponse> Sources, string Provider = "basketball_reference");
 public sealed record DepthChartRunTeamResponse(DepthChartTeamResponse Team, DepthChartAttemptResponse Attempt,
     string? SourceUrl);
 

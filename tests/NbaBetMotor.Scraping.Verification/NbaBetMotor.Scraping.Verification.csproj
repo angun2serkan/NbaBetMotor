@@ -11,6 +11,9 @@
     <EmbeddedResource Include="Fixtures/Nba/*.json">
       <LogicalName>NbaSourceFixtures.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Fixtures/Espn/*">
+      <LogicalName>EspnDepthSources.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../src/NbaBetMotor.Infrastructure/NbaBetMotor.Infrastructure.csproj" />
     <ProjectReference Include="../../src/NbaBetMotor.Api/NbaBetMotor.Api.csproj" />

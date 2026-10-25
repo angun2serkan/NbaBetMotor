@@ -6,7 +6,8 @@ namespace NbaBetMotor.Api.Controllers;
 [ApiController]
 [Route("api/depth-charts")]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class DepthChartsController(IDepthChartService charts, IDepthChartJobRunner jobs) : ControllerBase
+public sealed class DepthChartsController(IDepthChartService charts, IDepthChartJobRunner jobs,
+    IEspnDepthIdentityReviewService? identities = null) : ControllerBase
 {
     [HttpGet("coverage")]
     public async Task<IActionResult> Coverage(CancellationToken cancellationToken) =>
@@ -71,6 +72,15 @@ public sealed class DepthChartsController(IDepthChartService charts, IDepthChart
         var result = await jobs.RetryAsync(runId, request, cancellationToken);
         return AcceptedAtAction(nameof(Run), new { runId = result.RunId }, result);
     }
+
+    [HttpGet("runs/{runId:long}/identities")]
+    public async Task<IActionResult> Identities(long runId, CancellationToken cancellationToken) =>
+        Ok(await (identities ?? throw new InvalidOperationException("ESPN identity review is not configured.")).GetAsync(runId, cancellationToken));
+
+    [HttpPost("runs/{runId:long}/teams/{teamSeasonId:long}/identities")]
+    public async Task<IActionResult> BindIdentities(long runId, long teamSeasonId, BindEspnDepthIdentitiesRequest request,
+        CancellationToken cancellationToken) =>
+        Ok(await (identities ?? throw new InvalidOperationException("ESPN identity review is not configured.")).BindAsync(runId, teamSeasonId, request, cancellationToken));
 
     [HttpPost("runs/{runId:long}/cancel")]
     public async Task<IActionResult> Cancel(long runId, CancellationToken cancellationToken)

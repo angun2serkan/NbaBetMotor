@@ -18,6 +18,8 @@ using NbaBetMotor.Infrastructure.Games;
 using NbaBetMotor.Application.Scraping.Nba;
 using NbaBetMotor.Infrastructure.Scraping.Nba;
 using NbaBetMotor.Infrastructure.Nba;
+using NbaBetMotor.Application.DepthCharts.Espn;
+using NbaBetMotor.Infrastructure.Scraping.Espn;
 
 namespace NbaBetMotor.Infrastructure;
 
@@ -69,6 +71,8 @@ public static class DependencyInjection
         services.AddScoped<IScrapeRunRepository, ScrapeRunRepository>();
         services.AddScoped<IDepthChartService, DepthChartService>();
         services.AddScoped<IDepthChartLayoutService, DepthChartLayoutService>();
+        services.AddScoped<IEspnIdentityService, EspnIdentityService>();
+        services.AddScoped<IEspnDepthIdentityReviewService, EspnDepthIdentityReviewService>();
         services.AddScoped<IScrapeRunGameRepository, ScrapeRunGameRepository>();
         services.AddScoped<IGameCompletionRepository, GameCompletionRepository>();
         services.AddScoped<ISavedScheduleReader, SavedScheduleReader>();
@@ -124,6 +128,27 @@ public static class DependencyInjection
                 provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<NbaClient>>());
         });
         services.AddSingleton<INbaPageParser, NbaPageParser>();
+        services.AddSingleton(_ => new EspnClientOptions
+        {
+            DelayMilliseconds = ReadScrapingInt(configuration, "DelayMilliseconds", 3100, "EspnScraping"),
+            RequestTimeoutSeconds = ReadScrapingInt(configuration, "RequestTimeoutSeconds", 30, "EspnScraping"),
+            MaxAttempts = ReadScrapingInt(configuration, "MaxAttempts", 3, "EspnScraping")
+        });
+        services.AddSingleton<EspnRequestLimiter>();
+        services.AddSingleton<IEspnClient>(provider =>
+        {
+            var handler = new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate | DecompressionMethods.Brotli
+            };
+            var http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("NbaBetMotorScraper/1.0");
+            http.DefaultRequestHeaders.Accept.ParseAdd("text/html");
+            return new EspnClient(http, provider.GetRequiredService<EspnRequestLimiter>(),
+                provider.GetRequiredService<TimeProvider>(), provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<EspnClient>>());
+        });
+        services.AddSingleton<IEspnDepthChartParser, EspnDepthChartParser>();
         services.AddScoped<IBrefGameIdentityResolver, BrefGameIdentityResolver>();
         services.AddScoped<INbaSourceImportService, NbaSourceImportService>();
         services.AddSingleton<IRawHtmlStore, FileRawHtmlStore>();

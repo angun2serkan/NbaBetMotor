@@ -10,7 +10,7 @@ internal sealed class TeamSeasonExternalIdConfiguration : IEntityTypeConfigurati
     {
         builder.ToTable("team_season_external_ids", "nba", t =>
         {
-            t.HasCheckConstraint("team_season_external_ids_provider_check", "provider IN ('basketball_reference','nba')");
+            t.HasCheckConstraint("team_season_external_ids_provider_check", "provider IN ('basketball_reference','nba','espn')");
             t.HasCheckConstraint("team_season_external_ids_external_id_check", "length(btrim(external_id)) > 0");
         });
         builder.HasKey(x => new { x.Provider, x.SeasonId, x.ExternalId }).HasName("team_season_external_ids_pkey");
