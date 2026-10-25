@@ -14,7 +14,7 @@ public sealed class DepthChartsController(IDepthChartService charts, IDepthChart
 
     [HttpGet]
     public async Task<IActionResult> Teams([FromQuery] short? seasonEndYear = null, [FromQuery] string? team = null,
-        [FromQuery] string? state = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 50,
+        [FromQuery] string? state = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 25,
         CancellationToken cancellationToken = default) =>
         Ok(await charts.GetTeamsAsync(seasonEndYear, team, state, page, pageSize, cancellationToken));
 

@@ -23,8 +23,13 @@ internal sealed class DataReviewRepository : PostgresRepository, IDataReviewRepo
         if (filter.FromDate is { } from) query = query.Where(x => x.Game.GameDate >= from);
         if (filter.ToDate is { } to) query = query.Where(x => x.Game.GameDate <= to);
         if (!string.IsNullOrWhiteSpace(filter.Status)) query = query.Where(x => x.Review.Status == filter.Status);
-        if (!string.IsNullOrWhiteSpace(filter.Team)) query = query.Where(x => Db.GameTeams.Any(gt => gt.GameId == x.Game.GameId
-            && Db.TeamSeasons.Any(t => t.TeamSeasonId == gt.TeamSeasonId && t.Name.ToLower().Contains(filter.Team.ToLower()))));
+        if (!string.IsNullOrWhiteSpace(filter.Team))
+        {
+            var pattern = "%" + filter.Team.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            query = query.Where(x => Db.GameTeams.Any(gt => gt.GameId == x.Game.GameId
+                && Db.TeamSeasons.Any(t => t.TeamSeasonId == gt.TeamSeasonId
+                    && (EF.Functions.ILike(t.Name, pattern, "\\") || EF.Functions.ILike(t.BrefCode, pattern, "\\")))));
+        }
         var count = await query.CountAsync(ct);
         return (await query.OrderByDescending(x => x.Game.GameDate).ThenByDescending(x => x.Review.ReviewId)
             .Skip((filter.Page - 1) * filter.PageSize).Take(filter.PageSize).Select(x => x.Review).ToArrayAsync(ct), count);

@@ -127,7 +127,7 @@ internal static class EfCoreVerification
             await using var drop = new NpgsqlCommand($"DROP DATABASE {freshName} WITH (FORCE);", admin);
             await drop.ExecuteNonQueryAsync();
         }
-        Console.WriteLine("EF Core verification passed: existing data adoption, legacy job types, fresh installation, repeatable migration, 26 tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.");
+        Console.WriteLine("EF Core verification passed: existing data adoption, legacy job types, fresh installation, repeatable migration, 28 tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.");
     }
 
     private static NbaDbContext Context(string connectionString)
@@ -140,7 +140,7 @@ internal static class EfCoreVerification
 
     private static async Task VerifyMappingsAsync(NbaDbContext db)
     {
-        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null) == 26, "A table is missing from EF.");
+        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null) == 28, "A table is missing from EF.");
         Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is not null) == 14, "A view is missing from EF.");
         foreach (var entity in db.Model.GetEntityTypes())
         {

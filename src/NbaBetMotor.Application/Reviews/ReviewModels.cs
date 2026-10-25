@@ -7,7 +7,7 @@ public sealed record ReviewIssue(string Code, long TeamSeasonId, long? PlayerId,
 public sealed record ReviewEdit(long TeamSeasonId, long? PlayerId, short ScopeNo, string Field, int? Value);
 public sealed record ReviewRequest(int Version, IReadOnlyList<ReviewEdit> Edits, string Reason, string Reviewer, IReadOnlyList<ReviewCheck>? Checks = null);
 public sealed record ReviewFilter(int? SeasonEndYear = null, string? Team = null, DateOnly? FromDate = null,
-    DateOnly? ToDate = null, string? Status = null, int Page = 1, int PageSize = 20);
+    DateOnly? ToDate = null, string? Status = null, int Page = 1, int PageSize = 25);
 public sealed record ReviewSummary(long ReviewId, long GameId, string? BrefGameId, DateOnly GameDate,
     string AwayTeam, string HomeTeam, int? AwayScore, int? HomeScore, string Status, int Version, bool IsCurrent);
 public sealed record ReviewPage(IReadOnlyList<ReviewSummary> Items, int Total, int Page, int PageSize);

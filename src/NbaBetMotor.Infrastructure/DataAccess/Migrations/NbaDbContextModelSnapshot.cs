@@ -1468,6 +1468,10 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
+                    b.Property<long?>("CurrentLayoutRevisionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("current_layout_revision_id");
+
                     b.Property<long>("CurrentVersionId")
                         .HasColumnType("bigint")
                         .HasColumnName("current_version_id");
@@ -1560,6 +1564,96 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                             t.HasCheckConstraint("team_depth_chart_entries_position_check", "position_code IN ('PG','SG','SF','PF','C')");
 
                             t.HasCheckConstraint("team_depth_chart_entries_stats_check", "minutes_played >= 0 AND points_per_game >= 0 AND rebounds_per_game >= 0 AND assists_per_game >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartLayoutEntry", b =>
+                {
+                    b.Property<long>("RevisionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision_id");
+
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("card_id");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("PositionCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("position_code");
+
+                    b.HasKey("RevisionId", "CardId")
+                        .HasName("team_depth_chart_layout_entries_pkey");
+
+                    b.HasIndex("RevisionId", "PositionCode", "DisplayOrder")
+                        .IsUnique()
+                        .HasDatabaseName("team_depth_chart_layout_entries_position_order_key");
+
+                    b.ToTable("team_depth_chart_layout_entries", "nba", t =>
+                        {
+                            t.HasCheckConstraint("team_depth_chart_layout_entries_card_check", "card_id <> '00000000-0000-0000-0000-000000000000'::uuid");
+
+                            t.HasCheckConstraint("team_depth_chart_layout_entries_order_check", "display_order > 0");
+
+                            t.HasCheckConstraint("team_depth_chart_layout_entries_position_check", "position_code IN ('PG','SG','SF','PF','C')");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartLayoutRevision", b =>
+                {
+                    b.Property<long>("RevisionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("RevisionId"));
+
+                    b.Property<long>("BaseSourceVersionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("base_source_version_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<long?>("ParentRevisionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("parent_revision_id");
+
+                    b.Property<long>("TeamSeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_season_id");
+
+                    b.HasKey("RevisionId")
+                        .HasName("team_depth_chart_layout_revisions_pkey");
+
+                    b.HasAlternateKey("TeamSeasonId", "RevisionId")
+                        .HasName("team_depth_chart_layout_revisions_team_revision_key");
+
+                    b.HasIndex("TeamSeasonId", "CreatedAt", "RevisionId")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("team_depth_chart_layout_revisions_team_time_idx");
+
+                    b.ToTable("team_depth_chart_layout_revisions", "nba", t =>
+                        {
+                            t.HasCheckConstraint("team_depth_chart_layout_revisions_kind_check", "kind IN ('manual','reset')");
+
+                            t.HasCheckConstraint("team_depth_chart_layout_revisions_parent_check", "parent_revision_id IS NULL OR parent_revision_id <> revision_id");
                         });
                 });
 
@@ -4553,6 +4647,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .IsRequired()
                         .HasConstraintName("team_depth_charts_team_season_id_fkey");
 
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartLayoutRevision", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId", "CurrentLayoutRevisionId")
+                        .HasPrincipalKey("TeamSeasonId", "RevisionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("team_depth_charts_current_layout_revision_fkey");
+
                     b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", null)
                         .WithMany()
                         .HasForeignKey("TeamSeasonId", "CurrentVersionId")
@@ -4577,6 +4678,48 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("team_depth_chart_entries_version_id_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartLayoutEntry", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_layout_entries_player_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartLayoutRevision", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_layout_entries_revision_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartLayoutRevision", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamSeason", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_layout_revisions_team_season_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId", "BaseSourceVersionId")
+                        .HasPrincipalKey("TeamSeasonId", "VersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_layout_revisions_base_version_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartLayoutRevision", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId", "ParentRevisionId")
+                        .HasPrincipalKey("TeamSeasonId", "RevisionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("team_depth_chart_layout_revisions_parent_fkey");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", b =>

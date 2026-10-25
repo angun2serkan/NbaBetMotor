@@ -118,8 +118,27 @@ try:
                 swagger = json.load(response)
             expected_paths = {'/api/scraping/runs', '/api/scraping/runs/{runId}',
                               '/api/scraping/runs/{runId}/cancel', '/api/games', '/api/games/{gameId}', '/api/data-reviews', '/api/data-reviews/{id}',
-                              '/api/data-reviews/{id}/draft', '/api/data-reviews/{id}/approve', '/api/data-reviews/{id}/reopen'}
+                              '/api/data-reviews/{id}/draft', '/api/data-reviews/{id}/approve', '/api/data-reviews/{id}/reopen',
+                              '/api/box-scores', '/api/box-scores/filter-options', '/api/data-reviews/filter-options',
+                              '/api/depth-charts', '/api/depth-charts/teams/{teamSeasonId}/layout',
+                              '/api/depth-charts/teams/{teamSeasonId}/layout/reset'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
+            for path in ['/api/box-scores', '/api/data-reviews', '/api/depth-charts']:
+                with urllib.request.urlopen(base_url + path + '?page=1&pageSize=25', timeout=5) as response:
+                    listing = json.load(response)
+                    assert listing['page'] == 1 and listing['pageSize'] == 25
+                    assert isinstance(listing['items'], list) and listing['total'] >= len(listing['items'])
+                for invalid in ['page=0', 'pageSize=101']:
+                    try:
+                        urllib.request.urlopen(base_url + path + '?' + invalid, timeout=5)
+                    except urllib.error.HTTPError as error:
+                        assert error.code == 400, path + ' should reject invalid pagination.'
+                    else:
+                        raise AssertionError(path + ' accepted invalid pagination.')
+            for path in ['/api/box-scores/filter-options', '/api/data-reviews/filter-options']:
+                with urllib.request.urlopen(base_url + path, timeout=5) as response:
+                    options = json.load(response)
+                    assert isinstance(options['seasons'], list) and isinstance(options['teams'], list)
             print('Actual API entry point verification passed: startup, database health and all UI routes in Swagger.')
     finally:
         if api_process is not None and api_process.poll() is None:

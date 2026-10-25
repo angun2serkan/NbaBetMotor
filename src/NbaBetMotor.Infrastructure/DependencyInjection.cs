@@ -12,6 +12,9 @@ using System.Globalization;
 using System.Net;
 using NbaBetMotor.Application.DepthCharts;
 using NbaBetMotor.Infrastructure.DepthCharts;
+using NbaBetMotor.Application.Abstractions.Games;
+using NbaBetMotor.Application.Listing;
+using NbaBetMotor.Infrastructure.Games;
 
 namespace NbaBetMotor.Infrastructure;
 
@@ -55,11 +58,14 @@ public static class DependencyInjection
         services.AddScoped<IPlayerRepository, PlayerRepository>();
         services.AddScoped<IVenueRepository, VenueRepository>();
         services.AddScoped<IGameRepository, GameRepository>();
+        services.AddScoped<IBoxScoreListQueryService, BoxScoreListQueryService>();
+        services.AddScoped<IListFilterOptionsQueryService, ListFilterOptionsQueryService>();
         services.AddScoped<IGameTeamRepository, GameTeamRepository>();
         services.AddScoped<IGameScopeRepository, GameScopeRepository>();
         services.AddScoped<IGamePlayerRepository, GamePlayerRepository>();
         services.AddScoped<IScrapeRunRepository, ScrapeRunRepository>();
         services.AddScoped<IDepthChartService, DepthChartService>();
+        services.AddScoped<IDepthChartLayoutService, DepthChartLayoutService>();
         services.AddScoped<IScrapeRunGameRepository, ScrapeRunGameRepository>();
         services.AddScoped<IGameCompletionRepository, GameCompletionRepository>();
         services.AddScoped<ISavedScheduleReader, SavedScheduleReader>();

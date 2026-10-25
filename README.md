@@ -233,3 +233,32 @@ Line-score, orijinal kaynak ve diğer oyuncular değişmez. Otomatik değişen h
 Veri İnceleme ekranındaki **Taslağı sıfırla** düğmesi, ekrandaki onaydan sonra kaydedilmiş taslağı ve kaydedilmemiş düzenlemeleri orijinal kaynak değerlerine döndürür. Oyuncu/takım düzeltmeleri (otomatik toplam değişiklikleri dahil), kontrol işaretleri, gerekçe ve onaylayan adı temizlenir. İnceleme **İnceleme bekliyor** durumuna döner. İşlem veritabanında saklanır; sayfa yenilendiğinde eski taslak geri gelmez.
 
 `POST /api/data-reviews/{id}/reset` isteği `{ "version": 4 }` alır. Application servisi işlemi maç kilidi ve transaction içinde yürütür, sürümü artırır. Güncel olmayan veya onaylanmış kayıtlar `409` ile reddedilir. Orijinal kaynak, sorun kayıtları, onay geçmişi ve maç istatistikleri değiştirilmez. Önceki onaydan sonra açılmış bir taslak sıfırlanırsa önceki onaylı veriler normal sorgularda kullanılmaya devam eder. Sıfırlama sonrası önceki onaylı verinin gelişmiş istatistik koruması `ProtectApprovedStatsOnReviewReset` migration’ıyla view’lara da uygulanır. Bu migration yalnızca sorgu tanımlarını günceller; tablo/sütun veya maç verisi değiştirmez.
+
+
+## Sayfalı veri listeleri
+
+- `GET /api/box-scores`: normal sezon maçları; her satır bir maç. Opsiyonel `seasonEndYear`, `team` (isim/kod), `fromDate`, `toDate`, `dataStatus` (`available`, `partial`, `missing`, `all`), `reviewStatus` (`none`, `pending`, `draft`, `approved`, `all`), `page` ve `pageSize`.
+- `GET /api/box-scores/filter-options?seasonEndYear=2026`: yalnız bu listenin sezon/takım seçenekleri.
+- `GET /api/data-reviews/filter-options?seasonEndYear=2026`: güncel review kayıtlarının sezon/takım seçenekleri; depth kapsamından bağımsızdır.
+- Review ve depth listeleri aynı `{items,total,page,pageSize}` sözleşmesini kullanır. Üç listenin varsayılan sayfa boyutu 25, üst sınırı 100'dür; filtre/toplam/sıralama/sayfalama PostgreSQL'de uygulanır. Depth metadata'sı yalnız seçili sayfa için toplu okunur.
+
+Box-score `dataStatus`, scope 0 için review filtrelerine tabi etkin takım temel satırlarını sayar: iki taraf `available`, bir taraf `partial`, sıfır `missing`. Takvim skoru veri varlığının kanıtı değildir. `reviewStatus` ayrı bir alandır; pending/draft kayıtlarında önceki onaylı veri korunduysa kullanılmaya devam eder. Tarih ve game ID ile azalan deterministik sıralama kullanılır. Eski `/api/games` dizi sözleşmesi korunur. Yeni tablo veya migration yoktur.
+
+`BoxScoreListingVerification` ve `DepthChartListingVerification`, ayrı geçici PostgreSQL veritabanlarında sayfa sınırları, filtreler, tek maç satırı, katalog üyeliği, review izolasyonu ve sabit sorgu sayısını denetler. Ortak runner: `python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.py`.
+
+
+## Manuel depth-chart yerleşimleri
+
+`AddDepthChartLayouts` migration'ı, kaynak sürümlerinden bağımsız `team_depth_chart_layout_revisions` ve `team_depth_chart_layout_entries` tablolarını ve takım chart'ına `current_layout_revision_id` ekler. Manuel revizyonlar değişmez; kaydetme ve kaynak düzenine dönme yeni revizyon oluşturur. Kart kimliği UUID'dir: aynı oyuncu aynı/farklı pozisyonda birden fazla kart olabilir; oyuncu/pozisyon için unique kısıt yoktur. Kart silmek kaynak satırını veya oyuncuyu silmez. Boş manuel düzen geçerlidir.
+
+```text
+GET  /api/depth-charts/teams/{teamSeasonId}/layout
+PUT  /api/depth-charts/teams/{teamSeasonId}/layout
+POST /api/depth-charts/teams/{teamSeasonId}/layout/reset
+```
+
+GET istatistiksiz `cards` ve güncel kaynağın `sourceCards` dizilerini, kaynak/base sürümlerini, revision token'ını ve `newSourceAvailable` bilgisini döndürür. PUT; `expectedRevisionId`, `expectedSourceVersionId`, `baseSourceVersionId`, `placements:[{cardId,playerId,positionCode,order}]` alır. Reset yalnız iki expected alanını alır. En fazla 500 kart; benzersiz/dolu UUID, temel kaynak kadrosundan oyuncu, PG/SG/SF/PF/C pozisyonu ve pozisyon içinde 1'den başlayan kesintisiz sıra doğrulanır.
+
+Yazmalar takım chart satırını transaction içinde kilitler. Eski kaynak/revizyon `409`, geçersiz düzen `400` alır. Kaynak scraper'ı manuel başlığı değiştirmez. Manuel düzen eski temel sürümünde korunur; yeni kaynak ayrıca bildirilir. Reset revizyonu concurrency token'ını korur ve etkin görünüm sonraki scrape'lerde güncel kaynağı izler. Kaynak istatistikleri ve sürüm geçmişi korunur.
+
+Migration: `dotnet ef database update --project src/NbaBetMotor.Infrastructure`. API'yi sonrasında yeniden başlatın. `DepthChartLayoutPersistenceVerification` ve layout workflow/API kontrolleri geçici test veritabanında çalışır.

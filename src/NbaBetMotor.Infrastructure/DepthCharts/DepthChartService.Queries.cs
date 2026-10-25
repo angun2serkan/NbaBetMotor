@@ -46,34 +46,59 @@ public sealed partial class DepthChartService
         if (state is not (null or "" or "all" or "saved" or "missing" or "failed"))
             throw new ArgumentException("State must be all, saved, missing, or failed.");
         var eligibleSeasonIds = EligibleSeasonIds();
-        var seasons = await db.Seasons.AsNoTracking().Where(s => eligibleSeasonIds.Contains(s.SeasonId)
-            && (seasonEndYear == null || s.EndYear == seasonEndYear)).ToDictionaryAsync(s => s.SeasonId, cancellationToken);
-        var ids = seasons.Keys.ToArray();
-        var teams = await db.TeamSeasons.AsNoTracking().Where(t => ids.Contains(t.SeasonId)).ToArrayAsync(cancellationToken);
         // A completed catalog defines membership; until then known teams remain visible as incomplete coverage.
-        var allowed = new HashSet<long>();
-        foreach (var seasonId in ids)
+        var query = from item in db.TeamSeasons.AsNoTracking()
+            join season in db.Seasons.AsNoTracking() on item.SeasonId equals season.SeasonId
+            where eligibleSeasonIds.Contains(season.SeasonId) && (seasonEndYear == null || season.EndYear == seasonEndYear)
+            let catalogRunId = db.ScrapeRunSeasons.Where(s => s.SeasonId == season.SeasonId
+                && s.DiscoveryStatus == SeasonDiscoveryStatuses.Succeeded).OrderByDescending(s => s.RunId)
+                .Select(s => (long?)s.RunId).FirstOrDefault()
+            where catalogRunId == null || db.ScrapeRunTeamSeasons.Any(t => t.RunId == catalogRunId && t.TeamSeasonId == item.TeamSeasonId)
+            select new { Team = item, Year = season.EndYear };
+        if (!string.IsNullOrWhiteSpace(team))
         {
-            var catalog = await db.ScrapeRunSeasons.AsNoTracking().Where(s => s.SeasonId == seasonId
-                && s.DiscoveryStatus == SeasonDiscoveryStatuses.Succeeded).OrderByDescending(s => s.RunId).FirstOrDefaultAsync(cancellationToken);
-            if (catalog is null) allowed.UnionWith(teams.Where(t => t.SeasonId == seasonId).Select(t => t.TeamSeasonId));
-            else allowed.UnionWith(await db.ScrapeRunTeamSeasons.Where(t => t.RunId == catalog.RunId
-                && db.TeamSeasons.Any(x => x.TeamSeasonId == t.TeamSeasonId && x.SeasonId == seasonId))
-                .Select(t => t.TeamSeasonId).ToArrayAsync(cancellationToken));
+            // Treat percent, underscore and backslash as literal search characters, just as string.Contains did.
+            var pattern = "%" + team.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            query = query.Where(row => EF.Functions.ILike(row.Team.Name, pattern, "\\")
+                || EF.Functions.ILike(row.Team.BrefCode, pattern, "\\"));
         }
-        var rows = new List<DepthChartTeamResponse>();
-        foreach (var item in teams.Where(t => allowed.Contains(t.TeamSeasonId)
-            && (string.IsNullOrWhiteSpace(team) || t.Name.Contains(team, StringComparison.OrdinalIgnoreCase)
-                || t.BrefCode.Contains(team, StringComparison.OrdinalIgnoreCase)))
-            .OrderByDescending(t => seasons[t.SeasonId].EndYear).ThenBy(t => t.Name, StringComparer.Ordinal).ThenBy(t => t.TeamSeasonId))
+        var lastAttempts = db.ScrapeRunTeamSeasons.AsNoTracking().Where(attempt =>
+            !db.ScrapeRunTeamSeasons.Any(newer => newer.TeamSeasonId == attempt.TeamSeasonId && newer.RunId > attempt.RunId));
+        if (state == "saved")
+            query = query.Where(row => db.TeamDepthCharts.Any(c => c.TeamSeasonId == row.Team.TeamSeasonId));
+        else if (state == "missing")
+            query = query.Where(row => !db.TeamDepthCharts.Any(c => c.TeamSeasonId == row.Team.TeamSeasonId));
+        else if (state == "failed")
+            query = query.Where(row => lastAttempts.Any(attempt => attempt.TeamSeasonId == row.Team.TeamSeasonId
+                && !SavedStatuses.Contains(attempt.Status)
+                && attempt.Status != DepthChartTargetStatuses.Pending && attempt.Status != DepthChartTargetStatuses.Processing));
+
+        var total = await query.CountAsync(cancellationToken);
+        var selected = await query.OrderByDescending(row => row.Year).ThenBy(row => EF.Functions.Collate(row.Team.Name, "C"))
+            .ThenBy(row => row.Team.TeamSeasonId).Skip((page - 1) * pageSize).Take(pageSize).ToArrayAsync(cancellationToken);
+        if (selected.Length == 0) return new([], page, pageSize, total);
+
+        var teamIds = selected.Select(row => row.Team.TeamSeasonId).ToArray();
+        var charts = await (from chart in db.TeamDepthCharts.AsNoTracking()
+            join source in db.SourceSnapshots.AsNoTracking() on chart.LastSuccessfulSnapshotId equals source.SnapshotId
+            where teamIds.Contains(chart.TeamSeasonId)
+            select new
+            {
+                chart.TeamSeasonId, chart.CurrentVersionId, source.FetchedAt,
+                PlayerCount = db.TeamDepthChartEntries.Where(e => e.VersionId == chart.CurrentVersionId)
+                    .Select(e => e.PlayerId).Distinct().Count()
+            }).ToDictionaryAsync(row => row.TeamSeasonId, cancellationToken);
+        var attempts = await lastAttempts.Where(attempt => teamIds.Contains(attempt.TeamSeasonId))
+            .ToDictionaryAsync(attempt => attempt.TeamSeasonId, cancellationToken);
+        var rows = selected.Select(row =>
         {
-            var row = await TeamResponseAsync(item, seasons[item.SeasonId].EndYear, cancellationToken);
-            if (state == "saved" && !row.HasChart || state == "missing" && row.HasChart
-                || state == "failed" && (row.LastAttempt is null || SavedStatuses.Contains(row.LastAttempt.Status)
-                    || row.LastAttempt.Status is DepthChartTargetStatuses.Pending or DepthChartTargetStatuses.Processing)) continue;
-            rows.Add(row);
-        }
-        return new(rows.Skip((page - 1) * pageSize).Take(pageSize).ToArray(), page, pageSize, rows.Count);
+            charts.TryGetValue(row.Team.TeamSeasonId, out var chart);
+            attempts.TryGetValue(row.Team.TeamSeasonId, out var attempt);
+            return new DepthChartTeamResponse(row.Team.TeamSeasonId, row.Year, row.Team.Name, row.Team.BrefCode,
+                chart is not null, chart?.CurrentVersionId, chart?.PlayerCount ?? 0, chart?.FetchedAt,
+                attempt is null ? null : Attempt(attempt));
+        }).ToArray();
+        return new(rows, page, pageSize, total);
     }
 
     public async Task<DepthChartDetailResponse?> GetChartAsync(long teamSeasonId, long? versionId = null, CancellationToken cancellationToken = default)

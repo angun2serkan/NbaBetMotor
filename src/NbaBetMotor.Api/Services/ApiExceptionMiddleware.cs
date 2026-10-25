@@ -14,6 +14,8 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
         {
             var (status, title, detail) = exception switch
             {
+                NbaBetMotor.Application.DepthCharts.DepthChartLayoutConflictException conflict => (409, "Depth chart layout changed", conflict.Message),
+                NbaBetMotor.Application.DepthCharts.DepthChartLayoutValidationException validation => (400, "Invalid depth chart layout", validation.Message),
                 NbaBetMotor.Application.Reviews.ReviewConflictException conflict => (409, "Review changed", conflict.Message),
                 NbaBetMotor.Application.Reviews.ReviewValidationException validation => (400, "Invalid correction", validation.Message),
                 KeyNotFoundException => (404, "Record not found", "İstenen kayıt bulunamadı."),
