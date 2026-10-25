@@ -125,7 +125,8 @@ try:
                               '/api/depth-charts/teams/{teamSeasonId}/layout/reset',
                               '/api/source-imports', '/api/source-imports/{id}', '/api/source-imports/{id}/resolve',
                               '/api/games/{gameId}/sources', '/api/depth-charts/runs/{runId}/identities',
-                              '/api/depth-charts/runs/{runId}/teams/{teamSeasonId}/identities'}
+                              '/api/depth-charts/runs/{runId}/teams/{teamSeasonId}/identities',
+                              '/api/teams', '/api/teams/{franchiseId}/seasons/{seasonEndYear}'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
             for path in ['/api/box-scores', '/api/data-reviews', '/api/depth-charts']:
                 with urllib.request.urlopen(base_url + path + '?page=1&pageSize=25', timeout=5) as response:
@@ -143,6 +144,20 @@ try:
                 with urllib.request.urlopen(base_url + path, timeout=5) as response:
                     options = json.load(response)
                     assert isinstance(options['seasons'], list) and isinstance(options['teams'], list)
+            with urllib.request.urlopen(base_url + '/api/teams', timeout=5) as response:
+                teams = json.load(response)
+                assert isinstance(teams['items'], list) and teams['defaultSeasonEndYear'] >= 1947
+                assert len({team['franchiseId'] for team in teams['items']}) == len(teams['items'])
+            if teams['items']:
+                team = teams['items'][0]
+                with urllib.request.urlopen(base_url + '/api/teams/' + str(team['franchiseId']) + '/seasons/' + str(teams['defaultSeasonEndYear']), timeout=5) as response:
+                    view = json.load(response)
+                    assert view['selectedSeasonEndYear'] == teams['defaultSeasonEndYear']
+                    assert view['team']['teamSeasonId'] == team['teamSeasonId']
+                    assert view['games']['page'] == 1 and view['games']['pageSize'] == 5
+                    assert len(view['games']['items']) <= 5
+                    if view['depthChart']:
+                        assert view['depthChart']['team']['teamSeasonId'] == team['teamSeasonId']
             print('Actual API entry point verification passed: startup, database health and all UI routes in Swagger.')
     finally:
         if api_process is not None and api_process.poll() is None:

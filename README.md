@@ -2,6 +2,17 @@
 
 .NET 8 backend; PostgreSQL `nba_bet_motor` veritabanındaki mevcut `nba` şemasını kullanır.
 
+## Teams ve ortak sezon görünümü
+
+- `GET /api/teams`: günümüz sezonundaki takımlar, franchise başına tek kayıt ve alfabetik sıra; `defaultSeasonEndYear` ile varsayılan sezonu da döndürür.
+- `GET /api/teams/{franchiseId}/seasons/{seasonEndYear}?page=1&pageSize=5`: takım, seçili sezon, kullanılabilir sezonlar, etkin depth chart düzeni ve sayfalanmış maçları tek yanıtta döndürür. UI sezon ve maç sayfası değişimlerinde bu ortak yanıtı kullanır.
+
+Takım adresi kalıcı `FranchiseId`, sezon içindeki bütün okumalar kesin `TeamSeasonId` kullanır. Eksik depth chart veya maçlar kendi alanında boş döner; başka sezonun verisiyle doldurulmaz. Maçlar yalnız tamamlanmış normal sezon maçlarıdır; `game_date DESC, game_id DESC` sırasıyla PostgreSQL'de sayfalanır. Varsayılan sayfa büyüklüğü 5, üst sınır 100'dür. Günümüz sezonu saat sağlayıcısından hesaplanır; Ekim–Aralık bir sonraki bitiş yılını, Ocak–Eylül aynı bitiş yılını kullanır. Gelecek yıla ait placeholder kayıtlar varsayılan sezonu değiştirmez.
+
+Ortak endpoint mevcut depth chart layout servisinden yararlanır; manuel düzen kaydetme/sıfırlama ve kaynak sürümü endpoint'leri aynı kimlik ve revision kontrollerini kullanmaya devam eder. Maç detayı `GET /api/games/{gameId}?scopeNo=0` üzerinden alınır. Takım görünümünün altında ayrı takım ve maç sorgu servisleri bulunur; oyuncu içeren yanıtlar canonical `PlayerId` taşır. Böylece sonraki oyuncu sayfaları kaynak kimliği veya görünen isim üzerinden yeni bir eşleştirme gerektirmez.
+
+Bu özellik için yeni tablo veya migration gerekmez. Mevcut franchise/sezon tekilliği, sezon eşleşmesini koruyan foreign key'ler ve takım-maç/tarih indeksleri kullanılır. Yerel salt okuma kontrolünde 2022–23 ile 2026–27 arasındaki beş sezonun her birinde aynı 30 franchise doğrulanmıştır.
+
 ## ESPN depth charts — 2026–27
 
 ESPN desteği yalnız `seasonEndYears: [2027]` içindir. Geçmiş sezonların Basketball Reference kayıtları korunur. Yeni depth-chart tablosu eklenmez; `AddEspnDepthCharts` migration'ı sağlayıcı/iş/sezon kontrollerini ve `current_snapshot` kaynak türünü ekler. Uygulamadan önce `dotnet ef database update --project src/NbaBetMotor.Infrastructure` çalıştırılmalıdır.

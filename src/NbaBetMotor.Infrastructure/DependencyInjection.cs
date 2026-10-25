@@ -20,6 +20,8 @@ using NbaBetMotor.Infrastructure.Scraping.Nba;
 using NbaBetMotor.Infrastructure.Nba;
 using NbaBetMotor.Application.DepthCharts.Espn;
 using NbaBetMotor.Infrastructure.Scraping.Espn;
+using NbaBetMotor.Application.Teams;
+using NbaBetMotor.Infrastructure.Teams;
 
 namespace NbaBetMotor.Infrastructure;
 
@@ -64,6 +66,8 @@ public static class DependencyInjection
         services.AddScoped<IVenueRepository, VenueRepository>();
         services.AddScoped<IGameRepository, GameRepository>();
         services.AddScoped<IBoxScoreListQueryService, BoxScoreListQueryService>();
+        services.AddScoped<ITeamQueryService, TeamQueryService>();
+        services.AddScoped<ITeamGameQueryService, TeamGameQueryService>();
         services.AddScoped<IListFilterOptionsQueryService, ListFilterOptionsQueryService>();
         services.AddScoped<IGameTeamRepository, GameTeamRepository>();
         services.AddScoped<IGameScopeRepository, GameScopeRepository>();
