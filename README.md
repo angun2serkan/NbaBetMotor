@@ -2,6 +2,17 @@
 
 .NET 8 backend; PostgreSQL `nba_bet_motor` veritabanındaki mevcut `nba` şemasını kullanır.
 
+## Players ve hesaplanan sezon istatistikleri
+
+- `GET /api/players?search=Luka&seasonEndYear=2027&page=1&pageSize=25`: canonical `PlayerId` başına tek oyuncu, ad araması, sezon ve isteğe bağlı kesin `teamSeasonId` filtresi. Sezon seçenekleri, seçili sezonun takımları ve sayfalama aynı yanıttadır. Sezon belirtilmezse ortak NBA sezon takvimi kullanılır.
+- `GET /api/players/{playerId}/seasons/{seasonEndYear}?page=1&pageSize=10`: oyuncu kimliği, sezon/takım seçenekleri, kaynak takım/pozisyon ilişkileri, `seasonSummary`, `last5`, `last10`, sayfalanmış `gameLog` ve genel `seasonHistory` tek yanıtta döner. İsteğe bağlı `teamSeasonId` seçili sezonla eşleşmelidir; verilmezse sezonun bütün takımları kapsanır. Sezon geçmişi her zaman tüm takımları kapsayan sezon başına tek satırdır.
+
+Kalıcı kaynak maç kayıtlarıdır; yeni ortalama tablosu veya migration eklenmez. Mevcut `v_player_game_boxscore`, `v_player_season_totals`, `v_player_season_per_game` ve `v_player_team_season_totals` kullanılır. Bunlar yalnız tamamlanmış normal sezon maçlarının maç toplamlarını ve mevcut Review görünürlük kurallarını uygular. Sezon içinde takım değiştiren oyuncu tek canonical kimlikle hem genel hem takım bazında okunur. Seçilebilir sezon/oyuncu kapsamı katılım kayıtları ve güncel kaynak depth chart üyeliklerinin birleşimidir; DNP-only ve henüz oynamamış depth-only oyuncular kaybolmaz. Manuel kart taşıma/kopyalama/silme, kaynak takım/pozisyon ilişkisini değiştirmez.
+
+Ortalamaların paydası yalnız `played` katılımlarıdır; 0 saniye olarak kaydedilmiş gerçek katılım da sayılır. DNP/DND/inactive kayıtları maç günlüğünde durumlarıyla görünür, ortalamaya girmez. Son 5/10 maç seçili sezon/takım filtresindeki oynanmış maçlardan `game_date DESC, game_id DESC` sırasıyla, pagination uygulanmadan önce alınır. Eksik katkı alanı ilgili toplam ve ortalamayı null bırakır; `gamesWithBasicBoxscore`/`gamesMissingBasicBoxscore` kapsamı açıklar. Yüzdeler 0–1 oranıdır ve toplam isabet/toplam denemeden hesaplanır; sıfır denemede null kalır. Yuvarlama görüntüleme aşamasındadır.
+
+Ortak profil okuması salt okunur repeatable-read transaction kullanır; aynı istek sırasında bir scrape veya Review değişikliği sonuçlansa bile bölümler farklı veritabanı anlarını karıştırmaz. Yeni maç veya düzeltme sonraki istekte hesaplamalara yansır. `calculatedAt` yanıtın hesaplama zamanıdır, kaynak çekim zamanı değildir. Bilinen oyuncunun maçsız sezonu boş profil döndürebilir; bilinmeyen oyuncu 404, geçersiz/sezonla uyumsuz filtre 400 döndürür. İstatistik kaynağı, eksik değer ve onay kuralları bypass edilmez.
+
 ## Teams ve ortak sezon görünümü
 
 - `GET /api/teams`: günümüz sezonundaki takımlar, franchise başına tek kayıt ve alfabetik sıra; `defaultSeasonEndYear` ile varsayılan sezonu da döndürür.

@@ -18,7 +18,7 @@ public sealed record GameDetailResponse(
     Game Game, short ScopeNo, string ScopeLabel, IReadOnlyList<GameScope> Scopes,
     IReadOnlyList<TeamBoxScoreResponse> Teams, IReadOnlyList<PlayerBoxScoreResponse> Players,
     IReadOnlyList<LineScore> LineScores, IReadOnlyList<BoxScoreCoverage> Coverage,
-    IReadOnlyList<BoxScoreWarning> Warnings, GameReviewStatus? Review = null);
+    IReadOnlyList<BoxScoreWarning> Warnings, GameReviewStatus? Review = null, short? SeasonEndYear = null);
 
 public sealed record GameReviewStatus(long ReviewId, string Status);
 

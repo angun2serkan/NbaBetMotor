@@ -126,7 +126,8 @@ try:
                               '/api/source-imports', '/api/source-imports/{id}', '/api/source-imports/{id}/resolve',
                               '/api/games/{gameId}/sources', '/api/depth-charts/runs/{runId}/identities',
                               '/api/depth-charts/runs/{runId}/teams/{teamSeasonId}/identities',
-                              '/api/teams', '/api/teams/{franchiseId}/seasons/{seasonEndYear}'}
+                              '/api/teams', '/api/teams/{franchiseId}/seasons/{seasonEndYear}',
+                              '/api/players', '/api/players/{playerId}/seasons/{seasonEndYear}'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
             for path in ['/api/box-scores', '/api/data-reviews', '/api/depth-charts']:
                 with urllib.request.urlopen(base_url + path + '?page=1&pageSize=25', timeout=5) as response:
@@ -158,6 +159,20 @@ try:
                     assert len(view['games']['items']) <= 5
                     if view['depthChart']:
                         assert view['depthChart']['team']['teamSeasonId'] == team['teamSeasonId']
+            with urllib.request.urlopen(base_url + '/api/players', timeout=10) as response:
+                players = json.load(response)
+                assert isinstance(players['items'], list) and players['defaultSeasonEndYear'] >= 1947
+                assert players['page'] == 1 and players['pageSize'] == 25
+                assert len({player['playerId'] for player in players['items']}) == len(players['items'])
+            if players['items']:
+                player = players['items'][0]
+                with urllib.request.urlopen(base_url + '/api/players/' + str(player['playerId']) + '/seasons/' + str(players['selectedSeasonEndYear']), timeout=10) as response:
+                    profile = json.load(response)
+                    assert profile['player']['playerId'] == player['playerId']
+                    assert profile['selectedSeasonEndYear'] == players['selectedSeasonEndYear']
+                    assert profile['gameLog']['page'] == 1 and profile['gameLog']['pageSize'] == 10
+                    assert len(profile['gameLog']['items']) <= 10
+                    assert profile['last5']['gamesPlayed'] <= 5 and profile['last10']['gamesPlayed'] <= 10
             print('Actual API entry point verification passed: startup, database health and all UI routes in Swagger.')
     finally:
         if api_process is not None and api_process.poll() is None:

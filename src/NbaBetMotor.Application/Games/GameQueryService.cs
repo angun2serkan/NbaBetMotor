@@ -85,9 +85,11 @@ public sealed class GameQueryService(
             teams[side.TeamSeasonId].Name, teams[side.TeamSeasonId].BrefCode, side.Side, side.ReportedScore,
             teamBasicRows.GetValueOrDefault(side.TeamSeasonId), teamAdvancedRows.GetValueOrDefault(side.TeamSeasonId)))
             .OrderBy(x => x.Side).ToArray();
+        var seasonEndYear = (await seasons.GetAllAsync(cancellationToken))
+            .SingleOrDefault(season => season.SeasonId == game.SeasonId)?.EndYear;
         return new GameDetailQueryResult(new GameDetailResponse(game, scopeNo, selected.Label!, scopes, namedTeams,
             namedPlayers.OrderBy(x => x.TeamSeasonId).ThenByDescending(x => x.IsStarter).ThenBy(x => x.Name).ToArray(),
             periods.Where(x => x.ScopeNo <= 4 + (game.OvertimeCount ?? 0)).ToArray(), datasetCoverage.Where(x => x.ScopeNo == scopeNo).ToArray(),
-            statisticWarnings.Where(x => x.ScopeNo == scopeNo).ToArray(), review is null ? null : new GameReviewStatus(review.ReviewId, review.Status)));
+            statisticWarnings.Where(x => x.ScopeNo == scopeNo).ToArray(), review is null ? null : new GameReviewStatus(review.ReviewId, review.Status), seasonEndYear));
     }
 }
