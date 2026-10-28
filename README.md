@@ -1,12 +1,18 @@
 # NBA Bet Motor backend
 
-.NET 8 backend; PostgreSQL `nba_bet_motor` veritabanındaki mevcut `nba` şemasını kullanır.
+.NET 8 backend; PostgreSQL `nba_bet_motor` veritabanında canonical kaynaklar için `nba`, türetilmiş oyuncu kartları için `ml` şemasını kullanır.
 
 ## Oyuncu kartlarının saf hesaplama çekirdeği
 
 `NbaBetMotor.Application.PlayerCards`, H1/H2 sezon kartlarını ve tarih kesimli günlük durumu veritabanı/ağ/saat bağımlılığı olmadan hesaplar. Son 5/10/20 maç, aynı yarı ömürler, önceki sezonun aynı yarı/atış türündeki oranıyla 20 denemelik isabet dengelemesi, rol/form farkları ve gözlenen takım dönemleri desteklenir. Alan bazlı null/gerçek sıfır ve katılım paydaları ayrı korunur; aynı girdi/sürüm aynı sonucu verir.
 
-Girdi sözleşmeleri, formüller, sınırlar ve çalıştırma örneği: [Oyuncu kartlarında saf hesaplama mantığı](docs/architecture/oyuncu-kartlari-saf-hesaplama.md). `PlayerCardsVerification` mevcut çevrimdışı doğrulama komutuna dahildir. Bu çekirdek henüz kalıcı kart tablolarına, kart API'sine veya cron'a bağlı değildir.
+Girdi sözleşmeleri, formüller, sınırlar ve çalıştırma örneği: [Oyuncu kartlarında saf hesaplama mantığı](docs/architecture/oyuncu-kartlari-saf-hesaplama.md). `PlayerCardsVerification` mevcut çevrimdışı doğrulama komutuna dahildir.
+
+## Oyuncu kartlarının kalıcı saklama altyapısı
+
+`CardInputReader`, review kurallarına göre görünen Q1–Q4 verilerini tutarlı bir kaynak görünümünden okur. `CardPersistenceStore` bu girdileri dondurur, saf hesaplayıcıların sezon/günlük sonuçlarını saklar ve üretim işi ile atomik yayın kayıtlarını yönetir. Aynı girdi/profil/annual bağımlılığı tekrar kullanılır; eski kart ve yayınlar değişmez. Tam yayın için sürümlü oyuncu evreni, maç kataloğu, kalite ve gerekiyorsa sezon kapanış kanıtı gerekir; altküme ve eski tarihli üretim güncel tam yayını geri götüremez.
+
+`20261028105310_AddPlayerCardStorage` migration'ı, canonical `nba` kaynaklarını değiştirmeden `ml` şemasında 11 tablo kurar. 28 Ekim 2026'da yerel geliştirme veritabanına uygulandı; 32 NBA tablosu ve 14 view korunarak yeni tablolar boş bırakıldı. Diğer ortamda kurulum: `dotnet ef database update --project src/NbaBetMotor.Infrastructure`. Saklama sözleşmeleri DI üzerinden kullanılabilir; gerçek sezon kartı toplu üretimi, kart API/UI'ı ve günlük cron sonraki adımlardadır. Tasarım, hash/transaction/yayın kuralları ve testler: [Oyuncu kartlarının veritabanı altyapısı](docs/architecture/oyuncu-kartlari-veritabani.md).
 
 ## Players ve hesaplanan sezon istatistikleri
 

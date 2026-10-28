@@ -1,0 +1,235 @@
+using System.Data;
+using Microsoft.EntityFrameworkCore;
+using NbaBetMotor.Application.PlayerCards;
+using NbaBetMotor.Application.PlayerCards.Persistence;
+using NbaBetMotor.Domain.Entities.PlayerCards;
+using NbaBetMotor.Infrastructure.DataAccess;
+using Npgsql;
+
+namespace NbaBetMotor.Infrastructure.PlayerCards;
+
+/// <summary>Persists frozen inputs and calculator outputs; no background work or implicit publishing.</summary>
+public sealed partial class CardPersistenceStore(NbaDbContext db, ICardInputReader reader, TimeProvider clock) : ICardPersistenceStore
+{
+    public Task<CardProfileInfo> EnsureProfileAsync(string kind, CancellationToken cancellationToken = default) =>
+        WriteAsync(async () => ProfileInfo(await ProfileAsync(kind, cancellationToken)), cancellationToken);
+
+    private async Task<CardProfileRecord> ProfileAsync(string kind, CancellationToken token)
+    {
+        ValidateKind(kind);
+        var version = kind == "annual" ? CardCalculationProfile.SeasonVersion : CardCalculationProfile.DailyVersion;
+        var parameters = CardStorageJson.Write(new
+        {
+            scopes = new[] { "H1", "H2" }, windows = kind == "daily" ? CardCalculationProfile.WindowLengths : Array.Empty<int>(),
+            halfLifeEqualsWindow = kind == "daily", shotPriorAttempts = kind == "daily" ? CardCalculationProfile.ShotPriorAttempts : 0m,
+            projector = ScopeProjector.Version, counts = "totals-and-per-game",
+            missing = "field-paired-nullable-v1", roster = "observed-window-known-denominator-v1",
+            whitelist = new[] { "secondsPlayed", "fgm", "fga", "fg2m", "fg2a", "fg3m", "fg3a", "ftm", "fta",
+                "orb", "drb", "trb", "ast", "stl", "blk", "tov", "pf", "pts" }
+        });
+        var hash = CardStorageJson.Hash(new { kind, version, calculator = CardCalculationProfile.CalculatorVersion,
+            numeric = "decimal-mathpow-v1", parameters });
+        await LockAsync("card-profile:" + kind, token);
+        var existing = await db.CardProfiles.AsNoTracking().SingleOrDefaultAsync(p => p.Kind == kind && p.Version == version, token);
+        if (existing is not null)
+        {
+            if (existing.ProfileHash != hash) throw new InvalidOperationException("Changed parameters require a new profile version.");
+            return existing;
+        }
+        var profile = new CardProfileRecord { Kind = kind, Version = version,
+            CalculatorVersion = CardCalculationProfile.CalculatorVersion, NumericContractVersion = "decimal-mathpow-v1",
+            ParametersJson = parameters, ProfileHash = hash, CreatedAt = clock.GetUtcNow() };
+        db.CardProfiles.Add(profile);
+        await db.SaveChangesAsync(token);
+        return profile;
+    }
+
+    public Task<StoredCardSnapshot> CaptureAsync(CardInputReadRequest request, CancellationToken cancellationToken = default) =>
+        WriteAsync(async () =>
+        {
+            var capture = await reader.ReadAsync(request, cancellationToken);
+            var rows = capture.Rows.OrderBy(r => r.Game.PlayerId).ThenBy(r => r.Game.GameDate)
+                .ThenBy(r => r.Game.GameId).Select(r => new
+                {
+                    r.Game, Input = CardStorageJson.Write(r.Game), Provenance = CardStorageJson.Canonicalize(r.ProvenanceJson)
+                }).ToArray();
+            var evidence = CardStorageJson.Canonicalize(capture.EvidenceJson);
+            var rowHashes = rows.Select(r => CardStorageJson.Hash(new { input = r.Input, provenance = r.Provenance })).ToArray();
+            var hash = CardStorageJson.Hash(new
+            {
+                capture.Kind, capture.SeasonEndYear, capture.AsOfDateExclusive,
+                players = capture.PlayerIds.Order().ToArray(), games = capture.GameIds.Order().ToArray(),
+                expectedPlayers = capture.ExpectedPlayerIds?.Order().ToArray(), capture.PlayerUniverseVersion,
+                expected = capture.ExpectedGameIds?.Order().ToArray(), capture.SourceCoverage,
+                capture.QualityStatus, capture.IsSeasonClosed, evidence, rows = rowHashes
+            });
+            var existing = await db.CardInputSnapshots.AsNoTracking().SingleOrDefaultAsync(s => s.InputHash == hash, cancellationToken);
+            if (existing is not null) return await LoadSnapshotAsync(existing.SnapshotId, cancellationToken);
+            var snapshot = new CardInputSnapshotRecord
+            {
+                Kind = capture.Kind, SeasonEndYear = capture.SeasonEndYear, AsOfDateExclusive = capture.AsOfDateExclusive,
+                InputHash = hash, PlayerIds = capture.PlayerIds.Order().ToArray(), GameIds = capture.GameIds.Order().ToArray(),
+                ExpectedGameIds = capture.ExpectedGameIds?.Order().ToArray(), SourceCapturedAt = capture.SourceCapturedAt,
+                ExpectedPlayerIds = capture.ExpectedPlayerIds?.Order().ToArray(), PlayerUniverseVersion = capture.PlayerUniverseVersion,
+                SourceCoverage = capture.SourceCoverage, QualityStatus = capture.QualityStatus,
+                IsSeasonClosed = capture.IsSeasonClosed, EvidenceJson = evidence, Status = "capturing"
+            };
+            db.CardInputSnapshots.Add(snapshot);
+            await db.SaveChangesAsync(cancellationToken);
+            for (var i = 0; i < rows.Length; i++)
+            {
+                var row = rows[i];
+                db.CardInputRows.Add(new CardInputRowRecord
+                {
+                    SnapshotId = snapshot.SnapshotId, PlayerId = row.Game.PlayerId, GameId = row.Game.GameId,
+                    GameDate = row.Game.GameDate, FranchiseId = row.Game.FranchiseId, TeamSeasonId = row.Game.TeamSeasonId,
+                    InputJson = row.Input, ProvenanceJson = row.Provenance, RowHash = rowHashes[i]
+                });
+            }
+            await db.SaveChangesAsync(cancellationToken);
+            await db.CardInputSnapshots.AsNoTracking().Where(s => s.SnapshotId == snapshot.SnapshotId)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, "ready"), cancellationToken);
+            return await LoadSnapshotAsync(snapshot.SnapshotId, cancellationToken);
+        }, cancellationToken, IsolationLevel.RepeatableRead);
+
+    public async Task<StoredCardSnapshot> LoadSnapshotAsync(long snapshotId, CancellationToken cancellationToken = default)
+    {
+        var s = await db.CardInputSnapshots.AsNoTracking().SingleOrDefaultAsync(x => x.SnapshotId == snapshotId, cancellationToken)
+            ?? throw new KeyNotFoundException("Card input snapshot was not found.");
+        if (s.Status != "ready") throw new InvalidOperationException("Only sealed input snapshots can be consumed.");
+        var rows = await db.CardInputRows.AsNoTracking().Where(r => r.SnapshotId == snapshotId).OrderBy(r => r.PlayerId)
+            .ThenBy(r => r.GameDate).ThenBy(r => r.GameId).ToArrayAsync(cancellationToken);
+        return new(s.SnapshotId, s.InputHash, new(s.Kind, s.SeasonEndYear, s.AsOfDateExclusive,
+            Array.AsReadOnly(s.PlayerIds), Array.AsReadOnly(s.GameIds), s.ExpectedGameIds is null ? null : Array.AsReadOnly(s.ExpectedGameIds),
+            s.SourceCapturedAt, s.SourceCoverage, s.QualityStatus, s.IsSeasonClosed, s.EvidenceJson,
+            Array.AsReadOnly(rows.Select(r => new CardCapturedObservation(CardStorageJson.Read<CardGameInput>(r.InputJson), r.ProvenanceJson)).ToArray()),
+            s.ExpectedPlayerIds is null ? null : Array.AsReadOnly(s.ExpectedPlayerIds), s.PlayerUniverseVersion));
+    }
+
+    public async Task<StoredSeasonCard> CalculateSeasonAsync(long snapshotId, long playerId, CancellationToken cancellationToken = default)
+    {
+        var snapshot = await LoadSnapshotAsync(snapshotId, cancellationToken);
+        ValidateSnapshotPlayer(snapshot, "annual", playerId);
+        var value = new SeasonCardCalculator().Calculate(playerId, snapshot.Capture.SeasonEndYear,
+            snapshot.Capture.Rows.Select(r => r.Game), snapshot.Capture.IsSeasonClosed);
+        var json = CardStorageJson.Write(value);
+        var resultHash = CardStorageJson.HashText(json);
+        return await WriteAsync(async () =>
+        {
+            var profile = await ProfileAsync("annual", cancellationToken);
+            await LockAsync($"card-annual:{snapshotId}:{playerId}", cancellationToken);
+            var existing = await db.PlayerSeasonCards.AsNoTracking().SingleOrDefaultAsync(c => c.PlayerId == playerId
+                && c.SeasonEndYear == snapshot.Capture.SeasonEndYear && c.ProfileId == profile.ProfileId
+                && c.InputHash == snapshot.InputHash, cancellationToken);
+            if (existing is not null)
+            {
+                EnsureResultHash(existing.ResultHash, resultHash);
+                return Season(existing);
+            }
+            var record = new PlayerSeasonCardRecord { PlayerId = playerId, SeasonEndYear = snapshot.Capture.SeasonEndYear,
+                SnapshotId = snapshotId, ProfileId = profile.ProfileId, InputHash = snapshot.InputHash,
+                PayloadJson = json, ResultHash = resultHash, CalculatedAt = clock.GetUtcNow() };
+            db.PlayerSeasonCards.Add(record);
+            await db.SaveChangesAsync(cancellationToken);
+            return Season(record);
+        }, cancellationToken);
+    }
+
+    public async Task<StoredDailyState> CalculateDailyAsync(long snapshotId, long playerId, long? annualCardId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var snapshot = await LoadSnapshotAsync(snapshotId, cancellationToken);
+        ValidateSnapshotPlayer(snapshot, "daily", playerId);
+        var prior = annualCardId.HasValue ? await GetSeasonAsync(annualCardId.Value, cancellationToken) : null;
+        var dependency = prior is null ? CardStorageJson.MissingAnnualHash : CardStorageJson.HashText(
+            "annual:" + prior.CardId.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + prior.ResultHash);
+        var value = new DailyStateCalculator().Calculate(playerId, snapshot.Capture.SeasonEndYear,
+            snapshot.Capture.AsOfDateExclusive!.Value, snapshot.Capture.Rows.Select(r => r.Game), prior?.Value);
+        var json = CardStorageJson.Write(value);
+        var resultHash = CardStorageJson.HashText(json);
+        return await WriteAsync(async () =>
+        {
+            var profile = await ProfileAsync("daily", cancellationToken);
+            await LockAsync($"card-daily:{snapshotId}:{playerId}:{dependency}", cancellationToken);
+            var existing = await db.PlayerDailyStates.AsNoTracking().SingleOrDefaultAsync(c => c.PlayerId == playerId
+                && c.SeasonEndYear == snapshot.Capture.SeasonEndYear && c.AsOfDateExclusive == snapshot.Capture.AsOfDateExclusive
+                && c.ProfileId == profile.ProfileId && c.InputHash == snapshot.InputHash
+                && c.AnnualDependencyHash == dependency, cancellationToken);
+            if (existing is not null)
+            {
+                EnsureResultHash(existing.ResultHash, resultHash);
+                return Daily(existing);
+            }
+            var record = new PlayerDailyStateRecord { PlayerId = playerId, SeasonEndYear = snapshot.Capture.SeasonEndYear,
+                AsOfDateExclusive = snapshot.Capture.AsOfDateExclusive.Value, SnapshotId = snapshotId, ProfileId = profile.ProfileId,
+                AnnualCardId = annualCardId, AnnualDependencyHash = dependency, InputHash = snapshot.InputHash,
+                PayloadJson = json, ResultHash = resultHash, CalculatedAt = clock.GetUtcNow() };
+            db.PlayerDailyStates.Add(record);
+            await db.SaveChangesAsync(cancellationToken);
+            return Daily(record);
+        }, cancellationToken);
+    }
+
+    public async Task<StoredSeasonCard> GetSeasonAsync(long cardId, CancellationToken cancellationToken = default) =>
+        Season(await db.PlayerSeasonCards.AsNoTracking().SingleOrDefaultAsync(c => c.CardId == cardId, cancellationToken)
+            ?? throw new KeyNotFoundException("Season card was not found."));
+    public async Task<StoredDailyState> GetDailyAsync(long stateId, CancellationToken cancellationToken = default) =>
+        Daily(await db.PlayerDailyStates.AsNoTracking().SingleOrDefaultAsync(c => c.StateId == stateId, cancellationToken)
+            ?? throw new KeyNotFoundException("Daily card state was not found."));
+
+    private static StoredSeasonCard Season(PlayerSeasonCardRecord r) => new(r.CardId, r.SnapshotId, r.ProfileId,
+        r.InputHash, r.ResultHash, r.CalculatedAt, CardStorageJson.Read<SeasonCardResult>(r.PayloadJson));
+    private static StoredDailyState Daily(PlayerDailyStateRecord r) => new(r.StateId, r.SnapshotId, r.ProfileId,
+        r.AnnualCardId, r.AnnualDependencyHash, r.InputHash, r.ResultHash, r.CalculatedAt, CardStorageJson.Read<DailyStateResult>(r.PayloadJson));
+    private static CardProfileInfo ProfileInfo(CardProfileRecord r) => new(r.ProfileId, r.Kind, r.Version, r.ProfileHash);
+
+    private static void ValidateSnapshotPlayer(StoredCardSnapshot snapshot, string kind, long playerId)
+    {
+        if (snapshot.Capture.Kind != kind || !snapshot.Capture.PlayerIds.Contains(playerId))
+            throw new ArgumentException("Player or calculation kind does not match the frozen snapshot.");
+    }
+    private static void ValidateKind(string kind)
+    {
+        if (kind is not "annual" and not "daily") throw new ArgumentException("Card kind must be annual or daily.", nameof(kind));
+    }
+    private static void EnsureResultHash(string existing, string calculated)
+    {
+        if (existing != calculated) throw new InvalidOperationException("The same frozen input/profile produced a different result; version the calculator.");
+    }
+
+    private Task LockAsync(string key, CancellationToken token) => db.Database.ExecuteSqlInterpolatedAsync(
+        $"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", token);
+
+    private async Task<T> WriteAsync<T>(Func<Task<T>> action, CancellationToken token,
+        IsolationLevel isolation = IsolationLevel.ReadCommitted)
+    {
+        if (db.Database.CurrentTransaction is not null)
+            throw new InvalidOperationException("Card storage operations own their transaction; nested writes are not supported.");
+        for (var attempt = 0; ; attempt++)
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(isolation, token);
+            try
+            {
+                var result = await action();
+                await tx.CommitAsync(token);
+                return result;
+            }
+            catch (Exception e) when (attempt < 2 && Retryable(e))
+            {
+                await tx.RollbackAsync(CancellationToken.None);
+            }
+            catch
+            {
+                await tx.RollbackAsync(CancellationToken.None);
+                throw;
+            }
+            finally { db.ChangeTracker.Clear(); }
+        }
+    }
+
+    private static bool Retryable(Exception exception)
+    {
+        var postgres = exception as PostgresException ?? exception.InnerException as PostgresException;
+        return postgres?.SqlState is "23505" or "40001" or "40P01";
+    }
+}

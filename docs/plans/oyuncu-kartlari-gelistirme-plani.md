@@ -2,15 +2,15 @@
 
 Tarih: 27 Ekim 2026
 
-Son güncelleme: 28 Ekim 2026 — saf hesaplama altyapısı ve çevrimdışı doğrulamaları tamamlandı.
+Son güncelleme: 28 Ekim 2026 — saf hesaplama ve veritabanı altyapısı doğrulandı; yerel `ml` migration'ı uygulandı.
 
-Revizyon: Sezonluk sabit kart, günlük cron ile sezon içi durum, kronolojik test sözleşmesi, geliştirme checklist'i ve onaylı hesaplama kurallarının uygulanması.
+Revizyon: Sezonluk sabit kart, günlük cron ile sezon içi durum, kronolojik test sözleşmesi, geliştirme checklist'i, onaylı hesaplama kuralları ve kalıcı saklama/yayın temelinin uygulanması.
 
-Durum: Kullanıcı oyuncu kartları aşamasını ve geliştirmeye başlanmasını onayladı. Bu belge yalnız birinci aşamayı, oyuncu kartlarının hazırlanmasını kapsar. Geliştirme ilerlemesi bölüm 16'daki checklist üzerinden izlenir. Saf hesaplama kodu ve fixture testleri tamamlandı; migration uygulanmadı, gerçek dataset veya kart üretim işi başlatılmadı. Sonraki adım veritabanı altyapısıdır.
+Durum: Kullanıcı oyuncu kartları aşamasını ve geliştirmeye başlanmasını onayladı. Bu belge yalnız birinci aşamayı, oyuncu kartlarının hazırlanmasını kapsar. Geliştirme ilerlemesi bölüm 16'daki checklist üzerinden izlenir. Saf hesaplama ve veritabanı altyapısı tamamlandı; `ml` migration'ı 28 Ekim 2026'da yerel geliştirme veritabanına uygulandı. Gerçek dataset veya toplu kart üretim işi başlatılmadı. Sonraki adım sabit sezon kartlarının üretimidir.
 
 Üst plan: [Oyuncu kartları ve devre arası modelleme planı](oyuncu-kartlari-ve-devre-arasi-modelleme-plani.md).
 
-Teknik açıklama: [Oyuncu kartlarında saf hesaplama mantığı](../architecture/oyuncu-kartlari-saf-hesaplama.md).
+Teknik açıklamalar: [Saf hesaplama mantığı](../architecture/oyuncu-kartlari-saf-hesaplama.md), [veritabanı ve yayın altyapısı](../architecture/oyuncu-kartlari-veritabani.md).
 
 ## 1. Amaç, çıktı ve kapsam
 
@@ -51,7 +51,7 @@ Kart ve günlük durum tek bir “güç/form puanı”na indirgenmez. Dakika/rol
 5. Kronolojik test örneği, tahmin/gerçek sonuç ve değerlendirme kayıtlarının tasarımı; gelecekteki modellerle nasıl kullanılacağının tanımı.
 6. Tarih sınırı, sıfır/eksik, sezon geçişi, yayın ve kaynak sürümü kurallarını doğrulayacak kabul senaryoları.
 
-Canlı devre verisi toplama, eksiksiz tarihsel aktif kadro, sakatlık tahmini, tracking/on-off etkileri, bahis oranları ve otomatik model eğitimi bu kart aşamasının dışında kalır. Günlük özellik güncellemesi modelin yeniden eğitilmesi değildir. Kullanıcının geliştirme onayı bu belgede tanımlanan oyuncu kartları aşamasını kapsar; 3. adımda yalnız saf hesaplama çekirdeği, testleri ve teknik açıklaması uygulandı.
+Canlı devre verisi toplama, eksiksiz tarihsel aktif kadro, sakatlık tahmini, tracking/on-off etkileri, bahis oranları ve otomatik model eğitimi bu kart aşamasının dışında kalır. Günlük özellik güncellemesi modelin yeniden eğitilmesi değildir. Kullanıcının geliştirme onayı bu belgede tanımlanan oyuncu kartları aşamasını kapsar; 3. adımda saf hesaplama çekirdeği, 4. adımda kalıcı saklama, run ve yayın temeli uygulandı. Toplu gerçek kart üretimi, otomatik koordinatör, API/UI ve cron ilgili sonraki adımlardadır.
 
 ## 2. Mevcut proje ve doğrulanan veri
 
@@ -299,7 +299,7 @@ Mevcut en eski tam sezon 2022–23 olduğundan önceki sezon referansıyla tam a
 
 ## 9. Önerilen veritabanı ve yayın yapısı
 
-Yeni türetilmiş nesneler için `ml` şeması önerilir; aşağıdaki adlar henüz oluşturulmuş tablolar değildir. Aynı EF/Npgsql ve açık `.ToTable(..., "ml")` eşlemeleri kullanılabilir. Varsayılan `nba`, kaynak fact'ler, kimlikler, review ve migration geçmişi değişmez.
+Yeni türetilmiş nesneler için `ml` şeması kullanılır. Aşağıdaki on bir tablo 4. adımda EF/Npgsql ve açık `.ToTable(..., "ml")` eşlemeleriyle uygulandı. Canonical `nba` kaynak fact'leri, kimlikler ve review kayıtları korunur; yeni migration mevcut `nba.__EFMigrationsHistory` üzerinden izlenir.
 
 | Mantıksal tablo | Anahtar / içerik | Temel kural |
 | --- | --- | --- |
@@ -319,7 +319,7 @@ Tipli kimlik/kesim/status/sıralama kolonları ile sürümlü geniş payload JSO
 
 Hash sıralanmış kullanılan değerler, null/coverage/review anlamı ve sözleşme sürümlerinden üretilir; `calculatedAt` veya JSON alan sırası aynı sonucu değiştirmez. `calculatorVersion` ve sayısal/serileştirme sözleşmesi reuse denetimine girer. Aynı veri/tanım/hesaplayıcı/annual bağımlılık/kesim aynı sonucu vermelidir. Build/commit ayrıca provenance'dır.
 
-Yeni şema ve tablolar checklist'in 4. adımında migration ile kurulacaktır. Bu doküman güncellemesinde SQL/migration dosyası veya veri üretilmez.
+Şema, dondurulmuş okuma, saklama, run ve yayın sözleşmeleri `20261028105310_AddPlayerCardStorage` migration'ı ve [veritabanı teknik belgesinde](../architecture/oyuncu-kartlari-veritabani.md) açıklanır. `full` yayın için seçili oyuncuların bağımsız bildirilen `ExpectedPlayerIds` kümesiyle aynı olması ve `PlayerUniverseVersion` taşıması gerekir; kanıtı bulunmayan veya altküme capture hesaplanabilir, yalnız altküme olarak yayınlanabilir. Maç kataloğu, oyuncu evreni ve kalite/kapanış kabulü bu aşamada güvenilen backend çağıranın açık beyanıdır; otomatik kaynak hazırlığı ve kapsam keşfi 8. adımda tamamlanır. Toplu gerçek kart üretimi bu migration ile başlamaz.
 
 ## 10. Backend, günlük cron ve üretim yaşam döngüsü
 
@@ -548,7 +548,7 @@ Rapor paydaları açıkça içerir: toplam planlanan sezon maçı/case, üretile
 
 ## 15. Doğrulama ve kabul senaryoları
 
-Aşağıdakiler oyuncu kartları aşamasının tamamına ait kabul kapsamıdır. 3. adımın saf hesaplama doğrulamaları 28 Ekim 2026'da tamamlandı; yayın/worker, veritabanı ve API/UI senaryoları ilgili sonraki adımlarda doğrulanacaktır. Model backtest'i bu aşamada çalıştırılmaz.
+Aşağıdakiler oyuncu kartları aşamasının tamamına ait kabul kapsamıdır. Saf hesaplama ve 4. adımın izole PostgreSQL saklama/yayın doğrulamaları 28 Ekim 2026'da tamamlandı; toplu üretim/worker ve API/UI senaryoları ilgili sonraki adımlarda doğrulanacaktır. Model backtest'i bu aşamada çalıştırılmaz.
 
 | Grup | Gerekli doğrulama |
 | --- | --- |
@@ -571,17 +571,17 @@ Aşağıdakiler oyuncu kartları aşamasının tamamına ait kabul kapsamıdır.
 | Gelecek replay | Frozen özellik/etiket ayrımı, same-day block, baseline/tolerans sabitliği ve bütün coverage paydaları |
 | Kapsam | Yaş yok; bu aşamada model, gerçek tahmin veya başarı yüzdesi üretilmiş sayılmaz |
 
-Mevcut konsol doğrulama projesine `PlayerCardsVerification` eklendi: 85 saf hesaplama kontrolü ve mevcut çevrimdışı doğrulama paketi geçti; çözüm derlemesi 0 uyarı/0 hata ile tamamlandı. Ayrıntılı mantık, doğrulama komutları ve sınırlar [teknik dokümanda](../architecture/oyuncu-kartlari-saf-hesaplama.md) yer alır. Snapshot/run/publication/cron readiness, izole PostgreSQL kalıcılık ve UI testleri kendi sonraki adımlarında eklenecektir. Gerçek veri pilotu hesap/mantık/performance kontrolüdür; Model 1 başarısı değildir.
+Mevcut konsol doğrulama projesindeki `PlayerCardsVerification`: 85 saf hesaplama kontrolü geçti. 4. adımda `PlayerCardPersistenceVerification` içindeki 83 izole PostgreSQL kontrolü, migration kurulum/geri alma/yeniden uygulama, EF snapshot kontrolü ve mevcut backend doğrulama paketi de geçti; çözüm derlemesi 0 uyarı/0 hata ile tamamlandı. Yerel migration öncesi/sonrası 32 canonical NBA tablosunun satır hash'leri ve 14 view tanımı değişmedi; on bir `ml` tablosu boş kuruldu. Ayrıntılar [saf hesaplama](../architecture/oyuncu-kartlari-saf-hesaplama.md) ve [veritabanı](../architecture/oyuncu-kartlari-veritabani.md) teknik belgelerindedir. Cron kaynak hazırlığı/worker ve UI testleri sonraki adımlardadır. Gerçek veri pilotu hesap/mantık/performance kontrolüdür; Model 1 başarısı değildir.
 
 ## 16. Geliştirme adımları ve bağımlılıklar
 
-Bu checklist geliştirme ilerlemesinin takip kaydıdır. Her adım, çıktısı ve bölüm 15'teki ilgili kabul koşulları doğrulandıktan sonra tamamlanmış işaretlenir. Tamamlanan adımın doğrulama sonucu ve varsa açık sınırlaması aynı maddeye kaydedilir. Plan onayı, kullanıcı tarafından yapılan veri kapsamı doğrulaması, hesaplama kuralları ve saf hesaplama altyapısı tamamlanmıştır; sonraki adım veritabanı altyapısıdır. 3. adımın tamamlanması saf kod/test teslimidir; kalıcı kart üretimi, API veya cron'un hazır olduğu anlamına gelmez.
+Bu checklist geliştirme ilerlemesinin takip kaydıdır. Her adım, çıktısı ve bölüm 15'teki ilgili kabul koşulları doğrulandıktan sonra tamamlanmış işaretlenir. Tamamlanan adımın doğrulama sonucu ve varsa açık sınırlaması aynı maddeye kaydedilir. Plan onayı, kullanıcı tarafından yapılan veri kapsamı doğrulaması, hesaplama kuralları, saf hesaplama ve veritabanı altyapısı tamamlanmıştır; sonraki adım sabit sezon kartlarının üretimidir. 4. adımın tamamlanması saklama ve yayın temeli teslimidir; gerçek toplu üretim, API veya cron'un hazır olduğu anlamına gelmez.
 
 - [x] **0. Plan onayı:** Oyuncu kartları aşamasının kapsamı ve geliştirmeye başlanması kullanıcı tarafından onaylandı.
 - [x] **1. Veri kapsamını doğrulama:** Sezonların tamamlığı, beklenen/alınan maçlar, oyuncu evreni, oyuncu/periyot verileri, eksik alanlar ve kalite sorunlarını raporlama. **Doğrulama sonucu:** Kullanıcı veri kapsamını doğruladığını ve sorun bulunmadığını bildirdi; bu doğrulamaya dayanarak tamamlandı işaretlendi.
 - [x] **2. Hesaplama kurallarını kesinleştirme:** Metrikler, sezon/gün sınırları, oyuncu evreni, eksik veri ve geçmişi bulunmayan oyuncuların davranışını tanımlama; pencere, ağırlık, prior ve hesaplayıcı sözleşmelerini sürümleme. **Doğrulama sonucu:** Temel istatistikler, toplam/maç başı gösterim, yalnız H1/H2, sabit/günlük katmanlar, 5/10/20 pencereler ve yarı ömürler, takım değişimi, eksik/az veri ve yayın/sürüm kararlarına ek olarak kullanıcı `kappa=20` denemelik günlük isabet dengelemesini ve rol/formun aynı 5/10/20 pencerelerine entegrasyonunu onayladı. Hesaplama sözleşmesi bölüm 6 ve 17'de kesinleştirildi; tasarım/onay adımı tamamlandı, uygulama ve hesap doğrulama testleri 3. adımdadır.
 - [x] **3. Saf hesaplama altyapısı:** Süre, atış, isabet, form, rol ve gelişim hesaplarını hazırlama. Null/sıfır, DNP, uzatma ve takım değişimi senaryolarını fixture'larla doğrulama. **Doğrulama sonucu (28 Ekim 2026):** Application katmanında `ScopeProjector`, `SeasonCardCalculator`, `DailyStateCalculator`, `PlayerCardEvolution` ve sürümlü girdi/sonuç sözleşmeleri eklendi. `PlayerCardsVerification` içindeki 85 çevrimdışı kontrol ve mevcut çevrimdışı paket geçti; çözüm derlemesi 0 uyarı/0 hata. Girdi, formül, payda, veri kalitesi ve test mantığı [teknik dokümanda](../architecture/oyuncu-kartlari-saf-hesaplama.md) açıklandı. Veritabanı, gerçek veri üretimi, API/UI ve cron bu teslimin dışında kaldı.
-- [ ] **4. Veritabanı altyapısı:** Canonical kaynakları değiştirmeden `ml` şeması, dondurulmuş girdiler, sezon kartları, günlük durumlar, üretim işleri ve yayın kayıtları için migration hazırlama ve doğrulama.
+- [x] **4. Veritabanı altyapısı:** Canonical kaynakları değiştirmeden `ml` şeması, dondurulmuş girdiler, sezon kartları, günlük durumlar, üretim işleri ve yayın kayıtları için migration hazırlama ve doğrulama. **Doğrulama sonucu (28 Ekim 2026):** 11 tablo, EF eşlemeleri, review-aware tutarlı kaynak okuyucu, frozen snapshot/hesap sonucu saklama, run/retry ve atomik manifest/head sözleşmeleri uygulandı. 83 izole PostgreSQL kontrolü, 85 saf hesaplama kontrolü ve mevcut backend paketi geçti; migration kurulum/geri alma/yeniden uygulama ve model uyumu doğrulandı. Migration yerel geliştirme DB'sine uygulandı; 32 NBA tablosunun satır hash'leri ve 14 view tanımı korundu, `ml` tabloları boş kaldı. Tam yayın, sürümlü oyuncu evreni ve kaynak/kalite/kapanış kanıtı ister; bu beyanların otomatik hazırlanması 8. adımdadır. Mantık ve sınırlar [veritabanı teknik belgesindedir](../architecture/oyuncu-kartlari-veritabani.md). Toplu gerçek üretim/API/UI/cron eklenmedi.
 - [ ] **5. Sabit sezon kartları:** Kapanışı doğrulanmış sezonların kartlarını frozen girdilerden üretme. Yeni sezon maçlarının eski kartları değiştirmediğini ve aynı girdinin aynı sonucu verdiğini doğrulama.
 - [ ] **6. Günlük sezon içi veriler:** Sezon toplamları, yakın maç pencereleri ve ağırlıklı performansı hesaplama; önceki sezon referansını ayrı tutma.
 - [ ] **7. Geçmiş günleri kronolojik üretme:** Her gün için yalnız o tarihten önceki maçları ve exact annual bağımlılığını kullanarak günlük kayıtları oluşturma. Gelecek verisinin geçmiş kayıtlara girmediğini doğrulama; kalite ve kapsam raporu üretme.

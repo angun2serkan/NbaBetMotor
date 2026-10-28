@@ -983,6 +983,1007 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.ToTable("player_box_score_advanced", "nba");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", b =>
+                {
+                    b.Property<long>("RunId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("run_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("RunId"));
+
+                    b.Property<DateOnly?>("AsOfDateExclusive")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date_exclusive");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.PrimitiveCollection<long[]>("ExpectedPlayerIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("expected_player_ids")
+                        .HasDefaultValueSql("ARRAY[]::bigint[]");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("annual")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("LogicalJobKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("logical_job_key");
+
+                    b.Property<long?>("ParentRunId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("parent_run_id");
+
+                    b.Property<long>("ProfileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("PublicationScope")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("full")
+                        .HasColumnName("publication_scope");
+
+                    b.Property<string>("ReadinessStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("unknown")
+                        .HasColumnName("readiness_status");
+
+                    b.Property<long?>("ReferencePublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("reference_publication_id");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<long?>("SnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("queued")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("RunId")
+                        .HasName("card_generation_runs_pkey");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("card_generation_runs_idempotency_key");
+
+                    b.HasIndex("LogicalJobKey")
+                        .IsUnique()
+                        .HasDatabaseName("card_generation_runs_active_job_key")
+                        .HasFilter("status IN ('queued','capturing','running')");
+
+                    b.HasIndex("SnapshotId")
+                        .HasDatabaseName("card_generation_runs_snapshot_idx");
+
+                    b.HasIndex("Status", "RunId")
+                        .HasDatabaseName("card_generation_runs_status_idx");
+
+                    b.ToTable("card_generation_runs", "ml", t =>
+                        {
+                            t.HasCheckConstraint("card_generation_runs_cutoff_range_check", "as_of_date_exclusive IS NULL OR (as_of_date_exclusive >= make_date(season_end_year - 1, 10, 1) AND as_of_date_exclusive <= make_date(season_end_year, 10, 1))");
+
+                            t.HasCheckConstraint("card_generation_runs_expected_player_ids_check", "expected_player_ids IS NULL OR (array_ndims(expected_player_ids) = 1 AND array_position(expected_player_ids, NULL) IS NULL AND 0 < ALL(expected_player_ids))");
+
+                            t.HasCheckConstraint("card_generation_runs_idempotency_key_nonempty_check", "btrim(idempotency_key) <> ''");
+
+                            t.HasCheckConstraint("card_generation_runs_kind_check", "kind IN ('annual','daily','historical_daily_backfill')");
+
+                            t.HasCheckConstraint("card_generation_runs_kind_cutoff_check", "(kind = 'annual' AND as_of_date_exclusive IS NULL) OR (kind IN ('daily','historical_daily_backfill') AND as_of_date_exclusive IS NOT NULL)");
+
+                            t.HasCheckConstraint("card_generation_runs_kind_nonempty_check", "btrim(kind) <> ''");
+
+                            t.HasCheckConstraint("card_generation_runs_logical_job_key_nonempty_check", "btrim(logical_job_key) <> ''");
+
+                            t.HasCheckConstraint("card_generation_runs_publication_scope_nonempty_check", "btrim(publication_scope) <> ''");
+
+                            t.HasCheckConstraint("card_generation_runs_readiness_check", "readiness_status IN ('unknown','waiting_source','ready','blocked_quality')");
+
+                            t.HasCheckConstraint("card_generation_runs_readiness_status_nonempty_check", "btrim(readiness_status) <> ''");
+
+                            t.HasCheckConstraint("card_generation_runs_scope_check", "publication_scope IN ('full','subset')");
+
+                            t.HasCheckConstraint("card_generation_runs_status_check", "status IN ('queued','capturing','running','succeeded','partial','failed','cancelled','interrupted')");
+
+                            t.HasCheckConstraint("card_generation_runs_status_nonempty_check", "btrim(status) <> ''");
+
+                            t.HasCheckConstraint("card_generation_runs_year_check", "season_end_year BETWEEN 2 AND 9998");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardInputRowRecord", b =>
+                {
+                    b.Property<long>("SnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_id");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<long>("FranchiseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("franchise_id");
+
+                    b.Property<DateOnly>("GameDate")
+                        .HasColumnType("date")
+                        .HasColumnName("game_date");
+
+                    b.Property<string>("InputJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}")
+                        .HasColumnName("input_json");
+
+                    b.Property<string>("ProvenanceJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}")
+                        .HasColumnName("provenance_json");
+
+                    b.Property<string>("RowHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("row_hash");
+
+                    b.Property<long>("TeamSeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_season_id");
+
+                    b.HasKey("SnapshotId", "PlayerId", "GameId")
+                        .HasName("card_input_rows_pkey");
+
+                    b.HasIndex("GameId")
+                        .HasDatabaseName("card_input_rows_game_idx");
+
+                    b.HasIndex("TeamSeasonId")
+                        .HasDatabaseName("card_input_rows_team_idx");
+
+                    b.HasIndex("SnapshotId", "GameDate", "PlayerId")
+                        .HasDatabaseName("card_input_rows_date_idx");
+
+                    b.ToTable("card_input_rows", "ml", t =>
+                        {
+                            t.HasCheckConstraint("card_input_rows_input_json_check", "jsonb_typeof(input_json) = 'object'");
+
+                            t.HasCheckConstraint("card_input_rows_provenance_json_check", "jsonb_typeof(provenance_json) = 'object'");
+
+                            t.HasCheckConstraint("card_input_rows_row_hash_check", "row_hash ~ '^[a-f0-9]{64}$'");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", b =>
+                {
+                    b.Property<long>("SnapshotId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("SnapshotId"));
+
+                    b.Property<DateOnly?>("AsOfDateExclusive")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date_exclusive");
+
+                    b.Property<string>("EvidenceJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}")
+                        .HasColumnName("evidence_json");
+
+                    b.PrimitiveCollection<long[]>("ExpectedGameIds")
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("expected_game_ids");
+
+                    b.PrimitiveCollection<long[]>("ExpectedPlayerIds")
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("expected_player_ids");
+
+                    b.PrimitiveCollection<long[]>("GameIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("game_ids")
+                        .HasDefaultValueSql("ARRAY[]::bigint[]");
+
+                    b.Property<string>("InputHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("input_hash");
+
+                    b.Property<bool>("IsSeasonClosed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_season_closed");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("annual")
+                        .HasColumnName("kind");
+
+                    b.PrimitiveCollection<long[]>("PlayerIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("player_ids")
+                        .HasDefaultValueSql("ARRAY[]::bigint[]");
+
+                    b.Property<string>("PlayerUniverseVersion")
+                        .HasColumnType("text")
+                        .HasColumnName("player_universe_version");
+
+                    b.Property<string>("QualityStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("unknown")
+                        .HasColumnName("quality_status");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<DateTimeOffset>("SourceCapturedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("source_captured_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("SourceCoverage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("unknown")
+                        .HasColumnName("source_coverage");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("capturing")
+                        .HasColumnName("status");
+
+                    b.HasKey("SnapshotId")
+                        .HasName("card_input_snapshots_pkey");
+
+                    b.HasIndex("InputHash")
+                        .IsUnique()
+                        .HasDatabaseName("card_input_snapshots_hash_key");
+
+                    b.HasIndex("Kind", "SeasonEndYear", "AsOfDateExclusive")
+                        .HasDatabaseName("card_input_snapshots_season_cutoff_idx");
+
+                    b.ToTable("card_input_snapshots", "ml", t =>
+                        {
+                            t.HasCheckConstraint("card_input_snapshots_coverage_check", "source_coverage IN ('unknown','partial','complete')");
+
+                            t.HasCheckConstraint("card_input_snapshots_cutoff_range_check", "as_of_date_exclusive IS NULL OR (as_of_date_exclusive >= make_date(season_end_year - 1, 10, 1) AND as_of_date_exclusive <= make_date(season_end_year, 10, 1))");
+
+                            t.HasCheckConstraint("card_input_snapshots_evidence_json_check", "jsonb_typeof(evidence_json) = 'object'");
+
+                            t.HasCheckConstraint("card_input_snapshots_expected_game_ids_check", "expected_game_ids IS NULL OR (array_ndims(expected_game_ids) = 1 AND array_position(expected_game_ids, NULL) IS NULL AND 0 < ALL(expected_game_ids))");
+
+                            t.HasCheckConstraint("card_input_snapshots_expected_player_ids_check", "expected_player_ids IS NULL OR (array_ndims(expected_player_ids) = 1 AND array_position(expected_player_ids, NULL) IS NULL AND 0 < ALL(expected_player_ids))");
+
+                            t.HasCheckConstraint("card_input_snapshots_game_ids_check", "game_ids IS NULL OR (array_ndims(game_ids) = 1 AND array_position(game_ids, NULL) IS NULL AND 0 < ALL(game_ids))");
+
+                            t.HasCheckConstraint("card_input_snapshots_input_hash_check", "input_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("card_input_snapshots_kind_check", "kind IN ('annual','daily')");
+
+                            t.HasCheckConstraint("card_input_snapshots_kind_cutoff_check", "(kind = 'annual' AND as_of_date_exclusive IS NULL) OR (kind = 'daily' AND as_of_date_exclusive IS NOT NULL)");
+
+                            t.HasCheckConstraint("card_input_snapshots_kind_nonempty_check", "btrim(kind) <> ''");
+
+                            t.HasCheckConstraint("card_input_snapshots_player_ids_check", "player_ids IS NULL OR (array_ndims(player_ids) = 1 AND array_position(player_ids, NULL) IS NULL AND 0 < ALL(player_ids))");
+
+                            t.HasCheckConstraint("card_input_snapshots_player_universe_version_nonempty_check", "player_universe_version IS NULL OR btrim(player_universe_version) <> ''");
+
+                            t.HasCheckConstraint("card_input_snapshots_quality_check", "quality_status IN ('unknown','accepted','blocked')");
+
+                            t.HasCheckConstraint("card_input_snapshots_quality_status_nonempty_check", "btrim(quality_status) <> ''");
+
+                            t.HasCheckConstraint("card_input_snapshots_source_coverage_nonempty_check", "btrim(source_coverage) <> ''");
+
+                            t.HasCheckConstraint("card_input_snapshots_status_check", "status IN ('capturing','ready')");
+
+                            t.HasCheckConstraint("card_input_snapshots_status_nonempty_check", "btrim(status) <> ''");
+
+                            t.HasCheckConstraint("card_input_snapshots_year_check", "season_end_year BETWEEN 2 AND 9998");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardProfileRecord", b =>
+                {
+                    b.Property<long>("ProfileId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("profile_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("ProfileId"));
+
+                    b.Property<string>("CalculatorVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("calculator_version");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("annual")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("NumericContractVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("numeric_contract_version");
+
+                    b.Property<string>("ParametersJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}")
+                        .HasColumnName("parameters_json");
+
+                    b.Property<string>("ProfileHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("profile_hash");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("version");
+
+                    b.HasKey("ProfileId")
+                        .HasName("card_calculation_profiles_pkey");
+
+                    b.HasIndex("ProfileHash")
+                        .IsUnique()
+                        .HasDatabaseName("card_calculation_profiles_hash_key");
+
+                    b.HasIndex("Kind", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("card_calculation_profiles_kind_version_key");
+
+                    b.ToTable("card_calculation_profiles", "ml", t =>
+                        {
+                            t.HasCheckConstraint("card_calculation_profiles_calculator_version_nonempty_check", "btrim(calculator_version) <> ''");
+
+                            t.HasCheckConstraint("card_calculation_profiles_kind_check", "kind IN ('annual','daily')");
+
+                            t.HasCheckConstraint("card_calculation_profiles_kind_nonempty_check", "btrim(kind) <> ''");
+
+                            t.HasCheckConstraint("card_calculation_profiles_parameters_json_check", "jsonb_typeof(parameters_json) = 'object'");
+
+                            t.HasCheckConstraint("card_calculation_profiles_profile_hash_check", "profile_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("card_calculation_profiles_version_nonempty_check", "btrim(version) <> ''");
+
+                            t.HasCheckConstraint("card_profiles_numeric_contract_version_nonempty_check", "btrim(numeric_contract_version) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationHeadRecord", b =>
+                {
+                    b.Property<string>("HeadKey")
+                        .HasColumnType("text")
+                        .HasColumnName("head_key");
+
+                    b.Property<DateOnly?>("AsOfDateExclusive")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date_exclusive");
+
+                    b.Property<bool>("IsCurrent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_current");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("annual")
+                        .HasColumnName("kind");
+
+                    b.Property<long>("ProfileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("profile_id");
+
+                    b.Property<long>("PublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("publication_id");
+
+                    b.Property<string>("PublicationScope")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("full")
+                        .HasColumnName("publication_scope");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L)
+                        .HasColumnName("revision");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.HasKey("HeadKey")
+                        .HasName("card_publication_heads_pkey");
+
+                    b.HasIndex("PublicationId")
+                        .HasDatabaseName("card_publication_heads_publication_idx");
+
+                    b.HasIndex("Kind", "SeasonEndYear", "AsOfDateExclusive", "ProfileId", "PublicationScope")
+                        .IsUnique()
+                        .HasDatabaseName("card_publication_heads_daily_date_key")
+                        .HasFilter("kind = 'daily' AND NOT is_current");
+
+                    b.HasIndex(new[] { "Kind", "SeasonEndYear", "ProfileId", "PublicationScope" }, "AnnualFamily")
+                        .IsUnique()
+                        .HasDatabaseName("card_publication_heads_annual_family_key")
+                        .HasFilter("kind = 'annual'");
+
+                    b.HasIndex(new[] { "Kind", "SeasonEndYear", "ProfileId", "PublicationScope" }, "DailyCurrent")
+                        .IsUnique()
+                        .HasDatabaseName("card_publication_heads_daily_current_key")
+                        .HasFilter("kind = 'daily' AND is_current");
+
+                    b.ToTable("card_publication_heads", "ml", t =>
+                        {
+                            t.HasCheckConstraint("card_publication_heads_current_kind_check", "NOT is_current OR kind = 'daily'");
+
+                            t.HasCheckConstraint("card_publication_heads_cutoff_range_check", "as_of_date_exclusive IS NULL OR (as_of_date_exclusive >= make_date(season_end_year - 1, 10, 1) AND as_of_date_exclusive <= make_date(season_end_year, 10, 1))");
+
+                            t.HasCheckConstraint("card_publication_heads_head_key_nonempty_check", "btrim(head_key) <> ''");
+
+                            t.HasCheckConstraint("card_publication_heads_kind_check", "kind IN ('annual','daily')");
+
+                            t.HasCheckConstraint("card_publication_heads_kind_cutoff_check", "(kind = 'annual' AND as_of_date_exclusive IS NULL) OR (kind = 'daily' AND as_of_date_exclusive IS NOT NULL)");
+
+                            t.HasCheckConstraint("card_publication_heads_kind_nonempty_check", "btrim(kind) <> ''");
+
+                            t.HasCheckConstraint("card_publication_heads_publication_scope_nonempty_check", "btrim(publication_scope) <> ''");
+
+                            t.HasCheckConstraint("card_publication_heads_revision_check", "revision > 0");
+
+                            t.HasCheckConstraint("card_publication_heads_scope_check", "publication_scope IN ('full','subset')");
+
+                            t.HasCheckConstraint("card_publication_heads_year_check", "season_end_year BETWEEN 2 AND 9998");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationItemRecord", b =>
+                {
+                    b.Property<long>("PublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("publication_id");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<long?>("AnnualCardId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("annual_card_id");
+
+                    b.Property<long?>("DailyStateId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("daily_state_id");
+
+                    b.HasKey("PublicationId", "PlayerId")
+                        .HasName("card_publication_items_pkey");
+
+                    b.HasIndex("AnnualCardId")
+                        .HasDatabaseName("card_publication_items_annual_idx");
+
+                    b.HasIndex("DailyStateId")
+                        .HasDatabaseName("card_publication_items_daily_idx");
+
+                    b.ToTable("card_publication_items", "ml", t =>
+                        {
+                            t.HasCheckConstraint("card_publication_items_result_check", "(annual_card_id IS NOT NULL) <> (daily_state_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", b =>
+                {
+                    b.Property<long>("PublicationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("publication_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("PublicationId"));
+
+                    b.Property<DateOnly?>("AsOfDateExclusive")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date_exclusive");
+
+                    b.PrimitiveCollection<long[]>("ExpectedPlayerIds")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("expected_player_ids")
+                        .HasDefaultValueSql("ARRAY[]::bigint[]");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("annual")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("ManifestHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("manifest_hash");
+
+                    b.Property<long>("ProfileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("PublicationScope")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("full")
+                        .HasColumnName("publication_scope");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<long?>("ReferencePublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("reference_publication_id");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<long>("SnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("draft")
+                        .HasColumnName("status");
+
+                    b.HasKey("PublicationId")
+                        .HasName("card_publications_pkey");
+
+                    b.HasIndex("ManifestHash")
+                        .IsUnique()
+                        .HasDatabaseName("card_publications_manifest_key");
+
+                    b.HasIndex("SnapshotId")
+                        .HasDatabaseName("card_publications_snapshot_idx");
+
+                    b.HasIndex("Kind", "SeasonEndYear", "AsOfDateExclusive", "ProfileId", "PublicationScope")
+                        .HasDatabaseName("card_publications_family_idx");
+
+                    b.ToTable("card_publications", "ml", t =>
+                        {
+                            t.HasCheckConstraint("card_publications_cutoff_range_check", "as_of_date_exclusive IS NULL OR (as_of_date_exclusive >= make_date(season_end_year - 1, 10, 1) AND as_of_date_exclusive <= make_date(season_end_year, 10, 1))");
+
+                            t.HasCheckConstraint("card_publications_expected_player_ids_check", "expected_player_ids IS NULL OR (array_ndims(expected_player_ids) = 1 AND array_position(expected_player_ids, NULL) IS NULL AND 0 < ALL(expected_player_ids))");
+
+                            t.HasCheckConstraint("card_publications_kind_check", "kind IN ('annual','daily')");
+
+                            t.HasCheckConstraint("card_publications_kind_cutoff_check", "(kind = 'annual' AND as_of_date_exclusive IS NULL) OR (kind = 'daily' AND as_of_date_exclusive IS NOT NULL)");
+
+                            t.HasCheckConstraint("card_publications_kind_nonempty_check", "btrim(kind) <> ''");
+
+                            t.HasCheckConstraint("card_publications_manifest_hash_check", "manifest_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("card_publications_publication_scope_nonempty_check", "btrim(publication_scope) <> ''");
+
+                            t.HasCheckConstraint("card_publications_published_at_check", "(status = 'draft' AND published_at IS NULL) OR (status = 'published' AND published_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("card_publications_scope_check", "publication_scope IN ('full','subset')");
+
+                            t.HasCheckConstraint("card_publications_status_check", "status IN ('draft','published')");
+
+                            t.HasCheckConstraint("card_publications_status_nonempty_check", "btrim(status) <> ''");
+
+                            t.HasCheckConstraint("card_publications_year_check", "season_end_year BETWEEN 2 AND 9998");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardRunItemRecord", b =>
+                {
+                    b.Property<long>("RunId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("run_id");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<long?>("AnnualCardId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("annual_card_id");
+
+                    b.Property<long?>("DailyStateId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("daily_state_id");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("queued")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("RunId", "PlayerId")
+                        .HasName("card_run_items_pkey");
+
+                    b.HasIndex("AnnualCardId")
+                        .HasDatabaseName("card_run_items_annual_idx");
+
+                    b.HasIndex("DailyStateId")
+                        .HasDatabaseName("card_run_items_daily_idx");
+
+                    b.HasIndex("RunId", "Status")
+                        .HasDatabaseName("card_run_items_status_idx");
+
+                    b.ToTable("card_run_items", "ml", t =>
+                        {
+                            t.HasCheckConstraint("card_run_items_result_check", "annual_card_id IS NULL OR daily_state_id IS NULL");
+
+                            t.HasCheckConstraint("card_run_items_status_check", "status IN ('queued','running','succeeded','failed')");
+
+                            t.HasCheckConstraint("card_run_items_status_nonempty_check", "btrim(status) <> ''");
+
+                            t.HasCheckConstraint("card_run_items_success_result_check", "status <> 'succeeded' OR ((annual_card_id IS NOT NULL) <> (daily_state_id IS NOT NULL))");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.PlayerDailyStateRecord", b =>
+                {
+                    b.Property<long>("StateId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("state_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("StateId"));
+
+                    b.Property<long?>("AnnualCardId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("annual_card_id");
+
+                    b.Property<string>("AnnualDependencyHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("annual_dependency_hash");
+
+                    b.Property<DateOnly>("AsOfDateExclusive")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date_exclusive");
+
+                    b.Property<DateTimeOffset>("CalculatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("calculated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("InputHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("input_hash");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}")
+                        .HasColumnName("payload_json");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<long>("ProfileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("ResultHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("result_hash");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<long>("SnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_id");
+
+                    b.HasKey("StateId")
+                        .HasName("player_season_daily_states_pkey");
+
+                    b.HasIndex("AnnualCardId")
+                        .HasDatabaseName("player_season_daily_states_annual_idx");
+
+                    b.HasIndex("SnapshotId")
+                        .HasDatabaseName("player_season_daily_states_snapshot_idx");
+
+                    b.HasIndex("PlayerId", "SeasonEndYear", "AsOfDateExclusive", "ProfileId", "InputHash", "AnnualDependencyHash")
+                        .IsUnique()
+                        .HasDatabaseName("player_season_daily_states_semantic_key");
+
+                    b.ToTable("player_season_daily_states", "ml", t =>
+                        {
+                            t.HasCheckConstraint("player_season_daily_states_annual_dependency_hash_check", "annual_dependency_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("player_season_daily_states_cutoff_range_check", "as_of_date_exclusive IS NULL OR (as_of_date_exclusive >= make_date(season_end_year - 1, 10, 1) AND as_of_date_exclusive <= make_date(season_end_year, 10, 1))");
+
+                            t.HasCheckConstraint("player_season_daily_states_input_hash_check", "input_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("player_season_daily_states_payload_json_check", "jsonb_typeof(payload_json) = 'object'");
+
+                            t.HasCheckConstraint("player_season_daily_states_result_hash_check", "result_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("player_season_daily_states_year_check", "season_end_year BETWEEN 2 AND 9998");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.PlayerProfileCurvePointRecord", b =>
+                {
+                    b.Property<long>("CurvePointId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("curve_point_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("CurvePointId"));
+
+                    b.Property<long?>("AnnualCardId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("annual_card_id");
+
+                    b.Property<long?>("DailyStateId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("daily_state_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("annual")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("MetricKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("metric_key");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("H1")
+                        .HasColumnName("scope");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<string>("SemanticKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("semantic_key");
+
+                    b.Property<DateOnly?>("SourceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("source_date");
+
+                    b.Property<string>("SupportJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}")
+                        .HasColumnName("support_json");
+
+                    b.Property<decimal?>("Value")
+                        .HasColumnType("numeric")
+                        .HasColumnName("value");
+
+                    b.Property<string>("ValueKind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("value_kind");
+
+                    b.Property<int?>("WindowSize")
+                        .HasColumnType("integer")
+                        .HasColumnName("window_size");
+
+                    b.HasKey("CurvePointId")
+                        .HasName("player_profile_curve_points_pkey");
+
+                    b.HasIndex("AnnualCardId")
+                        .HasDatabaseName("player_profile_curve_points_annual_idx");
+
+                    b.HasIndex("DailyStateId")
+                        .HasDatabaseName("player_profile_curve_points_daily_idx");
+
+                    b.HasIndex("SemanticKey")
+                        .IsUnique()
+                        .HasDatabaseName("player_profile_curve_points_semantic_key");
+
+                    b.HasIndex("PlayerId", "Kind", "SeasonEndYear", "SourceDate")
+                        .HasDatabaseName("player_profile_curve_points_player_date_idx");
+
+                    b.ToTable("player_profile_curve_points", "ml", t =>
+                        {
+                            t.HasCheckConstraint("player_profile_curve_points_kind_check", "kind IN ('annual','daily')");
+
+                            t.HasCheckConstraint("player_profile_curve_points_kind_nonempty_check", "btrim(kind) <> ''");
+
+                            t.HasCheckConstraint("player_profile_curve_points_metric_key_nonempty_check", "btrim(metric_key) <> ''");
+
+                            t.HasCheckConstraint("player_profile_curve_points_owner_check", "(kind = 'annual' AND annual_card_id IS NOT NULL AND daily_state_id IS NULL) OR (kind = 'daily' AND annual_card_id IS NULL AND daily_state_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("player_profile_curve_points_scope_check", "scope IN ('H1','H2')");
+
+                            t.HasCheckConstraint("player_profile_curve_points_scope_nonempty_check", "btrim(scope) <> ''");
+
+                            t.HasCheckConstraint("player_profile_curve_points_semantic_key_nonempty_check", "btrim(semantic_key) <> ''");
+
+                            t.HasCheckConstraint("player_profile_curve_points_support_json_check", "jsonb_typeof(support_json) = 'object'");
+
+                            t.HasCheckConstraint("player_profile_curve_points_value_kind_nonempty_check", "btrim(value_kind) <> ''");
+
+                            t.HasCheckConstraint("player_profile_curve_points_window_check", "window_size IS NULL OR window_size IN (5,10,20)");
+
+                            t.HasCheckConstraint("player_profile_curve_points_year_check", "season_end_year BETWEEN 2 AND 9998");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.PlayerSeasonCardRecord", b =>
+                {
+                    b.Property<long>("CardId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("card_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("CardId"));
+
+                    b.Property<DateTimeOffset>("CalculatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("calculated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("InputHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("input_hash");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}")
+                        .HasColumnName("payload_json");
+
+                    b.Property<long>("PlayerId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("player_id");
+
+                    b.Property<long>("ProfileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("ResultHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("result_hash");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<long>("SnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_id");
+
+                    b.HasKey("CardId")
+                        .HasName("player_season_cards_pkey");
+
+                    b.HasIndex("ProfileId")
+                        .HasDatabaseName("player_season_cards_profile_idx");
+
+                    b.HasIndex("SnapshotId")
+                        .HasDatabaseName("player_season_cards_snapshot_idx");
+
+                    b.HasIndex("PlayerId", "SeasonEndYear", "ProfileId", "InputHash")
+                        .IsUnique()
+                        .HasDatabaseName("player_season_cards_semantic_key");
+
+                    b.ToTable("player_season_cards", "ml", t =>
+                        {
+                            t.HasCheckConstraint("player_season_cards_input_hash_check", "input_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("player_season_cards_payload_json_check", "jsonb_typeof(payload_json) = 'object'");
+
+                            t.HasCheckConstraint("player_season_cards_result_hash_check", "result_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("player_season_cards_year_check", "season_end_year BETWEEN 2 AND 9998");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerExternalId", b =>
                 {
                     b.Property<string>("Provider")
@@ -1112,13 +2113,15 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("scrape_runs_check", "(finished_at >= started_at)");
 
+                            t.HasCheckConstraint("scrape_runs_espn_season_check", "provider <> 'espn' OR season_end_year IS NOT DISTINCT FROM 2027");
+
                             t.HasCheckConstraint("scrape_runs_job_type_check", "job_type IN ('box_scores','depth_charts')");
 
                             t.HasCheckConstraint("scrape_runs_mode_check", "(mode = ANY (ARRAY['historical'::text, 'daily'::text, 'manual'::text]))");
 
                             t.HasCheckConstraint("scrape_runs_provider_check", "provider IN ('basketball_reference','nba','espn')");
+
                             t.HasCheckConstraint("scrape_runs_provider_job_check", "(job_type = 'box_scores' AND provider IN ('basketball_reference','nba')) OR (job_type = 'depth_charts' AND provider IN ('basketball_reference','espn'))");
-                            t.HasCheckConstraint("scrape_runs_espn_season_check", "provider <> 'espn' OR season_end_year IS NOT DISTINCT FROM 2027");
 
                             t.HasCheckConstraint("scrape_runs_status_check", "(status = ANY (ARRAY['running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text]))");
                         });
@@ -4749,6 +5752,305 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("player_box_score_advanced_game_id_player_id_scope_no_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ParentRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("card_generation_runs_parent_run_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_generation_runs_profile_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ReferencePublicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("card_generation_runs_reference_publication_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_generation_runs_season_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("card_generation_runs_snapshot_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardInputRowRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Franchise", null)
+                        .WithMany()
+                        .HasForeignKey("FranchiseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_input_rows_franchise_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_input_rows_game_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_input_rows_player_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_input_rows_snapshot_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamSeason", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_input_rows_team_season_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_input_snapshots_season_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationHeadRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_publication_heads_profile_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PublicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_publication_heads_publication_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_publication_heads_season_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationItemRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.PlayerSeasonCardRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AnnualCardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("card_publication_items_annual_card_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.PlayerDailyStateRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DailyStateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("card_publication_items_daily_state_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_publication_items_player_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PublicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_publication_items_publication_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_publications_profile_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ReferencePublicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("card_publications_reference_publication_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_publications_season_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_publications_snapshot_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardRunItemRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.PlayerSeasonCardRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AnnualCardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("card_run_items_annual_card_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.PlayerDailyStateRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DailyStateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("card_run_items_daily_state_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_run_items_player_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("card_run_items_run_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.PlayerDailyStateRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.PlayerSeasonCardRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AnnualCardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("player_season_daily_states_annual_card_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_season_daily_states_player_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_season_daily_states_profile_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_season_daily_states_season_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_season_daily_states_snapshot_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.PlayerProfileCurvePointRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.PlayerSeasonCardRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AnnualCardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("player_profile_curve_points_annual_card_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.PlayerDailyStateRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DailyStateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("player_profile_curve_points_daily_state_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_profile_curve_points_player_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_profile_curve_points_season_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.PlayerSeasonCardRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_season_cards_player_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardProfileRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_season_cards_profile_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_season_cards_season_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("player_season_cards_snapshot_fkey");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerExternalId", b =>

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using NbaBetMotor.Domain.Entities;
+using NbaBetMotor.Domain.Entities.PlayerCards;
 using NbaBetMotor.Infrastructure.DataAccess.Views;
 
 namespace NbaBetMotor.Infrastructure.DataAccess;
@@ -39,6 +40,18 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<TeamBoxScoreAdvanced> TeamBoxScoreAdvanced => Set<TeamBoxScoreAdvanced>();
     public DbSet<LineScore> LineScores => Set<LineScore>();
     public DbSet<BoxScoreCoverage> BoxScoreCoverage => Set<BoxScoreCoverage>();
+
+    public DbSet<CardProfileRecord> CardProfiles => Set<CardProfileRecord>();
+    public DbSet<CardInputSnapshotRecord> CardInputSnapshots => Set<CardInputSnapshotRecord>();
+    public DbSet<CardInputRowRecord> CardInputRows => Set<CardInputRowRecord>();
+    public DbSet<PlayerSeasonCardRecord> PlayerSeasonCards => Set<PlayerSeasonCardRecord>();
+    public DbSet<PlayerDailyStateRecord> PlayerDailyStates => Set<PlayerDailyStateRecord>();
+    public DbSet<CardGenerationRunRecord> CardGenerationRuns => Set<CardGenerationRunRecord>();
+    public DbSet<CardRunItemRecord> CardRunItems => Set<CardRunItemRecord>();
+    public DbSet<CardPublicationRecord> CardPublications => Set<CardPublicationRecord>();
+    public DbSet<CardPublicationItemRecord> CardPublicationItems => Set<CardPublicationItemRecord>();
+    public DbSet<CardPublicationHeadRecord> CardPublicationHeads => Set<CardPublicationHeadRecord>();
+    public DbSet<PlayerProfileCurvePointRecord> PlayerProfileCurvePoints => Set<PlayerProfileCurvePointRecord>();
 
     public DbSet<BoxscoreValidationView> BoxscoreValidation => Set<BoxscoreValidationView>();
     public DbSet<GameSummaryView> GameSummary => Set<GameSummaryView>();

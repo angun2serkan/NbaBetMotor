@@ -53,7 +53,7 @@ def fingerprint():
 
 before = fingerprint()
 migration_history_before = query(fields['database'], """SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h."MigrationId")::text,'[]') FROM nba."__EFMigrationsHistory" h;""")
-dump = subprocess.run([pg_dump, '--schema-only', '--schema=nba', '--no-owner',
+dump = subprocess.run([pg_dump, '--schema-only', '--schema=nba', '--schema=ml', '--no-owner',
                        '--no-privileges', '-w', *connection_args, '-d', fields['database']],
                       env=env, capture_output=True, text=True, timeout=25)
 if dump.returncode:

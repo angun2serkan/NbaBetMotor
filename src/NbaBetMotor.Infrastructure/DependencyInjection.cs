@@ -24,6 +24,8 @@ using NbaBetMotor.Application.Teams;
 using NbaBetMotor.Infrastructure.Teams;
 using NbaBetMotor.Application.Players;
 using NbaBetMotor.Infrastructure.Players;
+using NbaBetMotor.Application.PlayerCards.Persistence;
+using NbaBetMotor.Infrastructure.PlayerCards;
 
 namespace NbaBetMotor.Infrastructure;
 
@@ -71,6 +73,8 @@ public static class DependencyInjection
         services.AddScoped<ITeamQueryService, TeamQueryService>();
         services.AddScoped<ITeamGameQueryService, TeamGameQueryService>();
         services.AddScoped<IPlayerQueryService, PlayerQueryService>();
+        services.AddScoped<ICardInputReader, CardInputReader>();
+        services.AddScoped<ICardPersistenceStore, CardPersistenceStore>();
         services.AddScoped<IListFilterOptionsQueryService, ListFilterOptionsQueryService>();
         services.AddScoped<IGameTeamRepository, GameTeamRepository>();
         services.AddScoped<IGameScopeRepository, GameScopeRepository>();

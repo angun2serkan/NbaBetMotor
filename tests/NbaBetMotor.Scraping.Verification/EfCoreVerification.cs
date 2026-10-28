@@ -104,6 +104,17 @@ internal static class EfCoreVerification
                 var designModel = db.GetService<Microsoft.EntityFrameworkCore.Metadata.IDesignTimeModel>().Model;
                 Check(designModel.FindEntityType(typeof(Game))!.FindProperty(nameof(Game.Attendance))!.GetColumnType() == "nba.stat_count",
                     "Migration model discarded PostgreSQL domains.");
+
+                // The additive card migration must also roll back without touching canonical fixtures.
+                var previousMigration = db.Database.GetMigrations().Reverse().Skip(1).First();
+                await db.GetService<IMigrator>().MigrateAsync(previousMigration);
+                Check(await db.Database.SqlQueryRaw<int>("SELECT count(*)::integer AS \"Value\" FROM information_schema.tables WHERE table_schema='ml' AND table_type='BASE TABLE'").SingleAsync() == 0
+                    && await db.Players.CountAsync() == 1 && await db.PlayerBoxScores.CountAsync() == 1,
+                    "Card migration rollback changed canonical data or left ML tables behind.");
+                await db.Database.MigrateAsync();
+                await VerifyMappingsAsync(db);
+                Check(await db.Players.CountAsync() == 1 && await db.PlayerBoxScores.CountAsync() == 1,
+                    "Reapplying the card migration changed canonical fixtures.");
             }
 
             // Never register a baseline for an incompatible existing schema.
@@ -127,7 +138,7 @@ internal static class EfCoreVerification
             await using var drop = new NpgsqlCommand($"DROP DATABASE {freshName} WITH (FORCE);", admin);
             await drop.ExecuteNonQueryAsync();
         }
-        Console.WriteLine("EF Core verification passed: existing data adoption, legacy job types, fresh installation, repeatable migration, 32 tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.");
+        Console.WriteLine("EF Core verification passed: existing data adoption, legacy job types, fresh installation, repeatable migration, 32 NBA + 11 ML tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.");
     }
 
     private static NbaDbContext Context(string connectionString)
@@ -140,7 +151,8 @@ internal static class EfCoreVerification
 
     private static async Task VerifyMappingsAsync(NbaDbContext db)
     {
-        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null) == 32, "A table is missing from EF.");
+        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null && x.GetSchema() == "nba") == 32, "An NBA table is missing from EF.");
+        Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is null && x.GetSchema() == "ml") == 11, "An ML table is missing from EF.");
         Check(db.Model.GetEntityTypes().Count(x => x.GetViewName() is not null) == 14, "A view is missing from EF.");
         foreach (var entity in db.Model.GetEntityTypes())
         {
