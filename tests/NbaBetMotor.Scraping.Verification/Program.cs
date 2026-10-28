@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NbaBetMotor.Infrastructure.Scraping;
 
 ScheduleParserVerification.Run();
+PlayerCardsVerification.Run();
 DepthChartParserVerification.Run();
 BoxScoreParserVerification.Run();
 NbaPageParserVerification.Run();

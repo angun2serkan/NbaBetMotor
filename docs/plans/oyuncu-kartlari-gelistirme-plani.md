@@ -2,11 +2,15 @@
 
 Tarih: 27 Ekim 2026
 
-Revizyon: Sezonluk sabit kart, günlük cron ile sezon içi durum, kronolojik test sözleşmesi ve onaylı geliştirme checklist'i.
+Son güncelleme: 28 Ekim 2026 — saf hesaplama altyapısı ve çevrimdışı doğrulamaları tamamlandı.
 
-Durum: Kullanıcı oyuncu kartları aşamasını ve geliştirmeye başlanmasını onayladı. Bu belge yalnız birinci aşamayı, oyuncu kartlarının hazırlanmasını kapsar. Geliştirme ilerlemesi bölüm 16'daki checklist üzerinden izlenecektir. Bu belge güncellemesi itibarıyla uygulama kodu yazılmadı, migration uygulanmadı, dataset veya kart üretim işi başlatılmadı.
+Revizyon: Sezonluk sabit kart, günlük cron ile sezon içi durum, kronolojik test sözleşmesi, geliştirme checklist'i ve onaylı hesaplama kurallarının uygulanması.
+
+Durum: Kullanıcı oyuncu kartları aşamasını ve geliştirmeye başlanmasını onayladı. Bu belge yalnız birinci aşamayı, oyuncu kartlarının hazırlanmasını kapsar. Geliştirme ilerlemesi bölüm 16'daki checklist üzerinden izlenir. Saf hesaplama kodu ve fixture testleri tamamlandı; migration uygulanmadı, gerçek dataset veya kart üretim işi başlatılmadı. Sonraki adım veritabanı altyapısıdır.
 
 Üst plan: [Oyuncu kartları ve devre arası modelleme planı](oyuncu-kartlari-ve-devre-arasi-modelleme-plani.md).
+
+Teknik açıklama: [Oyuncu kartlarında saf hesaplama mantığı](../architecture/oyuncu-kartlari-saf-hesaplama.md).
 
 ## 1. Amaç, çıktı ve kapsam
 
@@ -21,11 +25,14 @@ Bu tasarımda **oyuncu kartı, tamamlanmış tek bir sezonun sabit referans prof
 
 Örneğin 2026–27 sezonunda referans 2025–26 kartıdır. Oyuncunun hedef sezondaki 40 maçından sonraki günlük durumu yalnız bu 40 maçla hesaplanır; yeni bir geçerli maç eklendiğinde sonraki günün durumu 41 maça dayanır. 2025–26 kartı değişmez. Roster gözlemi, oynanan maç ve alan bazında geçerli maç sayıları ayrı sayılır; her oyuncunun aynı sayıda maç oynadığı varsayılmaz.
 
-Kart ve günlük durum tek bir “güç/form puanı”na indirgenmez. Dakika/rol, atış hacmi, isabet ve diğer katkılar ayrı boyutlardır. Süre artışı ile aynı sürede artan üretkenlik ayrı gösterilir; gözlenen değişim tek başına nedensel yetenek gelişiminin kanıtı değildir.
+Kart ve günlük durum tek bir “güç/form puanı”na indirgenmez. Dakika/rol, atış hacmi, isabet ve diğer katkılar ayrı boyutlardır. Süre ve üretim toplamları ile maç başı değerler yan yana gösterilir; bunlardan tek başına süre başına verimin veya nedensel yetenek gelişiminin değiştiği sonucu çıkarılmaz.
 
 ### Kesin kararlar
 
 - Yaş, doğum tarihi, yaş grubu ve türevleri hiçbir feature, kart, günlük durum veya veri tamamlama gereksinimine alınmaz.
+- Temel sayımların gösterimi toplam ve maç başıdır; 36 dakika başına hesap/gösterim v1 kart sözleşmesine alınmaz. İsabet ve açık tanımlı katılım/rol payları ayrı oranlardır.
+- Kartın dönemleri yalnız `H1` ve `H2` olur. Çeyrekler bunları üretmek için kaynak olarak korunur; tam maç/REG/çeyrek ayrı kart görünümü değildir.
+- Form pencereleri 5/10/20 maçtır; ağırlıklı profillerde yarı ömürler de 5/10/20 maçtır. Pencere uzunluğu ile yarı ömür farklı parametreler olarak adlandırılır.
 - Canonical `PlayerId` korunur; sezon geçişi ve takas önceki sezon kartlarını silmez.
 - Her tamamlanmış sezon için ayrı kart vardır. Çok sezonlu gelişim, geçmişte tamamlanmış sezon kartlarının karşılaştırılmasıyla ve hedef sezonun ayrı günlük eğrisiyle temsil edilir.
 - Günlük sezoniçi ham toplamlar ve pencereler yalnız hedef sezonun kesimden önceki maçlarından oluşur. Önceki sezon sayımları bu toplamlara eklenmez.
@@ -44,7 +51,7 @@ Kart ve günlük durum tek bir “güç/form puanı”na indirgenmez. Dakika/rol
 5. Kronolojik test örneği, tahmin/gerçek sonuç ve değerlendirme kayıtlarının tasarımı; gelecekteki modellerle nasıl kullanılacağının tanımı.
 6. Tarih sınırı, sıfır/eksik, sezon geçişi, yayın ve kaynak sürümü kurallarını doğrulayacak kabul senaryoları.
 
-Canlı devre verisi toplama, eksiksiz tarihsel aktif kadro, sakatlık tahmini, tracking/on-off etkileri, bahis oranları ve otomatik model eğitimi bu kart aşamasının dışında kalır. Günlük özellik güncellemesi modelin yeniden eğitilmesi değildir. Kullanıcının geliştirme onayı bu belgede tanımlanan oyuncu kartları aşamasını kapsar; bu belge güncellemesinde yalnız checklist ve onay durumu kaydedilir.
+Canlı devre verisi toplama, eksiksiz tarihsel aktif kadro, sakatlık tahmini, tracking/on-off etkileri, bahis oranları ve otomatik model eğitimi bu kart aşamasının dışında kalır. Günlük özellik güncellemesi modelin yeniden eğitilmesi değildir. Kullanıcının geliştirme onayı bu belgede tanımlanan oyuncu kartları aşamasını kapsar; 3. adımda yalnız saf hesaplama çekirdeği, testleri ve teknik açıklaması uygulandı.
 
 ## 2. Mevcut proje ve doğrulanan veri
 
@@ -116,13 +123,10 @@ Tarihsel günlük durumlar sezon kronolojik ilerletilerek önceden üretilebilir
 
 | Kart dönemi | Kaynak | Kullanımı |
 | --- | --- | --- |
-| `GAME` | Scope 0 | Kaynağın uzatma dahil tam maç istatistiği; ayrı tarihsel bağlam |
-| `REG` | Tam Q1+Q2+Q3+Q4 | Normal süre ana profil; 48 dakikalık kapsam |
 | `H1` | Tam Q1+Q2 | Önceki maçların ilk yarı profili |
 | `H2` | Tam Q3+Q4 | Önceki maçların ikinci yarı profili; gelecekteki süre modeline özellik |
-| `Q1`–`Q4` | İlgili scope | Rotasyon ve çeyrek bazlı gözlem |
 
-Sezon kartı ve günlük durumun varsayılan dönemi `REG` olur. `GAME` ile çeyrekler aynı toplama eklenmez; aksi halde aynı katkı iki kere sayılır. Eksik REG/H1/H2 alanları scope 0'dan çıkarılarak doldurulmaz. Uzatma ayrı kalır; GAME ve REG karşılaştırmasında kapsam farkı UI'da görünür.
+Sezon kartı ve günlük durum iki yarıyı ayrı sunar; tek dönem isteyen API çağrısı açıkça `H1` veya `H2` seçer. Q1–Q4 yarıları türetmek için kaynak/kanıt olarak tutulur; scope 0 geçmiş katılım ve kalite bağlamında kullanılabilir. Tam maç, REG veya çeyrek kart özeti oluşturulmaz. Kaynak toplamı ile çeyrekler aynı toplama eklenmez. Eksik H1/H2 alanları scope 0'dan çıkarılarak doldurulmaz; uzatma H2'ye girmez.
 
 Katılım/kalite durumları en az şu ayrımı taşır:
 
@@ -131,7 +135,7 @@ Katılım/kalite durumları en az şu ayrımı taşır:
 | Gözlenen gerçek sayı, `0` dahil | İlgili metrik için geçerli gözlem |
 | `participated_in_scope=false` ile açık periyot katılmama | Uygun oyuncu/scope coverage doğrulandığında türetilmiş sıfır süre/sayım; ham null değiştirilmez |
 | Önceki maçta doğrulanmış full-game DNP/DND/inactive | O geçmiş maçın katılım/rol kayıtlarına girer; süre sıfırı için kaynak/kapsam kuralları aranır |
-| `played` ve kayıtlı `0:00` | Gerçek katılım olabilir; katılım sayılır, süre başına oran paydası olamaz |
+| `played` ve kayıtlı `0:00` | Gerçek katılım olabilir; katılım sayılır, gözlem sırf sıfır süre nedeniyle atılmaz |
 | Satır yok, bilinmeyen katılım, eksik alan | Sıfır yapılmaz; metrikte eksik katkı olarak raporlanır |
 | Review nedeniyle görünmeyen veya alan uyarısıyla null olan veri | Geçerli istatistik gibi kullanılmaz; gerekçe ve etkilenen alanlar korunur |
 
@@ -153,14 +157,14 @@ Her annual/günlük metrik; ait olduğu veri katmanı ve sezonla birlikte `key`,
 | Dakika / oynanan maç | Eşleşen geçerli süre toplamı / süre kaydı geçerli oynanan maç | DNP'nin paydaya girdiği başka ortalamayla karıştırılmaz |
 | Dakika / gözlenen roster maçı | Doğrulanmış sıfırların da bulunduğu geçerli süre toplamı / uygun gözlem sayısı | Rotasyon dışında kalmayı gösterebilir; eksik satırları sıfırlamaz |
 | İlk beş sıklığı | İlk beş başladığı maç / ilk beş bilgisi bilinen oynanan maç | `is_starter=null` paydaya bilinmeyen olarak girmez |
-| Çeyrek/yarı dakika profili | Q1–Q4, H1 ve H2 için ayrı süre özetleri ve p10/p50/p90 | Geçmiş dağılımdır; gelecek süre tahmini değildir |
-| H2 süre payı | `ΣH2 saniye / ΣREG saniye`, eşleşen tam gözlemlerden | REG süresi toplamı 0 ise null; uzatma paydada yok |
-| Sahada kalma oranı | `Σoyuncu saniyesi / Σkapsam saha saati saniyesi` | Maç başına REG 2.880, H1/H2 1.440; N maçta payda N kapsamı içerir |
+| Yarı dakika profili | H1 ve H2 için ayrı toplam ve maç başı süre | Geçmiş özettir; gelecek süre tahmini değildir |
+| H2 süre payı | `ΣH2 saniye / Σ(H1+H2 saniye)`, eşleşen tam gözlemlerden | İki yarının toplam süresi 0 ise null; uzatma paydada yok |
+| Sahada kalma oranı | `Σoyuncu saniyesi / Σkapsam saha saati saniyesi` | H1/H2 için maç başına 1.440; N maçta payda N yarıyı içerir |
 | Son gözlem / son katılım aralığı | Kaynak günleriyle son gözlem ve son katılımdan geçen gün | Ara nedeni bilinmiyorsa “sakatlık dönüşü” etiketi üretilmez |
 
-Pencerelerde “oynanmış maç” varsayılan olarak tam maçta katıldığı kaynakla doğrulanan maçtır. H1/H2/Q1–Q4 dakika ortalaması ve yüzdelikleri bu maçlar içindeki geçerli dönem gözlemlerini, doğrulanmış dönem sıfırları dahil kullanır. Yalnız seçili yarı/çeyrekte oynadığı gözlenen maçlara koşullu özet istenirse farklı `basis=appeared_in_scope` metriği olur; varsayılan `basis=played_game` ile aynı başlıkta birleştirilmez. Roster sıklığı için üçüncü baz `observed_roster_game` olarak belirtilir.
+Pencerelerde “oynanmış maç” varsayılan olarak tam maçta katıldığı kaynakla doğrulanan maçtır. H1/H2 dakika ortalaması bu maçlar içindeki geçerli yarı gözlemlerini, doğrulanmış yarı sıfırları dahil kullanır. Yalnız seçili yarıda oynadığı gözlenen maçlara koşullu özet istenirse farklı `basis=appeared_in_scope` metriği olur; varsayılan `basis=played_game` ile aynı başlıkta birleştirilmez. Roster sıklığı için üçüncü baz `observed_roster_game` olarak belirtilir.
 
-Pencere oranlarında bütün paydalar aynı gözlem kümesinden toplanır. Ağırlıklı H2 payı `Σ(w*H2 saniye)/Σ(w*REG saniye)`, ağırlıklı sahada kalma oranı `Σ(w*oyuncu saniye)/Σ(w*kapsam saha saati)` olur. Birden çok maçın oyuncu saniyesi tek maçın 2.880 saniyesine bölünmez; takımın beş oyuncuya ait toplam süresiyle kapsam saha saati karıştırılmaz.
+Pencere oranlarında bütün paydalar aynı gözlem kümesinden toplanır. Ağırlıklı H2 payı `Σ(w*H2 saniye)/Σ(w*(H1+H2 saniye))`, ağırlıklı sahada kalma oranı `Σ(w*oyuncu saniye)/Σ(w*kapsam saha saati)` olur. Birden çok maçın oyuncu saniyesi tek yarının 1.440 saniyesine bölünmez; takımın beş oyuncuya ait toplam süresiyle kapsam saha saati karıştırılmaz.
 
 ### 5.2 Atış hacmi, tercih ve isabet
 
@@ -169,21 +173,20 @@ Pencere oranlarında bütün paydalar aynı gözlem kümesinden toplanır. Ağı
 | FTA/FTM, 3PA/3PM | `fta/ftm`, `fg3a/fg3m` | Kaynak sayımları |
 | 2PA/2PM | `fga-fg3a`, `fgm-fg3m` | Her iki kaynak alanı bilinen aynı dönem |
 | Deneme / oynanan maç | İlgili türün geçerli deneme toplamı / katkıda bulunan oynanan maç | Pencere ve kapsam belirtilir |
-| Deneme / 36 dakika | `2160 * Σdeneme / Σsaniye` | Aynı gözlemlerde hem sayı hem süre bilinir; sıfır süre oranı üretilmez |
 | 2P/3P deneme payı | `Σ2PA/ΣFGA`, `Σ3PA/ΣFGA` | Geçerli FGA > 0; toplamları 1 |
 | FT deneme oranı | `ΣFTA/ΣFGA` | FGA > 0; FT, FGA'nın kategorisi değildir, 1'i aşabilir |
 | Gözlenen FT/2P/3P yüzdesi | Aynı geçerli çiftlerde `Σisabet/Σdeneme` | Deneme yoksa null; maç/çeyrek yüzdeleri ortalanmaz |
-| Dengelenmiş isabet profili | Bölüm 6'daki ağırlıklı sayım ve önbilgi yöntemi | Ham yüzdeden ve Model 2 maç tahmininden ayrı |
+| Dengelenmiş isabet profili | Bölüm 6.4'teki onaylı günlük hesap; kappa=20 | Ham yüzdeden ve Model 2 maç tahmininden ayrı; gerçek sayımlar korunur |
 | eFG | `(ΣFGM + 0.5*Σ3PM)/ΣFGA` | Yardımcı verimlilik ölçüsü; isabet olasılığı değildir, 1'i aşabilir |
 | Takım içi atış payları | Oyuncu FGA/FTA/3PA toplamı / aynı maç/scope'ta eşleşen takım toplamı | Takım payı, USG% değildir; eksik takım paydası gizlenmez |
 
-FTA, 2PA ve 3PA adetleri aynı şut fırsatı türüymüş gibi toplamı 1 olan bir possession dağılımına çevrilmez. Kart ham adetleri ve tanımlı oranları ayrı tutar. Per-36 gösterimi performans bağlamı içindir; gelecekte 36 dakika oynayacağı veya aynı verimle oynayacağı anlamına gelmez.
+FTA, 2PA ve 3PA adetleri aynı şut fırsatı türüymüş gibi toplamı 1 olan bir possession dağılımına çevrilmez. Kart ham toplamları, maç başı değerleri ve tanımlı oranları ayrı tutar.
 
 ### 5.3 Diğer katkılar ve yardımcı bağlam
 
 | Grup | İlk sürüm |
 | --- | --- |
-| Sayı, asist, top kaybı, faul | Maç başı, eşleşen süreyle per-36, geçerli geçmiş dağılımı |
+| Sayı, asist, top kaybı, faul | H1/H2 toplamları ve maç başı değerleri |
 | ORB/DRB/TRB, top çalma, blok | Aynı özetler; savunma yeteneğini tek başına ölçtüğü iddia edilmez |
 | AST/TOV | İsteğe bağlı yardımcı oran; TOV=0 iken null, kaynak sayımlar ayrıca görünür |
 | Takım/rakip, saha, sezon | Gözlenen maç bağlamı ve filtreleme; doğrudan beceri puanı değil |
@@ -193,67 +196,76 @@ Source TS%, USG%, BPM, rating gibi alanlar yalnız uygun kaynak kapsamı ve revi
 
 ## 6. Sezonluk profil, güncel form ve gelişim yöntemi
 
-İlk yöntem deterministik ve açıklanabilir hesaplamadır; eğitilmiş bir oyuncu modeli değildir. `season-card-v1-draft` ve `daily-state-v1-draft` ayrı sürümlü tanımlar olur. Sayısal değerler doğrulanmış optimumlar değil, uygulama aşamasında geçmiş geliştirme aralığında karşılaştırılacak başlangıç önerileridir.
+İlk yöntem deterministik ve açıklanabilir hesaplamadır; eğitilmiş bir oyuncu modeli değildir. Uygulamada kullanılacak ayrı tanım sürümleri `season-card-v1` ve `daily-state-v1` olarak planlanır. Bölüm 6 ve 17'deki hesaplama kuralları kullanıcı tarafından onaylandı. Bunlar ölçülmüş optimumlar değil, v1 başlangıç sözleşmesidir; yöntem veya parametre değişikliği yeni sürüm gerektirir.
 
 ### 6.1 Sabit sezon kartına giren hesaplar
 
-Yalnız ilgili tamamlanmış sezon kullanılır: sezon toplamları, oynanan/gözlenen maçlar, kapsam bazlı süre dağılımları, ham/dengelenmiş şut profilleri, per-36 katkılar ve o sezonun gözlenen takım/rol dönemleri. Sezon içindeki eğri ve sezon sonu yakın dönem özeti varsa ayrı etiketlenir; bütün sezon ortalaması gibi sunulmaz.
+Yalnız ilgili tamamlanmış sezon kullanılır: H1/H2 sezon toplamları ve maç başı değerler, oynanan/gözlenen maçlar, ham şut yüzdeleri ve o sezonun gözlenen takım/rol dönemleri. Annual kartın ham isabet oranı bölüm 6.4'teki günlük dengelemenin sabit referansıdır; ayrı bir lig önbilgisiyle annual dengeleme v1 kapsamına alınmaz. Sezon içindeki eğri ve sezon sonu yakın dönem özeti varsa ayrı etiketlenir; bütün sezon ortalaması gibi sunulmaz.
 
-Bir sonraki sezonda bu kartın değerleri sabit kalır. Referans kartın kendi lig önbilgisi de ait olduğu tamamlanmış sezonla sınırlı ve sürümlüdür; hedef sezonun sonradan oluşan lig yüzdesiyle güncellenmez. Eski maksimum performans bugünkü kapasite veya üst sınır sayılmaz.
+Bir sonraki sezonda bu kartın değerleri sabit kalır. İleride lig önbilgisi ayrıca onaylanırsa o da ait olduğu tamamlanmış sezonla sınırlı ve sürümlü olur; hedef sezonun sonradan oluşan lig yüzdesiyle güncellenmez. Eski maksimum performans bugünkü kapasite veya üst sınır sayılmaz.
 
 ### 6.2 Günlük sezon içi hesaplar
 
-| Parametre | V1 başlangıç önerisi | Geçerli veri kümesi |
+| Parametre | Onaylı v1 kararı | Geçerli veri kümesi |
 | --- | --- | --- |
 | Sezon başından günlük kesime toplamlar | Ham sayımlar ve eşleşen paydalar | Yalnız hedef sezon |
 | Açık pencereler | Son 5/10/20 oynanmış maç | Yalnız hedef sezonun kesimden önceki maçları |
-| Katılım/rotasyon penceresi | Son 10 durumu bilinen roster gözlemi | Oynanan maç penceresinden ayrı baz |
-| Hızlı / yavaş / uzun günlük profil | Oynanmış maç yarı ömrü 5/20/60 | Önceki sezon gözlemleri eklenmez |
-| Yakın form farkı | Son 5 ile önceki 15 maç | İki grup da hedef sezonda; yetmiyorsa yetersiz kanıt |
-| Varsayılan kapsam | REG | GAME/H1/H2/Q1–Q4 ayrı |
+| Katılım/rotasyon penceresi | Aynı 5/10/20 uzunluklarıyla son roster gözlemleri; bilinmeyen durum pencereyi tüketir, oran paydasına girmez | Oynanan maç penceresinden ayrı baz ve açık gözlem sayısı; eski bilinenle boşluk doldurulmaz |
+| Hızlı / orta / uzun ağırlıklı profil | Oynanmış maç yarı ömrü 5/10/20; kullanıcı tarafından onaylandı | Önceki sezon gözlemleri eklenmez |
+| Rol/form entegrasyonu | Her 5/10/20 penceresinde aynı süre, katılım, ilk beş ve atış metrikleri; bölüm 6.3'teki sayısal pencere farkları onaylandı | Ayrı sabit son 5/önceki 15 kuralı yok |
+| Kart kapsamı | H1 ve H2 ayrı | Çeyrekler yalnız türetme/kanıt kaynağı |
 
 Bir metrik eksik diye daha eski maçlar pencereye doldurulmaz. Sezonun ilk üç maçında “son 5” üç gözlemden oluşur; önceki sezondan iki maçla tamamlanmaz. Önceki sezon karşılaştırması ayrı alan olarak döner. Her metriğin geçerli desteği ve pencerenin kaç güne yayıldığı gösterilir.
 
 ```text
+N = 5, 10 veya 20
+halfLife = N maç
 w_i = 2 ^ (-hedef_sezondaki_geçmiş_maç_sırası_i / halfLife)
-Güncel hacim oranı = Σ(w_i * sayım_i) / Σ(w_i * saniye_i)
-Güncel ham isabet oranı = Σ(w_i * isabet_i) / Σ(w_i * deneme_i)
+Ağırlıklı maç başı sayım = Σ(w_i * sayım_i) / Σ(w_i)
+Ağırlıklı maç başı süre = Σ(w_i * süre_i) / Σ(w_i)
+Ağırlıklı ham isabet oranı = Σ(w_i * isabet_i) / Σ(w_i * deneme_i)
 ```
+
+Pencere son kaç maçın alındığıdır; yarı ömür eski gözlemin ağırlığının kaç maç sonra yarıya indiğidir. Sayılar eş olsa da anlamları farklıdır. V1'de her N penceresi aynı N yarı ömürle eşlenir; ham/ağırlıklı özetler aynı seçili maçlardan üretilir. En son oynanmış maçın sırası 0'dır; eksik metrik nedeniyle sıra yeniden numaralanmaz. Roster bazında aynı kural kendi gözlem sırasıyla ve açık baz etiketiyle uygulanır.
 
 Aynı geçerli gözlem maskesine ait pay/payda kanalları ağırlıklandırılır; yüzdelerin ortalaması alınmaz. Sıfır denemede ham oran null kalır. Uzun ara profili sıfıra düşürmez; gözlemin eskiliği ayrıca görünür. Sezon başında güncel sezon toplamı sıfırdan başlar, eski yılın kanıtı sabit referans kartında korunur.
 
 ### 6.3 Sezonlar arası gelişim ve güncel rol/form
 
-Gelişim ekranı iki ayrı karşılaştırmayı sunar: tamamlanmış sezon kartlarının yıl bazında değişimi ve hedef sezonun günlük ilerleyişi. Ortak metrikler dakika/katılım, maç ve dakika başı hacim, şut tercihi ve isabettir. Oyuncu kartına yaş eğrisi eklenmez; veri başlangıcı kariyer başlangıcı sayılmaz.
+Gelişim ekranı iki ayrı karşılaştırmayı sunar: tamamlanmış sezon kartlarının yıl bazında değişimi ve hedef sezonun günlük ilerleyişi. Ortak metrikler H1/H2 toplamları ve maç başı süre/katkı, katılım, şut tercihi ve isabettir. Oyuncu kartına yaş eğrisi eklenmez; veri başlangıcı kariyer başlangıcı sayılmaz.
 
 Güncel rol kendi hedef sezon gözlemlerinden oluşur. Önceki sezonun ilk beş/süre/takım bağlamı tarihsel referanstır, güncel rolün doğrulaması değildir. Form karşılaştırmalarında önceki sezon ile günlük sezon toplamı/son maçlar ayrı alanlarda gösterilir; farklı örneklem ve kapsam gizlenmez.
 
-Oynanmış maç bazında son 5 ve önceki 15 mevcutsa seviye farkı ve uygun yerde göreli fark hesaplanır. Temel değer 0/bilinmiyorsa göreli fark null olur. İlk aday yön kuralları: iki grubun metrik coverage'ı en az %80; dakika/maçta 3 dakika; per-36 denemede hem 1 deneme hem %15; bilinen ilk beş sıklığında 20 yüzde puanı değişim. Bunlar istatistiksel anlamlılık iddiası değil, sürümlü açıklama eşikleridir.
+Onaylı rol/form entegrasyonu: her 5/10/20 maç penceresi kendi H1/H2 süre, maç başı 2P/3P/FT deneme ve katkı, isabet, ilk beş/katılım ve takım içi pay özetlerini taşır. Aynı baz ve kapsamda `son5-son10`, `son10-son20` ve `son5-son20` farkları açıklanabilir kısa/orta/uzun görünümü verir. Pencereler örtüşür; bu farklar bağımsız örneklem testi veya istatistiksel anlamlılık kanıtı sayılmaz. Roster bazlı katılım ile oynanan maç bazlı hacim aynı paydada karıştırılmaz. Temel değer 0/bilinmiyorsa göreli fark null olur. İlgili destek ve eksikler her farkta gösterilir; az gözlemle kesin rol değişimi etiketi üretilmez.
 
-`up/down/stable/insufficient_evidence` metrik bazındadır. Aynı yön bir sonraki noktada da gözlenmeden rol değişimi teyidi verilmez; bildirim teyit gününe aittir, önceki nokta gelecekteki kanıtla yeniden etiketlenmez. Yeni takım dönemi veya az veri ayrıca belirtilir. Otomatik “şut yeteneği arttı” rozeti yerine deneme desteğiyle sayısal fark gösterilir.
+V1 rol/form değişimini sayısal pencere farklarıyla sunar. Eşik ve teyit gerektiren otomatik `up/down/stable` rol değişimi rozetleri v1 kapsamında değildir; bunlar hesaplama kurallarının tamamlanmasını bekleten açık karar sayılmaz. Yetersiz/eksik destek durumları ayrıca gösterilir. Gelecekte otomatik etiket eklenirse teyit yalnız o güne kadarki kanıtla yapılır, önceki nokta gelecekteki kanıtla yeniden etiketlenmez. Yeni takım dönemi veya az veri ayrıca belirtilir. Otomatik “şut yeteneği arttı” rozeti yerine deneme desteğiyle sayısal fark gösterilir.
 
-Dakika artıp per-36 üretim aynı kalıyorsa oynama fırsatı değişimi; süre başına hacim/isabet de değişiyorsa bunlar ayrı gözlemler olarak sunulur. Tek bir form puanı veya nedensel gelişim iddiası üretilmez.
+Maç başı dakika, deneme ve katkı ayrı gösterilir. Örneğin artan süre ile artan maç başı sayı birlikte görülebilir; bu tek başına süre başına verimin arttığı anlamına gelmez. 36 dakika başına gizli özellik veya otomatik nedensel çıkarım eklenmez. Tek bir form puanı üretilmez.
 
 ### 6.4 İki katman arasında isabet referansı
 
-Annual kartın ham FT/2P/3P oranı kendi sezonunun isabet/deneme toplamıdır. İsteğe bağlı dengelenmiş annual profil, aynı tamamlanmış sezonun hedef oyuncu dışındaki geçmiş referansıyla hesaplanabilir; parametre ve kaynakları dondurulur.
+**Karar durumu: Kullanıcı tarafından onaylandı.** Günlük isabet dengelemesinde başlangıç referans ağırlığı `kappa=20` denemedir. Ham sayımlar ve yüzdeler korunur; dengelenmiş oran ayrı yardımcı alandır. Bu onay ayrı bir lig önbilgisiyle annual kart dengelemesini veya otomatik rol değişimi rozetlerini kapsamaz.
 
-Günlük ham oran yalnız hedef sezon verisidir. Ayrı dengelenmiş referans için öneri:
+Annual kartın ham FT/2P/3P oranı kendi sezonunun isabet/deneme toplamıdır. Her günlük H1/H2 ve atış türü için aynı yarı ve türdeki önceki sezon oranı referans alınır. Lig/diğer oyuncu önbilgisiyle annual dengeleme ve daha eski sezon/lig fallback'i v1 dışında kalır.
+
+Günlük ham oran yalnız hedef sezon verisidir. Her 5/10/20 penceresindeki eşleşen ağırlıklı sayımlarla ayrı dengelenmiş profil şöyle hesaplanır:
 
 ```text
 p_daily_profile = (M_current_weighted + kappa * p_annual_reference)
                   / (A_current_weighted + kappa)
 ```
 
-Önceki sezonun bütün denemeleri günlük toplama eklenmez; etkisi `kappa` ile açıkça sınırlanan bir referanstır. Aynı eski sayımlar hem güncel gözlem hem önbilgi olarak tekrar sayılmaz. İlk aday kappa 20; 0/10/20/50 karşılaştırması yalnız geçmiş geliştirme aralığında yapılabilir. Kart alanları, günlük değerler ve iki katmanı birleştirme ayarları test başlamadan sabitlenir; bütün metrikler için tek %70/%30 karışım zorunlu değildir.
+Önceki sezonun bütün denemeleri günlük toplama eklenmez; etkisi `kappa=20` ile sınırlanan bir referanstır. Bu ağırlık ilgili FT/2P/3P türüne ayrı uygulanır; 20 maç veya gerçek atış kaydı değildir. Aynı eski sayımlar hem güncel gözlem hem önbilgi olarak tekrar sayılmaz. V1 için başlangıç değeri 20 olarak sabittir. Gelecekte başka kappa değerleri karşılaştırılırsa yalnız geçmiş geliştirme aralığında ve yeni tanım sürümüyle değerlendirilir. Kart alanları, günlük değerler ve iki katmanı birleştirme ayarları test başlamadan sabitlenir; bütün metrikler için tek %70/%30 karışım zorunlu değildir.
 
-Kappa=0 ve kişisel deneme varsa sonuç ağırlıklı ham orandır; deneme yoksa null olur. Kappa>0, geçerli annual referans ve sıfır güncel denemede değer referanstan gelir, `annual_only=true` ve güncel destek 0 gösterilir. Annual yoksa v1'de `annual_reference_missing` ile ham güncel değer korunur; varsa daha eski sezon veya yalnız kesimden önceki lig havuzu fallback'i ayrı sürümlü seçimdir, sessizce uygulanmaz. Lig fallback'i kullanılırsa bütün hedef sezonun sonundan hesaplanan oran geçmiş günlere taşınamaz.
+Basit, ağırlıksız örnek: önceki sezon üçlük oranı %40; güncel seçili örnekte 4 denemede 2 isabet varsa ham oran %50'dir. Referansa 20 denemelik etki verilirse ayrı dengelenmiş profil `(2 + 20*0.40)/(4+20) = %41,67` olur. Gerçek kayıt yine 2/4 ve %50'dir; 20 sanal deneme gerçek toplamda saklanmaz. Güncel deneme sayısı arttıkça aynı sabit referansın göreli etkisi azalır. Ağırlıklı uygulamada formüle ham adetler değil eşleşen ağırlıklı isabet ve denemeler girer; örnek, maç özelinde isabet tahmini değildir.
+
+Geçerli annual referans ve sıfır güncel denemede dengelenmiş değer referanstan gelir, `annual_only=true` ve güncel destek 0 gösterilir; ham güncel yüzde null kalır. Annual referans veya ilgili yarı/türün kullanılabilir oranı yoksa ham güncel değer korunur, dengelenmiş alan null ve eksik referans gerekçesi açık olur; kart yokluğu `annual_reference_missing` ile belirtilir. Daha eski sezon/lig referansı sessizce uygulanmaz. Kappa=0 bu v1 sözleşmesi değildir; gelecekte böyle bir sürüm tanımlanırsa kişisel deneme varsa ağırlıklı ham oran, deneme yoksa null üretmelidir.
 
 Bu profil Model 2'nin o maçın ikinci yarı isabet tahmini değildir. Model 2 daha sonra sezon kartını, günlük durumu ve devre gözlemlerini kullanacaktır.
 
 ### 6.5 Destek ve belirsizlik
 
-Annual ve günlük metrikler ayrı maç/saniye/deneme, dışlama, son gözlem ve yöntem bilgisi taşır. Genel “güven %87” yoktur. `n_eff_games=(Σw)^2/Σ(w^2)` maç ağırlığı desteğidir; bağımsız atış sayısı değildir. Ham ağırlıksız oran için Wilson aralığı yardımcı olabilir; ağırlıklı/dengelenmiş profil veya gelecek maç için kalibre edilmiş band diye sunulmaz. Tarihsel dakika p10/p50/p90 değerleri de tahmin aralığı değildir. Yöntemi tanımlanmayan band çizilmez. Yöntem kaynakları bölüm 18'dedir.
+Annual ve günlük metrikler ayrı maç/saniye/deneme, dışlama, son gözlem ve yöntem bilgisi taşır. Genel “güven %87” yoktur. `n_eff_games=(Σw)^2/Σ(w^2)` maç ağırlığı desteğidir; bağımsız atış sayısı değildir. Ham ağırlıksız oran için Wilson aralığı yardımcı olabilir; ağırlıklı/dengelenmiş profil veya gelecek maç için kalibre edilmiş band diye sunulmaz. V1 temel gösterimi toplam ve maç başıdır; geçmiş dağılım veya belirsizlik bandı zorunlu ek görünüm değildir. Yöntemi tanımlanmayan band çizilmez. Yöntem kaynakları bölüm 18'dedir.
 
 ## 7. Takım/rol dönemleri ve sezon geçişi
 
@@ -261,7 +273,7 @@ Takım dönemi oyuncunun ardışık maç/katılım kayıtlarında gözlenen fran
 
 Annual kart ilgili sezonun tüm gözlenen takım dönemlerini kendi bağlamıyla saklar. Hedef sezondaki günlük durum ise o sezonun dönemlerini ve güncel gözlenen rolü ayrı tutar. Önceki yılın takımını güncel üyelik olarak göstermez. Yeni takımda az örneklem varsa önceki katkı geçmişi referansta korunur, güncel rol `insufficient_evidence` olabilir.
 
-Rol vektörü dakika, ilk beş/katılım, H1/H2/çeyrek kullanımı, atış/36 ve takım deneme paylarından oluşur. Güncel depth chart veya manuel kart yerleşimi geçmiş rol/kadro kanıtı değildir. Uzun gözlem boşluğu ayrıca gösterilir; nedeni bilinmeden sakatlık/ayrılık etiketi üretilmez. Takas sonrasında sabit annual kart yeniden yazılmaz; değişim günlük durum ve dönem eğrisinde izlenir.
+Rol vektörü H1/H2 süre toplamı ve maç başı süre, ilk beş/katılım, maç başı atış hacmi ve takım deneme paylarından oluşur; bölüm 6.3'teki onaylı entegrasyonla aynı 5/10/20 pencerelerinde temsil edilir. Güncel depth chart veya manuel kart yerleşimi geçmiş rol/kadro kanıtı değildir. Uzun gözlem boşluğu ayrıca gösterilir; nedeni bilinmeden sakatlık/ayrılık etiketi üretilmez. Takas sonrasında sabit annual kart yeniden yazılmaz; değişim günlük durum ve dönem eğrisinde izlenir.
 
 ## 8. Hazırlanacak ve saklanacak datasetler
 
@@ -269,7 +281,7 @@ Rol vektörü dakika, ilk beş/katılım, H1/H2/çeyrek kullanımı, atış/36 v
 | --- | --- | --- |
 | D0: kaynak/kalite envanteri | Sezon × kaynak günü × scope × alan; beklenen ve alınan maçlar, review ve eksikler | Her capture/yayın için saklanan rapor; teknik başarıdan ayrı kaynak tamamlığı |
 | D1: dondurulmuş girdiler | Seçilmiş oyuncu/maç/periyot değerleri, paydalar, kaynak/review sürümleri | Kullanılan sayısal değerlerle immutable snapshot; yalnız ID listesi yeterli değil |
-| D2: dönem projeksiyonları | GAME/REG/H1/H2/Q1–Q4 ve eşleşen takım paydaları | D1'den deterministik view/hesap; ayrı fiziksel kopya yalnız ihtiyaç kanıtlanırsa |
+| D2: dönem projeksiyonları | H1/H2 ve eşleşen takım paydaları | D1'deki Q1–Q4'ten deterministik hesap; çeyrekler kaynak kanıtıdır, ayrı kart çıktısı değildir |
 | D3: sezonluk sabit kart | Oyuncu × tamamlanmış sezon × tanım/veri sürümü | Sezon kapanışında veya geçmiş sezonlar için bir defalık batch; düzeltme yeni sürüm |
 | D4: günlük sezon içi durum | Oyuncu × hedef sezon × kaynak gün kesimi × sürüm | Günlük cron/backfill; yalnız hedef sezon prefix'i ve bağlı annual referans ID'si |
 | D5: günlük yayın manifest'i | Hedef sezon × gün kesimi; oyuncu evreni, item bağlantıları, readiness ve sürümler | Aynı günün tutarlı durum setini atomik yayımlar; değişmeyen çıktılar reuse edilebilir |
@@ -281,7 +293,7 @@ D1 asgari olarak canonical kimlikleri, kaynak tarihini/sezonunu, saha/rakip bağ
 
 Sezon kartının D1'i kendi sezonuyla; günlük D1 hedef sezonun `game_date < D` gözlemleriyle sınırlıdır. Annual referans bağımlılığı ayrı ID/hash olarak tutulur. Bu iki veri kümesi birbirine eklenerek günlük sezon toplamı yapılmaz.
 
-REG/H1/H2 alan bazında tam dönem koşuluyla üretilir; eksik Q4 scope0'dan tamamlanmaz. Eşleşen takım paydası yoksa takım payı null kalır, oyuncunun diğer geçerli metrikleri hesaplanabilir. Ham `nba` arşivinin tamamını çoğaltmak gerekmez. Yaş/profil/sakatlık kaynağı bu kart aşamasının önkoşulu değildir.
+H1/H2 alan bazında tam yarı koşuluyla üretilir; eksik Q4 scope0'dan tamamlanmaz. Eşleşen takım paydası yoksa takım payı null kalır, oyuncunun diğer geçerli metrikleri hesaplanabilir. Ham `nba` arşivinin tamamını çoğaltmak gerekmez. Yaş/profil/sakatlık kaynağı bu kart aşamasının önkoşulu değildir.
 
 Mevcut en eski tam sezon 2022–23 olduğundan önceki sezon referansıyla tam akış 2023–24'ten başlayabilir. 2022–23'ün kendi maçlarını aynı protokolle test etmek için 2021–22 verisi veya önceden belirlenmiş açık cold-start politikası gerekir; sonraki yıllardan kart ödünç alınmaz.
 
@@ -370,7 +382,7 @@ GET üretim başlatmaz. Referans sezonu, hedef sezonu, annual manifest'i ve gün
 | `GET /api/player-cards/daily-batches/{id}/players` | Aynı batch ve kesimde kararlı oyuncu listesi |
 | `GET /api/player-cards/resolve?playerId=42&targetSeasonEndYear=2027&asOfDateExclusive=2026-10-27&dailyBatchId=...` | Uyumlu annualCardId + dailyBatchId/dailyStateId çiftini çözmek; pinned listeden aynı batch korunur |
 | `GET /api/player-cards/annual/{cardId}` ve `/daily-states/{stateId}` | Ayrı immutable sonuçlar |
-| `GET /api/player-cards/player-view?playerId=42&annualCardId=...&dailyBatchId=...&dailyStateId=...&scope=REG` | Sabit referans ile güncel sezon durumunu tek tutarlı okuma içinde sunmak |
+| `GET /api/player-cards/player-view?playerId=42&annualCardId=...&dailyBatchId=...&dailyStateId=...&scope=H1` | Sabit referans ile güncel sezon durumunu tek tutarlı okuma içinde sunmak; scope yalnız H1/H2 |
 | Sürüme sabit `/series` ve `/evidence` uçları | Aynı annual/daily bağlamın eğri, kaynak ve dışlama kanıtı |
 
 İş isteği örneği gelecekteki sözleşmedir, bu çalışmada gönderilmez:
@@ -424,7 +436,7 @@ Geçmiş gözlenen takım/rol             Güncel gözlenen takım dönemi
 Annual örneklem ve kalite             Form/rol farkları · günlük örneklem
 
 [Sezon kartlarını karşılaştır] [Hedef sezon günlük eğrisi]
-REG/H1/H2/Q1–Q4/GAME · ham noktalar · profil çizgileri · tablo alternatifi
+H1 / H2 · toplam / maç başı · son 5 / 10 / 20 · ham noktalar · profil çizgileri · tablo alternatifi
 FT/2P/3P: sayımlar · ham yüzde · ayrı dengelenmiş referans
 [Kaynak ve yöntem] [Kullanılan/dışlanan maçlar] [Üretim geçmişi]
 ```
@@ -434,7 +446,7 @@ Annual rolün eski takımı veya ilk beşi güncel oyuncu rolü diye gösterilme
 ### 12.2 Sürüm sabitleme ve grafikler
 
 ```text
-#/players/detail?playerId=42&view=card&targetSeasonEndYear=2027&annualCardId=123&dailyBatchId=456&dailyStateId=789&scope=REG
+#/players/detail?playerId=42&view=card&targetSeasonEndYear=2027&annualCardId=123&dailyBatchId=456&dailyStateId=789&scope=H1
 ```
 
 Bütün ID'ler backend'de uyumlu çözülür. CardId'siz PlayerName bağlantısı resolver üzerinden aynı hedef/batch kapsamına girer. “Latest” ilk seçimde çözülüp URL'ye replace ile sabitlenir. Yeni batch yayımlanırsa “Yeni günlük veri hazır” bildirimi verilebilir; açık ekranın değerleri ve URL sessizce değişmez.
@@ -536,7 +548,7 @@ Rapor paydaları açıkça içerir: toplam planlanan sezon maçı/case, üretile
 
 ## 15. Doğrulama ve kabul senaryoları
 
-Aşağıdakiler oyuncu kartları aşamasının uygulama kabul kapsamıdır. Bu belge güncellemesinde uygulama testleri veya model backtest'i çalıştırılmaz; yalnız Markdown tutarlılığı kontrol edilir.
+Aşağıdakiler oyuncu kartları aşamasının tamamına ait kabul kapsamıdır. 3. adımın saf hesaplama doğrulamaları 28 Ekim 2026'da tamamlandı; yayın/worker, veritabanı ve API/UI senaryoları ilgili sonraki adımlarda doğrulanacaktır. Model backtest'i bu aşamada çalıştırılmaz.
 
 | Grup | Gerekli doğrulama |
 | --- | --- |
@@ -544,9 +556,11 @@ Aşağıdakiler oyuncu kartları aşamasının uygulama kabul kapsamıdır. Bu b
 | Daily prefix | Current toplam yalnız hedef sezondur; ilk gün 0, 40→41 yeni geçerli gözlemle; son 5 eski sezonla tamamlanmaz |
 | Tarih | Bütün aynı gün maçları aynı gün-başı geçmişini kullanır; H1 ayrı; sonraki gün sonuçları eski case'i değiştirmez |
 | Soğuk başlangıç | Eksik annual, empty_current_season, no_history, not_built ayrılır; gelecek referans veya uydurma sıfır yetenek yok |
-| Scope/alan | GAME/REG çifte sayılmaz, OT H2'ye girmez; Q4 FGA eksiği bütün süreleri silmez |
+| Scope/alan | Kart scope'u yalnız H1/H2; çeyrekler türetme/kanıt kaynağıdır, OT H2'ye girmez; Q4 FGA eksiği bütün süreleri silmez |
+| Gösterim/pencere | Toplam ve maç başı; per-36 hesabı yok. Pencere ve yarı ömürler 5/10/20; rol/form aynı pencerelere bağlanır, bazlar karışmaz |
 | Katılım/rol | DNP, unknown, açık nonappearance, played 0:00 ayrı; final roster ile halftime aday listesi oluşturulmaz |
-| Oran/prior | Pay/payda maskeleri eşleşir; 0 deneme raw null; annual gözlemi daily toplamda iki kere yok; kappa=0/0 ve eksik prior kontrollü |
+| Oran/prior | Pay/payda maskeleri eşleşir; 2P/3P atış payları ortak maskelidir; oyuncu sayımı takım toplamını aşarsa yalnız ilgili pay maskelenir; 0 deneme raw null, kappa=20 ve eksik prior/eksik güncel veri ayrı davranır |
+| Rol/form desteği | Sayısal pencere farklarında yetersiz değer, kısa pencere ve eksik alan desteği ayrı durumdur; otomatik rol değişimi etiketi üretilmez |
 | Takım/sezon | Aynı franchise sezon değişimi takas değil; A→B→A ayrı dönem; eski annual rol güncel rol diye gösterilmez |
 | Kaynak hazırlığı | Scrape succeeded yeterli değil; expected maç ID kümesi/kalite doğrulanır; unknown/partial kaynak otomatik yayımlanmaz |
 | Günlük yayın | Tek item hatasında head korunur; exact evren eşitliği aranır; off-day doğrulanmış boş gün; yayın atomic ve listeler sabit |
@@ -557,16 +571,16 @@ Aşağıdakiler oyuncu kartları aşamasının uygulama kabul kapsamıdır. Bu b
 | Gelecek replay | Frozen özellik/etiket ayrımı, same-day block, baseline/tolerans sabitliği ve bütün coverage paydaları |
 | Kapsam | Yaş yok; bu aşamada model, gerçek tahmin veya başarı yüzdesi üretilmiş sayılmaz |
 
-Mevcut konsol doğrulama projesine annual/daily hesap, snapshot/run/publication/cron readiness doğrulamaları eklenebilir; kalıcılık testleri izole PostgreSQL'de çalışır. UI testleri profile selection, batch pinning, kaynak/oyuncu durumları ve grafik/geri dönüş fixture'larıyla genişletilir. Gerçek veri pilotu hesap/mantık/performance kontrolüdür; Model 1 başarısı değildir.
+Mevcut konsol doğrulama projesine `PlayerCardsVerification` eklendi: 85 saf hesaplama kontrolü ve mevcut çevrimdışı doğrulama paketi geçti; çözüm derlemesi 0 uyarı/0 hata ile tamamlandı. Ayrıntılı mantık, doğrulama komutları ve sınırlar [teknik dokümanda](../architecture/oyuncu-kartlari-saf-hesaplama.md) yer alır. Snapshot/run/publication/cron readiness, izole PostgreSQL kalıcılık ve UI testleri kendi sonraki adımlarında eklenecektir. Gerçek veri pilotu hesap/mantık/performance kontrolüdür; Model 1 başarısı değildir.
 
 ## 16. Geliştirme adımları ve bağımlılıklar
 
-Bu checklist geliştirme ilerlemesinin takip kaydıdır. Her adım, çıktısı ve bölüm 15'teki ilgili kabul koşulları doğrulandıktan sonra tamamlanmış işaretlenir. Tamamlanan adımın doğrulama sonucu ve varsa açık sınırlaması aynı maddeye kaydedilir. Plan onayı tamamlanmıştır; uygulama adımları henüz tamamlanmamıştır.
+Bu checklist geliştirme ilerlemesinin takip kaydıdır. Her adım, çıktısı ve bölüm 15'teki ilgili kabul koşulları doğrulandıktan sonra tamamlanmış işaretlenir. Tamamlanan adımın doğrulama sonucu ve varsa açık sınırlaması aynı maddeye kaydedilir. Plan onayı, kullanıcı tarafından yapılan veri kapsamı doğrulaması, hesaplama kuralları ve saf hesaplama altyapısı tamamlanmıştır; sonraki adım veritabanı altyapısıdır. 3. adımın tamamlanması saf kod/test teslimidir; kalıcı kart üretimi, API veya cron'un hazır olduğu anlamına gelmez.
 
 - [x] **0. Plan onayı:** Oyuncu kartları aşamasının kapsamı ve geliştirmeye başlanması kullanıcı tarafından onaylandı.
-- [ ] **1. Veri kapsamını doğrulama:** Sezonların tamamlığı, beklenen/alınan maçlar, oyuncu evreni, oyuncu/periyot verileri, eksik alanlar ve kalite sorunlarını raporlama.
-- [ ] **2. Hesaplama kurallarını kesinleştirme:** Metrikler, sezon/gün sınırları, oyuncu evreni, eksik veri ve geçmişi bulunmayan oyuncuların davranışını tanımlama; pencere, ağırlık, prior ve hesaplayıcı sözleşmelerini sürümleme.
-- [ ] **3. Saf hesaplama altyapısı:** Süre, atış, isabet, form, rol ve gelişim hesaplarını hazırlama. Null/sıfır, DNP, uzatma ve takım değişimi senaryolarını fixture'larla doğrulama.
+- [x] **1. Veri kapsamını doğrulama:** Sezonların tamamlığı, beklenen/alınan maçlar, oyuncu evreni, oyuncu/periyot verileri, eksik alanlar ve kalite sorunlarını raporlama. **Doğrulama sonucu:** Kullanıcı veri kapsamını doğruladığını ve sorun bulunmadığını bildirdi; bu doğrulamaya dayanarak tamamlandı işaretlendi.
+- [x] **2. Hesaplama kurallarını kesinleştirme:** Metrikler, sezon/gün sınırları, oyuncu evreni, eksik veri ve geçmişi bulunmayan oyuncuların davranışını tanımlama; pencere, ağırlık, prior ve hesaplayıcı sözleşmelerini sürümleme. **Doğrulama sonucu:** Temel istatistikler, toplam/maç başı gösterim, yalnız H1/H2, sabit/günlük katmanlar, 5/10/20 pencereler ve yarı ömürler, takım değişimi, eksik/az veri ve yayın/sürüm kararlarına ek olarak kullanıcı `kappa=20` denemelik günlük isabet dengelemesini ve rol/formun aynı 5/10/20 pencerelerine entegrasyonunu onayladı. Hesaplama sözleşmesi bölüm 6 ve 17'de kesinleştirildi; tasarım/onay adımı tamamlandı, uygulama ve hesap doğrulama testleri 3. adımdadır.
+- [x] **3. Saf hesaplama altyapısı:** Süre, atış, isabet, form, rol ve gelişim hesaplarını hazırlama. Null/sıfır, DNP, uzatma ve takım değişimi senaryolarını fixture'larla doğrulama. **Doğrulama sonucu (28 Ekim 2026):** Application katmanında `ScopeProjector`, `SeasonCardCalculator`, `DailyStateCalculator`, `PlayerCardEvolution` ve sürümlü girdi/sonuç sözleşmeleri eklendi. `PlayerCardsVerification` içindeki 85 çevrimdışı kontrol ve mevcut çevrimdışı paket geçti; çözüm derlemesi 0 uyarı/0 hata. Girdi, formül, payda, veri kalitesi ve test mantığı [teknik dokümanda](../architecture/oyuncu-kartlari-saf-hesaplama.md) açıklandı. Veritabanı, gerçek veri üretimi, API/UI ve cron bu teslimin dışında kaldı.
 - [ ] **4. Veritabanı altyapısı:** Canonical kaynakları değiştirmeden `ml` şeması, dondurulmuş girdiler, sezon kartları, günlük durumlar, üretim işleri ve yayın kayıtları için migration hazırlama ve doğrulama.
 - [ ] **5. Sabit sezon kartları:** Kapanışı doğrulanmış sezonların kartlarını frozen girdilerden üretme. Yeni sezon maçlarının eski kartları değiştirmediğini ve aynı girdinin aynı sonucu verdiğini doğrulama.
 - [ ] **6. Günlük sezon içi veriler:** Sezon toplamları, yakın maç pencereleri ve ağırlıklı performansı hesaplama; önceki sezon referansını ayrı tutma.
@@ -586,9 +600,25 @@ Bu aşamanın teslimi oyuncu kartları ve tarihsel günlük veri altyapısıdır
 
 Kesinleşen yapı: tamamlanmış tek sezon kartı sabit referans; hedef sezonda günlük cron ile hazırlanacak ayrı durum; devrede ayrı H1 gözlemi; tarihsel testte exact annual + doğru günlük prefix. Günlük cron model yeniden eğitmez. Yıl sonunda o sezonun yeni sabit kartı üretilir ve sonraki hedef sezon için referans olur.
 
-Başlangıç yöntem önerileri: REG varsayılanı, hedef sezonda 5/10/20 pencereler, 5/20/60 yarı ömür, son 5/önceki 15 farkı, annual referanslı sınırlı kappa ve açıklanabilir rol işaretleri. Kappa/pencere/eşikler deneyden önce tanım sürümünde sabitlenir; geçmiş geliştirme döneminde karşılaştırılabilir. Tek bir evrensel eski/yeni sezon yüzdesi zorunlu değildir.
+Hesaplama kararlarının güncel durumu:
 
-Kesinleştirilecek uygulama ayrıntıları: annual sezon kapanış ve günlük kaynak readiness kanıtı; nullable kalite politikası; missing annual/cold-start fallback; cron host/saat dilimi/tekrar politikası; fiziksel indeks/payload ve grafik aracı. Hiçbiri bugünden kurulmuş özellik veya ölçülmüş başarı değildir. Güncel/tarihsel kadro sınırları ve kaynak düzeltmesiyle geçmişi yeniden kurma sınırlaması UI/raporda görünür kalır.
+| Konu | Karar / durum |
+| --- | --- |
+| Temel istatistikler | Onaylandı: süre, ilk beş/katılım, 2P/3P/FT deneme ve isabetleri, ribaund, asist, top kaybı, top çalma, blok, faul ve mevcut sayı özeti |
+| Gösterim | Onaylandı: toplam ve maç başı; 36 dakika başına hesap/gösterim yok |
+| Kart dönemleri | Onaylandı: yalnız H1/H2; Q1–Q4 bunların kaynağı olarak kalır |
+| Sabit sezon kartı ve günlük sezon içi durum | Onaylandı: sezonlar ayrı, eski sayımlar günlük gerçek toplama eklenmez |
+| Form pencereleri | Onaylandı: 5/10/20 maç |
+| Yakın maç ağırlığı | Onaylandı: 5/10/20 maç yarı ömürleri; her N pencere aynı N yarı ömürle eşlenir |
+| İsabet dengelemesi | Onaylandı: önceki sezonun aynı H1/H2 ve FT/2P/3P oranıyla günlük dengeleme; başlangıç kappa=20 deneme, ham sayımlar/yüzdeler ayrı korunur |
+| Rol/form | Onaylandı: aynı 5/10/20 pencerelerinde H1/H2 süre, katılım, ilk beş, atış/katkı ve isabet özetleri ile sayısal pencere farkları; otomatik rol değişimi rozetleri v1 dışında |
+| Takım değişimi | Onaylandı: geçmiş korunur, gözlenen takım dönemleri ayrılır |
+| Eksik/az veri | Onaylandı: bilinmeyen sıfırlanmaz; az veri ve referans yokluğu açık gösterilir |
+| Yayın/sürüm | Onaylandı: kaynak readiness, immutable sonuç ve atomik yayın kuralları |
+
+Hesaplama kuralları kullanıcı tarafından onaylandı: günlük isabet dengelemesinde başlangıç kappa=20, form ve rol için 5/10/20 pencereleri ve aynı yarı ömürler kullanılır. Otomatik rol değişimi rozetleri ile lig/diğer oyuncu önbilgisi v1'in dışında kalır ve tamamlanan hesaplama adımını yeniden açmaz. Yöntem/parametre değişirse yeni sürüm gerekir. Parametreler test başlamadan tanım sürümünde sabitlenir; sonraki yöntem karşılaştırmaları yalnız geçmiş geliştirme döneminde yapılabilir. Tek bir evrensel eski/yeni sezon yüzdesi zorunlu değildir.
+
+Uygulama aşamasında somutlaştırılacak ayrıntılar: annual sezon kapanışı ve günlük kaynak readiness kanıtının mevcut kayıtlara bağlanması; onaylı nullable kalite ve eksik annual/cold-start davranışlarının kod/test karşılıkları; cron host/saat dilimi/tekrar ayarları; fiziksel indeks/payload ve grafik aracı. Bunlar hesaplama kurallarına ilişkin bekleyen kullanıcı kararları değildir. Hiçbiri bugünden kurulmuş özellik veya ölçülmüş başarı değildir. Güncel/tarihsel kadro sınırları ve kaynak düzeltmesiyle geçmişi yeniden kurma sınırlaması UI/raporda görünür kalır.
 
 Yaş veya gizli güç puanı eklenmez. Sabit annual rol, bugünkü rol diye miras bırakılmaz. Model uygulaması ve gerçek başarı raporu kart aşamasının teslimi olarak gösterilmez.
 

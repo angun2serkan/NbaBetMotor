@@ -2,6 +2,12 @@
 
 .NET 8 backend; PostgreSQL `nba_bet_motor` veritabanındaki mevcut `nba` şemasını kullanır.
 
+## Oyuncu kartlarının saf hesaplama çekirdeği
+
+`NbaBetMotor.Application.PlayerCards`, H1/H2 sezon kartlarını ve tarih kesimli günlük durumu veritabanı/ağ/saat bağımlılığı olmadan hesaplar. Son 5/10/20 maç, aynı yarı ömürler, önceki sezonun aynı yarı/atış türündeki oranıyla 20 denemelik isabet dengelemesi, rol/form farkları ve gözlenen takım dönemleri desteklenir. Alan bazlı null/gerçek sıfır ve katılım paydaları ayrı korunur; aynı girdi/sürüm aynı sonucu verir.
+
+Girdi sözleşmeleri, formüller, sınırlar ve çalıştırma örneği: [Oyuncu kartlarında saf hesaplama mantığı](docs/architecture/oyuncu-kartlari-saf-hesaplama.md). `PlayerCardsVerification` mevcut çevrimdışı doğrulama komutuna dahildir. Bu çekirdek henüz kalıcı kart tablolarına, kart API'sine veya cron'a bağlı değildir.
+
 ## Players ve hesaplanan sezon istatistikleri
 
 - `GET /api/players?search=Luka&seasonEndYear=2027&page=1&pageSize=25`: canonical `PlayerId` başına tek oyuncu, ad araması, sezon ve isteğe bağlı kesin `teamSeasonId` filtresi. Sezon seçenekleri, seçili sezonun takımları ve sayfalama aynı yanıttadır. Sezon belirtilmezse ortak NBA sezon takvimi kullanılır.
