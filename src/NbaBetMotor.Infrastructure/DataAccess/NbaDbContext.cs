@@ -55,6 +55,14 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<DailyCardJobRecord> DailyCardJobs => Set<DailyCardJobRecord>();
     public DbSet<DailyCardJobDayRecord> DailyCardJobDays => Set<DailyCardJobDayRecord>();
     public DbSet<AnnualCardJobRecord> AnnualCardJobs => Set<AnnualCardJobRecord>();
+    public DbSet<HistoricalCardSourceRecord> HistoricalCardSources => Set<HistoricalCardSourceRecord>();
+    public DbSet<HistoricalCardSourceGameRecord> HistoricalCardSourceGames => Set<HistoricalCardSourceGameRecord>();
+    public DbSet<HistoricalPlayerDatasetRecord> HistoricalPlayerDatasets => Set<HistoricalPlayerDatasetRecord>();
+    public DbSet<HistoricalDatasetDayRecord> HistoricalDatasetDays => Set<HistoricalDatasetDayRecord>();
+    public DbSet<HistoricalPlayerDayRecord> HistoricalPlayerDays => Set<HistoricalPlayerDayRecord>();
+    public DbSet<HistoricalDatasetJobRecord> HistoricalDatasetJobs => Set<HistoricalDatasetJobRecord>();
+    public DbSet<HistoricalPlayerWindowRecord> HistoricalPlayerWindows => Set<HistoricalPlayerWindowRecord>();
+    public DbSet<HistoricalPlayerWindowHalfRecord> HistoricalPlayerWindowHalves => Set<HistoricalPlayerWindowHalfRecord>();
 
     public DbSet<BoxscoreValidationView> BoxscoreValidation => Set<BoxscoreValidationView>();
     public DbSet<GameSummaryView> GameSummary => Set<GameSummaryView>();

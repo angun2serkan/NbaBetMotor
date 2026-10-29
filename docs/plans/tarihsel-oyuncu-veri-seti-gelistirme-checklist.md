@@ -2,7 +2,7 @@
 
 Tarih: 29 Ekim 2026
 
-Durum: Kullanıcı tasarımı ve küçük görevlerle ilerlemeyi onayladı. Bu dosya çalışma sırasını belirler; uygulama görevleri henüz başlamadı.
+Durum: Kullanıcının birlikte tamamlama isteğiyle **1, 2 ve 3. görevler tamamlandı**. Oyuncu-gün sözleşmesi, mevcut yapılarla şema eşlemesi ve izole testlerden sonra yerel DB'ye uygulanmış saklama altyapısı hazır. Sıradaki görev 4'tür; kaynak/hesap üretimi, API ve UI henüz eklenmedi.
 
 İlgili plan: [Oyuncu kartları geliştirme planı](oyuncu-kartlari-gelistirme-plani.md). Mevcut altyapı: [günlük üretim yönetimi](../architecture/oyuncu-kartlari-gunluk-uretim-yonetimi.md), [saf hesaplama](../architecture/oyuncu-kartlari-saf-hesaplama.md), [veritabanı](../architecture/oyuncu-kartlari-veritabani.md), [sabit sezonların UI yönetimi](../architecture/oyuncu-kartlari-ilk-kurulum-ve-sezon-yonetimi.md).
 
@@ -10,7 +10,7 @@ Durum: Kullanıcı tasarımı ve küçük görevlerle ilerlemeyi onayladı. Bu d
 
 Model geliştirilmeden önce, hedef sezonun her maç gününde o tarihte bilinen oyuncuların sezon içi durumlarını hazırlayıp kalıcı saklamak. Örnek: 2023–2024 sezonu veri seti, 2022–2023'ün belirli sabit sezon yayınına bağlanır. Model denemeleri hazır oyuncu-gün durumlarını okur; her backtestte 5/10/20 pencereleri yeniden hesaplanmaz.
 
-Bir çalışma turunun kapsamı bir checklist görevidir. Görevin gerekli doğrulaması ve doküman kaydı aynı göreve dahildir. Sonraki göreve eksik kalan bağımlılıklar taşınmaz; bitişte tamamlanan madde, kanıtı ve sıradaki tek madde bildirilir. Bütün DB/backend/UI akışı tek geliştirmeye toplanmaz.
+Varsayılan çalışma turunun kapsamı bir checklist görevidir; kullanıcı açıkça birden fazla görev isterse belirtilen görevler bağımlılık sırasıyla birlikte tamamlanır. Bu teslimde kullanıcı 1–3. görevleri birlikte istedi. Görevin gerekli doğrulaması ve doküman kaydı aynı göreve dahildir. Sonraki göreve eksik kalan bağımlılıklar taşınmaz; bitişte tamamlanan madde, kanıtı ve sıradaki tek madde bildirilir. Bütün DB/backend/UI akışı tek geliştirmeye toplanmaz.
 
 Kutular yalnız kabul ölçütü doğrulandıktan sonra işaretlenir. Mevcut günlük altyapıda benzer bir özellik bulunması, yeni tarihsel veri seti görevini kendiliğinden tamamlamaz. Bir görev beklenenden büyük çıkarsa kod yazmadan önce küçük alt görevlere bölünür; yeni bir kapsam eklenmez.
 
@@ -35,9 +35,9 @@ Bağımlılık sırası aşağıdaki numaralardır. Her satır ayrı teslimdir; 
 | Durum | No | Görev | Tamamlanma ölçütü |
 | --- | --- | --- | --- |
 | [x] | 0 | Tasarım ve çalışma biçimi onayı | Kullanıcının kalıcı oyuncu-gün veri seti ve küçük görevlerle ilerleme onayı kaydedildi. |
-| [ ] | 1 | Oyuncu-gün veri sözleşmesini netleştir | Alanlar, anahtar, zaman sınırı, oyuncu evreni ve kalite durumları yazılıdır. Sezonun ilk günü, yeni oyuncu, DNP ve az veri örnekleriyle beklenen çıktılar gösterilir. Kod/migration eklenmez. |
-| [ ] | 2 | Mevcut yapılarla şema eşlemesini hazırla | Yeniden kullanılacak/değişecek yapılar; sezon kaynağı, set sürümü, oyuncu-gün, pencere, iş ve yayın ilişkileri belirlenir. Sayısal kolonlar/JSON ayrımı, benzersizlik ve okuma indeksleri çizilir. Mevcut günlük/annual kayıtlar için uyumluluk yolu yazılır. |
-| [ ] | 3 | Veritabanı altyapısını ekle | Yalnız kararlaştırılan EF eşlemeleri, migration, FK/check/unique/index ve saklama sözleşmeleri eklenir. İzole kurulum/geri alma/model uyumu geçer; mevcut veri korunur. Üretim servisi veya UI eklenmez. |
+| [x] | 1 | Oyuncu-gün veri sözleşmesini netleştir | Alanlar, anahtar, zaman sınırı, oyuncu evreni ve kalite durumları yazılıdır. Sezonun ilk günü, yeni oyuncu, DNP ve az veri örnekleriyle [sözleşme](../architecture/tarihsel-oyuncu-veri-seti-sozlesmesi.md) hazır; hesap kuralları değişmedi. |
+| [x] | 2 | Mevcut yapılarla şema eşlemesini hazırla | Ortak raw snapshot kullanımı, sekiz tablo, kaynak/ref ayrımı, tipli kolonlar, JSON sınırı ve PK/FK/indexler [şema belgesinde](../architecture/tarihsel-oyuncu-veri-seti-veritabani.md) tamamlandı. Mevcut 14 ML tablosunun sözleşmeleri korundu. |
+| [x] | 3 | Veritabanı altyapısını ekle | Domain/EF, migration ve soy bağı/seal korumaları eklendi. 55 yeni izole PostgreSQL kontrolü ve mevcut paket geçti; build 0 uyarı/0 hata, model uyumlu. Migration yerel DB'ye uygulandı; önceki 46 tablo/14 view korundu, sekiz yeni tablo boş. Üretim servisi veya UI eklenmedi. |
 | [ ] | 4 | Sezon kapsamı önizleme hizmetini hazırla | Takvim, maç günleri, önceki yayın, oyuncu-gün kapsamı ve kaynak sorunları salt okunur doğrulanır. Önizleme profil, kaynak sürümü, iş veya sonuç oluşturmaz; UI/API henüz gerekmez. |
 | [ ] | 5 | Sezon kaynağını tek sefer dondur | Ortak kaynak sürümü ve hash/inceleme/katalog kanıtı bir kez saklanır. Aynı capture tekrar kullanılır; kaynak düzeltmesi yeni sürüm olur. Oyuncu-gün özeti henüz üretilmez. |
 | [ ] | 6 | Ortak kaynaktan tek gün hesapla | Sezon kaynağından yalnız doğru oyuncu/tarih geçmişini seçen adaptör hazırlanır. İlk gün ve sezon ortası çıktıları mevcut saf hesaplayıcıyla eşittir; gelecek maç/kadro kullanımı reddedilir. |
@@ -57,9 +57,9 @@ Bağımlılık sırası aşağıdaki numaralardır. Her satır ayrı teslimdir; 
 | [ ] | 20 | Kullanıcının UI'dan tam sezon pilotunu doğrula | Kullanıcı seçili sezonu UI'dan başlatır. Üretim kapsamı, sonuç sayıları, kalite/dışlamalar, kaynak/ref bağları ve yayımlanan set kimliği raporlanır. Geliştirme ajanı kendiliğinden gerçek tam sezon üretimi başlatmaz. |
 | [ ] | 21 | Teslim ve plan durumunu kapat | Kullanılan şema/API/UI, doğruluk ve ölçüm sonuçları belgelenir; mevcut ana checklist ile yeni kayıt uzlaştırılır. Model ve cron'un ayrı aşamalar olduğu görünür kalır. |
 
-## İlk görev ve kapsam sınırı
+## Sıradaki görev ve kapsam sınırı
 
-**Sıradaki tek görev: 1 — Oyuncu-gün veri sözleşmesini netleştirme.** Çıktı, somut alan listesi ve örnek kayıtları içeren teknik sözleşmedir. DB migration, worker, API veya UI geliştirmesi bu ilk göreve dahil değildir.
+**Sıradaki tek görev: 4 — Sezon kapsamı önizleme hizmeti.** Çıktı, seçilen sezonun takvim/maç günü/önceki yayın/oyuncu-gün kapsamını salt okunur doğrulayan hizmettir. Kaynak capture, sonuç üretimi, worker, API veya UI bu göreve dahil değildir. 1–3. görevlerde yalnız sözleşme/şema/DB altyapısı tamamlandı; gerçek tarihsel kaynak veya veri seti oluşturulmadı.
 
 Mevcut ana plandaki tamamlanmış günlük aralık/güvenlik adımları tarihsel teslim kaydı olarak korunur. Buradaki yeni iş, sezon kaynağını paylaşan verimli toplu üretim ve sezon düzeyinde sürümlü veri seti teslimidir. Önceki tamamlandı kutuları bu checklist'e topluca taşınmaz.
 
@@ -68,5 +68,8 @@ Mevcut ana plandaki tamamlanmış günlük aralık/güvenlik adımları tarihsel
 | Görev | Çıktı / kanıt | Sonuç |
 | --- | --- | --- |
 | 0 | Kullanıcı tasarımı ve küçük task'larla ilerlemeyi onayladı; bu checklist oluşturuldu. | Tamamlandı. Kod, migration veya gerçek veri üretimi yapılmadı. |
+| 1 | [Oyuncu-gün sözleşmesi](../architecture/tarihsel-oyuncu-veri-seti-sozlesmesi.md): 20 metrik, oranlar, H1/H2, pencere/evren/zaman kuralları ve kabul örnekleri. | Tamamlandı; mevcut hesap sözleşmesiyle eşlendi. |
+| 2 | [Veritabanı tasarımı](../architecture/tarihsel-oyuncu-veri-seti-veritabani.md): sekiz tablo/ER, eski yapıların yeniden kullanımı, sayısal kolonlar ve indeksler. | Tamamlandı; mevcut annual/daily şeması değişmedi. |
+| 3 | `20261029201735_AddHistoricalPlayerDatasetStorage`; 55 yeni kontrol, tam backend/API paketi, model uyumu ve build. Yerel kurulumda 46 tablo fingerprint'i ve 14 view aynı. | Tamamlandı; 32 NBA + 22 ML tablo, yeni sekiz tablo boş. 2.892 annual kart satırı/4 yayın korundu, gerçek üretim yapılmadı. |
 
 Her görev kapanışında yalnız o görevin çıktıları, çalıştırılan gerekli kontroller, varsa sınırlar ve sıradaki tek görev buraya eklenir. Sayısal performans sonucu ölçüm yapılmadan yazılmaz.

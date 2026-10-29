@@ -42,6 +42,8 @@ def query(database, sql):
 
 tables = json.loads(query(fields['database'], "SELECT json_agg(table_name ORDER BY table_name) FROM information_schema.tables WHERE table_schema='nba' AND table_type='BASE TABLE' AND table_name <> '__EFMigrationsHistory';"))
 assert len(tables) >= 17 and all(re.fullmatch('[a-z_]+', name) for name in tables)
+ml_tables = json.loads(query(fields['database'], "SELECT coalesce(json_agg(table_name ORDER BY table_name),'[]') FROM information_schema.tables WHERE table_schema='ml' AND table_type='BASE TABLE';"))
+assert all(re.fullmatch('[a-z_]+', name) for name in ml_tables)
 
 
 def fingerprint():
@@ -51,7 +53,16 @@ def fingerprint():
             for table in tables}
 
 
+def ml_fingerprint():
+    # Historical storage tests run in disposable databases as well. Preserve all
+    # installed ML rows, including sources, publications and jobs, without requiring
+    # the source database to have the new migration installed before verification.
+    return {table: query(fields['database'], "SELECT count(*)::text || ':' || md5(coalesce(string_agg(row_hash,'' ORDER BY row_hash),'')) FROM (SELECT md5(to_jsonb(t)::text) row_hash FROM ml." + table + " t) rows;")
+            for table in ml_tables}
+
+
 before = fingerprint()
+ml_before = ml_fingerprint()
 daily_states_before = query(fields['database'], 'SELECT count(*) FROM ml.player_season_daily_states;')
 annual_cards_before = query(fields['database'], "SELECT count(*)::text || ':' || md5(coalesce(string_agg(row_hash,'' ORDER BY row_hash),'')) FROM (SELECT md5(to_jsonb(card)::text) row_hash FROM ml.player_season_cards card) rows;")
 migration_history_before = query(fields['database'], """SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h."MigrationId")::text,'[]') FROM nba."__EFMigrationsHistory" h;""")
@@ -233,9 +244,12 @@ finally:
         query(fields['database'], 'DROP DATABASE ' + test_database + ' WITH (FORCE);')
         print('Isolated workflow database removed.')
     assert fingerprint() == before, 'Existing NBA records changed during verification.'
+    assert ml_fingerprint() == ml_before, 'Existing ML records changed; all player-card and historical-storage checks must use disposable databases.'
+    assert json.loads(query(fields['database'], "SELECT coalesce(json_agg(table_name ORDER BY table_name),'[]') FROM information_schema.tables WHERE table_schema='ml' AND table_type='BASE TABLE';")) == ml_tables, 'The installed ML schema was changed by the verification harness.'
     assert query(fields['database'], 'SELECT count(*) FROM ml.player_season_daily_states;') == daily_states_before, 'Real daily-state rows changed; all generation checks must use disposable databases.'
     assert query(fields['database'], "SELECT count(*)::text || ':' || md5(coalesce(string_agg(row_hash,'' ORDER BY row_hash),'')) FROM (SELECT md5(to_jsonb(card)::text) row_hash FROM ml.player_season_cards card) rows;") == annual_cards_before, 'Existing real annual player cards changed; annual UI production checks must use disposable databases.'
     assert query(fields['database'], """SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h."MigrationId")::text,'[]') FROM nba."__EFMigrationsHistory" h;""") == migration_history_before, 'Existing EF migration history changed during verification.'
     print('Real daily-state row count is unchanged: ' + daily_states_before + '. All generated test states were isolated.')
     print(f'Existing rows in all {len(tables)} nba_bet_motor tables and EF migration history are unchanged.')
+    print(f'Existing rows in all {len(ml_tables)} installed ML tables are unchanged.')
     shutil.rmtree(artifact_dir)
