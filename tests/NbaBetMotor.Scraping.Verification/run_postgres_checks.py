@@ -52,6 +52,8 @@ def fingerprint():
 
 
 before = fingerprint()
+daily_states_before = query(fields['database'], 'SELECT count(*) FROM ml.player_season_daily_states;')
+annual_cards_before = query(fields['database'], "SELECT count(*)::text || ':' || md5(coalesce(string_agg(row_hash,'' ORDER BY row_hash),'')) FROM (SELECT md5(to_jsonb(card)::text) row_hash FROM ml.player_season_cards card) rows;")
 migration_history_before = query(fields['database'], """SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h."MigrationId")::text,'[]') FROM nba."__EFMigrationsHistory" h;""")
 dump = subprocess.run([pg_dump, '--schema-only', '--schema=nba', '--schema=ml', '--no-owner',
                        '--no-privileges', '-w', *connection_args, '-d', fields['database']],
@@ -127,8 +129,52 @@ try:
                               '/api/games/{gameId}/sources', '/api/depth-charts/runs/{runId}/identities',
                               '/api/depth-charts/runs/{runId}/teams/{teamSeasonId}/identities',
                               '/api/teams', '/api/teams/{franchiseId}/seasons/{seasonEndYear}',
-                              '/api/players', '/api/players/{playerId}/seasons/{seasonEndYear}'}
+                              '/api/players', '/api/players/{playerId}/seasons/{seasonEndYear}',
+                              '/api/player-cards/daily-options', '/api/player-cards/daily-jobs/preview',
+                              '/api/player-cards/daily-jobs', '/api/player-cards/daily-jobs/{jobId}',
+                              '/api/player-cards/daily-jobs/{jobId}/cancel', '/api/player-cards/daily-jobs/{jobId}/retry',
+                              '/api/player-cards/daily-batches', '/api/player-cards/daily-batches/{publicationId}/players',
+                              '/api/player-cards/daily-states/{stateId}',
+                              '/api/player-cards/annual-options', '/api/player-cards/annual-jobs/preview',
+                              '/api/player-cards/annual-jobs', '/api/player-cards/annual-jobs/{jobId}',
+                              '/api/player-cards/annual-jobs/{jobId}/cancel', '/api/player-cards/annual-jobs/{jobId}/retry',
+                              '/api/player-cards/annual-batches', '/api/player-cards/annual-batches/{publicationId}/players',
+                              '/api/player-cards/annual-cards/{cardId}'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
+            daily_counts_sql = '''SELECT jsonb_build_object(
+                'snapshots',(SELECT count(*) FROM ml.card_input_snapshots),
+                'states',(SELECT count(*) FROM ml.player_season_daily_states),
+                'jobs',(SELECT count(*) FROM ml.daily_card_jobs),
+                'annualJobs',(SELECT count(*) FROM ml.annual_card_jobs),
+                'annualCards',(SELECT count(*) FROM ml.player_season_cards),
+                'profiles',(SELECT count(*) FROM ml.card_calculation_profiles),
+                'runs',(SELECT count(*) FROM ml.card_generation_runs),
+                'publications',(SELECT count(*) FROM ml.card_publications))::text;'''
+            daily_counts_before = query(test_database, daily_counts_sql)
+            with urllib.request.urlopen(base_url + '/api/player-cards/daily-options', timeout=5) as response:
+                daily_options = json.load(response)
+                assert isinstance(daily_options['seasons'], list) and daily_options['maxDays'] == 366
+            with urllib.request.urlopen(base_url + '/api/player-cards/daily-jobs?limit=25', timeout=5) as response:
+                assert isinstance(json.load(response), list)
+            try:
+                urllib.request.urlopen(base_url + '/api/player-cards/daily-jobs?limit=101', timeout=5)
+            except urllib.error.HTTPError as error:
+                assert error.code == 400, 'Daily jobs should reject unbounded list limits.'
+            else:
+                raise AssertionError('Daily jobs accepted an unbounded list limit.')
+            assert query(test_database, daily_counts_sql) == daily_counts_before, 'Daily options/jobs browsing or idle worker generated data without a user request.'
+            with urllib.request.urlopen(base_url + '/api/player-cards/annual-options', timeout=5) as response:
+                annual_options = json.load(response)
+                assert isinstance(annual_options['seasons'], list) and annual_options['currentSeasonEndYear'] >= 1947
+            with urllib.request.urlopen(base_url + '/api/player-cards/annual-jobs?limit=25', timeout=5) as response:
+                assert isinstance(json.load(response), list)
+            past_annual_seasons = [season for season in annual_options['seasons'] if season['isPastSeason']]
+            if past_annual_seasons:
+                annual_year = past_annual_seasons[0]['seasonEndYear']
+                with urllib.request.urlopen(base_url + '/api/player-cards/annual-jobs/preview?seasonEndYear=' + str(annual_year), timeout=5) as response:
+                    annual_preview = json.load(response)
+                    assert annual_preview['seasonEndYear'] == annual_year and isinstance(annual_preview['canStart'], bool)
+            assert query(test_database, daily_counts_sql) == daily_counts_before, 'Annual options/jobs/preview created ML artifacts without a production request.'
             for path in ['/api/box-scores', '/api/data-reviews', '/api/depth-charts']:
                 with urllib.request.urlopen(base_url + path + '?page=1&pageSize=25', timeout=5) as response:
                     listing = json.load(response)
@@ -187,6 +233,9 @@ finally:
         query(fields['database'], 'DROP DATABASE ' + test_database + ' WITH (FORCE);')
         print('Isolated workflow database removed.')
     assert fingerprint() == before, 'Existing NBA records changed during verification.'
+    assert query(fields['database'], 'SELECT count(*) FROM ml.player_season_daily_states;') == daily_states_before, 'Real daily-state rows changed; all generation checks must use disposable databases.'
+    assert query(fields['database'], "SELECT count(*)::text || ':' || md5(coalesce(string_agg(row_hash,'' ORDER BY row_hash),'')) FROM (SELECT md5(to_jsonb(card)::text) row_hash FROM ml.player_season_cards card) rows;") == annual_cards_before, 'Existing real annual player cards changed; annual UI production checks must use disposable databases.'
     assert query(fields['database'], """SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h."MigrationId")::text,'[]') FROM nba."__EFMigrationsHistory" h;""") == migration_history_before, 'Existing EF migration history changed during verification.'
+    print('Real daily-state row count is unchanged: ' + daily_states_before + '. All generated test states were isolated.')
     print(f'Existing rows in all {len(tables)} nba_bet_motor tables and EF migration history are unchanged.')
     shutil.rmtree(artifact_dir)

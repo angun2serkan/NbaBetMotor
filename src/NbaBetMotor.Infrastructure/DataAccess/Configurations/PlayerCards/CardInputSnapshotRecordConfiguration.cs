@@ -15,6 +15,8 @@ internal sealed class CardInputSnapshotRecordConfiguration : IEntityTypeConfigur
             table.HasCheckConstraint("card_input_snapshots_kind_cutoff_check", "(kind = 'annual' AND as_of_date_exclusive IS NULL) OR (kind = 'daily' AND as_of_date_exclusive IS NOT NULL)");
             table.HasCheckConstraint("card_input_snapshots_coverage_check", "source_coverage IN ('unknown','partial','complete')");
             table.HasCheckConstraint("card_input_snapshots_quality_check", "quality_status IN ('unknown','accepted','blocked')");
+            table.HasCheckConstraint("card_input_snapshots_review_policy_check", "review_policy IN ('block', 'exclude_pending_reviews_v1')");
+            table.HasCheckConstraint("card_input_snapshots_excluded_games_json_check", "jsonb_typeof(excluded_games_json) = 'array' AND NOT jsonb_path_exists(excluded_games_json, '$[*] ? (@.type() != \"object\")') AND (review_policy <> 'block' OR excluded_games_json = '[]'::jsonb)");
             table.HasCheckConstraint("card_input_snapshots_status_check", "status IN ('capturing','ready')");
             table.HasCheckConstraint("card_input_snapshots_kind_nonempty_check", "btrim(kind) <> ''");
             table.HasCheckConstraint("card_input_snapshots_year_check", "season_end_year BETWEEN 2 AND 9998");
@@ -44,6 +46,8 @@ internal sealed class CardInputSnapshotRecordConfiguration : IEntityTypeConfigur
         builder.Property(x => x.SourceCapturedAt).HasColumnName("source_captured_at").HasColumnType("timestamp with time zone").HasDefaultValueSql("now()");
         builder.Property(x => x.SourceCoverage).HasColumnName("source_coverage").HasColumnType("text").IsRequired().HasDefaultValue("unknown");
         builder.Property(x => x.QualityStatus).HasColumnName("quality_status").HasColumnType("text").IsRequired().HasDefaultValue("unknown");
+        builder.Property(x => x.ReviewPolicy).HasColumnName("review_policy").HasColumnType("text").IsRequired().HasDefaultValue("block");
+        builder.Property(x => x.ExcludedGamesJson).HasColumnName("excluded_games_json").HasColumnType("jsonb").IsRequired().HasDefaultValue("[]");
         builder.Property(x => x.IsSeasonClosed).HasColumnName("is_season_closed").HasColumnType("boolean").HasDefaultValue(false);
         builder.Property(x => x.EvidenceJson).HasColumnName("evidence_json").HasColumnType("jsonb").IsRequired().HasDefaultValue("{}");
         builder.Property(x => x.Status).HasColumnName("status").HasColumnType("text").IsRequired().HasDefaultValue("capturing");

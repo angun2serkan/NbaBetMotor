@@ -21,6 +21,10 @@ public static class DependencyInjection
         services.AddScoped<IScrapeWorkflow, ScrapeWorkflow>();
         services.AddScoped<INbaScrapeWorkflow, NbaScrapeWorkflow>();
         services.AddScoped<IGameQueryService, GameQueryService>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.ISeasonCardGenerationService,
+            NbaBetMotor.Application.PlayerCards.Generation.SeasonCardGenerationService>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.IDailyStateGenerationService,
+            NbaBetMotor.Application.PlayerCards.Generation.DailyStateGenerationService>();
         return services;
     }
 }

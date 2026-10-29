@@ -2,15 +2,17 @@
 
 Tarih: 27 Ekim 2026
 
-Son güncelleme: 28 Ekim 2026 — saf hesaplama ve veritabanı altyapısı doğrulandı; yerel `ml` migration'ı uygulandı.
+Son güncelleme: 29 Ekim 2026 — güvenli manuel günlük/tarihsel üretimin 8. adımı, atomik gün/yayın ve çok host kurtarma doğrulamalarıyla tamamlandı. Gerçek günlük üretim kullanıcı tarafından UI'dan başlatılacak; bu geliştirmede günlük kayıt üretilmedi.
 
-Revizyon: Sezonluk sabit kart, günlük cron ile sezon içi durum, kronolojik test sözleşmesi, geliştirme checklist'i, onaylı hesaplama kuralları ve kalıcı saklama/yayın temelinin uygulanması.
+Revizyon: Sezonluk sabit kart, günlük cron tasarımı, kronolojik test sözleşmesi, onaylı hesaplama kuralları, kalıcı saklama/yayın, kontrollü annual üretim ve UI'dan manuel günlük/tarihsel üretim yönetimi.
 
-Durum: Kullanıcı oyuncu kartları aşamasını ve geliştirmeye başlanmasını onayladı. Bu belge yalnız birinci aşamayı, oyuncu kartlarının hazırlanmasını kapsar. Geliştirme ilerlemesi bölüm 16'daki checklist üzerinden izlenir. Saf hesaplama ve veritabanı altyapısı tamamlandı; `ml` migration'ı 28 Ekim 2026'da yerel geliştirme veritabanına uygulandı. Gerçek dataset veya toplu kart üretim işi başlatılmadı. Sonraki adım sabit sezon kartlarının üretimidir.
+Durum: Kullanıcı oyuncu kartları aşamasını ve geliştirmeye başlanmasını onayladı. Bu belge yalnız birinci aşamayı, oyuncu kartlarının hazırlanmasını kapsar. Geliştirme ilerlemesi bölüm 16’daki checklist üzerinden izlenir. Saf hesaplama, veritabanı ve sabit sezon üretimi tamamlandı; 2023/2024/2025/2026 sezonlarında 17 maç dışlanarak 2.340 season-card-v3 kartı dört tam manifestle yayınlandı. Son kullanıcı kararıyla günlük kayıtlar doğrudan ajan tarafından üretilmeyecek. 6. adımın günlük hesap/üretim altyapısı ve 7. adımın kronolojik aralık desteği, gerekli manuel worker/API/UI parçalarıyla birlikte hazırlandı. Gerçek günlük durum, job ve job-day kayıtları boş tutuldu. Gerçek pilot/backfill'i kullanıcı UI'dan başlatacak; otomatik cron etkin değil. 8. adımın manuel günlük/tarihsel güvenlik kapsamı; çok host liderlik/lease devri, atomik gün/yayın ve terminal durum koruması testleriyle tamamlandı. Geniş API/UI, gerçek pilot ve cron adımları açık kalır.
 
 Üst plan: [Oyuncu kartları ve devre arası modelleme planı](oyuncu-kartlari-ve-devre-arasi-modelleme-plani.md).
 
-Teknik açıklamalar: [Saf hesaplama mantığı](../architecture/oyuncu-kartlari-saf-hesaplama.md), [veritabanı ve yayın altyapısı](../architecture/oyuncu-kartlari-veritabani.md).
+Teknik açıklamalar: [Saf hesaplama mantığı](../architecture/oyuncu-kartlari-saf-hesaplama.md), [veritabanı ve yayın altyapısı](../architecture/oyuncu-kartlari-veritabani.md), [sabit sezon kartı üretimi](../architecture/oyuncu-kartlari-sezon-uretimi.md), [UI'dan günlük üretim yönetimi](../architecture/oyuncu-kartlari-gunluk-uretim-yonetimi.md).
+
+Yeni onaylı çalışma: geçmiş sezonların oyuncu-gün durumlarını ortak frozen sezon kaynağından verimli üretip saklama ve tek veri seti sürümü olarak sunma. Bu ek kapsamın küçük görevleri ayrı [tarihsel oyuncu veri seti checklist'inde](tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) takip edilir. Tasarım onaylıdır; uygulama görevleri başlamadı. İlk görev veri sözleşmesidir. Mevcut günlük aralık/saklama/güvenlik teslimleri korunur; tarihsel toplu üretim optimizasyonu henüz tamamlandı sayılmaz.
 
 ## 1. Amaç, çıktı ve kapsam
 
@@ -40,6 +42,8 @@ Kart ve günlük durum tek bir “güç/form puanı”na indirgenmez. Dakika/rol
 - Devam eden sezon için günlük cron, veri hazırlığını tetikleyecek şekilde tasarlanır. Kaynak tamamlığı doğrulanmadan saat geldi diye güncelleme yayımlanmaz.
 - Devrede yıllık/geçmiş hesapları yeniden çalıştırılmaz; hazır yıllık kart ve günlük durum toplu okunur, ilk yarı gözlemleri eklenir. Oyuncu sayısı 24 gibi sabit bir sayıya bağlanmaz.
 - Her üretim sürümlü, değişmez ve tekrar üretilebilirdir. Geçmiş günlük durumların üzerine yazılmaz.
+- Günlük ve geçmiş tarih aralığı üretimi kullanıcı tarafından UI'dan başlatılır, durumu izlenir, iptal/retry edilir. Ekran açılışı ve kaynak önizlemesi üretmez. Bu teslimde gerçek günlük kayıt üretilmez; cron daha sonraki ayrı adımdır.
+- Sabit sezon üretiminde kullanıcı onayıyla `exclude_pending_reviews_v1` kullanılır: current pending/draft incelemeli maçın her iki takımına ait bütün oyuncu gözlemleri hesaplardan ve bütün paydalardan çıkarılır. `KeepsApprovedData=true` olsa da bu açık politikada maç dışlanır. Tam sezon maç/oyuncu evreni korunur; dışlanan maç/review kimliği, sürümü ve oyuncu kapsamı dondurulur. Varsayılan `block` davranışı ve canonical review kuralları değişmez. Onay sonrası dahil etme yeni capture/kart/yayın sürümü gerektirir.
 - Bu aşama Model 1, Model 2 veya Model 3'ü geliştirmez. Test akışı ve model başarı ölçümleri gelecekteki değerlendirme sözleşmesidir.
 
 ### İlk sürümün planlanan teslimleri
@@ -51,7 +55,7 @@ Kart ve günlük durum tek bir “güç/form puanı”na indirgenmez. Dakika/rol
 5. Kronolojik test örneği, tahmin/gerçek sonuç ve değerlendirme kayıtlarının tasarımı; gelecekteki modellerle nasıl kullanılacağının tanımı.
 6. Tarih sınırı, sıfır/eksik, sezon geçişi, yayın ve kaynak sürümü kurallarını doğrulayacak kabul senaryoları.
 
-Canlı devre verisi toplama, eksiksiz tarihsel aktif kadro, sakatlık tahmini, tracking/on-off etkileri, bahis oranları ve otomatik model eğitimi bu kart aşamasının dışında kalır. Günlük özellik güncellemesi modelin yeniden eğitilmesi değildir. Kullanıcının geliştirme onayı bu belgede tanımlanan oyuncu kartları aşamasını kapsar; 3. adımda saf hesaplama çekirdeği, 4. adımda kalıcı saklama, run ve yayın temeli uygulandı. Toplu gerçek kart üretimi, otomatik koordinatör, API/UI ve cron ilgili sonraki adımlardadır.
+Canlı devre verisi toplama, eksiksiz tarihsel aktif kadro, sakatlık tahmini, tracking/on-off etkileri, bahis oranları ve otomatik model eğitimi bu kart aşamasının dışında kalır. Günlük özellik güncellemesi modelin yeniden eğitilmesi değildir. 3. adımda saf hesaplama, 4. adımda kalıcı saklama/run/yayın, 5. adımda kontrollü annual servis/CLI, kaynak manifest hazırlığı ve dört gerçek sezonun tam yayını tamamlandı. Günlük üretimin kullanıcı kontrollü DB/backend/UI altyapısı tamamlandı; gerçek günlük üretim çalıştırılmadı. Birleşik otomasyon, Players/grafik/evidence genişlemesi ve cron sonraki kapsamdır.
 
 ## 2. Mevcut proje ve doğrulanan veri
 
@@ -196,7 +200,7 @@ Source TS%, USG%, BPM, rating gibi alanlar yalnız uygun kaynak kapsamı ve revi
 
 ## 6. Sezonluk profil, güncel form ve gelişim yöntemi
 
-İlk yöntem deterministik ve açıklanabilir hesaplamadır; eğitilmiş bir oyuncu modeli değildir. Uygulamada kullanılacak ayrı tanım sürümleri `season-card-v1` ve `daily-state-v1` olarak planlanır. Bölüm 6 ve 17'deki hesaplama kuralları kullanıcı tarafından onaylandı. Bunlar ölçülmüş optimumlar değil, v1 başlangıç sözleşmesidir; yöntem veya parametre değişikliği yeni sürüm gerektirir.
+İlk yöntem deterministik ve açıklanabilir hesaplamadır; eğitilmiş bir oyuncu modeli değildir. İlk tanım sürümleri `season-card-v1` ve `daily-state-v1` idi. Dışlama/kapsam sözleşmesi annual `season-card-v2`, takas günündeki aynı tarihli birden fazla roster gözleminin yıllık toplamda desteklenmesi `season-card-v3` oldu. Sayısal formüller `player-cards-calculator-v1` kaldı. Günlük yönetim tesliminde daily-state-v2, aynı sayısal kurallara frozen dışlama/kapsam metadata’sı ekledi; geçmiş kayıtlar korunur. Eski annual v1/v2 referanslarının okunması/daily referansı olarak kullanılması desteklenir. Yıllık toplamda aynı tarihli farklı maçlar dahil edilir; bunların gün içi sırası uydurulmaz. Bu oyuncuların sıralı takım dönemleri boş ve açıklamalı olur. Günlük recency pencereleri aynı gün sırası belirsiz birden fazla gözlemi hâlâ reddeder. Bölüm 6 ve 17'deki hesaplama kuralları kullanıcı tarafından onaylandı. Bunlar ölçülmüş optimumlar değil, başlangıç sözleşmesidir; yöntem veya parametre değişikliği yeni sürüm gerektirir.
 
 ### 6.1 Sabit sezon kartına giren hesaplar
 
@@ -291,6 +295,8 @@ Rol vektörü H1/H2 süre toplamı ve maç başı süre, ilk beş/katılım, ma�
 
 D1 asgari olarak canonical kimlikleri, kaynak tarihini/sezonunu, saha/rakip bağlamını, scope katılımını, nullable sayımları, süreyi, coverage/alan uyarılarını, review ID/sürüm/görünürlüğünü ve kaynağı dondurur. Ham null ile türetilmiş sıfırın dayanağı korunur. Referans/payda agregaları da kullanılan kesim ve değerleriyle sürümlenir.
 
+Annual dışlama politikasında D1 sayısal satırları yalnız dahil edilen maçları taşır. `review_policy` ve `excluded_games_json` typed snapshot alanları, tam katalog içindeki dışlamaları ve bütün o maçların roster/review kanıtını ayrıca saklar. `CardSeasonCoverage`, tam/dahil/dışlanan sezon maçı ve oyuncunun dahil/dışlanan gözlem sayılarını taşır. Sadece dışlanan maçlarda görülen oyuncu `no_usable_history`, hiç roster geçmişi olmayan oyuncu `no_history` olarak ayrılır; ikisi de hedef oyuncu evreninden silinmez. Kullanılabilir veri bulunan oyuncuların paydaları yalnız dahil edilen gözlemlerden hesaplanır.
+
 Sezon kartının D1'i kendi sezonuyla; günlük D1 hedef sezonun `game_date < D` gözlemleriyle sınırlıdır. Annual referans bağımlılığı ayrı ID/hash olarak tutulur. Bu iki veri kümesi birbirine eklenerek günlük sezon toplamı yapılmaz.
 
 H1/H2 alan bazında tam yarı koşuluyla üretilir; eksik Q4 scope0'dan tamamlanmaz. Eşleşen takım paydası yoksa takım payı null kalır, oyuncunun diğer geçerli metrikleri hesaplanabilir. Ham `nba` arşivinin tamamını çoğaltmak gerekmez. Yaş/profil/sakatlık kaynağı bu kart aşamasının önkoşulu değildir.
@@ -319,7 +325,7 @@ Tipli kimlik/kesim/status/sıralama kolonları ile sürümlü geniş payload JSO
 
 Hash sıralanmış kullanılan değerler, null/coverage/review anlamı ve sözleşme sürümlerinden üretilir; `calculatedAt` veya JSON alan sırası aynı sonucu değiştirmez. `calculatorVersion` ve sayısal/serileştirme sözleşmesi reuse denetimine girer. Aynı veri/tanım/hesaplayıcı/annual bağımlılık/kesim aynı sonucu vermelidir. Build/commit ayrıca provenance'dır.
 
-Şema, dondurulmuş okuma, saklama, run ve yayın sözleşmeleri `20261028105310_AddPlayerCardStorage` migration'ı ve [veritabanı teknik belgesinde](../architecture/oyuncu-kartlari-veritabani.md) açıklanır. `full` yayın için seçili oyuncuların bağımsız bildirilen `ExpectedPlayerIds` kümesiyle aynı olması ve `PlayerUniverseVersion` taşıması gerekir; kanıtı bulunmayan veya altküme capture hesaplanabilir, yalnız altküme olarak yayınlanabilir. Maç kataloğu, oyuncu evreni ve kalite/kapanış kabulü bu aşamada güvenilen backend çağıranın açık beyanıdır; otomatik kaynak hazırlığı ve kapsam keşfi 8. adımda tamamlanır. Toplu gerçek kart üretimi bu migration ile başlamaz.
+Şema ve kalıcılık `20261028105310_AddPlayerCardStorage`, explicit review dışlama alanları/DB korumaları `20261028120157_AddPlayerCardReviewExclusions` ile kuruldu. `full` yayın seçili ve beklenen oyuncu kümelerinin eşitliğini, maç katalog/kapanış kanıtını ve kabul edilen kalite politikasını ister. Annual `prepare` saklanan takvim/box-score hash’leri, bütün aylık zincir ve canonical maç/takım eşleşmeleriyle bu kanıtı hazırlar; current/onaysız review maçları ayrıca dışlanır. Günlük/birleşik kaynak koordinasyonu 8. adımdadır. [Veritabanı](../architecture/oyuncu-kartlari-veritabani.md) ve [üretim](../architecture/oyuncu-kartlari-sezon-uretimi.md) belgeleri ayrıntıyı açıklar.
 
 ## 10. Backend, günlük cron ve üretim yaşam döngüsü
 
@@ -422,6 +428,8 @@ Yaş/doğum tarihi DTO'larda yoktur. Saniye, adet ve oran canonical birimlerde d
 ## 12. UI: sabit sezon kartı ve günlük sezon durumu
 
 ### 12.1 Seçimler ve görünüm
+
+28 Ekim 2026 ilk yönetim teslimi: ayrı **Oyuncu kartları** menüsü ve `#/player-cards/daily` ekranı eklendi. Sezon/referans/tarih aralığı, kaynak önizlemesi, açık başlatma, gün/oyuncu ilerlemesi, durdurma/retry, yayımlanmış batch oyuncu listesi ve H1/H2 sezon/5/10/20 sonuç tabloları kullanılabilir. Bu seçim günlük üretimin UI'dan yönetilmesi isteğine dayanır. Aşağıdaki Players entegrasyonu ve gelişim grafikleri sonraki geniş kapsamdır; ilk teslimde tamamlandı sayılmaz.
 
 Mevcut Players içinde “Oyuncu kartı” ve “Maç/sezon verileri” görünümleri korunur. Yeni kart görünümü hedef sezonu seçtirir; çözülen önceki referans sezonu açıkça gösterir. Örnek: “Hedef: 2026–27; sabit referans: 2025–26; günlük kesim: 27 Ekim'den önce”. Sezonlar arası karşılaştırma için diğer tamamlanmış kartlar ayrıca seçilebilir; gerçek test referansı sessizce değiştirilmez.
 
@@ -548,7 +556,7 @@ Rapor paydaları açıkça içerir: toplam planlanan sezon maçı/case, üretile
 
 ## 15. Doğrulama ve kabul senaryoları
 
-Aşağıdakiler oyuncu kartları aşamasının tamamına ait kabul kapsamıdır. Saf hesaplama ve 4. adımın izole PostgreSQL saklama/yayın doğrulamaları 28 Ekim 2026'da tamamlandı; toplu üretim/worker ve API/UI senaryoları ilgili sonraki adımlarda doğrulanacaktır. Model backtest'i bu aşamada çalıştırılmaz.
+Aşağıdakiler oyuncu kartları aşamasının tamamına ait kabul kapsamıdır. Saf hesaplama, saklama/yayın, kontrollü annual batch/CLI, kaynak manifest hazırlığı ve dört gerçek sezonun tam yayın doğrulamaları 28 Ekim 2026’da tamamlandı. Günlük worker ve API/UI senaryoları ilgili sonraki adımlarda doğrulanacaktır. Model backtest’i bu aşamada çalıştırılmaz.
 
 | Grup | Gerekli doğrulama |
 | --- | --- |
@@ -575,19 +583,24 @@ Mevcut konsol doğrulama projesindeki `PlayerCardsVerification`: 85 saf hesaplam
 
 ## 16. Geliştirme adımları ve bağımlılıklar
 
-Bu checklist geliştirme ilerlemesinin takip kaydıdır. Her adım, çıktısı ve bölüm 15'teki ilgili kabul koşulları doğrulandıktan sonra tamamlanmış işaretlenir. Tamamlanan adımın doğrulama sonucu ve varsa açık sınırlaması aynı maddeye kaydedilir. Plan onayı, kullanıcı tarafından yapılan veri kapsamı doğrulaması, hesaplama kuralları, saf hesaplama ve veritabanı altyapısı tamamlanmıştır; sonraki adım sabit sezon kartlarının üretimidir. 4. adımın tamamlanması saklama ve yayın temeli teslimidir; gerçek toplu üretim, API veya cron'un hazır olduğu anlamına gelmez.
+5. adımın son doğrulaması: 97 saf hesaplama, 76 üretim akışı, 136 izole PostgreSQL kontrolü ve mevcut backend paketi geçti; CLI dahil derleme 0 uyarı/0 hata. Gerçek prepare/capture/generate/publish ve tam replay tamamlandı. Dört tam manifestte 2.340 kart; 9.360 bağımsız SQL yarı/metrik toplam-payda kontrolünde 0 uyuşmazlık. Dışlanan maçlardan frozen input satırı 0; 32 NBA tablosunun tam satır fingerprint’leri ve 14 view korundu. [Üretim belgesi](../architecture/oyuncu-kartlari-sezon-uretimi.md) sezon sayıları ve snapshot/run/publication kimliklerini içerir.
+
+Bu checklist geliştirme ilerlemesinin takip kaydıdır. Her adım, çıktısı ve ilgili kabul koşulları doğrulandıktan sonra tamamlanmış işaretlenir. 0–7. adımların altyapısı ve 8. adımın güvenli manuel günlük/tarihsel üretim kapsamı tamamlandı; 9–10. adımların teslim edilmiş yönetim parçaları aşağıda ayrı belirtilir. 5. adımın gerçek annual yayını tamamlandı. Günlük gerçek üretim kullanıcıya bırakıldı; inceleme kayıtları onaylanmadı/değiştirilmedi, cron etkinleştirilmedi.
 
 - [x] **0. Plan onayı:** Oyuncu kartları aşamasının kapsamı ve geliştirmeye başlanması kullanıcı tarafından onaylandı.
 - [x] **1. Veri kapsamını doğrulama:** Sezonların tamamlığı, beklenen/alınan maçlar, oyuncu evreni, oyuncu/periyot verileri, eksik alanlar ve kalite sorunlarını raporlama. **Doğrulama sonucu:** Kullanıcı veri kapsamını doğruladığını ve sorun bulunmadığını bildirdi; bu doğrulamaya dayanarak tamamlandı işaretlendi.
 - [x] **2. Hesaplama kurallarını kesinleştirme:** Metrikler, sezon/gün sınırları, oyuncu evreni, eksik veri ve geçmişi bulunmayan oyuncuların davranışını tanımlama; pencere, ağırlık, prior ve hesaplayıcı sözleşmelerini sürümleme. **Doğrulama sonucu:** Temel istatistikler, toplam/maç başı gösterim, yalnız H1/H2, sabit/günlük katmanlar, 5/10/20 pencereler ve yarı ömürler, takım değişimi, eksik/az veri ve yayın/sürüm kararlarına ek olarak kullanıcı `kappa=20` denemelik günlük isabet dengelemesini ve rol/formun aynı 5/10/20 pencerelerine entegrasyonunu onayladı. Hesaplama sözleşmesi bölüm 6 ve 17'de kesinleştirildi; tasarım/onay adımı tamamlandı, uygulama ve hesap doğrulama testleri 3. adımdadır.
 - [x] **3. Saf hesaplama altyapısı:** Süre, atış, isabet, form, rol ve gelişim hesaplarını hazırlama. Null/sıfır, DNP, uzatma ve takım değişimi senaryolarını fixture'larla doğrulama. **Doğrulama sonucu (28 Ekim 2026):** Application katmanında `ScopeProjector`, `SeasonCardCalculator`, `DailyStateCalculator`, `PlayerCardEvolution` ve sürümlü girdi/sonuç sözleşmeleri eklendi. `PlayerCardsVerification` içindeki 85 çevrimdışı kontrol ve mevcut çevrimdışı paket geçti; çözüm derlemesi 0 uyarı/0 hata. Girdi, formül, payda, veri kalitesi ve test mantığı [teknik dokümanda](../architecture/oyuncu-kartlari-saf-hesaplama.md) açıklandı. Veritabanı, gerçek veri üretimi, API/UI ve cron bu teslimin dışında kaldı.
 - [x] **4. Veritabanı altyapısı:** Canonical kaynakları değiştirmeden `ml` şeması, dondurulmuş girdiler, sezon kartları, günlük durumlar, üretim işleri ve yayın kayıtları için migration hazırlama ve doğrulama. **Doğrulama sonucu (28 Ekim 2026):** 11 tablo, EF eşlemeleri, review-aware tutarlı kaynak okuyucu, frozen snapshot/hesap sonucu saklama, run/retry ve atomik manifest/head sözleşmeleri uygulandı. 83 izole PostgreSQL kontrolü, 85 saf hesaplama kontrolü ve mevcut backend paketi geçti; migration kurulum/geri alma/yeniden uygulama ve model uyumu doğrulandı. Migration yerel geliştirme DB'sine uygulandı; 32 NBA tablosunun satır hash'leri ve 14 view tanımı korundu, `ml` tabloları boş kaldı. Tam yayın, sürümlü oyuncu evreni ve kaynak/kalite/kapanış kanıtı ister; bu beyanların otomatik hazırlanması 8. adımdadır. Mantık ve sınırlar [veritabanı teknik belgesindedir](../architecture/oyuncu-kartlari-veritabani.md). Toplu gerçek üretim/API/UI/cron eklenmedi.
-- [ ] **5. Sabit sezon kartları:** Kapanışı doğrulanmış sezonların kartlarını frozen girdilerden üretme. Yeni sezon maçlarının eski kartları değiştirmediğini ve aynı girdinin aynı sonucu verdiğini doğrulama.
-- [ ] **6. Günlük sezon içi veriler:** Sezon toplamları, yakın maç pencereleri ve ağırlıklı performansı hesaplama; önceki sezon referansını ayrı tutma.
-- [ ] **7. Geçmiş günleri kronolojik üretme:** Her gün için yalnız o tarihten önceki maçları ve exact annual bağımlılığını kullanarak günlük kayıtları oluşturma. Gelecek verisinin geçmiş kayıtlara girmediğini doğrulama; kalite ve kapsam raporu üretme.
-- [ ] **8. Güvenli üretim ve yayın akışı:** Kaynak hazırlığı, toplu işlem, worker liderliği, duplicate tetik, tekrar deneme, iptal/yeniden başlatma ve atomik yayın mekanizmalarını geliştirme. Eksik veya başarısız üretimde önceki yayını koruma; altküme işinin ve eski backfill'in güncel tam yayını bozmamasını doğrulama.
+- [x] **5. Sabit sezon kartları:** Kapanışı doğrulanmış sezonların kartlarını frozen girdilerden üretme; yeni sezonun/eski canonical düzeltmelerin frozen kartı değiştirmediğini ve aynı girdinin aynı sonucu verdiğini doğrulama. **Tamamlandı (28 Ekim 2026):** Annual servis, prepare/inspect/capture/generate CLI, session kilidi, hata/retry/replay, atomik/CAS yayın ve kullanıcı onaylı `exclude_pending_reviews_v1` uygulandı. Tam katalog/oyuncu evreni korunarak 2022–23: 554 kart/1 dışlanan maç; 2023–24: 595/6; 2024–25: 589/3; 2025–26: 602/7 üretildi. Toplam **2.340 season-card-v3 kartı, 17 dışlanan maç, 4 tam yayın**. Her run başarılı, failed item 0; exact replay aynı kart/yayın kimliklerini kullandı. 97 saf hesaplama, 76 üretim, 136 PostgreSQL kontrolü ve mevcut paket geçti; 9.360 SQL toplam/payda kontrolünde 0 uyuşmazlık, derleme 0 uyarı/0 hata. 32 NBA tablosu ve 14 view korundu. İlk v2 partial denemesi/552 taslak sürüm audit için saklandı; yayına karışmadı. Mantık, kalite sınırları ve kimlikler [üretim belgesindedir](../architecture/oyuncu-kartlari-sezon-uretimi.md).
+- [x] **6. Günlük sezon içi veriler:** Sezon toplamları, yakın maç pencereleri ve ağırlıklı performansı hesaplayan frozen günlük generation hizmeti, coverage/dışlama desteği ve saklama/yayın bağlantısı tamamlandı. Önceki sezon manifest'i ayrı ve exact tutulur; daily-state-v2 mevcut sayısal kurallara kapsam metadata'sı ekler. **Gerçek günlük veri üretilmedi; kullanıcı UI'dan başlatacak.**
+- [x] **7. Geçmiş günleri kronolojik üretme altyapısı:** Kullanıcının seçtiği aynı sezona ait tarih aralığını gün gün, yalnız o kesimden önceki maçlar ve işte sabitlenen annual bağımlılığıyla üretebilme tamamlandı. Cutoff, oyuncu evreni, boş gün, future leakage, retry/recovery ve tam yayın davranışları izole testlerle doğrulandı. **Gerçek geçmiş sezon backfill'i çalıştırılmadı.** Günlük same-date belirsiz roster hatası açık raporlanır; sessizce oyuncu dışlanmaz. Ayrıntılar [günlük yönetim belgesinde](../architecture/oyuncu-kartlari-gunluk-uretim-yonetimi.md).
+- [x] **8. Güvenli manuel üretim ve yayın akışı:** Kullanıcının UI'dan başlattığı günlük/tarihsel işlerde kaynak hazırlığı, toplu işlem, worker liderliği, duplicate tetik, tekrar deneme, iptal/yeniden başlatma ve atomik yayını doğrulama. Eksik/başarısız üretimde önceki yayını koruma; altküme işinin ve eski backfill'in güncel tam yayını bozmamasını doğrulama.
+  **Tamamlandı (29 Ekim 2026), manuel günlük/tarihsel kapsam:** Ayrı kalıcı iş/gün tabloları, tek worker/advisory kilidi, atomik admission, frozen retry, CAS ve monoton current head korundu. Gün/snapshot/run değişikliklerinde sahip iş kilidi ve terminal durum koruması; exact owning-run doğrulaması; manifest/head ile job-day başarısının aynı transaction'da kaydı uygulandı. Eşzamanlı aynı istek tek job/run/yayın kullandı; iki gerçek API host'unda tek lider/yedek 503, lease bağlantısı kaybı/devralma, frozen retry ve geç callback koruması doğrulandı. Yayın sonrası exception/iptal/recovery tamamlanmış günleri geriye almadı; bütün günler başarılıysa iş başarılı kaldı. 64 yönetim ve 22 worker kontrolüyle birlikte 97 saf hesaplama, 76 annual, 103 daily, 153 PostgreSQL kontrolü ve mevcut backend/API paketi geçti; build 0 uyarı/0 hata. Yeni migration/profil/UI değişikliği yok; gerçek günlük üretim yapılmadı. **Cron zamanlaması bu adımın dışında, 12. adımdadır.** Ayrıntılı kanıt [günlük yönetim belgesindedir](../architecture/oyuncu-kartlari-gunluk-uretim-yonetimi.md).
 - [ ] **9. Backend API'leri:** Sezon kartı, günlük durum, geçmiş eğrileri, kaynak kanıtları ve üretim durumlarını sunma; uyumlu kart/yayın sürümlerini birlikte seçme ve liste/ayrıntı geçişlerinde sabitleme.
+  **Günlük ve sabit sezon yönetim/okuma bölümleri teslim edildi:** iki akışta options, preview, job start/list/detail/cancel/retry; tam yayın listeleri, oyuncu sayfaları ve exact kart ayrıntıları. Annual ilk üretim önceki kart istemez. Birleşik resolver, ayrıntılı kaynak kanıtları ve geçmiş eğrileri uçları sonraki kapsamdır.
 - [ ] **10. Oyuncu kartı UI'ı:** Players içinde sabit sezon referansı ile sezon içi durumu ayrı gösterme; tarih seçimi, form/rol/gelişim grafikleri, kaynak kanıtları, veri kalitesi ve üretim panelini ekleme. URL/geri dönüş, erişilebilirlik ve mobil görünümü doğrulama.
+  **İki üretim paneli ve tablo ayrıntıları teslim edildi:** Oyuncu kartları menüsünde varsayılan Sabit sezon kartları ve Günlük sezon içi veriler sekmeleri; kullanıcı kontrollü üretim, durum/hata/retry, yayın/kayıt seçimi ve H1/H2 sonuç tabloları. Günlük referans eksikliğinden gerekli sabit sezon ekranına geçiş vardır; GET/sekme açılışı üretim başlatmaz. Players entegrasyonu ve çok sezonlu grafikler sonraki kapsamdır.
 - [ ] **11. Gerçek veri pilotu:** Sezon başlangıcı, sezon ortası, yeni oyuncu, takım değişimi, az/eksik veri ve kaynak düzeltmesi örneklerinde doğruluk, tekrar üretilebilirlik, kapsam ve performansı kontrol etme.
 - [ ] **12. Günlük cron'u etkinleştirme:** Pilot sonrasında sunucu, saat dilimi ve veri hazırlığı akışına uygun zamanlamayı yapılandırma; kaynak bekleme, maç olmayan gün ve hata/yeniden deneme davranışlarını doğrulama.
 - [ ] **13. Aşama kabulü:** UI üzerinden kullanıcıyla inceleme; tekrar üretilebilirlik, güncelleme güvenliği ve veri kapsamı sonuçlarıyla oyuncu kartları v1'i tamamlama.
@@ -618,7 +631,7 @@ Hesaplama kararlarının güncel durumu:
 
 Hesaplama kuralları kullanıcı tarafından onaylandı: günlük isabet dengelemesinde başlangıç kappa=20, form ve rol için 5/10/20 pencereleri ve aynı yarı ömürler kullanılır. Otomatik rol değişimi rozetleri ile lig/diğer oyuncu önbilgisi v1'in dışında kalır ve tamamlanan hesaplama adımını yeniden açmaz. Yöntem/parametre değişirse yeni sürüm gerekir. Parametreler test başlamadan tanım sürümünde sabitlenir; sonraki yöntem karşılaştırmaları yalnız geçmiş geliştirme döneminde yapılabilir. Tek bir evrensel eski/yeni sezon yüzdesi zorunlu değildir.
 
-Uygulama aşamasında somutlaştırılacak ayrıntılar: annual sezon kapanışı ve günlük kaynak readiness kanıtının mevcut kayıtlara bağlanması; onaylı nullable kalite ve eksik annual/cold-start davranışlarının kod/test karşılıkları; cron host/saat dilimi/tekrar ayarları; fiziksel indeks/payload ve grafik aracı. Bunlar hesaplama kurallarına ilişkin bekleyen kullanıcı kararları değildir. Hiçbiri bugünden kurulmuş özellik veya ölçülmüş başarı değildir. Güncel/tarihsel kadro sınırları ve kaynak düzeltmesiyle geçmişi yeniden kurma sınırlaması UI/raporda görünür kalır.
+Annual kaynak/kapanış kanıtı, nullable kalite ve soğuk başlangıç davranışları 5. adımda kod/test/gerçek üretimle somutlaştırıldı. Günlük kaynak readiness'i ve kullanıcı kontrollü worker/yayın güvenliği 6–8. adımlarda tamamlandı. Otomatik cron host/saat dilimi/tekrar ayarları, UI indeks/erişim performansı, birleşik resolver ve grafik aracı sonraki adımlardadır. Güncel/tarihsel kadro sınırları, alan bazlı eksikler, açıklamalı review dışlaması ve kaynak düzeltmesiyle yeni sürüm üretme davranışı UI/raporda görünür kalır.
 
 Yaş veya gizli güç puanı eklenmez. Sabit annual rol, bugünkü rol diye miras bırakılmaz. Model uygulaması ve gerçek başarı raporu kart aşamasının teslimi olarak gösterilmez.
 
@@ -653,3 +666,36 @@ Yaş veya gizli güç puanı eklenmez. Sabit annual rol, bugünkü rol diye mira
 
 - Gelecekteki replay'de eğitim yalnız geçmişe, değerlendirme sonraki zaman dilimine dayanır; oyuncu satırları rastgele bölünmez. [scikit-learn: Time-series cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html#time-series-split)
 - Olasılık skorları ve kalibrasyon aynı şey değildir; dağılım/event skorlarına ek güvenilirlik eğrileri incelenir. [scikit-learn: Probability calibration](https://scikit-learn.org/stable/modules/calibration.html)
+
+
+## 19. Günlük işlemlerin kullanıcı tarafından yönetilmesi — 28 Ekim 2026
+
+Kullanıcı günlük kayıtların doğrudan ajan tarafından oluşturulmasını istemedi; DB/backend/UI üzerinden bütün üretim işlemlerini kendisi yönetecek. Bu nedenle 6–7. adımların altyapısıyla birlikte 8–10. adımların gerekli manuel yönetim parçaları öne alındı. Ayrı Oyuncu kartları ekranında tek gün veya tarih aralığı, exact önceki sezon yayını, salt okunur kapsam kontrolü, açık başlatma, gün/oyuncu ilerlemesi, iptal/retry ve günlük sonuç tabloları vardır.
+
+Doğrulama: 97 saf hesaplama, 76 annual üretim, 103 daily generation, 153 izole PostgreSQL saklama ve 56 izole günlük yönetim kontrolü ile mevcut backend paketi geçti. UI’da 109 test, production build, sentetik masaüstü/mobil akış kontrolleri geçti. Solution build 0 uyarı/0 hata. Yeni migration yerel DB’ye uygulandı; mevcut 32 NBA + 11 ML tablosunun tüm satır fingerprint’leri ve 14 view aynı kaldı. Gerçek günlük durum/iş/gün kayıtları **0/0/0**.
+
+Gerçek güncel sezon pilotu veya geçmiş sezon backfill’i kullanıcı UI’dan başlatacak. Otomatik cron etkinleştirilmedi. Aynı tarihli belirsiz çoklu roster günlük hesapta açık hata olarak kalır; ilk arşiv sezonunun önceki annual yayını yoksa ilgili hedef sezon için üretim kapalıdır. Bu koşullar ve sonraki UI/API kapsamı [günlük üretim yönetimi belgesinde](../architecture/oyuncu-kartlari-gunluk-uretim-yonetimi.md) açıklanır.
+
+
+## 20. Güvenli manuel üretim ve kurtarma — 29 Ekim 2026
+
+8. adımın kalan kapsamı, açık UI isteklerinin birden fazla API host'u, bağlantı kaybı, iptal ve recovery sırasında tutarlı kalmasıdır. Yeni üretim veya cron başlatılmaz. İşin hâlâ `running` olduğu sahip satır kilidiyle doğrulanır; günün durum/snapshot/run/yayın bağları gecikmiş eski worker tarafından terminal durumdan geri çevrilemez. Tam manifest/head ile job-day başarısı aynı transaction'da kaydedilir; yayın yalnız doğru owning run, frozen snapshot, kesim ve annual referansıyla yapılabilir.
+
+Doğrulama tamamlandı: aynı anahtarla paralel iki HTTP POST aynı tek job/run/yayına bağlandı. İki gerçek HTTP host'unda tek lider ve yedek üretim/retry için 503; izole lease bağlantısı kesilince lider devri/frozen retry ve geç eski callback'in durumu geriye alamaması doğrulandı. Yayın commit'inden sonraki exception, iptal ve recovery başarılı günün bağlantılarını korudu; bütün günler tamamlandıysa iş `succeeded` kaldı. 97 saf hesaplama, 76 annual, 103 daily, 153 PostgreSQL saklama, **64 günlük yönetim ve 22 worker** kontrolü ile mevcut backend/gerçek API paketi geçti. Build 0 uyarı/0 hata; 32 NBA tablosunun tam satır karşılaştırması ve EF migration geçmişi değişmedi, gerçek günlük durum sayısı 0 kaldı ve geçici test DB'leri temizlendi.
+
+**8. adım yalnız manuel günlük/tarihsel güvenlik kapsamında tamamlandı.** Yeni migration, sayısal profil veya UI akışı değişikliği yoktur. Gerçek veri pilotu/backfill'i ve cron etkinleştirmesi sırasıyla 11. ve 12. adımlarda kalır. Sahip run eşleşmesi kodda doğrulanır; her farklı eşleşme hatası için ayrıca yeni negatif test çalıştırıldığı ileri sürülmez.
+
+## 21. İlk kurulum ve sabit sezon kartlarının UI yönetimi — 29 Ekim 2026
+
+Kullanıcı, önceki sezon kartı isteyen günlük ekrandan boş sistemde ilk üretimi başlatamıyordu. Sabit annual hesaplayıcı yalnız kendi sezonunun ham verilerine dayanır; önceki annual kartı gerekmez. Bu bağımsız akış UI/API'ye taşındı. Sol menü artık **Sabit sezon kartları** sekmesini açar; **Günlük sezon içi veriler** ayrı sekmede kalır. Referans eksikliği gerekli önceki sezonun sabit üretim ekranına bağlanır. İlk sabit yayın hazır olduğunda sonraki sezonun daily seçeneklerine kendiliğinden okunur; günlük üretimi ayrıca kullanıcı başlatır.
+
+- [x] Canonical sezonlardan seçenek üretme; geçmiş sezonu seçme, mevcut yayınları inceleme ve salt okunur kapsam/kalite/kapanış önizlemesi.
+- [x] Önceki referans istemeyen açık annual başlatma; kalıcı iş geçmişi, oyuncu ilerlemesi, iptal, frozen retry ve kaynak hatalarını açıklama.
+- [x] Daily ile ortak worker/admission; owner job/run/snapshot/istek anahtarı doğrulaması; manifest/head ile iş başarısını atomik kaydetme.
+- [x] Yeni `annual_card_jobs` migration'ı ve tam yayın/oyuncu/kart okuma API'leri; H1/H2 toplam, maç başı, ham isabet ve kalite görünümü.
+- [x] Boş ML başlangıcı ve mevcut yayınların korunmasını izole testlerle doğrulama; yerel migration sırasında önceki 45 tablonun ve 14 view'ın korunması. Gerçek kart/iş üretilmedi.
+- [ ] Görsel tarayıcı incelemesi: kullanılabilir tarayıcı/Computer Use izni bulunmadığından bu teslimde tamamlanamadı. UI otomatik testleri ve üretim derlemesi ayrı doğrulanır.
+
+Bu ek teslim 9–10. adımların annual yönetim/okuma parçalarını tamamlar; birleşik resolver, ayrıntılı kaynak kanıtları, Players entegrasyonu ve gelişim grafikleri hâlâ açık kalır. Cron ve gerçek veri pilotu başlatılmaz. Mimari, API, sürüm/kurulum koruması ve doğrulama sonuçları [ilk kurulum ve sezon yönetimi belgesindedir](../architecture/oyuncu-kartlari-ilk-kurulum-ve-sezon-yonetimi.md).
+
+Ayrıntılı kurallar ve doğrulama kaydı [günlük üretim yönetimi belgesindedir](../architecture/oyuncu-kartlari-gunluk-uretim-yonetimi.md).

@@ -983,6 +983,112 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.ToTable("player_box_score_advanced", "nba");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.AnnualCardJobRecord", b =>
+                {
+                    b.Property<long>("JobId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("job_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("JobId"));
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<int?>("ExcludedGameCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("excluded_game_count");
+
+                    b.Property<long?>("ExpectedHeadPublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expected_head_publication_id");
+
+                    b.Property<int?>("GameCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("game_count");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text")
+                        .HasColumnName("message");
+
+                    b.Property<long?>("ParentJobId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("parent_job_id");
+
+                    b.Property<int?>("PlayerCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("player_count");
+
+                    b.Property<long?>("PublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("publication_id");
+
+                    b.Property<string>("ReadinessStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("readiness_status");
+
+                    b.Property<long?>("RunId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("run_id");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<long?>("SnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_id");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("JobId")
+                        .HasName("annual_card_jobs_pkey");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("annual_card_jobs_idempotency_key");
+
+                    b.HasIndex("Status", "JobId")
+                        .HasDatabaseName("annual_card_jobs_status_idx");
+
+                    b.ToTable("annual_card_jobs", "ml", t =>
+                        {
+                            t.HasCheckConstraint("annual_card_jobs_counts_check", "game_count >= 0 AND player_count >= 0 AND excluded_game_count >= 0 AND excluded_game_count <= game_count");
+
+                            t.HasCheckConstraint("annual_card_jobs_key_check", "length(btrim(idempotency_key)) BETWEEN 1 AND 160");
+
+                            t.HasCheckConstraint("annual_card_jobs_readiness_check", "readiness_status IN ('unknown','ready','waiting_source','blocked_quality')");
+
+                            t.HasCheckConstraint("annual_card_jobs_status_check", "status IN ('queued','capturing','running','cancel_requested','succeeded','partial','failed','cancelled','interrupted')");
+
+                            t.HasCheckConstraint("annual_card_jobs_success_check", "status <> 'succeeded' OR (snapshot_id IS NOT NULL AND run_id IS NOT NULL AND publication_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("annual_card_jobs_year_check", "season_end_year BETWEEN 1947 AND 9998");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", b =>
                 {
                     b.Property<long>("RunId")
@@ -1210,6 +1316,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasDefaultValue("{}")
                         .HasColumnName("evidence_json");
 
+                    b.Property<string>("ExcludedGamesJson")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("[]")
+                        .HasColumnName("excluded_games_json");
+
                     b.PrimitiveCollection<long[]>("ExpectedGameIds")
                         .HasColumnType("bigint[]")
                         .HasColumnName("expected_game_ids");
@@ -1261,6 +1374,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasDefaultValue("unknown")
                         .HasColumnName("quality_status");
 
+                    b.Property<string>("ReviewPolicy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("block")
+                        .HasColumnName("review_policy");
+
                     b.Property<short>("SeasonEndYear")
                         .HasColumnType("smallint")
                         .HasColumnName("season_end_year");
@@ -1303,6 +1423,8 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                             t.HasCheckConstraint("card_input_snapshots_evidence_json_check", "jsonb_typeof(evidence_json) = 'object'");
 
+                            t.HasCheckConstraint("card_input_snapshots_excluded_games_json_check", "jsonb_typeof(excluded_games_json) = 'array' AND NOT jsonb_path_exists(excluded_games_json, '$[*] ? (@.type() != \"object\")') AND (review_policy <> 'block' OR excluded_games_json = '[]'::jsonb)");
+
                             t.HasCheckConstraint("card_input_snapshots_expected_game_ids_check", "expected_game_ids IS NULL OR (array_ndims(expected_game_ids) = 1 AND array_position(expected_game_ids, NULL) IS NULL AND 0 < ALL(expected_game_ids))");
 
                             t.HasCheckConstraint("card_input_snapshots_expected_player_ids_check", "expected_player_ids IS NULL OR (array_ndims(expected_player_ids) = 1 AND array_position(expected_player_ids, NULL) IS NULL AND 0 < ALL(expected_player_ids))");
@@ -1324,6 +1446,8 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                             t.HasCheckConstraint("card_input_snapshots_quality_check", "quality_status IN ('unknown','accepted','blocked')");
 
                             t.HasCheckConstraint("card_input_snapshots_quality_status_nonempty_check", "btrim(quality_status) <> ''");
+
+                            t.HasCheckConstraint("card_input_snapshots_review_policy_check", "review_policy IN ('block', 'exclude_pending_reviews_v1')");
 
                             t.HasCheckConstraint("card_input_snapshots_source_coverage_nonempty_check", "btrim(source_coverage) <> ''");
 
@@ -1703,6 +1827,141 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                             t.HasCheckConstraint("card_run_items_status_nonempty_check", "btrim(status) <> ''");
 
                             t.HasCheckConstraint("card_run_items_success_result_check", "status <> 'succeeded' OR ((annual_card_id IS NOT NULL) <> (daily_state_id IS NOT NULL))");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.DailyCardJobDayRecord", b =>
+                {
+                    b.Property<long>("JobId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("job_id");
+
+                    b.Property<DateOnly>("AsOfDateExclusive")
+                        .HasColumnType("date")
+                        .HasColumnName("as_of_date_exclusive");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<int?>("ExcludedGameCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("excluded_game_count");
+
+                    b.Property<long?>("ExpectedHeadPublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expected_head_publication_id");
+
+                    b.Property<int?>("GameCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("game_count");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text")
+                        .HasColumnName("message");
+
+                    b.Property<int?>("PlayerCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("player_count");
+
+                    b.Property<long?>("PublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("publication_id");
+
+                    b.Property<long?>("RunId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("run_id");
+
+                    b.Property<long?>("SnapshotId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("snapshot_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("JobId", "AsOfDateExclusive")
+                        .HasName("daily_card_job_days_pkey");
+
+                    b.ToTable("daily_card_job_days", "ml", t =>
+                        {
+                            t.HasCheckConstraint("daily_card_job_days_counts_check", "game_count >= 0 AND player_count >= 0 AND excluded_game_count >= 0 AND excluded_game_count <= game_count");
+
+                            t.HasCheckConstraint("daily_card_job_days_status_check", "status IN ('queued','capturing','running','succeeded','partial','failed','waiting_source','blocked_quality','cancelled','interrupted')");
+
+                            t.HasCheckConstraint("daily_card_job_days_success_check", "status <> 'succeeded' OR (snapshot_id IS NOT NULL AND run_id IS NOT NULL AND publication_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.DailyCardJobRecord", b =>
+                {
+                    b.Property<long>("JobId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("job_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("JobId"));
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<long?>("ParentJobId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("parent_job_id");
+
+                    b.Property<long>("ReferencePublicationId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("reference_publication_id");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly>("ToDate")
+                        .HasColumnType("date")
+                        .HasColumnName("to_date");
+
+                    b.HasKey("JobId")
+                        .HasName("daily_card_jobs_pkey");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("daily_card_jobs_idempotency_key");
+
+                    b.HasIndex("Status", "JobId")
+                        .HasDatabaseName("daily_card_jobs_status_idx");
+
+                    b.ToTable("daily_card_jobs", "ml", t =>
+                        {
+                            t.HasCheckConstraint("daily_card_jobs_dates_check", "from_date >= make_date(season_end_year - 1,10,1) AND to_date <= make_date(season_end_year,10,1) AND to_date >= from_date AND to_date - from_date < 366");
+
+                            t.HasCheckConstraint("daily_card_jobs_key_check", "length(btrim(idempotency_key)) BETWEEN 1 AND 160");
+
+                            t.HasCheckConstraint("daily_card_jobs_status_check", "status IN ('queued','running','cancel_requested','succeeded','partial','failed','cancelled','interrupted')");
                         });
                 });
 
@@ -5754,6 +6013,41 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasConstraintName("player_box_score_advanced_game_id_player_id_scope_no_fkey");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.AnnualCardJobRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ExpectedHeadPublicationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.AnnualCardJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ParentJobId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PublicationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", b =>
                 {
                     b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", null)
@@ -5951,6 +6245,56 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("card_run_items_run_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.DailyCardJobDayRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ExpectedHeadPublicationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.DailyCardJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PublicationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardGenerationRunRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardInputSnapshotRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.DailyCardJobRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.DailyCardJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ParentJobId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.CardPublicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ReferencePublicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Season", null)
+                        .WithMany()
+                        .HasForeignKey("SeasonEndYear")
+                        .HasPrincipalKey("EndYear")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.PlayerDailyStateRecord", b =>

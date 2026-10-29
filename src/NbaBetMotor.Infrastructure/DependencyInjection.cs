@@ -75,6 +75,17 @@ public static class DependencyInjection
         services.AddScoped<IPlayerQueryService, PlayerQueryService>();
         services.AddScoped<ICardInputReader, CardInputReader>();
         services.AddScoped<ICardPersistenceStore, CardPersistenceStore>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.ISeasonCardGenerationLease,
+            PostgresSeasonCardGenerationLease>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.ISeasonCardManifestBuilder,
+            SeasonCardManifestBuilder>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.IDailyCardManifestBuilder, DailyCardManifestBuilder>();
+        services.AddScoped<DailyCardManagementService>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.IDailyCardManagementService>(p => p.GetRequiredService<DailyCardManagementService>());
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.IDailyCardJobProcessor>(p => p.GetRequiredService<DailyCardManagementService>());
+        services.AddScoped<AnnualCardManagementService>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.IAnnualCardManagementService>(p => p.GetRequiredService<AnnualCardManagementService>());
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.IAnnualCardJobProcessor>(p => p.GetRequiredService<AnnualCardManagementService>());
         services.AddScoped<IListFilterOptionsQueryService, ListFilterOptionsQueryService>();
         services.AddScoped<IGameTeamRepository, GameTeamRepository>();
         services.AddScoped<IGameScopeRepository, GameScopeRepository>();
@@ -102,7 +113,7 @@ public static class DependencyInjection
             DelayMilliseconds = ReadScrapingInt(configuration, "DelayMilliseconds", 3100),
             RequestTimeoutSeconds = ReadScrapingInt(configuration, "RequestTimeoutSeconds", 30),
             MaxAttempts = ReadScrapingInt(configuration, "MaxAttempts", 3),
-            RawHtmlDirectory = configuration["Scraping:RawHtmlDirectory"] ?? Path.Combine("data", "raw-html")
+            RawHtmlDirectory = Path.GetFullPath(configuration["Scraping:RawHtmlDirectory"] ?? Path.Combine("data", "raw-html"))
         });
         services.AddSingleton<BasketballReferenceRequestLimiter>();
         services.AddSingleton(_ =>

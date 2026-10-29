@@ -16,6 +16,8 @@ public sealed class CardInputSnapshotRecord
     public DateTimeOffset SourceCapturedAt { get; set; }
     public string SourceCoverage { get; set; } = "unknown";
     public string QualityStatus { get; set; } = "unknown";
+    public string ReviewPolicy { get; set; } = "block";
+    public string ExcludedGamesJson { get; set; } = "[]";
     public bool IsSeasonClosed { get; set; }
     public string EvidenceJson { get; set; } = "{}";
     public string Status { get; set; } = "capturing";

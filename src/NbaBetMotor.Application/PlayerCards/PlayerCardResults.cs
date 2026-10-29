@@ -3,11 +3,12 @@ namespace NbaBetMotor.Application.PlayerCards;
 /// <summary>Versioned, fixed v1 parameters. Changing these requires a new calculation profile.</summary>
 public static class CardCalculationProfile
 {
-    public const string SeasonVersion = "season-card-v1";
-    public const string DailyVersion = "daily-state-v1";
+    public const string SeasonVersion = "season-card-v3";
+    public const string DailyVersion = "daily-state-v2";
     public const string CalculatorVersion = "player-cards-calculator-v1";
     public const decimal ShotPriorAttempts = 20m;
     public static IReadOnlyList<int> WindowLengths { get; } = Array.AsReadOnly(new[] { 5, 10, 20 });
+    public static bool IsSupportedSeasonVersion(string version) => version is "season-card-v1" or "season-card-v2" or SeasonVersion;
 }
 
 /// <summary>Totals/means use only valid fields; missing observations are never coerced to zero.</summary>
@@ -43,14 +44,18 @@ public sealed record CardWindowDifference(int ShortWindow, int LongWindow, CardS
 
 public sealed record SeasonCardResult(long PlayerId, int SeasonEndYear, string ProfileVersion,
     string CalculatorVersion, bool IsSeasonClosed, string Status, CardWindowSummary Summary,
-    IReadOnlyList<CardTeamStint> TeamStints, IReadOnlyList<CardIssue> Issues);
+    IReadOnlyList<CardTeamStint> TeamStints, IReadOnlyList<CardIssue> Issues, CardSeasonCoverage? Coverage = null);
+
+public sealed record CardSeasonCoverage(string ReviewPolicy, int SeasonGameCount, int IncludedSeasonGameCount,
+    int ExcludedSeasonGameCount, int IncludedPlayerGames, int ExcludedPlayerGames,
+    IReadOnlyList<long> ExcludedPlayerGameIds, string Status);
 
 public sealed record DailyStateResult(long PlayerId, int TargetSeasonEndYear, DateOnly AsOfDateExclusive,
     string ProfileVersion, string CalculatorVersion, string Status, string ReferenceStatus,
     int? ReferenceSeasonEndYear, CardWindowSummary SeasonToDate,
     IReadOnlyDictionary<int, CardWindowSummary> Windows, IReadOnlyList<CardWindowDifference> Differences,
     IReadOnlyList<CardTeamStint> TeamStints, IReadOnlyList<CardIssue> Issues,
-    int? DaysSinceLastObservation, int? DaysSinceLastParticipation);
+    int? DaysSinceLastObservation, int? DaysSinceLastParticipation, CardSeasonCoverage? Coverage = null);
 
 public sealed record CardSeasonDifference(int FromSeasonEndYear, int ToSeasonEndYear, CardScope? Scope,
     string MetricKey, string ValueKind, decimal? FromValue, decimal? ToValue,

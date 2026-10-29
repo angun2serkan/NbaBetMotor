@@ -7,7 +7,7 @@ public static class PlayerCardEvolution
     {
         ArgumentNullException.ThrowIfNull(cards);
         var ordered = cards.OrderBy(c => c.SeasonEndYear).ToArray();
-        if (ordered.Any(c => !c.IsSeasonClosed || c.ProfileVersion != CardCalculationProfile.SeasonVersion
+        if (ordered.Any(c => !c.IsSeasonClosed || !CardCalculationProfile.IsSupportedSeasonVersion(c.ProfileVersion)
             || c.CalculatorVersion != CardCalculationProfile.CalculatorVersion)
             || ordered.Select(c => c.PlayerId).Distinct().Count() > 1
             || ordered.Select(c => c.SeasonEndYear).Distinct().Count() != ordered.Length)

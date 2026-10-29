@@ -6,6 +6,10 @@ Durum: Oyuncu kartları geliştirme planının 3. adımında eklenen saf C# hesa
 
 Dayanak: [Oyuncu kartları geliştirme planı](../plans/oyuncu-kartlari-gelistirme-plani.md).
 
+Günlük yönetim teslimi (28 Ekim 2026): `daily-state-v2`, v1 sayısal kurallarını ve aynı tarih belirsizliği davranışını korur; kalıcı sonuçlara frozen dışlama/kapsam metadata'sı ekler. UI'dan kontrollü üretim, kaynak hazırlığı ve testler [günlük üretim yönetimi belgesindedir](oyuncu-kartlari-gunluk-uretim-yonetimi.md). Gerçek günlük kayıt üretilmedi.
+
+5. adım güncellemesi: annual çıktı artık `season-card-v3`; review dışlama/kapsamı v2, aynı gün farklı roster gözlemlerinin yıllık toplamda desteklenmesi v3 ile sürümlendi. Formüller aynı kaldı; daily recency aynı gün sırası belirsiz çoklu gözlemi reddetmeye devam eder. Gün içi sıra bilinmeyen annual takım dönemleri açıklamalı boş bırakılır. Son test sayısı 97 saf kontroldür; gerçek üretim ve ek kurallar [sezon üretimi belgesindedir](oyuncu-kartlari-sezon-uretimi.md).
+
 ## 1. Bu aşamanın yaptığı iş
 
 Hesaplama altyapısı, kendisine verilen oyuncu geçmişini H1/H2 profillerine dönüştürür. Önceki tamamlanmış sezon için sabit sezon kartı; hedef sezonun belirli bir gününden önceki maçlar için günlük durum hesaplar. Günlük durumda son 5/10/20 maçın ham ve ağırlıklı özetleri, aynı pencerelerde rol/form farkları ve önceki sezonun ham isabet oranıyla dengelenmiş ayrı bir isabet profili bulunur.

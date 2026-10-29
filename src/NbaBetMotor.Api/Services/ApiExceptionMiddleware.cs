@@ -14,6 +14,8 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
         {
             var (status, title, detail) = exception switch
             {
+                NbaBetMotor.Application.PlayerCards.Generation.DailyCardJobConflictException conflict => (409, "Player card job changed", conflict.Message),
+                NbaBetMotor.Application.PlayerCards.Generation.DailyCardWorkerUnavailableException => (503, "Player card worker unavailable", "Oyuncu kartı işlemcisi henüz hazır değil. Biraz sonra yeniden deneyin."),
                 NbaBetMotor.Application.DepthCharts.EspnIdentityConflictException conflict => (409, "ESPN depth identities changed", conflict.Message),
                 NbaBetMotor.Application.DepthCharts.EspnIdentityValidationException validation => (400, "Invalid ESPN depth identities", validation.Message),
                 NbaBetMotor.Application.Scraping.Nba.SourceImportConflictException conflict => (409, "Source import changed", conflict.Message),
@@ -29,7 +31,7 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
                     "The backend is initializing or stopping. Try again shortly."),
                 DbException or TimeoutException => (503, "Database unavailable",
                     "The database operation could not be completed. Try again shortly."),
-                ArgumentException => (400, "Invalid request", "The scrape request is invalid."),
+                ArgumentException => (400, "Invalid request", "İstek seçimleri geçersiz. Sezon, tarih ve referans bilgilerini kontrol edin."),
                 _ => (500, "Unexpected backend error", "The operation could not be completed.")
             };
             if (status >= 500)

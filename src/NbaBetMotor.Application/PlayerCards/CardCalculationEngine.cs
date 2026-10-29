@@ -14,7 +14,7 @@ internal static class CardCalculationEngine
     ];
 
     internal static ProjectedCardGame[] Select(long playerId, int seasonEndYear,
-        IEnumerable<CardGameInput> games, DateOnly? cutoff = null)
+        IEnumerable<CardGameInput> games, DateOnly? cutoff = null, bool allowSameDateRoster = false)
     {
         if (playerId <= 0) throw new ArgumentOutOfRangeException(nameof(playerId));
         if (seasonEndYear is < 2 or > 9998) throw new ArgumentOutOfRangeException(nameof(seasonEndYear));
@@ -28,7 +28,7 @@ internal static class CardCalculationEngine
         if (selected.GroupBy(g => g.GameId).Any(group => group.Count() > 1))
             throw new ArgumentException("Duplicate player/game inputs must be resolved before calculation.", nameof(games));
         // A source date is not a finish timestamp: never invent an intra-day ranking from GameId.
-        if (selected.GroupBy(g => g.GameDate).Any(group => group.Count() > 1))
+        if (!allowSameDateRoster && selected.GroupBy(g => g.GameDate).Any(group => group.Count() > 1))
             throw new ArgumentException("Multiple games on one player/source date have no unambiguous recency order.", nameof(games));
         foreach (var game in selected)
         {
@@ -40,7 +40,7 @@ internal static class CardCalculationEngine
                 || game.GameDate >= new DateOnly(seasonEndYear, 10, 1))
                 throw new ArgumentException("Game date does not belong to its October-to-September season.", nameof(games));
         }
-        return selected.OrderByDescending(g => g.GameDate).Select(ScopeProjector.Project).ToArray();
+        return selected.OrderByDescending(g => g.GameDate).ThenBy(g => g.GameId).Select(ScopeProjector.Project).ToArray();
     }
 
     internal static CardWindowSummary Summarize(ProjectedCardGame[] all, int? window,

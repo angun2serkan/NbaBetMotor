@@ -21,6 +21,7 @@ internal static class PlayerCardsVerification
         VerifyImpossibleTeamSharesAndJointShotMasks();
         VerifySeasonAndDateBoundaries();
         VerifyTeamStintsAndDeterminism();
+        VerifyAnnualSameDateRoster();
         VerifyInvalidInputBoundaries();
         Console.WriteLine($"Player cards verification passed: {_checks} offline checks for half scopes, nullable/zero participation, paired denominators, 5/10/20 windows and weights, annual shooting references, season/date isolation, team stints and deterministic immutable results.");
     }
@@ -485,6 +486,77 @@ internal static class PlayerCardsVerification
             "A caller must not be able to mutate a published window dictionary.");
         Throws<NotSupportedException>(() => ((IList<long>)ordered.SeasonToDate.PlayedGameIds).Clear(),
             "A caller must not be able to mutate a published game-evidence list.");
+    }
+
+    private static void VerifyAnnualSameDateRoster()
+    {
+        var date = new DateOnly(2023, 2, 9);
+        var oldTeamInactive = Nonappearance(831, date, CardParticipation.Inactive) with
+        { SeasonEndYear = 2023, FranchiseId = 10, TeamSeasonId = 100 };
+        var newTeamInactive = Nonappearance(832, date, CardParticipation.Inactive) with
+        { SeasonEndYear = 2023, FranchiseId = 20, TeamSeasonId = 200 };
+        var annual = new SeasonCardCalculator();
+        var inactive = annual.Calculate(PlayerId, 2023, [oldTeamInactive, newTeamInactive], true);
+        var reversedInactive = annual.Calculate(PlayerId, 2023, [newTeamInactive, oldTeamInactive], true);
+        Check(inactive.Status == "no_played_games" && inactive.Summary.GamesObserved == 2
+            && inactive.Summary.GamesPlayed == 0 && inactive.Summary.GamesParticipationKnown == 2
+            && inactive.Summary.Participation.Value == 0m && inactive.Summary.Participation.Denominator == 2m
+            && inactive.Summary.RosterGameIds.ToHashSet().SetEquals([831L, 832L]),
+            "Same-date inactive trade observations must both remain in the annual roster/participation base.");
+        Check(inactive.Summary.Halves[CardScope.H1].Metrics["rosterMinutesPlayed"]
+                is { Total: 0m, PerGame: 0m, ValidGames: 2, MissingGames: 0 }
+            && inactive.Summary.Halves[CardScope.H1].Metrics["secondsPlayed"] is { Total: null, ValidGames: 0 },
+            "Two verified inactive records must retain roster zeros without inventing played-game statistics.");
+        Check(inactive.TeamStints.Count == 0
+            && inactive.Issues.Any(issue => issue.Code == "same_date_roster_order_ambiguous")
+            && inactive.Issues.Any(issue => issue.Code == "team_stints_unavailable_same_date"),
+            "Annual same-date trade rows must expose unavailable team chronology instead of inventing an ordered stint.");
+        Check(JsonSerializer.Serialize(inactive) == JsonSerializer.Serialize(reversedInactive),
+            "Annual same-date inactive serialization depends on caller enumeration order.");
+
+        var newTeamPlayed = VolumeGame(832, date, 4) with
+        { SeasonEndYear = 2023, FranchiseId = 20, TeamSeasonId = 200 };
+        var mixed = annual.Calculate(PlayerId, 2023, [oldTeamInactive, newTeamPlayed], true);
+        var mixedReversed = annual.Calculate(PlayerId, 2023, [newTeamPlayed, oldTeamInactive], true);
+        Check(mixed.Status == "ready" && mixed.ProfileVersion == "season-card-v3"
+            && mixed.Summary.GamesObserved == 2 && mixed.Summary.GamesPlayed == 1
+            && mixed.Summary.GamesParticipationKnown == 2 && mixed.Summary.Participation.Value == .5m
+            && mixed.Summary.StarterFrequency.Value == 1m && mixed.Summary.PlayedGameIds.SequenceEqual([832L]),
+            "Mixed same-date played/inactive observations must keep independent annual played and roster denominators.");
+        foreach (var scope in new[] { CardScope.H1, CardScope.H2 })
+        {
+            var half = mixed.Summary.Halves[scope];
+            Check(half.Metrics["pts"] is { Total: 4m, PerGame: 4m, ValidGames: 1, MissingGames: 0,
+                    WeightedTotal: 4m, WeightedPerGame: 4m, WeightSum: 1m }
+                && half.Metrics["rosterMinutesPlayed"] is { Total: 10m, PerGame: 5m, ValidGames: 2,
+                    WeightedTotal: 10m, WeightedPerGame: 5m, WeightSum: 2m }
+                && mixed.Summary.WindowSize is null && mixed.Summary.HalfLife is null,
+                "Annual same-date aggregation dropped observations or introduced a recency weighting/pseudo-order.");
+        }
+        Check(mixed.TeamStints.Count == 0
+            && mixed.Issues.Any(issue => issue.Code == "same_date_roster_order_ambiguous")
+            && mixed.Issues.Any(issue => issue.Code == "team_stints_unavailable_same_date")
+            && JsonSerializer.Serialize(mixed) == JsonSerializer.Serialize(mixedReversed),
+            "Mixed same-date annual output invented team chronology or changed under input reversal.");
+
+        var oldTeamPlayed = VolumeGame(831, date, 6) with { SeasonEndYear = 2023 };
+        var bothPlayed = annual.Calculate(PlayerId, 2023, [oldTeamPlayed, newTeamPlayed], true);
+        Check(bothPlayed.Summary.GamesPlayed == 2
+            && bothPlayed.Summary.Halves[CardScope.H1].Metrics["pts"] is { Total: 10m, PerGame: 5m, ValidGames: 2 }
+            && bothPlayed.TeamStints.Count == 0
+            && JsonSerializer.Serialize(bothPlayed) == JsonSerializer.Serialize(annual.Calculate(PlayerId, 2023,
+                [newTeamPlayed, oldTeamPlayed], true)),
+            "Annual same-date played games must sum commutatively and preserve both played-game observations.");
+
+        var daily = new DailyStateCalculator();
+        Throws<ArgumentException>(() => daily.Calculate(PlayerId, 2023, new(2023, 2, 10),
+            [oldTeamInactive, newTeamInactive]),
+            "Daily recency must still reject ambiguous same-date roster observations even when both are inactive.");
+        Throws<ArgumentException>(() => daily.Calculate(PlayerId, 2023, new(2023, 2, 10),
+            [oldTeamInactive, newTeamPlayed]),
+            "Daily recency must still reject mixed same-date observations instead of ranking them by GameId.");
+        Throws<ArgumentException>(() => annual.Calculate(PlayerId, 2023, [oldTeamInactive, oldTeamInactive], true),
+            "Annual same-date permission must not allow duplicate player/game identity double counting.");
     }
 
     private static void VerifyInvalidInputBoundaries()

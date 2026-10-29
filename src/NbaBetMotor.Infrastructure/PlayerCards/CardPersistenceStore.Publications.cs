@@ -9,6 +9,12 @@ public sealed partial class CardPersistenceStore
     public async Task<CardPublicationInfo> PublishAsync(CardPublicationRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (request.OwningDailyJobId.HasValue != request.OwningDailyRunId.HasValue
+            || request.OwningDailyJobId is <= 0 || request.OwningDailyRunId is <= 0
+            || request.OwningAnnualJobId.HasValue != request.OwningAnnualRunId.HasValue
+            || request.OwningAnnualJobId is <= 0 || request.OwningAnnualRunId is <= 0
+            || (request.OwningDailyJobId.HasValue && request.OwningAnnualJobId.HasValue))
+            throw new ArgumentException("Owning daily job and run must be supplied together as positive identities.");
         var snapshot = await LoadSnapshotAsync(request.SnapshotId, cancellationToken);
         ArgumentNullException.ThrowIfNull(request.Items);
         var entries = request.Items.OrderBy(i => i.PlayerId).ToArray();
@@ -26,6 +32,23 @@ public sealed partial class CardPersistenceStore
         {
             var profile = await ProfileAsync(capture.Kind, cancellationToken);
             await LockAsync($"card-publication:{capture.Kind}:{capture.SeasonEndYear}:{profile.ProfileId}:{request.PublicationScope}", cancellationToken);
+            if (request.OwningDailyJobId.HasValue)
+            {
+                var day = await LockOwningDayAsync(request.OwningDailyJobId.Value, snapshot, request.ReferencePublicationId,
+                    request.PublicationScope, cancellationToken);
+                await ValidateOwningRunAsync(request.OwningDailyRunId!.Value, request.OwningDailyJobId.Value,
+                    snapshot, profile.ProfileId, request, entries, cancellationToken);
+                if (day.Status == "succeeded" && day.RunId != request.OwningDailyRunId)
+                    throw new InvalidOperationException("A successful day cannot be rebound to a different calculation run.");
+            }
+            if (request.OwningAnnualJobId.HasValue)
+            {
+                var owner = await LockOwningAnnualJobAsync(request.OwningAnnualJobId.Value, snapshot,
+                    request.ReferencePublicationId, request.PublicationScope, cancellationToken);
+                if (owner.RunId != request.OwningAnnualRunId)
+                    throw new InvalidOperationException("Annual publication does not match its job's calculation run.");
+                await ValidateOwningAnnualRunAsync(request, snapshot, profile.ProfileId, entries, cancellationToken);
+            }
             await ValidateReferencePublicationAsync(capture.Kind, capture.SeasonEndYear, request.ReferencePublicationId, cancellationToken);
             foreach (var entry in entries)
                 await ValidateEntryAsync(entry, capture.Kind, capture.SeasonEndYear, capture.AsOfDateExclusive,
@@ -40,10 +63,14 @@ public sealed partial class CardPersistenceStore
                 // Retrying an old immutable manifest must never undo a later correction of its exact head.
                 if (head?.PublicationId == existing.PublicationId)
                     await AdvanceCurrentAsync(existing, request.AdvanceCurrentHead, cancellationToken);
-                return await GetPublicationAsync(existing.PublicationId, cancellationToken);
+                var replay = await GetPublicationAsync(existing.PublicationId, cancellationToken);
+                await CompleteOwningDayAsync(request, replay, cancellationToken);
+                await CompleteOwningAnnualJobAsync(request, replay, cancellationToken);
+                return replay;
             }
             if (head is not null && head.PublicationId != request.ExpectedHeadPublicationId)
-                throw new InvalidOperationException("Exact publication head changed; supply its current ID when publishing a correction.");
+                throw new NbaBetMotor.Application.PlayerCards.Generation.CardPublicationConflictException(
+                    "Exact publication head changed; supply its current ID when publishing a correction.");
             var publication = new CardPublicationRecord { Kind = capture.Kind, SeasonEndYear = capture.SeasonEndYear,
                 AsOfDateExclusive = capture.AsOfDateExclusive, ProfileId = profile.ProfileId, SnapshotId = request.SnapshotId,
                 ReferencePublicationId = request.ReferencePublicationId, PublicationScope = request.PublicationScope,
@@ -57,7 +84,10 @@ public sealed partial class CardPersistenceStore
                 .SetProperty(p => p.Status, "published").SetProperty(p => p.PublishedAt, clock.GetUtcNow()), cancellationToken);
             await SetHeadAsync(key, publication, false, cancellationToken);
             await AdvanceCurrentAsync(publication, request.AdvanceCurrentHead, cancellationToken);
-            return await GetPublicationAsync(publication.PublicationId, cancellationToken);
+            var published = await GetPublicationAsync(publication.PublicationId, cancellationToken);
+            await CompleteOwningDayAsync(request, published, cancellationToken);
+            await CompleteOwningAnnualJobAsync(request, published, cancellationToken);
+            return published;
         }, cancellationToken);
     }
 

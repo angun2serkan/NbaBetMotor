@@ -16,7 +16,7 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        Validate(request);
+        var callerAttestationEvidence = Validate(request);
         var playerIds = request.PlayerIds.Order().ToArray();
         var expectedIds = request.ExpectedGameIds?.Distinct().Order().ToArray();
         var expectedPlayerIds = request.ExpectedPlayerIds?.Order().ToArray();
@@ -56,6 +56,17 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
         var gameIds = gameRows.Select(game => game.GameId).ToArray();
         var gamesById = gameRows.ToDictionary(game => game.GameId);
 
+        if (expectedPlayerIds is not null)
+        {
+            // Validate the full canonical roster in this capture's repeatable-read view, even for a selected subset.
+            var observedPlayerIds = await db.GamePlayers.AsNoTracking()
+                .Where(player => gameIds.Contains(player.GameId))
+                .Select(player => player.PlayerId).Distinct().OrderBy(id => id)
+                .ToArrayAsync(cancellationToken);
+            if (observedPlayerIds.Except(expectedPlayerIds).Any())
+                throw new ArgumentException("The expected player universe omits canonical roster players from eligible games.", nameof(request));
+        }
+
         var roster = await (from player in db.GamePlayers.AsNoTracking()
                             join team in db.TeamSeasons.AsNoTracking() on player.TeamSeasonId equals team.TeamSeasonId
                             where gameIds.Contains(player.GameId) && playerIds.Contains(player.PlayerId)
@@ -64,8 +75,41 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
                                 team.FranchiseId, player.ParticipationStatus, player.IsStarter))
             .ToArrayAsync(cancellationToken);
 
+        // Read review decisions before numerical projections so exclusion never falls back to approved facts.
+        var reviews = await db.DataReviewCases.AsNoTracking().Where(row => gameIds.Contains(row.GameId)
+                && (row.IsCurrent || row.Status == "approved"))
+            .OrderBy(row => row.GameId).ThenBy(row => row.ReviewId)
+            .Select(row => new ReviewRead(row.ReviewId, row.GameId, row.SourceSnapshotId, row.Status,
+                row.IsCurrent, row.KeepsApprovedData, row.Version, row.SourceFingerprint,
+                row.UpdatedAt, row.ApprovedAt)).ToArrayAsync(cancellationToken);
+        var blockedGameIds = reviews.Where(IsBlocked).Select(row => row.GameId).Distinct().Order().ToArray();
+        var blockedGameSet = blockedGameIds.ToHashSet();
+        long[] excludedGameIds = request.ReviewPolicy == "exclude_pending_reviews_v1"
+            ? reviews.Where(row => row.IsCurrent && row.Status != "approved")
+                .Select(row => row.GameId).Distinct().Order().ToArray()
+            : [];
+        var excludedGameSet = excludedGameIds.ToHashSet();
+        var includedGameIds = gameIds.Where(id => !excludedGameSet.Contains(id)).ToArray();
+        // Retain complete roster evidence for excluded games even when this capture selects only a subset.
+        RosterRead[] excludedRosters = excludedGameIds.Length == 0 ? []
+            : await (from player in db.GamePlayers.AsNoTracking()
+                     join team in db.TeamSeasons.AsNoTracking() on player.TeamSeasonId equals team.TeamSeasonId
+                     where excludedGameIds.Contains(player.GameId)
+                     orderby player.GameId, player.PlayerId
+                     select new RosterRead(player.GameId, player.PlayerId, player.TeamSeasonId,
+                         team.FranchiseId, player.ParticipationStatus, player.IsStarter))
+                .ToArrayAsync(cancellationToken);
+        var excludedRostersByGame = excludedRosters.ToLookup(row => row.GameId);
+        var reviewsByGame = reviews.ToLookup(row => row.GameId);
+        var gameExclusions = excludedGameIds.Select(gameId => new CardGameExclusion(gameId,
+            "pending_data_review",
+            Array.AsReadOnly(excludedRostersByGame[gameId].Select(row => row.PlayerId).Distinct().Order().ToArray()),
+            Array.AsReadOnly(reviewsByGame[gameId].Where(row => row.IsCurrent && row.Status != "approved")
+                .Select(row => new CardExcludedReview(row.ReviewId, row.Version, row.Status,
+                    row.KeepsApprovedData, row.SourceFingerprint)).ToArray()))).ToArray();
+
         var playerPeriods = await db.PlayerPeriodBoxscore.AsNoTracking()
-            .Where(row => row.GameId.HasValue && gameIds.Contains(row.GameId.Value)
+            .Where(row => row.GameId.HasValue && includedGameIds.Contains(row.GameId.Value)
                 && row.PlayerId.HasValue && playerIds.Contains(row.PlayerId.Value)
                 && row.TeamSeasonId.HasValue && row.ScopeNo >= 1 && row.ScopeNo <= 4)
             .Select(row => new PlayerPeriodRead(row.GameId!.Value, row.PlayerId!.Value,
@@ -80,7 +124,7 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
                 }))
             .ToArrayAsync(cancellationToken);
         var teamPeriods = await db.TeamPeriodBoxscore.AsNoTracking()
-            .Where(row => row.GameId.HasValue && gameIds.Contains(row.GameId.Value)
+            .Where(row => row.GameId.HasValue && includedGameIds.Contains(row.GameId.Value)
                 && row.TeamSeasonId.HasValue && row.ScopeNo >= 1 && row.ScopeNo <= 4)
             .Select(row => new TeamPeriodRead(row.GameId!.Value, row.TeamSeasonId!.Value,
                 row.ScopeNo!.Value, row.HasBasicBoxscore == true, row.BasicCoverageState,
@@ -101,12 +145,6 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
             .OrderBy(row => row.GameId).ThenBy(row => row.TeamSeasonId).ThenBy(row => row.ScopeNo).ThenBy(row => row.Dataset)
             .Select(row => new CoverageRead(row.GameId, row.TeamSeasonId, row.ScopeNo, row.Dataset,
                 row.State, row.SourceSnapshotId, row.CheckedAt, row.ErrorText)).ToArrayAsync(cancellationToken);
-        var reviews = await db.DataReviewCases.AsNoTracking().Where(row => gameIds.Contains(row.GameId)
-                && (row.IsCurrent || row.Status == "approved"))
-            .OrderBy(row => row.GameId).ThenBy(row => row.ReviewId)
-            .Select(row => new ReviewRead(row.ReviewId, row.GameId, row.SourceSnapshotId, row.Status,
-                row.IsCurrent, row.KeepsApprovedData, row.Version, row.SourceFingerprint,
-                row.UpdatedAt, row.ApprovedAt)).ToArrayAsync(cancellationToken);
         // Keep the existing review-aware warning query filter; hidden source warnings are not numerical inputs.
         var warnings = await db.BoxScoreWarnings.AsNoTracking().Where(row => gameIds.Contains(row.GameId)
                 && row.ScopeNo >= 1 && row.ScopeNo <= 4
@@ -127,17 +165,15 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
                 row.Url, row.FetchedAt, row.HttpStatus, row.BodySha256, row.ParserVersion))
             .ToArrayAsync(cancellationToken);
 
-        var reviewsByGame = reviews.ToLookup(row => row.GameId);
         var coverageByGameTeam = coverage.ToLookup(row => (row.GameId, row.TeamSeasonId));
         var warningsByGameTeam = warnings.ToLookup(row => (row.GameId, row.TeamSeasonId));
         var sourcesById = sources.ToDictionary(row => row.SourceSnapshotId);
-        var blockedGameIds = reviews.Where(IsBlocked).Select(row => row.GameId).Distinct().Order().ToArray();
-        var blockedGameSet = blockedGameIds.ToHashSet();
         var observations = new List<CardCapturedObservation>(roster.Length);
         var missingPlayerPeriods = 0;
         var missingTeamPeriods = 0;
         foreach (var row in roster)
         {
+            if (excludedGameSet.Contains(row.GameId)) continue;
             var game = gamesById[row.GameId];
             var gameReviews = reviewsByGame[row.GameId].ToArray();
             var rowCoverage = coverageByGameTeam[(row.GameId, row.TeamSeasonId)].ToArray();
@@ -215,7 +251,8 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
 
         var sourceCoverage = expectedIds is null || catalogueVersion is null ? "unknown"
             : expectedIds.SequenceEqual(gameIds) ? "complete" : "partial";
-        var quality = blockedGameIds.Length > 0 ? "blocked" : request.QualityAccepted ? "accepted" : "unknown";
+        var quality = request.ReviewPolicy == "block" && blockedGameIds.Length > 0
+            ? "blocked" : request.QualityAccepted ? "accepted" : "unknown";
         var isClosed = request.Kind == "annual" && request.SeasonClosureConfirmed && sourceCoverage == "complete";
         var evidence = JsonSerializer.Serialize(new
         {
@@ -224,15 +261,25 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
             expectedPlayerIds, playerUniverseVersion,
             sourceCatalogVersion = catalogueVersion,
             expectedGameIds = expectedIds, actualGameIds = gameIds,
+            reviewPolicy = request.ReviewPolicy, includedGameIds, gameExclusions,
+            excludedRosters,
             missingExpectedGameIds = expectedIds?.Except(gameIds).ToArray(),
             unexpectedGameIds = expectedIds is null ? null : gameIds.Except(expectedIds).ToArray(),
             sourceCoverage, qualityStatus = quality,
             callerQualityAccepted = request.QualityAccepted,
             seasonClosureConfirmed = request.SeasonClosureConfirmed, isSeasonClosed = isClosed,
-            includedThroughGameDate = gameRows.Length == 0 ? (DateOnly?)null : gameRows.Max(game => game.GameDate),
+            callerAttestationEvidence,
+            includedThroughGameDate = gameRows.Where(game => !excludedGameSet.Contains(game.GameId))
+                .Select(game => (DateOnly?)game.GameDate).Max(),
+            sourceThroughGameDate = gameRows.Length == 0 ? (DateOnly?)null : gameRows.Max(game => game.GameDate),
             qualityCounts = new
             {
-                rosterObservations = roster.Length, missingPlayerPeriods, missingTeamPeriods,
+                rosterObservations = roster.Length, includedObservations = observations.Count,
+                excludedGames = excludedGameIds.Length,
+                excludedRosterObservations = roster.Count(row => excludedGameSet.Contains(row.GameId)),
+                excludedCanonicalRosterRows = excludedRosters.Length,
+                excludedPlayers = excludedRosters.Select(row => row.PlayerId).Distinct().Count(),
+                missingPlayerPeriods, missingTeamPeriods,
                 blockedReviewGames = blockedGameIds.Length, visibleFieldWarnings = warnings.Length
             },
             blockedGameIds, reviews, coverage, warnings, sources
@@ -240,7 +287,8 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
         var capture = new CardInputCapture(request.Kind, checked((short)request.SeasonEndYear), request.AsOfDateExclusive,
             Array.AsReadOnly(playerIds), Array.AsReadOnly(gameIds), expectedIds is null ? null : Array.AsReadOnly(expectedIds),
             capturedAt, sourceCoverage, quality, isClosed, evidence, Array.AsReadOnly(observations.ToArray()),
-            expectedPlayerIds is null ? null : Array.AsReadOnly(expectedPlayerIds), playerUniverseVersion);
+            expectedPlayerIds is null ? null : Array.AsReadOnly(expectedPlayerIds), playerUniverseVersion,
+            request.ReviewPolicy, Array.AsReadOnly(gameExclusions));
         if (ownedTransaction is not null) await ownedTransaction.CommitAsync(cancellationToken);
         return capture;
     }
@@ -256,10 +304,12 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
         _ => CardParticipation.Unknown
     };
 
-    private static void Validate(CardInputReadRequest request)
+    private static JsonElement? Validate(CardInputReadRequest request)
     {
         if (request.Kind is not "annual" and not "daily")
             throw new ArgumentException("Capture kind must be annual or daily.", nameof(request));
+        if (request.ReviewPolicy is not "block" and not "exclude_pending_reviews_v1")
+            throw new ArgumentException("Review policy must be block or exclude_pending_reviews_v1.", nameof(request));
         if (request.SeasonEndYear is < 2 or > 9998)
             throw new ArgumentOutOfRangeException(nameof(request.SeasonEndYear));
         if (request.Kind == "annual" && request.AsOfDateExclusive.HasValue)
@@ -277,6 +327,18 @@ public sealed class CardInputReader(NbaDbContext db, TimeProvider clock) : ICard
             && (universe.Count == 0 || universe.Any(id => id <= 0)
                 || universe.Distinct().Count() != universe.Count || request.PlayerIds.Except(universe).Any()))
             throw new ArgumentException("Expected players must be positive, distinct and contain every selected player.", nameof(request));
+        if (request.AttestationEvidenceJson is null) return null;
+        try
+        {
+            using var evidence = JsonDocument.Parse(request.AttestationEvidenceJson);
+            if (evidence.RootElement.ValueKind != JsonValueKind.Object)
+                throw new ArgumentException("Caller attestation evidence must be a JSON object.", nameof(request));
+            return evidence.RootElement.Clone();
+        }
+        catch (JsonException error)
+        {
+            throw new ArgumentException("Caller attestation evidence must be a valid JSON object.", nameof(request), error);
+        }
     }
 
     private sealed record GameRead(long GameId, DateOnly GameDate, string Status, string GameType,

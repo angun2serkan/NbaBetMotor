@@ -8,14 +8,16 @@ public sealed record StoredDailyState(long StateId, long SnapshotId, long Profil
     string AnnualDependencyHash, string InputHash, string ResultHash, DateTimeOffset CalculatedAt, DailyStateResult Value);
 public sealed record CardRunRequest(string Kind, int SeasonEndYear, DateOnly? AsOfDateExclusive,
     long SnapshotId, IReadOnlyList<long> PlayerIds, string IdempotencyKey, string LogicalJobKey,
-    string PublicationScope = "full", long? ReferencePublicationId = null, long? ParentRunId = null);
+    string PublicationScope = "full", long? ReferencePublicationId = null, long? ParentRunId = null,
+    long? OwningDailyJobId = null, long? OwningAnnualJobId = null);
 public sealed record CardRunItemInfo(long PlayerId, string Status, long? AnnualCardId, long? DailyStateId, string? ErrorCode);
 public sealed record CardRunInfo(long RunId, string Status, string ReadinessStatus, long SnapshotId,
     IReadOnlyList<long> ExpectedPlayerIds, IReadOnlyList<CardRunItemInfo> Items);
 public sealed record CardPublicationEntry(long PlayerId, long? AnnualCardId = null, long? DailyStateId = null);
 public sealed record CardPublicationRequest(long SnapshotId, IReadOnlyList<CardPublicationEntry> Items,
     string PublicationScope = "full", long? ReferencePublicationId = null,
-    long? ExpectedHeadPublicationId = null, bool AdvanceCurrentHead = true);
+    long? ExpectedHeadPublicationId = null, bool AdvanceCurrentHead = true, long? OwningDailyJobId = null,
+    long? OwningDailyRunId = null, long? OwningAnnualJobId = null, long? OwningAnnualRunId = null);
 public sealed record CardPublicationInfo(long PublicationId, string Kind, short SeasonEndYear,
     DateOnly? AsOfDateExclusive, long ProfileId, long SnapshotId, string PublicationScope,
     string ManifestHash, long? ReferencePublicationId, IReadOnlyList<CardPublicationEntry> Items);

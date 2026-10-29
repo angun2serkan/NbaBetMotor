@@ -12,7 +12,33 @@ Girdi sözleşmeleri, formüller, sınırlar ve çalıştırma örneği: [Oyuncu
 
 `CardInputReader`, review kurallarına göre görünen Q1–Q4 verilerini tutarlı bir kaynak görünümünden okur. `CardPersistenceStore` bu girdileri dondurur, saf hesaplayıcıların sezon/günlük sonuçlarını saklar ve üretim işi ile atomik yayın kayıtlarını yönetir. Aynı girdi/profil/annual bağımlılığı tekrar kullanılır; eski kart ve yayınlar değişmez. Tam yayın için sürümlü oyuncu evreni, maç kataloğu, kalite ve gerekiyorsa sezon kapanış kanıtı gerekir; altküme ve eski tarihli üretim güncel tam yayını geri götüremez.
 
-`20261028105310_AddPlayerCardStorage` migration'ı, canonical `nba` kaynaklarını değiştirmeden `ml` şemasında 11 tablo kurar. 28 Ekim 2026'da yerel geliştirme veritabanına uygulandı; 32 NBA tablosu ve 14 view korunarak yeni tablolar boş bırakıldı. Diğer ortamda kurulum: `dotnet ef database update --project src/NbaBetMotor.Infrastructure`. Saklama sözleşmeleri DI üzerinden kullanılabilir; gerçek sezon kartı toplu üretimi, kart API/UI'ı ve günlük cron sonraki adımlardadır. Tasarım, hash/transaction/yayın kuralları ve testler: [Oyuncu kartlarının veritabanı altyapısı](docs/architecture/oyuncu-kartlari-veritabani.md).
+`20261028105310_AddPlayerCardStorage` migration'ı, canonical `nba` kaynaklarını değiştirmeden `ml` şemasında ilk 11 tabloyu kurar. Günlük yönetim iki iş tablosu, sabit sezon yönetimi bir iş tablosu ekleyerek toplamı 14'e çıkarır. Diğer ortamda kurulum: `dotnet ef database update --project src/NbaBetMotor.Infrastructure --startup-project src/NbaBetMotor.Infrastructure`. Saklama sözleşmeleri DI üzerinden kullanılabilir; UI'dan annual ve günlük üretim aşağıda açıklanır. Günlük cron henüz etkin değildir. Tasarım, hash/transaction/yayın kuralları ve testler: [Oyuncu kartlarının veritabanı altyapısı](docs/architecture/oyuncu-kartlari-veritabani.md).
+
+## Sabit sezon kartı üretimi
+
+**Oyuncu kartları → Sabit sezon kartları** (`#/player-cards/annual`) ekranında tamamlanmış sezonu seçip kapsamı kontrol edin; ardından üretimi açıkça başlatın. Bu akış yalnız seçilen sezonun ham verilerini kullanır ve **önceki sezon kartı istemez**. İlk yayın sonraki sezonun günlük referans listesinde görünür. Mevcut yayınlar, oyuncu kartları, iş geçmişi ve iptal/yeniden deneme de bu ekrandadır. Günlük ve sabit üretim aynı güvenli worker'ı paylaşır. Yeni migration: `20261029140337_AddAnnualCardManagement`. Kurulum, API ve doğrulama: [İlk kurulum ve sabit sezon yönetimi](docs/architecture/oyuncu-kartlari-ilk-kurulum-ve-sezon-yonetimi.md).
+
+`SeasonCardGenerationService`, kapanışı doğrulanmış tam annual snapshot'tan oyuncu kartlarını üretir; başarılı sonuçları tekrar kullanır, teknik run başarısını yayın hazırlığından ayrı raporlar. Sezon session kilidi, aynı anahtarla devam, terminal retry ve açık head kontrolüyle yayın düzeltmesi desteklenir. Webhost/scraper başlatmayan CLI:
+
+```sh
+dotnet run --project tools/NbaBetMotor.PlayerCards.Cli -- --help
+dotnet run --project tools/NbaBetMotor.PlayerCards.Cli -- prepare --season 2026 --output /absolute/path/annual-2026-manifest.json
+dotnet run --project tools/NbaBetMotor.PlayerCards.Cli -- inspect --manifest /absolute/path/annual-manifest.json
+dotnet run --project tools/NbaBetMotor.PlayerCards.Cli -- capture --manifest /absolute/path/annual-manifest.json
+dotnet run --project tools/NbaBetMotor.PlayerCards.Cli -- generate --snapshot 123 --key annual-2026-v1 --publish
+```
+
+`prepare`, hash'i doğrulanan yerel takvim zinciri, postseason sınırı ve Cup box-score sınıflandırmasıyla katalog/kapanış kanıtını hazırlar. Kullanıcı onaylı `exclude_pending_reviews_v1`, inceleme bekleyen maçları bütün hesap ve paydalardan çıkarırken tam maç/oyuncu evrenini ve dışlama kanıtını korur. Varsayılan `block` değişmedi.
+
+28 Ekim 2026'da 2022–23 / 2023–24 / 2024–25 / 2025–26 sezonları için **2.340 `season-card-v3` kartı dört tam manifestle yayınlandı**; 17 maç dışlandı. Tekrar çalıştırma aynı kimlikleri kullandı; 9.360 bağımsız toplam/payda kontrolünde uyuşmazlık olmadı. 32 NBA tablosu ve 14 view korundu. `AddPlayerCardReviewExclusions` migration'ı yerel DB'ye uygulandı. Üretim mantığı, sürüm geçmişi, testler ve gerçek sonuçlar: [Sabit sezon kartlarının üretimi](docs/architecture/oyuncu-kartlari-sezon-uretimi.md).
+
+## UI'dan günlük oyuncu verisi üretimi
+
+UI'da **Oyuncu kartları** (`#/player-cards/daily`) ekranından hedef sezon, tarih aralığı ve önceki sezonun sabit kart yayını seçilir. **Kapsamı kontrol et** salt okunur doğrulama yapar; **Üretimi başlat** kalıcı bir iş oluşturur. Günler sırayla hesaplanıp tam manifestlerle yayımlanır. Durum takibi, durdurma, başarısız günleri frozen girdilerle yeniden deneme ve H1/H2 sezon/5/10/20 sonuçlarını inceleme desteklenir. GET veya uygulama açılışı yeni üretim isteği oluşturmaz; cron etkinleştirilmedi.
+
+DB migration'ı `20261028155257_AddDailyCardManagement`; günlük profil coverage bilgisiyle `daily-state-v2` oldu. Bu teslimde gerçek günlük kayıt üretilmedi. Mimari, API, kullanım, kaynak/retry/yayın kuralları ve doğrulama: [Günlük üretim yönetimi](docs/architecture/oyuncu-kartlari-gunluk-uretim-yonetimi.md).
+
+29 Ekim 2026'da güvenli manuel üretimin 8. adımı tamamlandı: sahip iş/run bağı, terminal günlerin korunması ve manifest ile gün başarısının ortak transaction'ı uygulandı. Eşzamanlı aynı istek tek iş/run/yayın kullandı; iki gerçek API host'unda tek lider/yedek 503, lease kaybıyla devralma/frozen retry ve yayın sonrası hata/iptal/kurtarma korumaları doğrulandı. 64 yönetim ve 22 worker kontrolü dahil backend paketi geçti; derleme 0 uyarı/0 hata. Yeni migration, sayısal profil veya UI akışı değişmedi; gerçek günlük üretim ve cron başlatılmadı. Pilot ve cron etkinleştirmesi ayrı adımlardır.
 
 ## Players ve hesaplanan sezon istatistikleri
 
@@ -205,7 +231,7 @@ Bu komut sentetik, kaynak yapısına benzeyen HTML fixture'larını ve HTTP/limi
 python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.py
 ```
 
-İkinci komut `psql` ve `pg_dump` gerektirir. Yerel ayarlardan bağlantıyı okur, mevcut şemayı geçici bir test veritabanına kopyalar ve gerçek parser → iş akışı → PostgreSQL → HTTP API akışını temsilî HTML ile test eder. EF migration’ını mevcut şemada ve boş bir veritabanında doğrular. Test veritabanlarını kaldırır ve mevcut NBA tablolarındaki verilerin ve EF migration geçmişinin değişmediğini kontrol eder. Kalıcı veritabanı testlerinin tek başına çalıştırılması için önce doğrulama projesi derlenmiş olmalıdır.
+İkinci komut `psql` ve `pg_dump` gerektirir. Yerel ayarlardan bağlantıyı okur, mevcut şemayı geçici bir test veritabanına kopyalar ve gerçek parser → iş akışı → PostgreSQL → HTTP API akışını temsilî HTML ile test eder. EF migration’ını mevcut şemada ve boş bir veritabanında doğrular. Test veritabanlarını kaldırır ve mevcut NBA tablolarındaki verilerin ve EF migration geçmişinin değişmediğini kontrol eder. Kalıcı veritabanı testlerinin tek başına çalıştırılması için önce CLI dahil çözüm derlenmiş olmalıdır; annual testleri CLI DLL’ini izole DB ile ayrı process olarak çalıştırır.
 
 Otomatik entegrasyon kontrolleri sentetik kaynak HTML’i kullanır ve Basketball Reference’a istek göndermez. Kaydedilmiş canlı 2022–23 HTML’leri ayrıca çevrimdışı incelenmiştir; kaynak erişimi ve yeni sezonların HTML yapısı ayrı koşullardır.
 

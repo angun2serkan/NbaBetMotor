@@ -2,6 +2,12 @@
 
 Bu belge, oyuncu kartları geliştirme planının 4. adımındaki kalıcı saklama tasarımını ve uygulanmış kodun davranışını açıklar. Hesap formüllerinin ayrıntısı [saf hesaplama belgesindedir](oyuncu-kartlari-saf-hesaplama.md). Buradaki amaç, bir kartın hangi kaynak görünümünden, hangi hesaplama profiliyle ve hangi yıllık referansla üretildiğinin sonradan tekrar bulunabilmesidir.
 
+Günlük yönetim teslimi (28 Ekim 2026): `20261028155257_AddDailyCardManagement`, iki kalıcı iş/gün tablosuyla ML tablo sayısını 13'e çıkarır, günlük review dışlamasını açar. Migration yerel DB'ye uygulandı; önceki 43 tablonun satır fingerprint'leri ve 14 view tanımı korundu. Gerçek günlük durum/iş/gün kayıtları 0/0/0. Kaynak manifesti, UI, API, retry ve owning-job yayın bariyeri [günlük yönetim belgesinde](oyuncu-kartlari-gunluk-uretim-yonetimi.md) açıklanır. Bu belgenin 4. adım sonuçları tarihsel teslim kaydıdır.
+
+Sabit sezon yönetimi (29 Ekim 2026): `20261029140337_AddAnnualCardManagement`, `ml.annual_card_jobs` tablosunu ekledi; toplam **14 ML tablosu** oldu. Annual işte önceki sezon referansı bulunmaz. İstek anahtarı/aktif iş tekilliği, durum/sayaç/success check'leri ve Restrict bağlantılar korunur. Dolu iş tablosunun rollback ile silinmesi engellenir. Yerel kurulumda mevcut **45 tablonun bütün satır fingerprint'leri ve 14 NBA view tanımı** aynı kaldı; 2.892 annual kart satırı ve 4 mevcut yayın korundu. Yeni annual işler ve günlük durum/iş/gün sayıları 0/0/0/0 kaldı. Sahip run/yayın doğrulaması ve atomik job başarısı [ilk kurulum belgesindedir](oyuncu-kartlari-ilk-kurulum-ve-sezon-yonetimi.md).
+
+5. adımda eklenen `20261028120157_AddPlayerCardReviewExclusions`, snapshot'a `review_policy` ve `excluded_games_json` alanlarını ve ek DB korumalarını getirir. Önceki snapshot'lar `block/[]` varsayılanlarıyla korunur. Explicit annual dışlama politikası, v3 kart kapsamı ve tamamlanan gerçek yayınlar [sezon üretimi belgesinde](oyuncu-kartlari-sezon-uretimi.md) açıklanır; bu belgedeki 4. adım sonuçları o teslimin tarihsel kaydıdır.
+
 Temel ayrım şudur: kaynak veriyi okumak, hesaplama yapmak, bir çalışmayı tamamlamak ve sonucu yayınlamak ayrı işlemlerdir. Birinin başarılı olması diğerinin kendiliğinden gerçekleştiği anlamına gelmez.
 
 ## 1. Katmanlar ve sorumluluklar

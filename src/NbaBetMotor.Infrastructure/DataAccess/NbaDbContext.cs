@@ -52,6 +52,9 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<CardPublicationItemRecord> CardPublicationItems => Set<CardPublicationItemRecord>();
     public DbSet<CardPublicationHeadRecord> CardPublicationHeads => Set<CardPublicationHeadRecord>();
     public DbSet<PlayerProfileCurvePointRecord> PlayerProfileCurvePoints => Set<PlayerProfileCurvePointRecord>();
+    public DbSet<DailyCardJobRecord> DailyCardJobs => Set<DailyCardJobRecord>();
+    public DbSet<DailyCardJobDayRecord> DailyCardJobDays => Set<DailyCardJobDayRecord>();
+    public DbSet<AnnualCardJobRecord> AnnualCardJobs => Set<AnnualCardJobRecord>();
 
     public DbSet<BoxscoreValidationView> BoxscoreValidation => Set<BoxscoreValidationView>();
     public DbSet<GameSummaryView> GameSummary => Set<GameSummaryView>();

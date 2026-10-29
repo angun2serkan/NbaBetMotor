@@ -9,6 +9,11 @@ public sealed partial class CardPersistenceStore
     public async Task<CardRunInfo> CreateRunAsync(CardRunRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (request.OwningDailyJobId.HasValue && request.OwningAnnualJobId.HasValue)
+            throw new ArgumentException("A run belongs to at most one production job.");
+        if (request.OwningAnnualJobId is { } annualJobId && (annualJobId <= 0 || request.Kind != "annual"
+            || request.IdempotencyKey != FormattableString.Invariant($"annual-job:{annualJobId}")))
+            throw new ArgumentException("An owning annual run requires its positive job ID and exact annual-job request key.");
         var kind = request.Kind == "historical_daily_backfill" ? "daily" : request.Kind;
         ValidateKind(kind);
         var snapshot = await LoadSnapshotAsync(request.SnapshotId, cancellationToken);
@@ -20,6 +25,12 @@ public sealed partial class CardPersistenceStore
         {
             var profile = await ProfileAsync(kind, cancellationToken);
             await LockAsync("card-job:" + request.LogicalJobKey, cancellationToken);
+            if (request.OwningDailyJobId.HasValue)
+                await LockOwningDayAsync(request.OwningDailyJobId.Value, snapshot, request.ReferencePublicationId,
+                    request.PublicationScope, cancellationToken);
+            if (request.OwningAnnualJobId.HasValue)
+                await LockOwningAnnualJobAsync(request.OwningAnnualJobId.Value, snapshot, request.ReferencePublicationId,
+                    request.PublicationScope, cancellationToken);
             var existing = await db.CardGenerationRuns.AsNoTracking().SingleOrDefaultAsync(r => r.IdempotencyKey == request.IdempotencyKey, cancellationToken);
             if (existing is not null)
             {
@@ -28,6 +39,7 @@ public sealed partial class CardPersistenceStore
                     || existing.PublicationScope != request.PublicationScope || existing.ParentRunId != request.ParentRunId
                     || existing.LogicalJobKey != request.LogicalJobKey || !existing.ExpectedPlayerIds.SequenceEqual(players))
                     throw new InvalidOperationException("Idempotency key belongs to a different card job.");
+                await BindOwningAnnualRunAsync(request.OwningAnnualJobId, existing.RunId, cancellationToken);
                 return await GetRunAsync(existing.RunId, cancellationToken);
             }
             if (await db.CardGenerationRuns.AsNoTracking().AnyAsync(r => r.LogicalJobKey == request.LogicalJobKey
@@ -61,6 +73,7 @@ public sealed partial class CardPersistenceStore
                     DailyStateId = reused?.Status == "succeeded" ? reused.DailyStateId : null, UpdatedAt = now });
             }
             await db.SaveChangesAsync(cancellationToken);
+            await BindOwningAnnualRunAsync(request.OwningAnnualJobId, run.RunId, cancellationToken);
             return await GetRunAsync(run.RunId, cancellationToken);
         }, cancellationToken);
     }
@@ -82,7 +95,9 @@ public sealed partial class CardPersistenceStore
             if (status is not ("queued" or "running" or "succeeded" or "failed")) throw new ArgumentException("Invalid card item status.");
             if (status == "failed" && string.IsNullOrWhiteSpace(errorCode)) throw new ArgumentException("Failed items require an error code.");
             await LockAsync($"card-run:{runId}", cancellationToken);
-            var run = await db.CardGenerationRuns.AsNoTracking().SingleAsync(r => r.RunId == runId, cancellationToken);
+            var run = await db.CardGenerationRuns.FromSqlInterpolated(
+                    $"SELECT * FROM ml.card_generation_runs WHERE run_id = {runId} FOR UPDATE")
+                .AsNoTracking().SingleAsync(cancellationToken);
             var item = await db.CardRunItems.AsNoTracking().SingleOrDefaultAsync(i => i.RunId == runId && i.PlayerId == playerId, cancellationToken)
                 ?? throw new ArgumentException("Player is outside this run's expected universe.");
             var identical = item.Status == status && item.AnnualCardId == annualCardId
@@ -107,6 +122,9 @@ public sealed partial class CardPersistenceStore
         WriteAsync(async () =>
         {
             await LockAsync($"card-run:{runId}", cancellationToken);
+            _ = await db.CardGenerationRuns.FromSqlInterpolated(
+                    $"SELECT * FROM ml.card_generation_runs WHERE run_id = {runId} FOR UPDATE")
+                .AsNoTracking().SingleAsync(cancellationToken);
             var run = await GetRunAsync(runId, cancellationToken);
             if (run.Status is "succeeded" or "partial" or "failed") return run;
             if (run.Status is not ("queued" or "capturing" or "running")

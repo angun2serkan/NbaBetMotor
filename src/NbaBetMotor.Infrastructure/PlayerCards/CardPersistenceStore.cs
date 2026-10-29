@@ -61,7 +61,8 @@ public sealed partial class CardPersistenceStore(NbaDbContext db, ICardInputRead
                 players = capture.PlayerIds.Order().ToArray(), games = capture.GameIds.Order().ToArray(),
                 expectedPlayers = capture.ExpectedPlayerIds?.Order().ToArray(), capture.PlayerUniverseVersion,
                 expected = capture.ExpectedGameIds?.Order().ToArray(), capture.SourceCoverage,
-                capture.QualityStatus, capture.IsSeasonClosed, evidence, rows = rowHashes
+                capture.QualityStatus, capture.IsSeasonClosed, capture.ReviewPolicy,
+                exclusions = capture.ExcludedGames ?? [], evidence, rows = rowHashes
             });
             var existing = await db.CardInputSnapshots.AsNoTracking().SingleOrDefaultAsync(s => s.InputHash == hash, cancellationToken);
             if (existing is not null) return await LoadSnapshotAsync(existing.SnapshotId, cancellationToken);
@@ -72,7 +73,8 @@ public sealed partial class CardPersistenceStore(NbaDbContext db, ICardInputRead
                 ExpectedGameIds = capture.ExpectedGameIds?.Order().ToArray(), SourceCapturedAt = capture.SourceCapturedAt,
                 ExpectedPlayerIds = capture.ExpectedPlayerIds?.Order().ToArray(), PlayerUniverseVersion = capture.PlayerUniverseVersion,
                 SourceCoverage = capture.SourceCoverage, QualityStatus = capture.QualityStatus,
-                IsSeasonClosed = capture.IsSeasonClosed, EvidenceJson = evidence, Status = "capturing"
+                IsSeasonClosed = capture.IsSeasonClosed, EvidenceJson = evidence, Status = "capturing",
+                ReviewPolicy = capture.ReviewPolicy, ExcludedGamesJson = CardStorageJson.Write(capture.ExcludedGames ?? [])
             };
             db.CardInputSnapshots.Add(snapshot);
             await db.SaveChangesAsync(cancellationToken);
@@ -92,26 +94,64 @@ public sealed partial class CardPersistenceStore(NbaDbContext db, ICardInputRead
             return await LoadSnapshotAsync(snapshot.SnapshotId, cancellationToken);
         }, cancellationToken, IsolationLevel.RepeatableRead);
 
-    public async Task<StoredCardSnapshot> LoadSnapshotAsync(long snapshotId, CancellationToken cancellationToken = default)
+    public Task<StoredCardSnapshot> LoadSnapshotAsync(long snapshotId, CancellationToken cancellationToken = default) =>
+        LoadSnapshotCoreAsync(snapshotId, null, cancellationToken);
+
+    private async Task<StoredCardSnapshot> LoadSnapshotCoreAsync(long snapshotId, long? playerId, CancellationToken cancellationToken)
     {
-        var s = await db.CardInputSnapshots.AsNoTracking().SingleOrDefaultAsync(x => x.SnapshotId == snapshotId, cancellationToken)
+        var headers = db.CardInputSnapshots.AsNoTracking().Where(x => x.SnapshotId == snapshotId);
+        if (playerId.HasValue)
+            headers = headers.Select(x => new CardInputSnapshotRecord
+            {
+                SnapshotId = x.SnapshotId, Kind = x.Kind, SeasonEndYear = x.SeasonEndYear,
+                AsOfDateExclusive = x.AsOfDateExclusive, InputHash = x.InputHash, PlayerIds = x.PlayerIds,
+                GameIds = x.GameIds, ExpectedGameIds = x.ExpectedGameIds, ExpectedPlayerIds = x.ExpectedPlayerIds,
+                PlayerUniverseVersion = x.PlayerUniverseVersion, SourceCapturedAt = x.SourceCapturedAt,
+                SourceCoverage = x.SourceCoverage, QualityStatus = x.QualityStatus,
+                IsSeasonClosed = x.IsSeasonClosed, Status = x.Status, EvidenceJson = "{}",
+                ReviewPolicy = x.ReviewPolicy, ExcludedGamesJson = x.ExcludedGamesJson
+            });
+        var s = await headers.SingleOrDefaultAsync(cancellationToken)
             ?? throw new KeyNotFoundException("Card input snapshot was not found.");
         if (s.Status != "ready") throw new InvalidOperationException("Only sealed input snapshots can be consumed.");
-        var rows = await db.CardInputRows.AsNoTracking().Where(r => r.SnapshotId == snapshotId).OrderBy(r => r.PlayerId)
+        var inputs = db.CardInputRows.AsNoTracking().Where(r => r.SnapshotId == snapshotId
+                && (!playerId.HasValue || r.PlayerId == playerId.Value));
+        if (playerId.HasValue)
+            inputs = inputs.Select(r => new CardInputRowRecord
+            {
+                SnapshotId = r.SnapshotId, PlayerId = r.PlayerId, GameId = r.GameId, GameDate = r.GameDate,
+                InputJson = r.InputJson, RowHash = r.RowHash, ProvenanceJson = "{}"
+            });
+        var rows = await inputs.OrderBy(r => r.PlayerId)
             .ThenBy(r => r.GameDate).ThenBy(r => r.GameId).ToArrayAsync(cancellationToken);
         return new(s.SnapshotId, s.InputHash, new(s.Kind, s.SeasonEndYear, s.AsOfDateExclusive,
             Array.AsReadOnly(s.PlayerIds), Array.AsReadOnly(s.GameIds), s.ExpectedGameIds is null ? null : Array.AsReadOnly(s.ExpectedGameIds),
             s.SourceCapturedAt, s.SourceCoverage, s.QualityStatus, s.IsSeasonClosed, s.EvidenceJson,
             Array.AsReadOnly(rows.Select(r => new CardCapturedObservation(CardStorageJson.Read<CardGameInput>(r.InputJson), r.ProvenanceJson)).ToArray()),
-            s.ExpectedPlayerIds is null ? null : Array.AsReadOnly(s.ExpectedPlayerIds), s.PlayerUniverseVersion));
+            s.ExpectedPlayerIds is null ? null : Array.AsReadOnly(s.ExpectedPlayerIds), s.PlayerUniverseVersion,
+            s.ReviewPolicy, Array.AsReadOnly(CardStorageJson.Read<CardGameExclusion[]>(s.ExcludedGamesJson)
+                .Select(exclusion => exclusion with { PlayerIds = Array.AsReadOnly(exclusion.PlayerIds.ToArray()),
+                    Reviews = Array.AsReadOnly(exclusion.Reviews.ToArray()) }).ToArray())));
     }
 
     public async Task<StoredSeasonCard> CalculateSeasonAsync(long snapshotId, long playerId, CancellationToken cancellationToken = default)
     {
-        var snapshot = await LoadSnapshotAsync(snapshotId, cancellationToken);
+        var snapshot = await LoadSnapshotCoreAsync(snapshotId, playerId, cancellationToken);
         ValidateSnapshotPlayer(snapshot, "annual", playerId);
         var value = new SeasonCardCalculator().Calculate(playerId, snapshot.Capture.SeasonEndYear,
             snapshot.Capture.Rows.Select(r => r.Game), snapshot.Capture.IsSeasonClosed);
+        var exclusions = snapshot.Capture.ExcludedGames ?? [];
+        var playerExclusions = exclusions.Where(game => game.PlayerIds.Contains(playerId)).Select(game => game.GameId).Order().ToArray();
+        value = value with
+        {
+            Status = value.Status == "no_history" && playerExclusions.Length > 0 ? "no_usable_history" : value.Status,
+            Coverage = new(snapshot.Capture.ReviewPolicy, snapshot.Capture.GameIds.Count,
+                snapshot.Capture.GameIds.Count - exclusions.Count, exclusions.Count, value.Summary.GamesObserved,
+                playerExclusions.Length, Array.AsReadOnly(playerExclusions),
+                value.Summary.GamesObserved == 0 && playerExclusions.Length > 0 ? "all_observed_games_excluded"
+                    : exclusions.Count > 0 ? "review_games_excluded" : "complete"),
+            Issues = Array.AsReadOnly(value.Issues.Concat(playerExclusions.Select(id => new CardIssue("pending_review_game_excluded", GameId: id))).ToArray())
+        };
         var json = CardStorageJson.Write(value);
         var resultHash = CardStorageJson.HashText(json);
         return await WriteAsync(async () =>
@@ -138,13 +178,28 @@ public sealed partial class CardPersistenceStore(NbaDbContext db, ICardInputRead
     public async Task<StoredDailyState> CalculateDailyAsync(long snapshotId, long playerId, long? annualCardId = null,
         CancellationToken cancellationToken = default)
     {
-        var snapshot = await LoadSnapshotAsync(snapshotId, cancellationToken);
+        var snapshot = await LoadSnapshotCoreAsync(snapshotId, playerId, cancellationToken);
         ValidateSnapshotPlayer(snapshot, "daily", playerId);
         var prior = annualCardId.HasValue ? await GetSeasonAsync(annualCardId.Value, cancellationToken) : null;
         var dependency = prior is null ? CardStorageJson.MissingAnnualHash : CardStorageJson.HashText(
             "annual:" + prior.CardId.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + prior.ResultHash);
         var value = new DailyStateCalculator().Calculate(playerId, snapshot.Capture.SeasonEndYear,
             snapshot.Capture.AsOfDateExclusive!.Value, snapshot.Capture.Rows.Select(r => r.Game), prior?.Value);
+        var exclusions = snapshot.Capture.ExcludedGames ?? [];
+        var playerExclusions = exclusions.Where(game => game.PlayerIds.Contains(playerId))
+            .Select(game => game.GameId).Order().ToArray();
+        value = value with
+        {
+            Status = value.Status == "empty_current_season" && playerExclusions.Length > 0
+                ? "no_usable_history" : value.Status,
+            Coverage = new(snapshot.Capture.ReviewPolicy, snapshot.Capture.GameIds.Count,
+                snapshot.Capture.GameIds.Count - exclusions.Count, exclusions.Count,
+                value.SeasonToDate.GamesObserved, playerExclusions.Length, Array.AsReadOnly(playerExclusions),
+                value.SeasonToDate.GamesObserved == 0 && playerExclusions.Length > 0 ? "all_observed_games_excluded"
+                    : exclusions.Count > 0 ? "review_games_excluded" : "complete"),
+            Issues = Array.AsReadOnly(value.Issues.Concat(playerExclusions.Select(id =>
+                new CardIssue("pending_review_game_excluded", GameId: id))).ToArray())
+        };
         var json = CardStorageJson.Write(value);
         var resultHash = CardStorageJson.HashText(json);
         return await WriteAsync(async () =>

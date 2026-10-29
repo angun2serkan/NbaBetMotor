@@ -12,7 +12,7 @@ public sealed class DailyStateCalculator
             throw new ArgumentOutOfRangeException(nameof(asOfDateExclusive), "Cutoff must belong to the target season.");
         if (annualReference is not null && (annualReference.PlayerId != playerId
             || annualReference.SeasonEndYear != targetSeasonEndYear - 1 || !annualReference.IsSeasonClosed
-            || annualReference.ProfileVersion != CardCalculationProfile.SeasonVersion
+            || !CardCalculationProfile.IsSupportedSeasonVersion(annualReference.ProfileVersion)
             || annualReference.CalculatorVersion != CardCalculationProfile.CalculatorVersion
             || annualReference.Summary.LatestObservedDate >= asOfDateExclusive))
             throw new ArgumentException("Reference must be the same player's compatible, closed previous season.", nameof(annualReference));

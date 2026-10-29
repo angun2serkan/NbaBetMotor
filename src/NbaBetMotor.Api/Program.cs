@@ -16,6 +16,8 @@ builder.Services.AddHostedService<DatabaseStartupCheckService>();
 builder.Services.AddSingleton<ScrapeJobCoordinator>();
 builder.Services.AddSingleton<IDepthChartJobRunner>(provider => provider.GetRequiredService<ScrapeJobCoordinator>());
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ScrapeJobCoordinator>());
+builder.Services.AddSingleton<DailyCardJobWorker>();
+builder.Services.AddHostedService(provider => provider.GetRequiredService<DailyCardJobWorker>());
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
