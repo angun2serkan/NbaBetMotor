@@ -4,6 +4,8 @@ Tarih: 31 Ekim 2026
 
 Durum: 12. görev tamamlandı. 2.213 izole okuma kontrolü ve bütün backend/API paketi geçti. Derleme 0 uyarı/0 hata; EF model uyumlu. Yeni migration veya gerçek üretim yok; gerçek 32 NBA + 22 ML tablosunun satırları ve migration geçmişi korundu.
 
+13. görevde bu okuyucuyu ve metadata sorgularını kullanan [salt okunur tarihsel API'ler](tarihsel-oyuncu-veri-seti-salt-okunur-api.md) eklendi. Bu belgedeki test sayıları 12. görevin teslim kanıtıdır; güncel ilerleme [checklist'tedir](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md).
+
 Bu belge [tarihsel checklist'in](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) 12. görevinin geliştirme mantığını açıklar. Kaynağın dondurulması [kaynak hizmetleri](tarihsel-oyuncu-veri-seti-kaynak-hizmetleri.md), oyuncu-gün sonuçlarının hazırlanması [hesaplama ve saklama](tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md), setin kullanılabilir sürüm haline gelmesi [atomik yayın](tarihsel-oyuncu-veri-seti-atomik-yayin.md) belgesindedir.
 
 Bu aşama, yayımlanmış bir setin hazır sayısal oyuncu-gün sonuçlarını model hazırlama koduna sınırlı partiler halinde sunar. Model geliştirilmeden önce hesaplanan sezon/5/10/20 pencereleri tekrar hesaplanmaz. Okuma yeni kaynak, iş, oyuncu durumu veya yayın oluşturmaz. Tarihsel API/UI, model eğitimi, hedef maç örneklerinin kurulması ve gerçek sezon üretimi sonraki görevlerdir.
@@ -184,4 +186,4 @@ Tam backend/API paketi son kodla geçti. Yeni 2.213 okuma kontrolüyle birlikte 
 
 Doğrulama sarmalayıcısı gerçek **32 NBA + 22 ML tablosunun bütün satır fingerprint'lerini ve EF migration geçmişini önce/sonra karşılaştırdı; hepsi aynı kaldı**. Gerçek günlük durum sayısı 0 olarak korundu. Yeni migration hazırlanmadı/uygulanmadı ve gerçek tarihsel kaynak, dataset, job, oyuncu-gün veya yayın üretimi başlatılmadı. UI dosyaları değiştirilmedi.
 
-12. görev checklist'te tamamlandı. Sıradaki tek görev **13 — salt okunur tarihsel API'ler** olur. Model eğitimi, hedef maçın girdi/hedef bağlantıları, gerçek sezon üretimi ve tam sezon performans pilotları bu teslimin kapsamında değildir.
+12. görev checklist'te tamamlandı; sonraki [salt okunur API teslimi](tarihsel-oyuncu-veri-seti-salt-okunur-api.md) de hazırdır. Güncel sıradaki görev [checklist'te](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) izlenir. Model eğitimi, hedef maçın girdi/hedef bağlantıları, gerçek sezon üretimi ve tam sezon performans pilotları bu teslimin kapsamında değildir.

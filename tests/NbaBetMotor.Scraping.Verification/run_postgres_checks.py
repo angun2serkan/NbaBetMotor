@@ -150,7 +150,15 @@ try:
                               '/api/player-cards/annual-jobs', '/api/player-cards/annual-jobs/{jobId}',
                               '/api/player-cards/annual-jobs/{jobId}/cancel', '/api/player-cards/annual-jobs/{jobId}/retry',
                               '/api/player-cards/annual-batches', '/api/player-cards/annual-batches/{publicationId}/players',
-                              '/api/player-cards/annual-cards/{cardId}'}
+                              '/api/player-cards/annual-cards/{cardId}',
+                              '/api/player-cards/historical-options', '/api/player-cards/historical-jobs/preview',
+                              '/api/player-cards/historical-datasets', '/api/player-cards/historical-datasets/{datasetId}',
+                              '/api/player-cards/historical-jobs', '/api/player-cards/historical-jobs/{jobId}',
+                              '/api/player-cards/historical-datasets/{datasetId}/days',
+                              '/api/player-cards/historical-datasets/{datasetId}/days/{asOfDateExclusive}',
+                              '/api/player-cards/historical-datasets/{datasetId}/days/{asOfDateExclusive}/players',
+                              '/api/player-cards/historical-datasets/{datasetId}/days/{asOfDateExclusive}/players/{playerId}',
+                              '/api/player-cards/historical-datasets/{datasetId}/model-batch'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
             daily_counts_sql = '''SELECT jsonb_build_object(
                 'snapshots',(SELECT count(*) FROM ml.card_input_snapshots),

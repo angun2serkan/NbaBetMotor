@@ -8,12 +8,20 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
 {
     public async Task InvokeAsync(HttpContext context)
     {
+        // Preserve declared no-store policy for model-binding errors and middleware-generated problem responses too.
+        context.Response.OnStarting(() =>
+        {
+            if (context.GetEndpoint()?.Metadata.GetMetadata<ResponseCacheAttribute>() is { NoStore: true })
+                context.Response.Headers.CacheControl = "no-store";
+            return Task.CompletedTask;
+        });
         try { await next(context); }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { }
         catch (Exception exception) when (!context.Response.HasStarted)
         {
             var (status, title, detail) = exception switch
             {
+                NbaBetMotor.Application.PlayerCards.Historical.HistoricalReadConflictException conflict => (409, "Historical dataset is not ready for this read", conflict.Message),
                 NbaBetMotor.Application.PlayerCards.Generation.DailyCardJobConflictException conflict => (409, "Player card job changed", conflict.Message),
                 NbaBetMotor.Application.PlayerCards.Generation.DailyCardWorkerUnavailableException => (503, "Player card worker unavailable", "Oyuncu kartı işlemcisi henüz hazır değil. Biraz sonra yeniden deneyin."),
                 NbaBetMotor.Application.DepthCharts.EspnIdentityConflictException conflict => (409, "ESPN depth identities changed", conflict.Message),
@@ -51,6 +59,8 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
                 problem.Extensions["runId"] = activeRun.RunId;
                 problem.Extensions["jobType"] = activeRun.JobType;
             }
+            if (exception is NbaBetMotor.Application.PlayerCards.Historical.HistoricalReadConflictException historicalRead)
+                problem.Extensions["code"] = historicalRead.Code;
             await context.Response.WriteAsJsonAsync(problem, options: null,
                 contentType: "application/problem+json", cancellationToken: context.RequestAborted);
         }

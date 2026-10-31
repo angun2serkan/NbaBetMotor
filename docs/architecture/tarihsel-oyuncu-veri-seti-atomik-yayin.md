@@ -4,7 +4,7 @@ Tarih: 31 Ekim 2026
 
 Durum: 11. görev tamamlandı. 60 yayın ve 16 host/lease kontrolü dahil tam backend/API paketi geçti; build 0/0, EF model uyumlu. Yayın migration'ı yerel DB'ye mevcut satırlar ve view'lar korunarak kuruldu. Gerçek kaynak/dataset/job/oyuncu-gün üretilmedi.
 
-12. görevde yayımlanmış sürümden [toplu model okuma yolu](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md) eklendi. Aşağıdaki okumanın sonraki görev olduğu ifadeleri 11. görevin teslim sınırını kaydeder. Güncel sıradaki görev 13, tarihsel salt okunur API'lerdir.
+12. görevde yayımlanmış sürümden [toplu model okuma yolu](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md), 13. görevde [salt okunur tarihsel API'ler](tarihsel-oyuncu-veri-seti-salt-okunur-api.md) eklendi. Aşağıdaki okumanın sonraki görev olduğu ifadeleri 11. görevin teslim sınırını kaydeder. Güncel ilerleme [checklist'tedir](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md).
 
 Bu belge [tarihsel checklist'in](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) 11. görevinin uygulama mantığını açıklar. Kalıcı istek [kuyruk belgesinde](tarihsel-oyuncu-veri-seti-kalici-kuyruk.md), `prepared` sonucuna ulaşan hesap/iptal/retry akışı [worker ve kurtarma belgesindedir](tarihsel-oyuncu-veri-seti-worker-ve-kurtarma.md).
 
@@ -166,4 +166,4 @@ Tam backend/API paketi son kodla geçti. 97 saf kart, 478 timeline, 77 annual ü
 
 Kaynak maç/review verileri ve mevcut kart/yayınlar değiştirilmedi. Migration kurmak yeni üretim isteği açmaz; gerçek tarihsel üretim kullanıcı tarafından ileride UI'dan başlatılacaktır.
 
-Tam sezon performans/depolama pilotları ayrı görevlerdir; bu sentetik kontroller tam sezon hız/bellek ölçümü değildir. 11. görev checklist'te tamamlandı. Sonraki [12. görev](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md) de tamamlandıktan sonra güncel sıradaki görev **13 — salt okunur tarihsel API'ler** olur.
+Tam sezon performans/depolama pilotları ayrı görevlerdir; bu sentetik kontroller tam sezon hız/bellek ölçümü değildir. 11. görev checklist'te tamamlandı; sonraki [toplu model okuma](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md) ve [salt okunur API](tarihsel-oyuncu-veri-seti-salt-okunur-api.md) teslimleri de hazırdır. Güncel sıradaki görev [checklist'te](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) izlenir.
