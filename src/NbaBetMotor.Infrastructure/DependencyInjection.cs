@@ -78,6 +78,7 @@ public static class DependencyInjection
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalCardSourceService, HistoricalCardSourceService>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalCalculationInputReader, HistoricalCalculationInputReader>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalPlayerDatasetStore, HistoricalPlayerDatasetStore>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalDatasetQueue, HistoricalDatasetQueue>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.ISeasonCardGenerationLease,
             PostgresSeasonCardGenerationLease>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.ISeasonCardManifestBuilder,

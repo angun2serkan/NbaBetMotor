@@ -97,7 +97,9 @@ public sealed partial class AnnualCardManagementService
         if (await db.AnnualCardJobs.AsNoTracking().AnyAsync(job => job.Status == "queued" || job.Status == "capturing"
                 || job.Status == "running" || job.Status == "cancel_requested", token)
             || await db.DailyCardJobs.AsNoTracking().AnyAsync(job => job.Status == "queued" || job.Status == "running"
-                || job.Status == "cancel_requested", token))
+                || job.Status == "cancel_requested", token)
+            || await db.HistoricalDatasetJobs.AsNoTracking().AnyAsync(job => job.Status == "queued" || job.Status == "capturing"
+                || job.Status == "running" || job.Status == "cancel_requested", token))
             throw new DailyCardJobConflictException("Bir oyuncu kartı üretimi zaten sırada veya çalışıyor. Önce o işi tamamlayın ya da iptal edin.");
     }
 

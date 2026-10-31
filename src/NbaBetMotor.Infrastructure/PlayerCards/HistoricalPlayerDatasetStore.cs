@@ -1,5 +1,6 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using NbaBetMotor.Application.PlayerCards;
 using NbaBetMotor.Application.PlayerCards.Historical;
 using NbaBetMotor.Application.PlayerCards.Persistence;
@@ -18,37 +19,48 @@ public sealed partial class HistoricalPlayerDatasetStore(NbaDbContext db, ICardP
     public Task<HistoricalDatasetPrepareResult> PrepareAsync(long sourceId, long referencePublicationId,
         DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken = default)
     {
-        if (sourceId <= 0 || referencePublicationId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(sourceId), "Pinned source and reference IDs must be positive.");
-        return WriteAsync(async () =>
+        ValidatePrepareIds(sourceId, referencePublicationId);
+        return WriteAsync(() => PrepareCoreAsync(sourceId, referencePublicationId, fromDate, toDate, cancellationToken),
+            cancellationToken, IsolationLevel.RepeatableRead);
+    }
+
+    public Task<HistoricalDatasetPrepareResult> PrepareInCurrentTransactionAsync(long sourceId, long referencePublicationId,
+        DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken = default)
+    {
+        ValidatePrepareIds(sourceId, referencePublicationId);
+        EnsureCurrentTransaction();
+        return PrepareCoreAsync(sourceId, referencePublicationId, fromDate, toDate, cancellationToken);
+    }
+
+    private async Task<HistoricalDatasetPrepareResult> PrepareCoreAsync(long sourceId, long referencePublicationId,
+        DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken)
+    {
+        var metadata = await MetadataAsync(sourceId, referencePublicationId, cancellationToken);
+        ValidateDates(metadata.Source.SeasonEndYear, fromDate, toDate);
+        var days = Calendar(metadata, fromDate, toDate);
+        if (days.Count == 0) throw new ArgumentException("The selected range contains no frozen match day.");
+        var profile = await cards.EnsureProfileInCurrentTransactionAsync("daily", cancellationToken);
+        await ValidateDailyProfileAsync(profile.ProfileId, cancellationToken);
+        var hash = DatasetHash(metadata, profile.ProfileHash, fromDate, toDate, days);
+        await LockAsync("historical-dataset:" + hash, cancellationToken);
+        var dataset = await db.HistoricalPlayerDatasets.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.DatasetHash == hash, cancellationToken);
+        var reused = dataset is not null;
+        if (dataset is null)
         {
-            var metadata = await MetadataAsync(sourceId, referencePublicationId, cancellationToken);
-            ValidateDates(metadata.Source.SeasonEndYear, fromDate, toDate);
-            var days = Calendar(metadata, fromDate, toDate);
-            if (days.Count == 0) throw new ArgumentException("The selected range contains no frozen match day.");
-            var profile = await cards.EnsureProfileInCurrentTransactionAsync("daily", cancellationToken);
-            await ValidateDailyProfileAsync(profile.ProfileId, cancellationToken);
-            var hash = DatasetHash(metadata, profile.ProfileHash, fromDate, toDate, days);
-            await LockAsync("historical-dataset:" + hash, cancellationToken);
-            var dataset = await db.HistoricalPlayerDatasets.AsNoTracking()
-                .SingleOrDefaultAsync(x => x.DatasetHash == hash, cancellationToken);
-            var reused = dataset is not null;
-            if (dataset is null)
+            dataset = new HistoricalPlayerDatasetRecord
             {
-                dataset = new HistoricalPlayerDatasetRecord
-                {
-                    SourceId = sourceId, ReferencePublicationId = referencePublicationId, ProfileId = profile.ProfileId,
-                    SeasonEndYear = metadata.Source.SeasonEndYear, FromDate = fromDate, ToDate = toDate,
-                    ContractVersion = ContractVersion, DatasetHash = hash, Status = "building",
-                    ExpectedDayCount = days.Count, ExpectedPlayerDayCount = days.Sum(x => (long)x.ExpectedPlayerCount),
-                    CreatedAt = clock.GetUtcNow()
-                };
-                db.HistoricalPlayerDatasets.Add(dataset);
-                await db.SaveChangesAsync(cancellationToken);
-            }
-            ValidateEnvelope(dataset, metadata, profile.ProfileId, profile.ProfileHash, days);
-            return new HistoricalDatasetPrepareResult(await InfoAsync(dataset, days, cancellationToken), reused);
-        }, cancellationToken, IsolationLevel.RepeatableRead);
+                SourceId = sourceId, ReferencePublicationId = referencePublicationId, ProfileId = profile.ProfileId,
+                SeasonEndYear = metadata.Source.SeasonEndYear, FromDate = fromDate, ToDate = toDate,
+                ContractVersion = ContractVersion, DatasetHash = hash, Status = "building",
+                ExpectedDayCount = days.Count, ExpectedPlayerDayCount = days.Sum(x => (long)x.ExpectedPlayerCount),
+                CreatedAt = clock.GetUtcNow()
+            };
+            db.HistoricalPlayerDatasets.Add(dataset);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        ValidateEnvelope(dataset, metadata, profile.ProfileId, profile.ProfileHash, days);
+        return new HistoricalDatasetPrepareResult(await InfoAsync(dataset, days, cancellationToken), reused);
     }
 
     public async Task<HistoricalDatasetInfo> GetAsync(long datasetId, CancellationToken cancellationToken = default)
@@ -57,15 +69,43 @@ public sealed partial class HistoricalPlayerDatasetStore(NbaDbContext db, ICardP
         EnsureOwnTransaction();
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
         await db.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY", cancellationToken);
+        var result = await GetCoreAsync(datasetId, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    public Task<HistoricalDatasetInfo> GetInCurrentTransactionAsync(long datasetId, CancellationToken cancellationToken = default)
+    {
+        if (datasetId <= 0) throw new ArgumentOutOfRangeException(nameof(datasetId));
+        EnsureCurrentTransaction();
+        return GetCoreAsync(datasetId, cancellationToken);
+    }
+
+    private async Task<HistoricalDatasetInfo> GetCoreAsync(long datasetId, CancellationToken cancellationToken)
+    {
         var dataset = await db.HistoricalPlayerDatasets.AsNoTracking().SingleOrDefaultAsync(x => x.DatasetId == datasetId, cancellationToken)
             ?? throw new KeyNotFoundException("Historical dataset was not found.");
         var metadata = await MetadataAsync(dataset.SourceId, dataset.ReferencePublicationId, cancellationToken);
         var profile = await ValidateDailyProfileAsync(dataset.ProfileId, cancellationToken);
         var days = Calendar(metadata, dataset.FromDate, dataset.ToDate);
         ValidateEnvelope(dataset, metadata, profile.ProfileId, profile.ProfileHash, days);
-        var result = await InfoAsync(dataset, days, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return result;
+        return await InfoAsync(dataset, days, cancellationToken);
+    }
+
+    private static void ValidatePrepareIds(long sourceId, long referencePublicationId)
+    {
+        if (sourceId <= 0 || referencePublicationId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(sourceId), "Pinned source and reference IDs must be positive.");
+    }
+
+    private void EnsureCurrentTransaction()
+    {
+        // Preparation reads sealed immutable dependencies, so caller-owned admission transactions
+        // may use read-committed and observe the winning request after waiting for the shared lock.
+        var transaction = db.Database.CurrentTransaction;
+        if (transaction is null || transaction.GetDbTransaction().IsolationLevel is not IsolationLevel.ReadCommitted
+            and not IsolationLevel.RepeatableRead and not IsolationLevel.Serializable)
+            throw new InvalidOperationException("Transactional historical dataset operations require an existing read-committed, repeatable-read or serializable transaction.");
     }
 
     public Task<HistoricalDayWriteReceipt> WriteDayAsync(long datasetId, HistoricalCalculatedDay day,

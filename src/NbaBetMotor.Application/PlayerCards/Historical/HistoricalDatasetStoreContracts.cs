@@ -18,7 +18,14 @@ public interface IHistoricalPlayerDatasetStore
 {
     Task<HistoricalDatasetPrepareResult> PrepareAsync(long sourceId, long referencePublicationId,
         DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken = default);
+    /// <summary>Uses the caller's read-committed/repeatable-read/serializable transaction without committing it.</summary>
+    Task<HistoricalDatasetPrepareResult> PrepareInCurrentTransactionAsync(long sourceId, long referencePublicationId,
+        DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("Transactional historical dataset preparation is not supported by this implementation.");
     Task<HistoricalDatasetInfo> GetAsync(long datasetId, CancellationToken cancellationToken = default);
+    /// <summary>Reads within the caller's transaction without starting or committing one.</summary>
+    Task<HistoricalDatasetInfo> GetInCurrentTransactionAsync(long datasetId, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("Transactional historical dataset reading is not supported by this implementation.");
     Task<HistoricalDayWriteReceipt> WriteDayAsync(long datasetId, HistoricalCalculatedDay day,
         CancellationToken cancellationToken = default);
 }

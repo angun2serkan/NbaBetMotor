@@ -107,6 +107,8 @@ public sealed partial class DailyCardManagementService
     {
         if (await db.DailyCardJobs.AsNoTracking().AnyAsync(j => j.Status == "queued" || j.Status == "running" || j.Status == "cancel_requested", token)
             || await db.AnnualCardJobs.AsNoTracking().AnyAsync(j => j.Status == "queued" || j.Status == "capturing"
+                || j.Status == "running" || j.Status == "cancel_requested", token)
+            || await db.HistoricalDatasetJobs.AsNoTracking().AnyAsync(j => j.Status == "queued" || j.Status == "capturing"
                 || j.Status == "running" || j.Status == "cancel_requested", token))
             throw new DailyCardJobConflictException("Bir oyuncu kartı üretimi zaten sırada veya çalışıyor. Önce o işi tamamlayın ya da iptal edin.");
     }
