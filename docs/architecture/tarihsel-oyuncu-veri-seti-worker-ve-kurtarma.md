@@ -4,6 +4,8 @@ Tarih: 31 Ekim 2026
 
 Durum: 10. görev tamamlandı. 48 runtime ve 14 iki-host/lease kontrolü ile mevcut backend/API paketi geçti. Migration yerel DB'ye veri korunarak uygulandı; gerçek tarihsel iş veya sezon üretimi başlatılmadı.
 
+11. görevde [atomik dataset yayını](tarihsel-oyuncu-veri-seti-atomik-yayin.md) eklendi. Hesap işlemcisinin sonucu yine `prepared` olur; ortak worker ayrı yayın işlemcisini çağırarak tam seti `published`, sahibi işi `succeeded` yapar. Aşağıdaki yayının sonraki görev olduğu ifadeleri 10. görevin teslim sınırını kaydeder. Güncel sıradaki görev 12, toplu model okumasıdır.
+
 Bu belge [tarihsel checklist'in](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) 10. görevinin uygulama mantığını açıklar. Kalıcı isteğin kaynak/ref/profil/dataset bağları [kuyruk belgesinde](tarihsel-oyuncu-veri-seti-kalici-kuyruk.md), saf kronolojik hesap ve tipli gün yazımı [hesaplama belgesindedir](tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md).
 
 Bu teslim, açıkça kuyruğa kaydedilmiş tarihsel işleri mevcut worker ile çalıştırır. Yeni istek oluşturan zamanlayıcı eklenmez. Gerçek sezon üretimi geliştirme sırasında başlatılmaz; doğrulamalar geçici veritabanlarında yapılır. API/UI, veri setini yayımlama ve cron ayrı görevlerdir.
@@ -150,6 +152,6 @@ dotnet ef database update 20261031180808_AddHistoricalDatasetRuntime --project s
 
 Odaklı doğrulama uygulamasındaki `--historical-runtime-only` seçeneği runtime ve host gruplarını birlikte çalıştırır. `NBA_SCRAPE_TEST_CONNECTION_STRING` gerekir ve yalnız `nba_scrape_workflow_test_` önekli test DB kabul edilir. Tam backend komutu da aynı grupları çalıştırır. Yeni runtime fixture'ı EF iç servis sağlayıcısını mevcut bağlantı tabanlı test kurulumu ile paylaşır; üretim DbContext ayarları ve uyarı politikası değiştirilmez.
 
-Tam sezon süre/bellek/depolama kazancı ölçülmedi; 18–19. görevlerin pilotları ayrı kalır. Güncel sıradaki görev 11, dataset'in atomik yayınıdır.
+Tam sezon süre/bellek/depolama kazancı ölçülmedi; 18–19. görevlerin pilotları ayrı kalır. 11. görevin [atomik yayın teslimi](tarihsel-oyuncu-veri-seti-atomik-yayin.md) sonrasında güncel sıradaki görev 12, toplu model okumasıdır.
 
 Uygulama dosyaları: [işlemci](../../src/NbaBetMotor.Infrastructure/PlayerCards/HistoricalDatasetJobProcessor.cs), [iptal/retry](../../src/NbaBetMotor.Infrastructure/PlayerCards/HistoricalDatasetQueue.Lifecycle.cs), [owned gün yazımı](../../src/NbaBetMotor.Infrastructure/PlayerCards/HistoricalPlayerDatasetStore.Ownership.cs), [runtime DB korumaları](../../src/NbaBetMotor.Infrastructure/DataAccess/Migrations/Sql/HistoricalDatasetRuntimeGuards.cs).

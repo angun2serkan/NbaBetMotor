@@ -44,7 +44,10 @@ public sealed class DailyCardJobWorker(IServiceScopeFactory scopes, NpgsqlDataSo
                             id = await scope.ServiceProvider.GetRequiredService<IDailyCardJobProcessor>().ProcessNextAsync(ownership.Token);
                         if (!id.HasValue)
                             id = await scope.ServiceProvider.GetRequiredService<IHistoricalDatasetJobProcessor>().ProcessNextAsync(ownership.Token);
-                        if (!id.HasValue) await Task.Delay(500, ownership.Token);
+                        // Finalize prepared data on every turn, including turns that found new production work.
+                        var published = await scope.ServiceProvider.GetRequiredService<IHistoricalDatasetPublicationProcessor>()
+                            .ProcessNextAsync(ownership.Token);
+                        if (!id.HasValue && !published.HasValue) await Task.Delay(500, ownership.Token);
                     }
                 }
                 finally

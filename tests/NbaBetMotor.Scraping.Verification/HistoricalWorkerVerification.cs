@@ -39,7 +39,7 @@ internal static class HistoricalWorkerVerification
                 await first.StartAsync();
                 var firstWorker = first.Services.GetRequiredService<DailyCardJobWorker>();
                 await firstControl.RecoveryEntered.Task.WaitAsync(TimeSpan.FromSeconds(15));
-                Check(!firstWorker.IsReady && firstControl.HistoricalPolls == 0,
+                Check(!firstWorker.IsReady && firstControl.HistoricalPolls == 0 && firstControl.PublicationPolls == 0,
                     "The shared worker became ready or polled before historical recovery completed.");
                 Check(firstControl.AnnualRecoveryOrder > 0
                     && firstControl.AnnualRecoveryOrder < firstControl.DailyRecoveryOrder
@@ -50,7 +50,7 @@ internal static class HistoricalWorkerVerification
                 using var firstClient = Client(first);
                 using var secondClient = Client(second);
                 Check(!await secondClient.GetFromJsonAsync<bool>("/worker-ready")
-                    && secondControl.HistoricalRecoveries == 0 && secondControl.HistoricalPolls == 0,
+                    && secondControl.HistoricalRecoveries == 0 && secondControl.HistoricalPolls == 0 && secondControl.PublicationPolls == 0,
                     "A standby host recovered or processed historical requests without leadership.");
                 Check(await LeaseCountAsync(settings.ConnectionString) == 1,
                     "The two actual HTTP hosts did not share one PostgreSQL worker lease.");
@@ -71,22 +71,27 @@ internal static class HistoricalWorkerVerification
                 await secondControl.RecoveryEntered.Task.WaitAsync(TimeSpan.FromSeconds(20));
                 Check(!firstWorker.IsReady && !secondWorker.IsReady && secondControl.HistoricalRecoveries == 1,
                     "Lease loss did not revoke readiness and invoke historical recovery on the new owner.");
-                Check(secondControl.HistoricalPolls == 0 && !firstControl.WorkFinished.Task.IsCompleted,
+                Check(secondControl.HistoricalPolls == 0 && secondControl.PublicationPolls == 0 && !firstControl.WorkFinished.Task.IsCompleted,
                     "Historical work ran before replacement recovery or the controlled former producer did not remain delayed.");
                 secondControl.ReleaseRecovery.TrySetResult();
                 await WaitAsync(() => secondWorker.IsReady && secondControl.HistoricalPolls > 0);
+                await secondControl.PublicationEntered.Task.WaitAsync(TimeSpan.FromSeconds(15));
                 Check(await secondClient.GetFromJsonAsync<bool>("/worker-ready") && !firstWorker.IsReady
                     && await LeaseCountAsync(settings.ConnectionString) == 1,
                     "Historical failover did not retain exactly one ready leader and one database lease.");
                 Check(secondControl.AnnualRecoveryOrder < secondControl.DailyRecoveryOrder
                     && secondControl.DailyRecoveryOrder < secondControl.HistoricalRecoveryOrder,
                     "Replacement historical polling was not preceded by the shared recovery sequence.");
+                Check(secondControl.ProducedPollOrder > 0 && secondControl.FirstPublicationPollOrder > secondControl.ProducedPollOrder,
+                    "The shared host failed to finalize prepared work on a turn that already found calculation work.");
 
                 firstControl.ReleaseWork.TrySetResult();
                 await firstControl.WorkFinished.Task.WaitAsync(TimeSpan.FromSeconds(15));
                 Check(firstControl.FinishedWithCancelledOwnership && firstControl.HistoricalPolls == 1
                     && secondWorker.IsReady && !firstWorker.IsReady,
                     "The delayed former historical producer was not given revoked ownership or resumed concurrent polling.");
+                Check(firstControl.PublicationPolls == 0 && secondControl.PublicationPolls > 0,
+                    "Publication ran with revoked former ownership or was skipped by the ready replacement leader.");
                 Check(await UserTableCountAsync(settings.ConnectionString) == 0,
                     "The hosted-worker wiring check unexpectedly created application storage or production data.");
             }
@@ -116,6 +121,7 @@ internal static class HistoricalWorkerVerification
         builder.Services.AddScoped<IAnnualCardJobProcessor>(_ => new Annual(control));
         builder.Services.AddScoped<IDailyCardJobProcessor>(_ => new Daily(control));
         builder.Services.AddScoped<IHistoricalDatasetJobProcessor>(_ => new Historical(control));
+        builder.Services.AddScoped<IHistoricalDatasetPublicationProcessor>(_ => new Publication(control));
         builder.Services.AddSingleton<DailyCardJobWorker>();
         builder.Services.AddHostedService(p => p.GetRequiredService<DailyCardJobWorker>());
         var app = builder.Build();
@@ -139,8 +145,10 @@ internal static class HistoricalWorkerVerification
         public TaskCompletionSource ReleaseWork { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource OwnershipCancelled { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource WorkFinished { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource PublicationEntered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public int Sequence, AnnualRecoveryOrder, DailyRecoveryOrder, HistoricalRecoveryOrder;
         public int AnnualPollOrder, DailyPollOrder, HistoricalPollOrder, HistoricalRecoveries, HistoricalPolls;
+        public int PublicationPolls, FirstPublicationPollOrder, ProducedPollOrder;
         public bool FinishedWithCancelledOwnership;
     }
 
@@ -174,8 +182,13 @@ internal static class HistoricalWorkerVerification
         {
             token.ThrowIfCancellationRequested();
             control.HistoricalPollOrder = Interlocked.Increment(ref control.Sequence);
-            Interlocked.Increment(ref control.HistoricalPolls);
-            if (!control.HoldWork) return null;
+            var count = Interlocked.Increment(ref control.HistoricalPolls);
+            if (!control.HoldWork)
+            {
+                if (count != 1) return null;
+                control.ProducedPollOrder = control.HistoricalPollOrder;
+                return 456;
+            }
             using var registration = token.Register(() => control.OwnershipCancelled.TrySetResult());
             control.WorkEntered.TrySetResult();
             // Simulate a delayed former producer; real runtime tests verify its fenced writes separately.
@@ -183,6 +196,19 @@ internal static class HistoricalWorkerVerification
             control.FinishedWithCancelledOwnership = token.IsCancellationRequested;
             control.WorkFinished.TrySetResult();
             return 123;
+        }
+    }
+
+    private sealed class Publication(Control control) : IHistoricalDatasetPublicationProcessor
+    {
+        public Task<long?> ProcessNextAsync(CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var order = Interlocked.Increment(ref control.Sequence);
+            Interlocked.CompareExchange(ref control.FirstPublicationPollOrder, order, 0);
+            var count = Interlocked.Increment(ref control.PublicationPolls);
+            control.PublicationEntered.TrySetResult();
+            return Task.FromResult<long?>(count == 1 ? 789 : null);
         }
     }
 

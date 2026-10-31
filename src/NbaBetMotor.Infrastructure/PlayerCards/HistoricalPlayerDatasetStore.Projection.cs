@@ -72,13 +72,8 @@ public sealed partial class HistoricalPlayerDatasetStore
                 AnnualCardId = calculated.AnnualCardId, Status = value.Status, IncludedPlayerGames = included.Length,
                 ExcludedPlayerGames = excluded.Length, CoverageStatus = coverageStatus,
                 DaysSinceLastObservation = value.DaysSinceLastObservation, DaysSinceLastParticipation = value.DaysSinceLastParticipation,
-                InputHash = CardStorageJson.Hash(new
-                {
-                    contractVersion = ContractVersion, metadata.Source.SourceId, metadata.Source.SourceHash, metadata.Source.SnapshotId,
-                    referencePublicationId = metadata.Reference.PublicationId, referenceManifestHash = metadata.Reference.ManifestHash,
-                    profile.ProfileHash, profile.Version, profile.CalculatorVersion, day.AsOfDateExclusive, calculated.PlayerId,
-                    calculated.AnnualCardId, annualDependencyHash = calculated.AnnualResultHash ?? CardStorageJson.MissingAnnualHash
-                }),
+                InputHash = PlayerInputHash(metadata, profile, day.AsOfDateExclusive, calculated.PlayerId,
+                    calculated.AnnualCardId, calculated.AnnualResultHash),
                 ResultHash = "", IssuesJson = CardStorageJson.Write(value.Issues),
                 TeamStintsJson = CardStorageJson.Write(value.TeamStints), CalculatedAt = at
             };
@@ -107,6 +102,15 @@ public sealed partial class HistoricalPlayerDatasetStore
     }
 
     private static int? DaysSince(DateOnly cutoff, DateOnly? observed) => observed.HasValue ? cutoff.DayNumber - observed.Value.DayNumber : null;
+
+    private static string PlayerInputHash(FrozenMetadata metadata, CardProfileRecord profile, DateOnly cutoff,
+        long playerId, long? annualCardId, string? annualResultHash) => CardStorageJson.Hash(new
+        {
+            contractVersion = ContractVersion, metadata.Source.SourceId, metadata.Source.SourceHash, metadata.Source.SnapshotId,
+            referencePublicationId = metadata.Reference.PublicationId, referenceManifestHash = metadata.Reference.ManifestHash,
+            profile.ProfileHash, profile.Version, profile.CalculatorVersion, AsOfDateExclusive = cutoff, PlayerId = playerId,
+            AnnualCardId = annualCardId, annualDependencyHash = annualResultHash ?? CardStorageJson.MissingAnnualHash
+        });
 
     private static void ValidateWindow(CardWindowSummary window, int size, IReadOnlyList<HistoricalCardSourceGameRecord> included, DateOnly cutoff)
     {

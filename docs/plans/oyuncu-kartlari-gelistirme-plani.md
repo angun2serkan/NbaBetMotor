@@ -2,7 +2,7 @@
 
 Tarih: 27 Ekim 2026
 
-Son güncelleme: 31 Ekim 2026 — tarihsel veri seti ek checklist'inin 1–10. görevleri tamamlandı. Son teslim ortak worker, atomik owned gün/checkpoint, iptal, frozen retry ve kesinti sonrası recovery'dir. Runtime migration veri korunarak yerel DB'ye kuruldu. Önceki güvenli manuel günlük/tarihsel üretimin 8. adımı korunur. Gerçek günlük/tarihsel üretim kullanıcı tarafından UI'dan başlatılacak; bu geliştirmede gerçek kayıt üretilmedi.
+Son güncelleme: 31 Ekim 2026 — tarihsel veri seti ek checklist'inin 1–11. görevleri tamamlandı. Son teslim tam frozen kapsamın manifest hash'iyle doğrulanması, dataset yayını ile iş başarısının atomik kaydı ve ortak worker'da yayın finalizasyonudur. Yayın migration'ı veri korunarak yerel DB'ye kuruldu. Önceki güvenli manuel günlük/tarihsel üretimin 8. adımı korunur. Gerçek günlük/tarihsel üretim kullanıcı tarafından UI'dan başlatılacak; bu geliştirmede gerçek kayıt üretilmedi.
 
 Revizyon: Sezonluk sabit kart, günlük cron tasarımı, kronolojik test sözleşmesi, onaylı hesaplama kuralları, kalıcı saklama/yayın, kontrollü annual üretim ve UI'dan manuel günlük/tarihsel üretim yönetimi.
 
@@ -18,7 +18,9 @@ Yeni onaylı çalışma: geçmiş sezonların oyuncu-gün durumlarını ortak fr
 
 31 Ekim'de 9. görevin [kalıcı sezon hazırlama kuyruğu](../architecture/tarihsel-oyuncu-veri-seti-kalici-kuyruk.md) tamamlandı. Profil/dataset/job tek transaction'da kaydedilir; aynı anahtarın tekrarı eski işi döndürür, diğer aktif kart işleriyle çakışma iki yönlü engellenir. 78 yeni izole kontrol ve mevcut paket geçti; gerçek veri korundu.
 
-Aynı gün 10. görevin [worker, checkpoint ve kurtarma](../architecture/tarihsel-oyuncu-veri-seti-worker-ve-kurtarma.md) yapısı tamamlandı. Mevcut tek lider queued işleri çalıştırır; yeni child ile frozen retry hazır satırları korur. Bütün günlerin hazırlanması `prepared` olur, dataset yayını sayılmaz. 48 runtime + 14 host/lease kontrolü ve tüm mevcut paket geçti; build 0/0 ve model uyumlu. `20261031180808_AddHistoricalDatasetRuntime` kuruldu; mevcut 54 tablo/14 view ve eski migration kayıtları korundu, yalnız bir migration eklendi. Gerçek historical kaynak/dataset/job/oyuncu-gün hâlâ 0; 2.892 annual kart/4 yayın aynı. **Güncel sıradaki görev 11**, dataset'in atomik yayınıdır. Tarihsel API/UI ve performans pilotları açık kalır.
+Aynı gün 10. görevin [worker, checkpoint ve kurtarma](../architecture/tarihsel-oyuncu-veri-seti-worker-ve-kurtarma.md) yapısı tamamlandı. Mevcut tek lider queued işleri çalıştırır; yeni child ile frozen retry hazır satırları korur. Bütün günlerin hazırlanması `prepared` olur, dataset yayını sayılmaz. 48 runtime + 14 host/lease kontrolü ve tüm mevcut paket geçti; build 0/0 ve model uyumlu. `20261031180808_AddHistoricalDatasetRuntime` kuruldu; mevcut 54 tablo/14 view ve eski migration kayıtları korundu, yalnız bir migration eklendi. Gerçek historical kaynak/dataset/job/oyuncu-gün hâlâ 0; 2.892 annual kart/4 yayın aynı.
+
+11. görevde [atomik dataset yayını](../architecture/tarihsel-oyuncu-veri-seti-atomik-yayin.md) eklendi. Tam frozen gün/oyuncu kapsamı, önceki yayın ve profil bağları doğrulanarak değişmez manifest hash'i kaydedilir. Dataset `published` ve tam sahibi job `succeeded` birlikte commit edilir; eski retry parent'ın audit'i ve bütün sayısal sonuçlar korunur. Ortak worker hazırlanan işleri ayrıca kullanıcı işlemi gerektirmeden yayımlar; hata/iptalde yayın rollback olur ve sonraki denemede hazır sonuçlar kullanılır. Test ve yerel kurulum kanıtı yeni teknik belgededir. **Güncel sıradaki görev 12**, yayımlanmış setten toplu model okumasıdır. Tarihsel API/UI ve performans pilotları açık kalır.
 
 ## 1. Amaç, çıktı ve kapsam
 
