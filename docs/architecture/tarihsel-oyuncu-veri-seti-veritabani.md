@@ -6,6 +6,10 @@ Durum: [Tarihsel veri seti checklist'inin](../plans/tarihsel-oyuncu-veri-seti-ge
 
 Bu teslimin kapsamı domain kayıtları, EF eşlemeleri, migration, FK/check/unique/index ve SQL yaşam döngüsü korumalarıdır. Tarihsel kaynak yakalama, ilerlemeli hesap, veri yazma servisi, kalıcı kuyruğu tüketen worker, API veya UI eklenmez. Application portlarının uygulaması ve DI kaydı oluşturulmaz. Saklama sınıfları mevcut hesaplayıcıyı çağırmaz.
 
+Sonraki 4–5. görevlerde salt okunur kapsam önizlemesi ve atomik ortak kaynak dondurma/tekrar kullanım hizmetleri eklendi. Bu tablolardan yararlanan servisler ve izole test sonuçları ayrı [kaynak hizmetleri belgesindedir](tarihsel-oyuncu-veri-seti-kaynak-hizmetleri.md); bu şema belgesindeki 2–3. görev doğrulama kaydı tarihsel teslim olarak korunur.
+
+6–8. görevlerin tek gün/ilerlemeli hesap ve atomik tipli gün yazımı da tamamlandı; uygulama ve testler [hesaplama ve saklama belgesindedir](tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md). Yeni migration gerekmedi; gerçek tarihsel kayıt üretilmedi. Kalıcı iş/worker, kurtarma ve yayın görevleri açık kalır.
+
 ## 1. İki farklı sezon bağımlılığı
 
 2023–2024 için tarihsel veri seti kurulurken iki bağımlılık birbirinden ayrılır:
@@ -181,4 +185,4 @@ Tam komut: `python3 tests/NbaBetMotor.Scraping.Verification/run_postgres_checks.
 
 Testlerden sonra `20261029201735_AddHistoricalPlayerDatasetStorage` yerel geliştirme veritabanına uygulandı. Kurulum öncesi/sonrası **46 mevcut tablonun bütün satır fingerprint'leri ve 14 NBA view tanımı** aynı kaldı; migration geçmişine yalnız beklenen kayıt eklendi. Mevcut 2.892 annual kart satırı ve 4 yayın korundu. Şema 32 NBA + 22 ML tablo oldu; yeni sekiz tarihsel tablonun tamamı boş. Günlük durum, günlük iş ve annual iş sayıları 0/0/0 kaldı. Gerçek kaynak capture'ı, veri seti üretimi veya cron tetiklenmedi.
 
-Henüz doğrulanmış sayılmayan işler: ilerlemeli hesap eşitliği, gerçek kaynak üreticisi, tam sezon performansı/depolama ölçümü, kuyruğun runtime davranışı ve tarihsel UI. Bunlar kendi sonraki checklist görevlerinde tamamlanır. Bu aşama gerçek tarihsel veri üretimini başlatmaz.
+2–3. görev kapanışında doğrulanmış sayılmayan işler: kaynak hizmetleri, ilerlemeli hesap eşitliği, tam sezon performansı/depolama ölçümü, kuyruğun runtime davranışı ve tarihsel UI. Kaynak hizmetleri daha sonra 4–5. görevlerde izole testlerle tamamlandı; gerçek sezon kaynağı dondurulmadı. Diğer işler kendi sonraki checklist görevlerinde tamamlanır. Bu aşama gerçek tarihsel veri üretimini başlatmaz.

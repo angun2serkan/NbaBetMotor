@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Application.PlayerCards.Generation;
 using NbaBetMotor.Application.PlayerCards.Persistence;
@@ -26,18 +27,32 @@ public sealed class SeasonCardManifestBuilder(NbaDbContext db, IScheduleHtmlPars
     private static readonly string[] MonthNames = ["january", "february", "march", "april", "may", "june",
         "july", "august", "september", "october", "november", "december"];
 
-    public async Task<SeasonCardManifestReport> BuildAsync(int seasonEndYear, CancellationToken cancellationToken = default)
+    public Task<SeasonCardManifestReport> BuildAsync(int seasonEndYear, CancellationToken cancellationToken = default) =>
+        BuildCoreAsync(seasonEndYear, useExistingTransaction: false, cancellationToken);
+
+    public Task<SeasonCardManifestReport> BuildInCurrentTransactionAsync(int seasonEndYear,
+        CancellationToken cancellationToken = default) =>
+        BuildCoreAsync(seasonEndYear, useExistingTransaction: true, cancellationToken);
+
+    private async Task<SeasonCardManifestReport> BuildCoreAsync(int seasonEndYear, bool useExistingTransaction,
+        CancellationToken cancellationToken)
     {
         if (seasonEndYear < 1947 || seasonEndYear >= NbaSeasonCalendar.SeasonEndYear(clock.GetUtcNow()))
             throw new ArgumentException("An annual source manifest requires a previous NBA season.", nameof(seasonEndYear));
         if (!Path.IsPathFullyQualified(options.RawHtmlDirectory))
             throw new SeasonCardSourceNotReadyException("annual_source_root_invalid", "Annual source verification requires an absolute retained HTML root.");
         var rawRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(options.RawHtmlDirectory)) + Path.DirectorySeparatorChar;
-        if (db.Database.CurrentTransaction is not null)
+        var existingTransaction = db.Database.CurrentTransaction;
+        if (!useExistingTransaction && existingTransaction is not null)
             throw new SeasonCardSourceNotReadyException("annual_source_transaction_invalid", "Annual manifest preparation owns its read-only transaction.");
+        if (useExistingTransaction && (existingTransaction is null
+            || existingTransaction.GetDbTransaction().IsolationLevel is not IsolationLevel.RepeatableRead and not IsolationLevel.Serializable))
+            throw new SeasonCardSourceNotReadyException("annual_source_transaction_invalid", "Transactional annual manifest preparation requires an existing repeatable-read or serializable transaction.");
 
-        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
-        await db.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY", cancellationToken);
+        await using var ownedTransaction = useExistingTransaction ? null
+            : await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
+        if (ownedTransaction is not null)
+            await db.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY", cancellationToken);
         var season = await db.Seasons.AsNoTracking().SingleOrDefaultAsync(row => row.EndYear == seasonEndYear, cancellationToken)
             ?? throw new SeasonCardSourceNotReadyException("annual_source_season_missing", "The requested annual season has no canonical identity.");
         var urlFragment = $"/leagues/NBA_{seasonEndYear}_games";
@@ -201,7 +216,7 @@ public sealed class SeasonCardManifestBuilder(NbaDbContext db, IScheduleHtmlPars
             Array.AsReadOnly(games), SeasonClosureConfirmed: true, SourceCatalogVersion: catalogueVersion,
             QualityAccepted: true, ExpectedPlayerIds: Array.AsReadOnly(players), PlayerUniverseVersion: universeVersion,
             AttestationEvidenceJson: evidence, ReviewPolicy: "exclude_pending_reviews_v1");
-        await transaction.CommitAsync(cancellationToken);
+        if (ownedTransaction is not null) await ownedTransaction.CommitAsync(cancellationToken);
         return new(request, games.Length, players.Length, postseasonStartsOn, sources.Length, evidence);
     }
 

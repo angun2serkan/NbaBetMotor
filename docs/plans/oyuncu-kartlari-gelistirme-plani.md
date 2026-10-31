@@ -2,7 +2,7 @@
 
 Tarih: 27 Ekim 2026
 
-Son güncelleme: 29 Ekim 2026 — tarihsel veri seti ek checklist'inin 1–3. görevleri (sözleşme, şema eşlemesi ve veritabanı altyapısı) tamamlandı. Önceki güvenli manuel günlük/tarihsel üretimin 8. adımı korunur. Gerçek günlük/tarihsel üretim kullanıcı tarafından UI'dan başlatılacak; bu geliştirmede kayıt üretilmedi.
+Son güncelleme: 30 Ekim 2026 — tarihsel veri seti ek checklist'inin 1–8. görevleri tamamlandı. Son teslim ortak kaynaktan tek gün hesabı, kronolojik ilerleme ve tipli günlük sonuçların atomik saklanmasıdır. Önceki güvenli manuel günlük/tarihsel üretimin 8. adımı korunur. Gerçek günlük/tarihsel üretim kullanıcı tarafından UI'dan başlatılacak; bu geliştirmede gerçek kayıt üretilmedi.
 
 Revizyon: Sezonluk sabit kart, günlük cron tasarımı, kronolojik test sözleşmesi, onaylı hesaplama kuralları, kalıcı saklama/yayın, kontrollü annual üretim ve UI'dan manuel günlük/tarihsel üretim yönetimi.
 
@@ -12,7 +12,9 @@ Durum: Kullanıcı oyuncu kartları aşamasını ve geliştirmeye başlanmasın�
 
 Teknik açıklamalar: [Saf hesaplama mantığı](../architecture/oyuncu-kartlari-saf-hesaplama.md), [veritabanı ve yayın altyapısı](../architecture/oyuncu-kartlari-veritabani.md), [sabit sezon kartı üretimi](../architecture/oyuncu-kartlari-sezon-uretimi.md), [UI'dan günlük üretim yönetimi](../architecture/oyuncu-kartlari-gunluk-uretim-yonetimi.md).
 
-Yeni onaylı çalışma: geçmiş sezonların oyuncu-gün durumlarını ortak frozen sezon kaynağından verimli üretip saklama ve tek veri seti sürümü olarak sunma. Bu ek kapsamın küçük görevleri ayrı [tarihsel oyuncu veri seti checklist'inde](tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) takip edilir. Kullanıcının birlikte tamamlama isteğiyle 1–3. görevler tamamlandı: [oyuncu-gün sözleşmesi](../architecture/tarihsel-oyuncu-veri-seti-sozlesmesi.md), [şema ve DB altyapısı](../architecture/tarihsel-oyuncu-veri-seti-veritabani.md). 55 yeni izole saklama kontrolü ve mevcut paket geçti; sekiz tablo eklendi, önceki 46 tablonun verileri/14 view korundu. Yeni tablolar boş. Sıradaki görev 4, salt okunur sezon önizlemesidir. Mevcut günlük aralık/saklama/güvenlik teslimleri korunur; tarihsel toplu hesap/üretim optimizasyonu henüz tamamlandı sayılmaz.
+Yeni onaylı çalışma: geçmiş sezonların oyuncu-gün durumlarını ortak frozen sezon kaynağından verimli üretip saklama ve tek veri seti sürümü olarak sunma. Bu ek kapsamın küçük görevleri ayrı [tarihsel oyuncu veri seti checklist'inde](tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) takip edilir. 1–3. görevlerde [oyuncu-gün sözleşmesi](../architecture/tarihsel-oyuncu-veri-seti-sozlesmesi.md), [şema ve DB altyapısı](../architecture/tarihsel-oyuncu-veri-seti-veritabani.md) tamamlandı; sekiz tablo eklendi, mevcut veri/view'lar korundu. Sonraki kullanıcı onayıyla 4–5. görevlerin [salt okunur önizleme ve ortak kaynak hizmetleri](../architecture/tarihsel-oyuncu-veri-seti-kaynak-hizmetleri.md) eklendi. 41 yeni izole kaynak kontrolü, 55 saklama kontrolü ve mevcut backend/API paketi geçti. Gerçek 32 NBA + 22 ML tablo ve migration geçmişi aynı, yeni tarihsel tablolar boş; bu teslim yeni migration veya gerçek üretim gerektirmedi. Mevcut günlük aralık/saklama/güvenlik teslimleri korunur.
+
+30 Ekim'de kullanıcının 6–8 onayıyla [tek gün, kronolojik hesap ve atomik saklama](../architecture/tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md) tamamlandı. 478 yeni saf hesap ve 2.140 izole PostgreSQL kontrolüyle birlikte bütün backend/API paketi geçti; build 0 uyarı/0 hata ve EF model uyumlu. Gerçek 32 NBA + 22 ML tablo ve migration geçmişi aynı kaldı, yeni tarihsel tablolar boş. Bu teslim minimal building dataset zarfını ve günlük sayısal saklamayı içerir; kalıcı iş/worker, set yayını, tarihsel API/UI ve performans pilotları henüz tamamlanmadı. **Güncel sıradaki görev 9**, kalıcı sezon hazırlama işini kuyruğa almaktır.
 
 ## 1. Amaç, çıktı ve kapsam
 

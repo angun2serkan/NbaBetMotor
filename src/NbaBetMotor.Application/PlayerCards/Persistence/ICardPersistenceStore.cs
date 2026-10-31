@@ -26,7 +26,13 @@ public sealed record CardPublicationInfo(long PublicationId, string Kind, short 
 public interface ICardPersistenceStore
 {
     Task<CardProfileInfo> EnsureProfileAsync(string kind, CancellationToken cancellationToken = default);
+    /// <summary>Creates or reuses a profile in the caller's transaction without committing it.</summary>
+    Task<CardProfileInfo> EnsureProfileInCurrentTransactionAsync(string kind,
+        CancellationToken cancellationToken = default) => throw new NotSupportedException("Transactional profiles are not supported by this implementation.");
     Task<StoredCardSnapshot> CaptureAsync(CardInputReadRequest request, CancellationToken cancellationToken = default);
+    /// <summary>Captures inside an existing repeatable-read/serializable transaction without committing it.</summary>
+    Task<StoredCardSnapshot> CaptureInCurrentTransactionAsync(CardInputReadRequest request,
+        CancellationToken cancellationToken = default) => throw new NotSupportedException("Transactional capture is not supported by this implementation.");
     Task<StoredCardSnapshot> LoadSnapshotAsync(long snapshotId, CancellationToken cancellationToken = default);
     Task<StoredSeasonCard> CalculateSeasonAsync(long snapshotId, long playerId, CancellationToken cancellationToken = default);
     Task<StoredDailyState> CalculateDailyAsync(long snapshotId, long playerId, long? annualCardId = null,

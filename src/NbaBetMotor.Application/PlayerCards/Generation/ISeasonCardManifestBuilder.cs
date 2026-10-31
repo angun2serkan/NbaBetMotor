@@ -10,4 +10,8 @@ public sealed record SeasonCardManifestReport(CardInputReadRequest Request, int 
 public interface ISeasonCardManifestBuilder
 {
     Task<SeasonCardManifestReport> BuildAsync(int seasonEndYear, CancellationToken cancellationToken = default);
+
+    /// <summary>Uses a caller-owned repeatable-read/serializable transaction; never starts or commits one.</summary>
+    Task<SeasonCardManifestReport> BuildInCurrentTransactionAsync(int seasonEndYear,
+        CancellationToken cancellationToken = default) => throw new NotSupportedException("Transactional source verification is not supported by this implementation.");
 }

@@ -5,8 +5,16 @@ using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
 using NbaBetMotor.Infrastructure.Scraping;
 
+if (args.SequenceEqual(new[] { "--historical-player-days-only" }))
+{
+    await HistoricalPlayerDayVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
+    return;
+}
+
 ScheduleParserVerification.Run();
 PlayerCardsVerification.Run();
+HistoricalTimelineVerification.Run();
 await SeasonCardGenerationVerification.RunAsync();
 await DailyStateGenerationVerification.RunAsync();
 DepthChartParserVerification.Run();
@@ -23,6 +31,8 @@ if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TE
     await EfCoreVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await PlayerCardPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetStorageVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await HistoricalDatasetSourceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await HistoricalPlayerDayVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DailyCardManagementVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DailyCardWorkerVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await AnnualCardManagementVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
