@@ -35,6 +35,13 @@ if (args.SequenceEqual(new[] { "--historical-publication-only" }))
     return;
 }
 
+if (args.SequenceEqual(new[] { "--historical-model-read-only" }))
+{
+    await HistoricalModelReadVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
+    return;
+}
+
 ScheduleParserVerification.Run();
 PlayerCardsVerification.Run();
 HistoricalTimelineVerification.Run();
@@ -60,6 +67,7 @@ if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TE
     await HistoricalDatasetRuntimeVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalWorkerVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetPublicationVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await HistoricalModelReadVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DailyCardManagementVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DailyCardWorkerVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await AnnualCardManagementVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);

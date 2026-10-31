@@ -4,6 +4,8 @@ Tarih: 31 Ekim 2026
 
 Durum: 11. görev tamamlandı. 60 yayın ve 16 host/lease kontrolü dahil tam backend/API paketi geçti; build 0/0, EF model uyumlu. Yayın migration'ı yerel DB'ye mevcut satırlar ve view'lar korunarak kuruldu. Gerçek kaynak/dataset/job/oyuncu-gün üretilmedi.
 
+12. görevde yayımlanmış sürümden [toplu model okuma yolu](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md) eklendi. Aşağıdaki okumanın sonraki görev olduğu ifadeleri 11. görevin teslim sınırını kaydeder. Güncel sıradaki görev 13, tarihsel salt okunur API'lerdir.
+
 Bu belge [tarihsel checklist'in](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) 11. görevinin uygulama mantığını açıklar. Kalıcı istek [kuyruk belgesinde](tarihsel-oyuncu-veri-seti-kalici-kuyruk.md), `prepared` sonucuna ulaşan hesap/iptal/retry akışı [worker ve kurtarma belgesindedir](tarihsel-oyuncu-veri-seti-worker-ve-kurtarma.md).
 
 Bu aşama, hazırlanmış sonuçları tek ve değişmez bir dataset sürümü olarak yayımlar. Hesaplama işlemcisi `prepared` sonucunu üretir; ortak worker ardından yayın işlemcisini otomatik çalıştırarak işi `succeeded` durumuna taşır. Kullanıcının açık kuyruk isteği hazırlama ve yayın akışını birlikte başlatır; ayrıca bir yayın onayı veya butonu gerekmez. Gerçek sezon veya veri seti üretimi geliştirme sırasında başlatılmaz. Toplu model okuma, API/UI ve cron sonraki görevlerdir.
@@ -164,4 +166,4 @@ Tam backend/API paketi son kodla geçti. 97 saf kart, 478 timeline, 77 annual ü
 
 Kaynak maç/review verileri ve mevcut kart/yayınlar değiştirilmedi. Migration kurmak yeni üretim isteği açmaz; gerçek tarihsel üretim kullanıcı tarafından ileride UI'dan başlatılacaktır.
 
-Tam sezon performans/depolama pilotları ayrı görevlerdir; bu sentetik kontroller tam sezon hız/bellek ölçümü değildir. 11. görev checklist'te tamamlandı; sıradaki tek görev **12 — toplu model okuma yolu** olur.
+Tam sezon performans/depolama pilotları ayrı görevlerdir; bu sentetik kontroller tam sezon hız/bellek ölçümü değildir. 11. görev checklist'te tamamlandı. Sonraki [12. görev](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md) de tamamlandıktan sonra güncel sıradaki görev **13 — salt okunur tarihsel API'ler** olur.
