@@ -2,6 +2,8 @@
 
 Tarih: 29 Ekim 2026
 
+14. görevde [üretim yönetimi API'leri](tarihsel-oyuncu-veri-seti-uretim-yonetimi-api.md) için `CaptureExpectedAsync` eklendi: kalıcı işteki önizleme hash'ini dondurur veya aynı sealed sürümü tekrar kullanır; farklı güncel içerik commit edilmez. Önceki bağımsız `CaptureAsync(year)` ve salt okunur önizleme sözleşmeleri korunur.
+
 Durum: [Tarihsel geliştirme checklist'inin](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) 4–5. görevlerinin geliştirme kaydı. Bu belge, [oyuncu-gün sözleşmesini](tarihsel-oyuncu-veri-seti-sozlesmesi.md) ve [saklama altyapısını](tarihsel-oyuncu-veri-seti-veritabani.md) tamamlayan kaynak hazırlama hizmetlerini açıklar. Sonuç hesaplama, iş kuyruğu, yayın, API ve UI sonraki görevlerdir.
 
 30 Ekim'de 6–8. görevlerin tek gün/ilerlemeli hesap ve atomik günlük saklama altyapısı tamamlandı; [ayrı belgede](tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md) açıklanır. Bu kaynak hizmetinin sorumluluğu aynı kaldı; kalıcı iş, set yayını ve tarihsel API/UI halen sonraki görevlerdir.

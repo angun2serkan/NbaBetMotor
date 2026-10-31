@@ -158,8 +158,14 @@ try:
                               '/api/player-cards/historical-datasets/{datasetId}/days/{asOfDateExclusive}',
                               '/api/player-cards/historical-datasets/{datasetId}/days/{asOfDateExclusive}/players',
                               '/api/player-cards/historical-datasets/{datasetId}/days/{asOfDateExclusive}/players/{playerId}',
-                              '/api/player-cards/historical-datasets/{datasetId}/model-batch'}
+                              '/api/player-cards/historical-datasets/{datasetId}/model-batch',
+                              '/api/player-cards/historical-jobs/refresh-source',
+                              '/api/player-cards/historical-jobs/{jobId}/cancel',
+                              '/api/player-cards/historical-jobs/{jobId}/retry'}
             assert expected_paths <= set(swagger['paths']), 'Scraping/game routes were missing from Swagger.'
+            historical_posts = ('/api/player-cards/historical-jobs', '/api/player-cards/historical-jobs/refresh-source',
+                                '/api/player-cards/historical-jobs/{jobId}/cancel', '/api/player-cards/historical-jobs/{jobId}/retry')
+            assert all('post' in swagger['paths'][path] for path in historical_posts), 'Historical management POST routes were missing.'
             daily_counts_sql = '''SELECT jsonb_build_object(
                 'snapshots',(SELECT count(*) FROM ml.card_input_snapshots),
                 'states',(SELECT count(*) FROM ml.player_season_daily_states),

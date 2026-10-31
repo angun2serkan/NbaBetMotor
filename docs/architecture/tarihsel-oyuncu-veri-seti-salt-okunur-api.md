@@ -4,6 +4,8 @@ Tarih: 31 Ekim 2026
 
 Durum: 13. görev tamamlandı. 243 izole HTTP kontrolü ve tüm backend/API paketi geçti. Derleme 0 uyarı/0 hata, EF model uyumlu. Yeni migration veya gerçek üretim yok; mevcut 32 NBA + 22 ML tablosunun satırları ve migration geçmişi korundu.
 
+14. görevde ayrı controller ile [üretim yönetimi API'leri](tarihsel-oyuncu-veri-seti-uretim-yonetimi-api.md) eklendi. Buradaki üretim işlemlerinin sonraki görev olduğu ifadeleri 13. görevin teslim sınırını kaydeder; GET yolları aynı salt okunur davranışı korur. Güncel ilerleme [checklist'tedir](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md).
+
 Bu belge [tarihsel checklist'in](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) 13. görevinin geliştirme mantığını açıklar. Önceki [atomik yayın](tarihsel-oyuncu-veri-seti-atomik-yayin.md) ve [toplu model okuma](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md) sözleşmeleri korunur. Bu teslim, hazır altyapının HTTP üzerinden incelenebilmesini sağlar; üretim isteği oluşturmaz.
 
 ## 1. Kapsam ve okuma yolları
@@ -162,4 +164,4 @@ Tam backend/API paketi son kodla geçti. Yeni 243 HTTP kontrolüyle birlikte mev
 
 Doğrulama sarmalayıcısı gerçek **32 NBA + 22 ML tablosunun bütün satır fingerprint'lerini ve EF migration geçmişini önce/sonra karşılaştırdı; hepsi aynı kaldı**. Gerçek günlük durum sayısı 0 olarak korundu. Yeni migration hazırlanmadı/uygulanmadı; gerçek tarihsel kaynak, dataset, job, oyuncu-gün veya yayın üretimi başlatılmadı. UI dosyaları değiştirilmedi.
 
-13. görev checklist'te tamamlandı. Sıradaki tek görev **14 — üretim yönetimi API'leri** olur. UI, model eğitimi ve gerçek tam sezon pilotu bu teslimin kapsamında değildir.
+13. görev checklist'te tamamlandı; sonraki [üretim yönetimi API'leri](tarihsel-oyuncu-veri-seti-uretim-yonetimi-api.md) de hazırdır. Güncel sıradaki görev [checklist'te](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) izlenir. UI, model eğitimi ve gerçek tam sezon pilotu bu teslimin kapsamında değildir.

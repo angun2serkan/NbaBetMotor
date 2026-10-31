@@ -4,6 +4,8 @@ Tarih: 31 Ekim 2026
 
 Durum: 9. görev tamamlandı. 78 yeni izole PostgreSQL kontrolü ve mevcut backend/API paketi geçti; gerçek iş veya sezon üretimi başlatılmadı.
 
+14. görevde [üretim yönetimi API'leri](tarihsel-oyuncu-veri-seti-uretim-yonetimi-api.md) ve aynı kuyruğa `capture_expected` seçimi eklendi. Önizleme hash'iyle yeni kaynak isteyen iş başlangıçta kaynak/set kimlikleri olmadan kaydedilebilir; worker önce kaynağı dondurup exact dataset bağını kurar. Bu belgedeki önceden sealed SourceId zorunluluğu, 9. görevin frozen enqueue sözleşmesini anlatır ve o port için korunur.
+
 Sonraki 10. görev de tamamlandı: [worker, checkpoint, iptal ve kurtarma](tarihsel-oyuncu-veri-seti-worker-ve-kurtarma.md) artık açık queued işleri mevcut lider ile tüketir. 11. görevde [hazır dataset'in atomik yayını](tarihsel-oyuncu-veri-seti-atomik-yayin.md), 12. görevde [toplu model okuması](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md) eklendi. Bu belgedeki consumer'ın sonraki görev olduğu ifadeleri 9. görevin teslim sınırını kaydeder; güncel kapsam ve ilerleme [checklist'te](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) izlenir.
 
 Bu belge [tarihsel checklist'in](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) 9. görevinin geliştirme mantığını açıklar. Sezon kaynağının dondurulması [kaynak hizmetleri belgesinde](tarihsel-oyuncu-veri-seti-kaynak-hizmetleri.md), tek gün/ilerlemeli hesap ve atomik günlük saklama [hesaplama belgesindedir](tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md).

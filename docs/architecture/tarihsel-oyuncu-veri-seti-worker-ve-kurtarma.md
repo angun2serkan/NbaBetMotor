@@ -4,6 +4,8 @@ Tarih: 31 Ekim 2026
 
 Durum: 10. görev tamamlandı. 48 runtime ve 14 iki-host/lease kontrolü ile mevcut backend/API paketi geçti. Migration yerel DB'ye veri korunarak uygulandı; gerçek tarihsel iş veya sezon üretimi başlatılmadı.
 
+14. görevin [üretim API/capture uzantısı](tarihsel-oyuncu-veri-seti-uretim-yonetimi-api.md), worker'a kalıcı `capture_expected` isteklerini işleme aşaması ekler. Kaynak/set henüz oluşmadığında capturing, iptal ve recovery desteklenir; bağlandıktan sonra aşağıdaki frozen hesap/checkpoint akışı kullanılır. Bu belgedeki capturing durumunun kullanılmadığı ifadeler 10. görevin ilk teslim sınırını kaydeder.
+
 11. görevde [atomik dataset yayını](tarihsel-oyuncu-veri-seti-atomik-yayin.md) eklendi. Hesap işlemcisinin sonucu yine `prepared` olur; ortak worker ayrı yayın işlemcisini çağırarak tam seti `published`, sahibi işi `succeeded` yapar. 12. görevde [toplu model okuması](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md) da tamamlandı. Aşağıdaki yayının sonraki görev olduğu ifadeleri 10. görevin teslim sınırını kaydeder; güncel ilerleme [checklist'tedir](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md).
 
 Bu belge [tarihsel checklist'in](../plans/tarihsel-oyuncu-veri-seti-gelistirme-checklist.md) 10. görevinin uygulama mantığını açıklar. Kalıcı isteğin kaynak/ref/profil/dataset bağları [kuyruk belgesinde](tarihsel-oyuncu-veri-seti-kalici-kuyruk.md), saf kronolojik hesap ve tipli gün yazımı [hesaplama belgesindedir](tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md).

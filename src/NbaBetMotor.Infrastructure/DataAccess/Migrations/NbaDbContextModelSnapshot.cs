@@ -2161,6 +2161,10 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasColumnType("text")
                         .HasColumnName("error_code");
 
+                    b.Property<string>("ExpectedSourceHash")
+                        .HasColumnType("text")
+                        .HasColumnName("expected_source_hash");
+
                     b.Property<DateOnly>("FromDate")
                         .HasColumnType("date")
                         .HasColumnName("from_date");
@@ -2197,6 +2201,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.Property<long?>("SourceId")
                         .HasColumnType("bigint")
                         .HasColumnName("source_id");
+
+                    b.Property<string>("SourceSelectionMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("frozen")
+                        .HasColumnName("source_selection_mode");
 
                     b.Property<DateTimeOffset?>("StartedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2240,11 +2251,15 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                     b.ToTable("historical_dataset_jobs", "ml", t =>
                         {
+                            t.HasCheckConstraint("historical_dataset_jobs_capture_bindings_check", "source_selection_mode <> 'capture_expected' OR ((source_id IS NULL) = (dataset_id IS NULL) AND (status NOT IN ('running','prepared','succeeded') OR (source_id IS NOT NULL AND dataset_id IS NOT NULL)))");
+
                             t.HasCheckConstraint("historical_dataset_jobs_dates_check", "from_date >= make_date(season_end_year - 1,10,1) AND to_date <= make_date(season_end_year,10,1) AND from_date <= to_date AND (last_completed_date IS NULL OR last_completed_date BETWEEN from_date AND to_date)");
 
                             t.HasCheckConstraint("historical_dataset_jobs_key_check", "length(idempotency_key) BETWEEN 1 AND 160 AND btrim(idempotency_key) <> ''");
 
                             t.HasCheckConstraint("historical_dataset_jobs_prepared_check", "status <> 'prepared' OR (source_id IS NOT NULL AND dataset_id IS NOT NULL AND completed_at IS NOT NULL AND last_completed_date IS NOT NULL)");
+
+                            t.HasCheckConstraint("historical_dataset_jobs_source_selection_check", "(source_selection_mode = 'frozen' AND expected_source_hash IS NULL) OR (source_selection_mode = 'capture_expected' AND expected_source_hash IS NOT NULL AND expected_source_hash ~ '^[a-f0-9]{64}$')");
 
                             t.HasCheckConstraint("historical_dataset_jobs_status_check", "status IN ('queued','capturing','running','cancel_requested','prepared','succeeded','partial','failed','cancelled','interrupted')");
 

@@ -185,6 +185,8 @@ internal sealed class HistoricalDatasetJobRecordConfiguration : IEntityTypeConfi
             t.HasCheckConstraint("historical_dataset_jobs_key_check", "length(idempotency_key) BETWEEN 1 AND 160 AND btrim(idempotency_key) <> ''");
             t.HasCheckConstraint("historical_dataset_jobs_success_check", "status <> 'succeeded' OR (source_id IS NOT NULL AND dataset_id IS NOT NULL AND completed_at IS NOT NULL)");
             t.HasCheckConstraint("historical_dataset_jobs_prepared_check", "status <> 'prepared' OR (source_id IS NOT NULL AND dataset_id IS NOT NULL AND completed_at IS NOT NULL AND last_completed_date IS NOT NULL)");
+            t.HasCheckConstraint("historical_dataset_jobs_source_selection_check", "(source_selection_mode = 'frozen' AND expected_source_hash IS NULL) OR (source_selection_mode = 'capture_expected' AND expected_source_hash IS NOT NULL AND expected_source_hash ~ '^[a-f0-9]{64}$')");
+            t.HasCheckConstraint("historical_dataset_jobs_capture_bindings_check", "source_selection_mode <> 'capture_expected' OR ((source_id IS NULL) = (dataset_id IS NULL) AND (status NOT IN ('running','prepared','succeeded') OR (source_id IS NOT NULL AND dataset_id IS NOT NULL)))");
         });
         b.HasKey(x => x.JobId).HasName("historical_dataset_jobs_pkey");
         b.Property(x => x.JobId).HasColumnName("job_id").UseIdentityAlwaysColumn();
@@ -195,6 +197,8 @@ internal sealed class HistoricalDatasetJobRecordConfiguration : IEntityTypeConfi
         b.Property(x => x.ProfileId).HasColumnName("profile_id");
         b.Property(x => x.SourceId).HasColumnName("source_id");
         b.Property(x => x.DatasetId).HasColumnName("dataset_id");
+        b.Property(x => x.SourceSelectionMode).HasColumnName("source_selection_mode").IsRequired().HasDefaultValue("frozen");
+        b.Property(x => x.ExpectedSourceHash).HasColumnName("expected_source_hash");
         b.Property(x => x.IdempotencyKey).HasColumnName("idempotency_key").IsRequired();
         b.Property(x => x.ParentJobId).HasColumnName("parent_job_id");
         b.Property(x => x.Status).HasColumnName("status").IsRequired().HasDefaultValue("queued");

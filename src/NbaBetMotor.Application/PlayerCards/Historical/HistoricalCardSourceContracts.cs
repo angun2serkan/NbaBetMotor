@@ -32,6 +32,9 @@ public interface IHistoricalCardSourceService
 {
     Task<HistoricalSourcePreview> PreviewAsync(HistoricalSourceSelection selection, CancellationToken token = default);
     Task<HistoricalSourceCaptureResult> CaptureAsync(int seasonEndYear, CancellationToken token = default);
+    /// <summary>Reuses or captures only the exact preview hash; a changed current source must not replace it.</summary>
+    Task<HistoricalSourceCaptureResult> CaptureExpectedAsync(int seasonEndYear, string expectedSourceHash,
+        CancellationToken token = default) => throw new NotSupportedException("Expected historical source capture is not supported.");
     Task<StoredHistoricalCardSource> GetAsync(long sourceId, CancellationToken token = default);
 }
 

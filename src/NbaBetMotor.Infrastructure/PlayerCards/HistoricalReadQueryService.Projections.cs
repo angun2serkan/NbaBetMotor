@@ -71,7 +71,7 @@ public sealed partial class HistoricalReadQueryService
             row.Job.ErrorCode, row.Job.Message, row.Dataset == null ? null : row.Dataset.Status,
             row.Dataset == null ? null : row.Dataset.DatasetHash, row.Dataset == null ? null : row.Dataset.ManifestHash,
             row.Dataset == null ? null : row.Dataset.ExpectedDayCount, row.Dataset == null ? null : row.Dataset.ExpectedPlayerDayCount,
-            row.ReadyDays, row.ReadyPlayers);
+            row.ReadyDays, row.ReadyPlayers, row.Job.SourceSelectionMode, row.Job.ExpectedSourceHash);
 
     private sealed class DayRow
     {

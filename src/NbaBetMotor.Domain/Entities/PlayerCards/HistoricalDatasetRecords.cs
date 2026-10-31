@@ -89,6 +89,8 @@ public sealed class HistoricalDatasetJobRecord
     public long ProfileId { get; set; }
     public long? SourceId { get; set; }
     public long? DatasetId { get; set; }
+    public string SourceSelectionMode { get; set; } = "frozen";
+    public string? ExpectedSourceHash { get; set; }
     public required string IdempotencyKey { get; set; }
     public long? ParentJobId { get; set; }
     public string Status { get; set; } = "queued";

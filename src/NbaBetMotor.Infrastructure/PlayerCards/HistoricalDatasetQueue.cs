@@ -2,6 +2,7 @@ using System.Data;
 using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.PlayerCards.Generation;
 using NbaBetMotor.Application.PlayerCards.Historical;
+using NbaBetMotor.Application.PlayerCards.Persistence;
 using NbaBetMotor.Application.Seasons;
 using NbaBetMotor.Domain.Entities.PlayerCards;
 using NbaBetMotor.Infrastructure.DataAccess;
@@ -11,7 +12,7 @@ namespace NbaBetMotor.Infrastructure.PlayerCards;
 
 /// <summary>Durable admission for explicit frozen-season requests. No work is claimed or generated here.</summary>
 public sealed partial class HistoricalDatasetQueue(NbaDbContext db, IHistoricalPlayerDatasetStore datasets,
-    TimeProvider clock) : IHistoricalDatasetQueue
+    ICardPersistenceStore cards, TimeProvider clock) : IHistoricalDatasetQueue, IHistoricalDatasetProductionQueue
 {
     public async Task<HistoricalDatasetJobInfo> EnqueueAsync(EnqueueHistoricalDatasetRequest request,
         CancellationToken cancellationToken = default)
@@ -31,7 +32,7 @@ public sealed partial class HistoricalDatasetQueue(NbaDbContext db, IHistoricalP
                     .SingleOrDefaultAsync(j => j.IdempotencyKey == request.IdempotencyKey, cancellationToken);
                 if (existing is not null)
                 {
-                    if (existing.ParentJobId.HasValue || existing.SeasonEndYear != request.SeasonEndYear
+                    if (existing.SourceSelectionMode != "frozen" || existing.ParentJobId.HasValue || existing.SeasonEndYear != request.SeasonEndYear
                         || existing.SourceId != request.SourceId || existing.ReferencePublicationId != request.ReferencePublicationId
                         || existing.FromDate != request.FromDate || existing.ToDate != request.ToDate)
                         throw new DailyCardJobConflictException("İstek anahtarı başka bir tarihsel sezon hazırlığı için kullanılmış.");

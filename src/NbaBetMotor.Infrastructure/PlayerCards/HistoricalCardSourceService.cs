@@ -65,7 +65,19 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
         return result;
     }
 
-    public async Task<HistoricalSourceCaptureResult> CaptureAsync(int seasonEndYear, CancellationToken token = default)
+    public Task<HistoricalSourceCaptureResult> CaptureAsync(int seasonEndYear, CancellationToken token = default) =>
+        CaptureCoreAsync(seasonEndYear, null, token);
+
+    public Task<HistoricalSourceCaptureResult> CaptureExpectedAsync(int seasonEndYear, string expectedSourceHash,
+        CancellationToken token = default)
+    {
+        if (expectedSourceHash is null || expectedSourceHash.Length != 64
+            || expectedSourceHash.Any(c => !(c is >= '0' and <= '9' or >= 'a' and <= 'f')))
+            throw new ArgumentException("Expected source hash must be a lowercase SHA-256 hash.", nameof(expectedSourceHash));
+        return CaptureCoreAsync(seasonEndYear, expectedSourceHash, token);
+    }
+
+    private async Task<HistoricalSourceCaptureResult> CaptureCoreAsync(int seasonEndYear, string? expectedSourceHash, CancellationToken token)
     {
         ValidateYear(seasonEndYear);
         EnsureOwnTransaction();
@@ -75,10 +87,26 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
             try
             {
                 await ValidateSeasonAsync(seasonEndYear, token);
+                if (expectedSourceHash is not null)
+                {
+                    // A prior attempt may have committed capture before interruption at job binding.
+                    // Reuse that immutable source even if today's canonical data has changed.
+                    var expected = await db.HistoricalCardSources.AsNoTracking().Where(s => s.SeasonEndYear == seasonEndYear
+                        && s.SourceHash == expectedSourceHash && s.Status == "ready")
+                        .Select(s => (long?)s.SourceId).SingleOrDefaultAsync(token);
+                    if (expected.HasValue)
+                    {
+                        var frozen = await GetCoreAsync(expected.Value, token);
+                        await transaction.CommitAsync(token);
+                        return new(frozen, true);
+                    }
+                }
                 var report = await manifests.BuildInCurrentTransactionAsync(seasonEndYear, token);
                 ValidateReport(report, seasonEndYear);
                 var snapshot = await store.CaptureInCurrentTransactionAsync(report.Request, token);
                 RequireReady(snapshot.Capture, seasonEndYear);
+                if (expectedSourceHash is not null && snapshot.InputHash != expectedSourceHash)
+                    throw NotReady("historical_source_version_changed");
                 var games = await CatalogueAsync(report, snapshot.Capture, token);
                 var source = await db.HistoricalCardSources.AsNoTracking().SingleOrDefaultAsync(s => s.SourceHash == snapshot.InputHash, token);
                 var reused = source is not null;
@@ -241,6 +269,7 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
         "historical_source_unsealed" => "Bu kaynak henüz tamamen dondurulmamış. Hazır kaynak sürümü seçilmelidir.",
         "historical_source_integrity_invalid" => "Saklanan kaynağın kimlik, katalog veya hash bütünlüğü doğrulanamadı.",
         "historical_source_catalogue_changed" => "Kaynak takvimi ile yakalanan maç/kadro kapsamı eşleşmiyor. Önizlemeyi yenileyin.",
+        "historical_source_version_changed" => "Kaynak önizlemeden sonra değişti. Yeni önizleme ve açık bir yeni istek ile ilerleyin; eski istek farklı veriyle çalıştırılmaz.",
         "historical_source_scope_invalid" => "Kaynak, tamamlanmış sezonun tam maç ve oyuncu kapsamını doğrulamıyor.",
         "annual_source_catalogue_missing" or "annual_source_months_missing" => "Sezonun saklanmış takvim kaynakları eksik. Sezon ve ay kaynaklarını tamamlayın.",
         "annual_source_body_missing" or "annual_source_path_invalid" or "annual_source_hash_mismatch" => "Saklanan kaynak dosyası eksik veya bütünlük doğrulamasını geçemedi.",

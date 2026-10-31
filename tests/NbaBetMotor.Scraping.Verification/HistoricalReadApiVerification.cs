@@ -333,9 +333,14 @@ internal static class HistoricalReadApiVerification
             $"historical-datasets/{id}/days/2024-01-06", Detail(id, long.MaxValue, 3), Detail(id, fixture.Future, 1)
         }) await Error(client, path, HttpStatusCode.NotFound);
         await Error(client, Detail(legacy, fixture.Known, 1), HttpStatusCode.Conflict, "historical_dataset_not_published");
-        using var response = await client.PostAsJsonAsync(Root + "historical-jobs", new { seasonEndYear = 2024 });
-        Check(response.StatusCode is HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotFound,
-            "Task13 unexpectedly exposed a historical production POST action.");
+        // Task14 adds a separate producer controller; this read-only host deliberately never starts its worker.
+        using var response = await client.PostAsJsonAsync(Root + "historical-jobs", new
+        {
+            seasonEndYear = 2024, sourceId = 1, referencePublicationId = 1,
+            fromDate = "2024-01-01", toDate = "2024-01-05", idempotencyKey = "read-host-worker-unavailable"
+        });
+        Check(response.StatusCode == HttpStatusCode.ServiceUnavailable && response.Headers.CacheControl?.NoStore is true,
+            "The read-only host admitted production without a ready worker.");
     }
 
     private static async Task<long> LegacyPublication(string connection, IServiceProvider services, long source, long reference)
@@ -363,6 +368,7 @@ internal static class HistoricalReadApiVerification
         builder.Services.AddApplication(); builder.Services.AddInfrastructure(builder.Configuration);
         builder.Services.AddSingleton<TimeProvider>(new Clock());
         builder.Services.AddSingleton<ISeasonCardManifestBuilder>(source);
+        builder.Services.AddSingleton<DailyCardJobWorker>();
         builder.Services.AddScoped<NbaDbContext>(_ => Context(connection, probe));
         builder.Services.AddControllers().AddApplicationPart(typeof(PlayerCardsController).Assembly);
         var app = builder.Build(); app.UseMiddleware<ApiExceptionMiddleware>(); app.MapControllers(); return app;
