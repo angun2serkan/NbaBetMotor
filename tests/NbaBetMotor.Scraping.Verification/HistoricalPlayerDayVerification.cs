@@ -311,13 +311,13 @@ internal static class HistoricalPlayerDayVerification
         }).ToArray()
     };
 
-    private sealed record Fixture(long Known, long Dormant, long Newcomer, long Future, long[] Games,
+    internal sealed record Fixture(long Known, long Dormant, long Newcomer, long Future, long[] Games,
         long ReviewId, long PublicationId, long DraftPublicationId, long AnnualCardId);
 
     private sealed class Clock : TimeProvider
     { public override DateTimeOffset GetUtcNow() => new(2026, 10, 30, 12, 0, 0, TimeSpan.Zero); }
 
-    private sealed class Manifest(Fixture fixture) : ISeasonCardManifestBuilder
+    internal sealed class Manifest(Fixture fixture) : ISeasonCardManifestBuilder
     {
         public Task<SeasonCardManifestReport> BuildAsync(int year, CancellationToken cancellationToken = default)
         {
@@ -333,7 +333,7 @@ internal static class HistoricalPlayerDayVerification
         public Task<SeasonCardManifestReport> BuildInCurrentTransactionAsync(int year, CancellationToken cancellationToken = default) => BuildAsync(year, cancellationToken);
     }
 
-    private static async Task<Fixture> SeedAsync(string connection, IServiceProvider provider)
+    internal static async Task<Fixture> SeedAsync(string connection, IServiceProvider provider)
     {
         long[] playerIds, games; long priorGame, reviewId;
         await using (var db = Context(connection))

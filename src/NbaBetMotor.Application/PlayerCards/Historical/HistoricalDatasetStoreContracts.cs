@@ -28,4 +28,7 @@ public interface IHistoricalPlayerDatasetStore
         throw new NotSupportedException("Transactional historical dataset reading is not supported by this implementation.");
     Task<HistoricalDayWriteReceipt> WriteDayAsync(long datasetId, HistoricalCalculatedDay day,
         CancellationToken cancellationToken = default);
+    /// <summary>Fences writes by running job and commits the ready day and contiguous checkpoint together.</summary>
+    Task<HistoricalDayWriteReceipt> WriteJobDayAsync(long jobId, HistoricalCalculatedDay day,
+        CancellationToken cancellationToken = default) => throw new NotSupportedException("Owned historical day writes are not supported.");
 }

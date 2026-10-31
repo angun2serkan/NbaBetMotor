@@ -1,10 +1,11 @@
 using System.Data;
 using NbaBetMotor.Application.PlayerCards.Generation;
+using NbaBetMotor.Application.PlayerCards.Historical;
 using Npgsql;
 
 namespace NbaBetMotor.Api.Services;
 
-/// <summary>One shared leader runs explicit annual/daily UI requests; no timer creates production jobs.</summary>
+/// <summary>One shared leader runs explicit annual/daily/historical requests; no timer creates production jobs.</summary>
 public sealed class DailyCardJobWorker(IServiceScopeFactory scopes, NpgsqlDataSource dataSource,
     ILogger<DailyCardJobWorker> logger) : BackgroundService
 {
@@ -32,6 +33,7 @@ public sealed class DailyCardJobWorker(IServiceScopeFactory scopes, NpgsqlDataSo
                     {
                         await scope.ServiceProvider.GetRequiredService<IAnnualCardJobProcessor>().RecoverAsync(ownership.Token);
                         await scope.ServiceProvider.GetRequiredService<IDailyCardJobProcessor>().RecoverAsync(ownership.Token);
+                        await scope.ServiceProvider.GetRequiredService<IHistoricalDatasetJobProcessor>().RecoverAsync(ownership.Token);
                     }
                     _ready = true;
                     while (!ownership.IsCancellationRequested)
@@ -40,6 +42,8 @@ public sealed class DailyCardJobWorker(IServiceScopeFactory scopes, NpgsqlDataSo
                         var id = await scope.ServiceProvider.GetRequiredService<IAnnualCardJobProcessor>().ProcessNextAsync(ownership.Token);
                         if (!id.HasValue)
                             id = await scope.ServiceProvider.GetRequiredService<IDailyCardJobProcessor>().ProcessNextAsync(ownership.Token);
+                        if (!id.HasValue)
+                            id = await scope.ServiceProvider.GetRequiredService<IHistoricalDatasetJobProcessor>().ProcessNextAsync(ownership.Token);
                         if (!id.HasValue) await Task.Delay(500, ownership.Token);
                     }
                 }

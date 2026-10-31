@@ -2244,7 +2244,9 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                             t.HasCheckConstraint("historical_dataset_jobs_key_check", "length(idempotency_key) BETWEEN 1 AND 160 AND btrim(idempotency_key) <> ''");
 
-                            t.HasCheckConstraint("historical_dataset_jobs_status_check", "status IN ('queued','capturing','running','cancel_requested','succeeded','partial','failed','cancelled','interrupted')");
+                            t.HasCheckConstraint("historical_dataset_jobs_prepared_check", "status <> 'prepared' OR (source_id IS NOT NULL AND dataset_id IS NOT NULL AND completed_at IS NOT NULL AND last_completed_date IS NOT NULL)");
+
+                            t.HasCheckConstraint("historical_dataset_jobs_status_check", "status IN ('queued','capturing','running','cancel_requested','prepared','succeeded','partial','failed','cancelled','interrupted')");
 
                             t.HasCheckConstraint("historical_dataset_jobs_success_check", "status <> 'succeeded' OR (source_id IS NOT NULL AND dataset_id IS NOT NULL AND completed_at IS NOT NULL)");
 

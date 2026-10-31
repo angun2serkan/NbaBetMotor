@@ -10,7 +10,7 @@ using Npgsql;
 namespace NbaBetMotor.Infrastructure.PlayerCards;
 
 /// <summary>Durable admission for explicit frozen-season requests. No work is claimed or generated here.</summary>
-public sealed class HistoricalDatasetQueue(NbaDbContext db, IHistoricalPlayerDatasetStore datasets,
+public sealed partial class HistoricalDatasetQueue(NbaDbContext db, IHistoricalPlayerDatasetStore datasets,
     TimeProvider clock) : IHistoricalDatasetQueue
 {
     public async Task<HistoricalDatasetJobInfo> EnqueueAsync(EnqueueHistoricalDatasetRequest request,

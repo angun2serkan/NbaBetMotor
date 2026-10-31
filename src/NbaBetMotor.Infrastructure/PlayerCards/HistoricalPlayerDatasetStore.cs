@@ -115,51 +115,59 @@ public sealed partial class HistoricalPlayerDatasetStore(NbaDbContext db, ICardP
         ArgumentNullException.ThrowIfNull(day);
         return WriteAsync(async () =>
         {
-            // The same lock order is used by the database guards. Concurrent days cannot seal over a partial write.
-            await LockAsync("historical-dataset-write:" + datasetId, cancellationToken);
-            var dataset = await db.HistoricalPlayerDatasets.FromSqlInterpolated(
-                    $"SELECT * FROM ml.historical_player_datasets WHERE dataset_id={datasetId} FOR UPDATE")
-                .AsNoTracking().SingleOrDefaultAsync(cancellationToken)
-                ?? throw new KeyNotFoundException("Historical dataset was not found.");
-            var metadata = await MetadataAsync(dataset.SourceId, dataset.ReferencePublicationId, cancellationToken);
-            var profile = await ValidateDailyProfileAsync(dataset.ProfileId, cancellationToken);
-            var days = Calendar(metadata, dataset.FromDate, dataset.ToDate);
-            ValidateEnvelope(dataset, metadata, profile.ProfileId, profile.ProfileHash, days);
-            var expectedDay = days.SingleOrDefault(x => x.AsOfDateExclusive == day.AsOfDateExclusive)
-                ?? throw new ArgumentException("Calculated day is outside the dataset's frozen calendar.", nameof(day));
-            var projection = ProjectDay(dataset, metadata, profile, day, expectedDay.ExpectedPlayerCount);
-            var existing = await db.HistoricalDatasetDays.AsNoTracking().SingleOrDefaultAsync(x => x.DatasetId == datasetId
-                && x.AsOfDateExclusive == day.AsOfDateExclusive, cancellationToken);
-            if (existing?.Status == "ready")
-            {
-                await ValidateReplayAsync(datasetId, day.AsOfDateExclusive, projection, cancellationToken);
-                return new HistoricalDayWriteReceipt(datasetId, day.AsOfDateExclusive, projection.Count, true);
-            }
-            if (dataset.Status != "building") throw new InvalidOperationException("Only a building dataset accepts a new day.");
-            if (existing is not null)
-                throw new InvalidOperationException("A partial historical day cannot be overwritten by the atomic day writer.");
-            db.HistoricalDatasetDays.Add(new HistoricalDatasetDayRecord
-            {
-                DatasetId = datasetId, AsOfDateExclusive = day.AsOfDateExclusive,
-                Status = "building", ExpectedPlayerCount = expectedDay.ExpectedPlayerCount
-            });
-            await db.SaveChangesAsync(cancellationToken);
-            db.HistoricalPlayerDays.AddRange(projection.Select(x => x.Player));
-            await db.SaveChangesAsync(cancellationToken);
-            foreach (var player in projection)
-            {
-                foreach (var window in player.Windows) window.PlayerDayId = player.Player.PlayerDayId;
-                foreach (var half in player.Halves) half.PlayerDayId = player.Player.PlayerDayId;
-            }
-            db.HistoricalPlayerWindows.AddRange(projection.SelectMany(x => x.Windows));
-            await db.SaveChangesAsync(cancellationToken);
-            db.HistoricalPlayerWindowHalves.AddRange(projection.SelectMany(x => x.Halves));
-            await db.SaveChangesAsync(cancellationToken);
-            await db.HistoricalDatasetDays.Where(x => x.DatasetId == datasetId && x.AsOfDateExclusive == day.AsOfDateExclusive)
-                .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, "ready")
-                    .SetProperty(x => x.ReadyAt, clock.GetUtcNow()), cancellationToken);
-            return new HistoricalDayWriteReceipt(datasetId, day.AsOfDateExclusive, projection.Count, false);
+            if (await db.HistoricalDatasetJobs.AsNoTracking().AnyAsync(j => j.DatasetId == datasetId, cancellationToken))
+                throw new InvalidOperationException("A job-bound dataset requires an owning job day write.");
+            return await WriteDayCoreAsync(datasetId, day, cancellationToken);
         }, cancellationToken);
+    }
+
+    private async Task<HistoricalDayWriteReceipt> WriteDayCoreAsync(long datasetId, HistoricalCalculatedDay day,
+        CancellationToken cancellationToken)
+    {
+        // The same lock order is used by the database guards. Concurrent days cannot seal over a partial write.
+        await LockAsync("historical-dataset-write:" + datasetId, cancellationToken);
+        var dataset = await db.HistoricalPlayerDatasets.FromSqlInterpolated(
+                $"SELECT * FROM ml.historical_player_datasets WHERE dataset_id={datasetId} FOR UPDATE")
+            .AsNoTracking().SingleOrDefaultAsync(cancellationToken)
+            ?? throw new KeyNotFoundException("Historical dataset was not found.");
+        var metadata = await MetadataAsync(dataset.SourceId, dataset.ReferencePublicationId, cancellationToken);
+        var profile = await ValidateDailyProfileAsync(dataset.ProfileId, cancellationToken);
+        var days = Calendar(metadata, dataset.FromDate, dataset.ToDate);
+        ValidateEnvelope(dataset, metadata, profile.ProfileId, profile.ProfileHash, days);
+        var expectedDay = days.SingleOrDefault(x => x.AsOfDateExclusive == day.AsOfDateExclusive)
+            ?? throw new ArgumentException("Calculated day is outside the dataset's frozen calendar.", nameof(day));
+        var projection = ProjectDay(dataset, metadata, profile, day, expectedDay.ExpectedPlayerCount);
+        var existing = await db.HistoricalDatasetDays.AsNoTracking().SingleOrDefaultAsync(x => x.DatasetId == datasetId
+            && x.AsOfDateExclusive == day.AsOfDateExclusive, cancellationToken);
+        if (existing?.Status == "ready")
+        {
+            await ValidateReplayAsync(datasetId, day.AsOfDateExclusive, projection, cancellationToken);
+            return new HistoricalDayWriteReceipt(datasetId, day.AsOfDateExclusive, projection.Count, true);
+        }
+        if (dataset.Status != "building") throw new InvalidOperationException("Only a building dataset accepts a new day.");
+        if (existing is not null)
+            throw new InvalidOperationException("A partial historical day cannot be overwritten by the atomic day writer.");
+        db.HistoricalDatasetDays.Add(new HistoricalDatasetDayRecord
+        {
+            DatasetId = datasetId, AsOfDateExclusive = day.AsOfDateExclusive,
+            Status = "building", ExpectedPlayerCount = expectedDay.ExpectedPlayerCount
+        });
+        await db.SaveChangesAsync(cancellationToken);
+        db.HistoricalPlayerDays.AddRange(projection.Select(x => x.Player));
+        await db.SaveChangesAsync(cancellationToken);
+        foreach (var player in projection)
+        {
+            foreach (var window in player.Windows) window.PlayerDayId = player.Player.PlayerDayId;
+            foreach (var half in player.Halves) half.PlayerDayId = player.Player.PlayerDayId;
+        }
+        db.HistoricalPlayerWindows.AddRange(projection.SelectMany(x => x.Windows));
+        await db.SaveChangesAsync(cancellationToken);
+        db.HistoricalPlayerWindowHalves.AddRange(projection.SelectMany(x => x.Halves));
+        await db.SaveChangesAsync(cancellationToken);
+        await db.HistoricalDatasetDays.Where(x => x.DatasetId == datasetId && x.AsOfDateExclusive == day.AsOfDateExclusive)
+            .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, "ready")
+                .SetProperty(x => x.ReadyAt, clock.GetUtcNow()), cancellationToken);
+        return new HistoricalDayWriteReceipt(datasetId, day.AsOfDateExclusive, projection.Count, false);
     }
 
     private async Task<HistoricalDatasetInfo> InfoAsync(HistoricalPlayerDatasetRecord dataset,

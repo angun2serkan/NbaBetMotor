@@ -181,9 +181,10 @@ internal sealed class HistoricalDatasetJobRecordConfiguration : IEntityTypeConfi
         {
             t.HasCheckConstraint("historical_dataset_jobs_year_check", "season_end_year BETWEEN 1947 AND 9998");
             t.HasCheckConstraint("historical_dataset_jobs_dates_check", "from_date >= make_date(season_end_year - 1,10,1) AND to_date <= make_date(season_end_year,10,1) AND from_date <= to_date AND (last_completed_date IS NULL OR last_completed_date BETWEEN from_date AND to_date)");
-            t.HasCheckConstraint("historical_dataset_jobs_status_check", "status IN ('queued','capturing','running','cancel_requested','succeeded','partial','failed','cancelled','interrupted')");
+            t.HasCheckConstraint("historical_dataset_jobs_status_check", "status IN ('queued','capturing','running','cancel_requested','prepared','succeeded','partial','failed','cancelled','interrupted')");
             t.HasCheckConstraint("historical_dataset_jobs_key_check", "length(idempotency_key) BETWEEN 1 AND 160 AND btrim(idempotency_key) <> ''");
             t.HasCheckConstraint("historical_dataset_jobs_success_check", "status <> 'succeeded' OR (source_id IS NOT NULL AND dataset_id IS NOT NULL AND completed_at IS NOT NULL)");
+            t.HasCheckConstraint("historical_dataset_jobs_prepared_check", "status <> 'prepared' OR (source_id IS NOT NULL AND dataset_id IS NOT NULL AND completed_at IS NOT NULL AND last_completed_date IS NOT NULL)");
         });
         b.HasKey(x => x.JobId).HasName("historical_dataset_jobs_pkey");
         b.Property(x => x.JobId).HasColumnName("job_id").UseIdentityAlwaysColumn();

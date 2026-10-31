@@ -2,7 +2,7 @@
 
 Tarih: 27 Ekim 2026
 
-Son güncelleme: 31 Ekim 2026 — tarihsel veri seti ek checklist'inin 1–9. görevleri tamamlandı. Son teslim, sabit kaynak/ref/profil/dataset bağlarıyla kalıcı hazırlama isteği ve mevcut annual/daily akışlarla ortak admission güvenliğidir. Önceki güvenli manuel günlük/tarihsel üretimin 8. adımı korunur. Gerçek günlük/tarihsel üretim kullanıcı tarafından UI'dan başlatılacak; bu geliştirmede gerçek kayıt üretilmedi.
+Son güncelleme: 31 Ekim 2026 — tarihsel veri seti ek checklist'inin 1–10. görevleri tamamlandı. Son teslim ortak worker, atomik owned gün/checkpoint, iptal, frozen retry ve kesinti sonrası recovery'dir. Runtime migration veri korunarak yerel DB'ye kuruldu. Önceki güvenli manuel günlük/tarihsel üretimin 8. adımı korunur. Gerçek günlük/tarihsel üretim kullanıcı tarafından UI'dan başlatılacak; bu geliştirmede gerçek kayıt üretilmedi.
 
 Revizyon: Sezonluk sabit kart, günlük cron tasarımı, kronolojik test sözleşmesi, onaylı hesaplama kuralları, kalıcı saklama/yayın, kontrollü annual üretim ve UI'dan manuel günlük/tarihsel üretim yönetimi.
 
@@ -16,7 +16,9 @@ Yeni onaylı çalışma: geçmiş sezonların oyuncu-gün durumlarını ortak fr
 
 30 Ekim'de kullanıcının 6–8 onayıyla [tek gün, kronolojik hesap ve atomik saklama](../architecture/tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md) tamamlandı. 478 yeni saf hesap ve 2.140 izole PostgreSQL kontrolüyle birlikte bütün backend/API paketi geçti; build 0 uyarı/0 hata ve EF model uyumlu. Gerçek 32 NBA + 22 ML tablo ve migration geçmişi aynı kaldı, yeni tarihsel tablolar boş. Bu teslim minimal building dataset zarfını ve günlük sayısal saklamayı içerir.
 
-31 Ekim'de 9. görevin [kalıcı sezon hazırlama kuyruğu](../architecture/tarihsel-oyuncu-veri-seti-kalici-kuyruk.md) tamamlandı. Profil/dataset/job tek transaction'da kaydedilir; aynı anahtarın tekrarı eski işi döndürür, diğer aktif kart işleriyle çakışma iki yönlü engellenir. 78 yeni izole kontrol ve mevcut paket geçti; build 0 uyarı/0 hata, model/migration aynı ve gerçek veri korundu. Bu teslim worker tüketimi veya gerçek üretim açmaz. **Güncel sıradaki görev 10**, kalıcı işi çalıştırma, checkpoint, iptal ve kurtarmadır. Set yayını, tarihsel API/UI ve performans pilotları açık kalır.
+31 Ekim'de 9. görevin [kalıcı sezon hazırlama kuyruğu](../architecture/tarihsel-oyuncu-veri-seti-kalici-kuyruk.md) tamamlandı. Profil/dataset/job tek transaction'da kaydedilir; aynı anahtarın tekrarı eski işi döndürür, diğer aktif kart işleriyle çakışma iki yönlü engellenir. 78 yeni izole kontrol ve mevcut paket geçti; gerçek veri korundu.
+
+Aynı gün 10. görevin [worker, checkpoint ve kurtarma](../architecture/tarihsel-oyuncu-veri-seti-worker-ve-kurtarma.md) yapısı tamamlandı. Mevcut tek lider queued işleri çalıştırır; yeni child ile frozen retry hazır satırları korur. Bütün günlerin hazırlanması `prepared` olur, dataset yayını sayılmaz. 48 runtime + 14 host/lease kontrolü ve tüm mevcut paket geçti; build 0/0 ve model uyumlu. `20261031180808_AddHistoricalDatasetRuntime` kuruldu; mevcut 54 tablo/14 view ve eski migration kayıtları korundu, yalnız bir migration eklendi. Gerçek historical kaynak/dataset/job/oyuncu-gün hâlâ 0; 2.892 annual kart/4 yayın aynı. **Güncel sıradaki görev 11**, dataset'in atomik yayınıdır. Tarihsel API/UI ve performans pilotları açık kalır.
 
 ## 1. Amaç, çıktı ve kapsam
 

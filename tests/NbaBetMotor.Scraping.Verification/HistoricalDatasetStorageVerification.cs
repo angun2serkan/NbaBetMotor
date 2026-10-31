@@ -64,8 +64,8 @@ internal static class HistoricalDatasetStorageVerification
         Check(!db.Database.HasPendingModelChanges(), "Historical EF snapshot differs from the runtime model.");
         Check(db.Model.GetEntityTypes().Count(entity => entity.GetSchema() == "ml") == 22,
             "Historical foundation did not add exactly eight tables to the existing fourteen.");
-        var migrations = db.Database.GetMigrations().ToArray();
-        await db.GetService<IMigrator>().MigrateAsync(migrations[^2]);
+        // This test removes the historical foundation, even after later runtime migrations are added.
+        await db.GetService<IMigrator>().MigrateAsync("20261029140337_AddAnnualCardManagement");
         Check(await ScalarAsync<long>(connectionString, "SELECT count(*) FROM information_schema.tables WHERE table_schema='ml' AND table_type='BASE TABLE'") == 14,
             "Empty historical rollback did not preserve all existing fourteen ML tables.");
         await db.Database.MigrateAsync();
@@ -325,7 +325,7 @@ internal static class HistoricalDatasetStorageVerification
     private static async Task VerifyRollbackGuardAsync(string connectionString)
     {
         await using var db = Context(connectionString);
-        var previous = db.Database.GetMigrations().ToArray()[^2];
+        var previous = "20261029140337_AddAnnualCardManagement";
         var rejected = false;
         try { await db.GetService<IMigrator>().MigrateAsync(previous); }
         catch (PostgresException exception) when (GuardStates.Contains(exception.SqlState)) { rejected = true; }
