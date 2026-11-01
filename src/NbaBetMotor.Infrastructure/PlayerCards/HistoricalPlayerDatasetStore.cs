@@ -14,7 +14,7 @@ namespace NbaBetMotor.Infrastructure.PlayerCards;
 public sealed partial class HistoricalPlayerDatasetStore(NbaDbContext db, ICardPersistenceStore cards,
     TimeProvider clock) : IHistoricalPlayerDatasetStore
 {
-    private const string ContractVersion = "historical-player-day-v1";
+    private static string ContractVersion(FrozenMetadata metadata) => HistoricalExclusionPolicy.Contract(metadata.Source.ExclusionPolicy);
 
     public Task<HistoricalDatasetPrepareResult> PrepareAsync(long sourceId, long referencePublicationId,
         DateOnly fromDate, DateOnly toDate, CancellationToken cancellationToken = default)
@@ -52,7 +52,7 @@ public sealed partial class HistoricalPlayerDatasetStore(NbaDbContext db, ICardP
             {
                 SourceId = sourceId, ReferencePublicationId = referencePublicationId, ProfileId = profile.ProfileId,
                 SeasonEndYear = metadata.Source.SeasonEndYear, FromDate = fromDate, ToDate = toDate,
-                ContractVersion = ContractVersion, DatasetHash = hash, Status = "building",
+                ContractVersion = ContractVersion(metadata), DatasetHash = hash, Status = "building",
                 ExpectedDayCount = days.Count, ExpectedPlayerDayCount = days.Sum(x => (long)x.ExpectedPlayerCount),
                 CreatedAt = clock.GetUtcNow()
             };

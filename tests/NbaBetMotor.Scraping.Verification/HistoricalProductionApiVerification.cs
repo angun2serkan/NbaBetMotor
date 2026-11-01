@@ -98,7 +98,7 @@ internal static class HistoricalProductionApiVerification
                 firstControl.Enabled = true;
                 var published = await Job(leader, retries[0].JobId, "succeeded");
                 Check(published.SourceId.HasValue && published.DatasetId.HasValue && published.DatasetStatus == "published"
-                    && published.ReadyDayCount == 5 && published.ReadyPlayerDayCount == 15
+                    && published.ReadyDayCount == 5 && published.ReadyPlayerDayCount == 13
                     && published.ExpectedSourceHash == preview.InputHash && published.ManifestHash?.Length == 64,
                     "The actual shared worker failed to capture, bind, calculate and atomically publish an initially empty historical dataset.");
                 Check((await Get<HistoricalJobReadInfo>(leader, $"historical-jobs/{original.JobId}")).Status == "cancelled",

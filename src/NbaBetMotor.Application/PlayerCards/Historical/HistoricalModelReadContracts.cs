@@ -34,7 +34,7 @@ public sealed record HistoricalModelWindow(int WindowSize, int? HalfLife, int Ga
 /// <summary>Stored historical state and provenance; the target game's first half and second-half labels are absent.</summary>
 public sealed record HistoricalModelPlayerDay(long PlayerDayId, long DatasetId, long PlayerId,
     DateOnly AsOfDateExclusive, long? AnnualCardId, string ReferenceStatus, int? ReferenceSeasonEndYear,
-    string Status, int IncludedPlayerGames, int ExcludedPlayerGames, string CoverageStatus,
+    string Status, int IncludedPlayerGames, int? ExcludedPlayerGames, string CoverageStatus,
     int? DaysSinceLastObservation, int? DaysSinceLastParticipation, string InputHash, string ResultHash,
     DateTimeOffset CalculatedAt, IReadOnlyDictionary<int, HistoricalModelWindow> Windows,
     IReadOnlyList<CardTeamStint> TeamStints, IReadOnlyList<CardIssue> Issues);

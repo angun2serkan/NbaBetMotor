@@ -2007,7 +2007,7 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("historical_card_source_games_hash_check", "row_hash ~ '^[a-f0-9]{64}$'");
 
-                            t.HasCheckConstraint("historical_card_source_games_roster_check", "ml.card_storage_ids_valid(roster_player_ids, false)");
+                            t.HasCheckConstraint("historical_card_source_games_roster_check", "ml.card_storage_ids_valid(roster_player_ids, is_excluded)");
                         });
                 });
 
@@ -2025,6 +2025,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
+
+                    b.Property<string>("ExclusionPolicy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("retain_review_rosters_v1")
+                        .HasColumnName("exclusion_policy");
 
                     b.Property<int>("GameCount")
                         .HasColumnType("integer")
@@ -2074,6 +2081,8 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.ToTable("historical_card_sources", "ml", t =>
                         {
                             t.HasCheckConstraint("historical_card_sources_counts_check", "game_count >= 0 AND observation_count >= 0");
+
+                            t.HasCheckConstraint("historical_card_sources_exclusion_policy_check", "exclusion_policy IN ('retain_review_rosters_v1','exclude_review_games_v2')");
 
                             t.HasCheckConstraint("historical_card_sources_hash_check", "source_hash ~ '^[a-f0-9]{64}$'");
 

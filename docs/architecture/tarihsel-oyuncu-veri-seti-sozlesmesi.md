@@ -45,7 +45,7 @@ U(D) = seçilmiş önceki annual yayındaki oyuncular
        ∪ hedef sezonda GameDate < D olan canonical roster gözlemlerinin oyuncuları
 ```
 
-Roster kimliği gözlemi, `Played`, `DidNotPlay`, `DidNotDress`, `Inactive`, `Unknown` durumlarını ve review nedeniyle sayımları dışlanan maçların oyuncu kimliklerini de kapsar. Bu evrenin kurulması, dışlanan maçın katılımını veya sayımlarını istatistik paydasına eklemek anlamına gelmez. Review maçları tüm sayısal oynanan/roster pencerelerinden çıkar; dışlama kanıtı ayrıca saklanır.
+**1 Kasım 2026 güncel karar — v2:** Roster kimliği gözlemi yalnız dahil maçlardaki `Played`, `DidNotPlay`, `DidNotDress`, `Inactive`, `Unknown` durumlarını kapsar. Review maçlarının istatistikleri ve kadro kimlikleri tamamen dışlanır; bu maçta ilk kez görülen kimlik geçmiş evrenine eklenmez. Maç/tarih/dışlama kanıtı denetim için saklanır. Eski `historical-player-day-v1` kaynaklarında dışlanan roster kimliklerinin korunması sürer; eski kayıtlar yeniden yorumlanmaz. [Tam dışlama politikası ve uygulaması](tarihsel-oyuncu-veri-seti-tam-review-dislamasi.md).
 
 Sezonun bütün oyuncularının veya bugünkü takım/depth chart listesinin erken günlere eklenmesi yasaktır. Örneğin önceki annual yayında olmayan ve hedef sezonda ilk kez `D` gününde görülen oyuncu, o günün önceden hazırlanmış evreninde bulunmaz. Gelecekte hedef maç H1 girdisinde ortaya çıkarsa model örneği bu durumu açıkça **geçmiş oyuncu-gün kaydı yok** olarak ele alır; sonraki maçlarından geriye istatistik taşınmaz. Oyuncu sonraki maç günlerinin evrenine girebilir.
 
@@ -170,7 +170,7 @@ Takım dönemleri `Sequence`, `FranchiseId`, `TeamSeasonIds`, `FirstObservedDate
 | `Coverage.Status=review_games_excluded` | Günün prefix'inde dışlanan maç var; oyuncuda kalmış geçmiş olabilir |
 | `Coverage.Status=all_observed_games_excluded` | Oyuncunun gözlenen geçmişinin tamamı review nedeniyle dışlanmış |
 
-`Coverage` alanları: `ReviewPolicy`, `SeasonGameCount`, `IncludedSeasonGameCount`, `ExcludedSeasonGameCount`, `IncludedPlayerGames`, `ExcludedPlayerGames`, `ExcludedPlayerGameIds`, `Status`. Burada “Season” sayımları bütün frozen sezonun sonuna kadar değil **o günün prefix'ine** aittir. `IncludedPlayerGames`, mevcut sözleşmedeki dahil roster gözlemi sayısıdır; yalnız oynanan maç sayısı değildir. Review politikasının mevcut değeri `exclude_pending_reviews_v1` olur; `KeepsApprovedData=true` olması pending/draft maçının sayımlarını kullanıma açmaz.
+`Coverage` alanları: `ReviewPolicy`, `SeasonGameCount`, `IncludedSeasonGameCount`, `ExcludedSeasonGameCount`, `IncludedPlayerGames`, `ExcludedPlayerGames`, `ExcludedPlayerGameIds`, `Status`. Burada “Season” sayımları bütün frozen sezonun sonuna kadar değil **o günün prefix'ine** aittir. `IncludedPlayerGames` dahil roster gözlemi sayısıdır; yalnız oynanan maç sayısı değildir. V2 hesap zarfındaki politika `exclude_review_games_v2` olur; hiçbir dışlanan roster kişiye atfedilmediği için dahili atıf sayısı 0 ve ID listesi boştur. Model/liste API'si geçmiş dışlama bulunan v2 gününde oyuncu dışlama sayısını **null/bilinmiyor** sunar; 0'ı kesin yokluk kanıtı saymaz. V1'in `exclude_pending_reviews_v1` ve kesin kişisel sayımları korunur. `KeepsApprovedData=true` olması pending/draft maçını her iki politikada da sayısal kullanıma açmaz.
 
 Eksik değer `null`, gözlenen gerçek sıfır `0`, kurallı DNP sıfırı kanıtlı 0, review dışlaması ise örnekleme hiç katılmayan gözlemdir. Bunlar tek bir “eksik” veya “0” alanına sıkıştırılmaz. `CardIssue(Code, MetricKey?, GameId?, ScopeNo?)` açıklamayı taşır. `ready` hesap durumu, işin tamamlanması veya setin yayımlanması demek değildir; yayın kabulü daha sonraki görevdir.
 
@@ -250,7 +250,7 @@ P5'in `D=2024-01-15` öncesinde 40 oynanan, 43 roster gözlemi var. `SeasonToDat
 
 ### 9.6 Review nedeniyle kullanılabilir geçmiş kalmaması
 
-P6'nın `D` öncesindeki tek roster gözlemi pending-review maçındadır. P6 kimliği oyuncu evreninde kalır; bu maç sayısal roster/oynanan örneklemlerine girmez. `Status=no_usable_history`, `GamesObserved=0`, `GamesPlayed=0`, `Coverage.ExcludedPlayerGames=1`, `Coverage.Status=all_observed_games_excluded`; dışlanan maç ve review sürümü kanıtla bağlıdır. Aynı oyuncunun gelecekteki review maçı o günün dışlama sayısına eklenmez.
+P6'nın `D` öncesindeki tek roster gözlemi pending-review maçındadır. **V2'de** bu kimlik gözlemi kullanılmaz. P6 önceki sabit yayında yoksa o günün oyuncu evreninde bulunmaz; varsa `empty_current_season` olarak yalnız referansı vardır. Oyuncu bazındaki dışlama sayısı bu prefix'te API'de `null`, UI'da `Bilinmiyor` olur; sıfır/DNP veya doğrulanmış `no_usable_history` sayılmaz. İlk dahil maçından sonraki kesimde güncel geçmişi görünür. **V1'de** eski `no_usable_history / ExcludedPlayerGames=1 / all_observed_games_excluded` davranışı korunur. Her iki sürümde aynı gün ve gelecek review maçı erken günün kalite bilgisine eklenmez.
 
 ## 10. Uygulama koduyla eşleme ve kapanış sınırı
 

@@ -3,7 +3,7 @@ namespace NbaBetMotor.Application.PlayerCards.Historical;
 public sealed record HistoricalAnnualReference(long PlayerId, long AnnualCardId, string ResultHash,
     SeasonCardResult Value);
 
-/// <summary>One frozen input bundle, loaded once. Match dates and roster identities include excluded games.</summary>
+/// <summary>One frozen input bundle. Excluded dates are audited; v2 excludes their roster identities entirely.</summary>
 public sealed record HistoricalCalculationInput(StoredHistoricalCardSource Source, long ReferencePublicationId,
     string ReferenceManifestHash, IReadOnlyList<HistoricalAnnualReference> References,
     IReadOnlyList<CardGameInput> Observations);

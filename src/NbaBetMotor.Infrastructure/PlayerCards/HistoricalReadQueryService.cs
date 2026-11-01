@@ -145,7 +145,9 @@ public sealed partial class HistoricalReadQueryService(NbaDbContext db, TimeProv
             var total = await query.LongCountAsync(token);
             var items = await query.OrderBy(p => p.State.PlayerId).Skip(Offset(page, pageSize)).Take(pageSize)
                 .Select(row => new HistoricalPlayerDayReadRow(row.State.PlayerDayId, row.State.PlayerId, row.Name, row.State.AnnualCardId,
-                    row.State.Status, row.State.CoverageStatus, row.State.IncludedPlayerGames, row.State.ExcludedPlayerGames,
+                    row.State.Status, row.State.CoverageStatus, row.State.IncludedPlayerGames,
+                    scope.ContractVersion == HistoricalExclusionPolicy.FullContract && row.State.CoverageStatus == "review_games_excluded"
+                        ? (int?)null : row.State.ExcludedPlayerGames,
                     row.State.DaysSinceLastObservation, row.State.DaysSinceLastParticipation,
                     row.State.InputHash, row.State.ResultHash, row.State.CalculatedAt)).ToArrayAsync(token);
             return new HistoricalDayPlayersReadPage(datasetId, scope.DatasetHash, scope.ManifestHash, day,
@@ -163,11 +165,11 @@ public sealed partial class HistoricalReadQueryService(NbaDbContext db, TimeProv
         select new ReferenceRow { Publication = publication, Profile = profile };
 
     private sealed record DatasetScope(long DatasetId, long SourceId, DateOnly FromDate, DateOnly ToDate,
-        string DatasetHash, string? ManifestHash);
+        string DatasetHash, string? ManifestHash, string ContractVersion);
 
     private async Task<DatasetScope> ScopeAsync(long datasetId, CancellationToken token) =>
         await db.HistoricalPlayerDatasets.AsNoTracking().Where(d => d.DatasetId == datasetId)
-            .Select(d => new DatasetScope(d.DatasetId, d.SourceId, d.FromDate, d.ToDate, d.DatasetHash, d.ManifestHash))
+            .Select(d => new DatasetScope(d.DatasetId, d.SourceId, d.FromDate, d.ToDate, d.DatasetHash, d.ManifestHash, d.ContractVersion))
             .SingleOrDefaultAsync(token) ?? throw new KeyNotFoundException("Historical dataset was not found.");
 
     private async Task<HistoricalDatasetDayReadInfo> DayAsync(DatasetScope scope, DateOnly date, CancellationToken token)

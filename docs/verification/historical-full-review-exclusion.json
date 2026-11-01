@@ -1,0 +1,3132 @@
+{
+  "reportVersion": "historical-full-review-exclusion-v1",
+  "generatedAtUtc": "2026-11-01T18:02:05.942755+00:00",
+  "policy": "exclude_review_games_v2",
+  "legacyPolicy": "retain_review_rosters_v1",
+  "datasetContract": "historical-player-day-v2",
+  "status": "ready_for_user_start",
+  "checklistStep20Completed": false,
+  "initialBlockedPreflightArtifact": "historical-full-season-pilot.json",
+  "build": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 2,
+    "warningCodes": [
+      "NU1900"
+    ],
+    "warningReason": "Restricted NuGet vulnerability feed; no new package dependency."
+  },
+  "efModelMatches": true,
+  "isolatedBackendAndApiSuite": {
+    "passed": true,
+    "exitCode": 0,
+    "summaries": [
+      "Player cards verification passed: 97 offline checks for half scopes, nullable/zero participation, paired denominators, 5/10/20 windows and weights, annual shooting references, season/date isolation, team stints and deterministic immutable results.",
+      "Historical timeline verification passed: 2401 offline checks for exact daily parity, separate roster/played windows, nullable statistics, priors, stints, strict cutoffs and cumulative processing.",
+      "Historical dataset storage verification passed: 55 isolated checks for migration, shared frozen source, time boundaries, reference identity, typed values, lifecycle and existing-data preservation.",
+      "Historical source verification passed: 57 isolated checks for read-only scope, strict chronology, reference-free capture, concurrent reuse, atomic rollback and frozen evidence.",
+      "Historical player/day verification passed: 1841 isolated checks for frozen reads, chronological prefixes, typed decimal parity, idempotency and atomic failure/cancellation.",
+      "Historical queue verification passed: 78 isolated checks for atomic durable requests, pinned calendars, replay, restart persistence, cross-kind admission and failure/cancellation rollback.",
+      "Historical runtime verification passed: 48 isolated checks for prepared output, owned checkpoint writes, frozen retries, queued/running cancellation, interruption recovery and stale-producer isolation.",
+      "Historical worker verification passed: 16 isolated checks with two actual HTTP hosts, shared PostgreSQL leadership, historical recovery ordering, ownership cancellation and failover.",
+      "Historical publication verification passed: 60 isolated checks for immutable manifests, automatic finalization, atomic rollback, cancellation, frozen references and migration downgrade safety.",
+      "Historical model read verification passed: 1929 isolated checks for typed numeric parity, bounded read-only batches, chronological cursors, frozen versions, missing histories and immutable output.",
+      "Historical read API verification passed: 241 isolated checks for read-only HTTP browsing, frozen pending calendars, bounded pagination, typed details, publication gates, cursors and unchanged data.",
+      "Historical production API verification passed: 140 isolated checks for explicit HTTP admission, shared-worker capture, exact retries, cancellation, source-version isolation and migration audit safety."
+    ],
+    "ownedDatabaseRemoved": "nba_scrape_workflow_test_exclusion_604e007932ac",
+    "configuredDataPreserved": true
+  },
+  "isolatedMigrationRoundTrip": {
+    "verifiedAtUtc": "2026-11-01T17:54:07.545609+00:00",
+    "checksPassed": 6,
+    "checks": [
+      "up_installs_policy_column",
+      "up_compiles_all_three_policy_functions",
+      "publication_and_capture_guards_preserved",
+      "down_removes_policy_column_on_empty_clone",
+      "down_restores_legacy_functions",
+      "up_reapplies_after_down"
+    ],
+    "ownedDatabaseRemoved": "nba_scrape_workflow_test_exclusion_guard_a11533f1b8fc",
+    "temporarySchemaDumpRemoved": true,
+    "configuredDatabaseReadOnly": true
+  },
+  "uiChecks": {
+    "testsPassed": 161,
+    "testsTotal": 161,
+    "productionBuildPassed": true,
+    "actualScopeVerified": {
+      "seasonEndYear": 2024,
+      "referencePublicationId": 1,
+      "fromDate": "2023-10-01",
+      "toDate": "2024-09-30"
+    },
+    "realPreviewVisible": true,
+    "startButtonEnabled": true,
+    "startButtonClickedByAgent": false,
+    "screenshot": "historical-full-review-exclusion-ready.jpg"
+  },
+  "realPreviews": {
+    "observedAtUtc": "2026-11-01T17:59:35.494482+00:00",
+    "databaseHealth": "Healthy",
+    "previews": [
+      {
+        "path": "/api/player-cards/historical-jobs/preview?seasonEndYear=2024&referencePublicationId=1&fromDate=2023-10-01&toDate=2024-09-30",
+        "response": {
+          "scope": {
+            "seasonEndYear": 2024,
+            "referencePublicationId": 1,
+            "fromDate": "2023-10-01",
+            "toDate": "2024-09-30"
+          },
+          "status": "ready",
+          "canCapture": true,
+          "coverage": {
+            "seasonGameCount": 1230,
+            "includedSeasonGameCount": 1224,
+            "excludedSeasonGameCount": 6,
+            "observationCount": 43189,
+            "seasonRosterPlayerCount": 595,
+            "matchDayCount": 160,
+            "expectedPlayerDayCount": 104743,
+            "days": [
+              {
+                "asOfDateExclusive": "2023-10-24",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 554
+              },
+              {
+                "asOfDateExclusive": "2023-10-25",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 565
+              },
+              {
+                "asOfDateExclusive": "2023-10-26",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 635
+              },
+              {
+                "asOfDateExclusive": "2023-10-27",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-10-28",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-10-29",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-10-30",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-10-31",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-11-01",
+                "gameCount": 13,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-11-02",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-11-03",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-11-04",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-11-05",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-11-06",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-11-08",
+                "gameCount": 14,
+                "excludedGameCount": 0,
+                "playerCount": 642
+              },
+              {
+                "asOfDateExclusive": "2023-11-09",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-10",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-11",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-12",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-13",
+                "gameCount": 4,
+                "excludedGameCount": 1,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-14",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-15",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-16",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-17",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-18",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-19",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-20",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-21",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-22",
+                "gameCount": 14,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-24",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-25",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-26",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-27",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-28",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 643
+              },
+              {
+                "asOfDateExclusive": "2023-11-29",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-11-30",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-12-01",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-12-02",
+                "gameCount": 12,
+                "excludedGameCount": 1,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-12-04",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-12-05",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-12-06",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-12-07",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-12-08",
+                "gameCount": 13,
+                "excludedGameCount": 0,
+                "playerCount": 644
+              },
+              {
+                "asOfDateExclusive": "2023-12-11",
+                "gameCount": 13,
+                "excludedGameCount": 1,
+                "playerCount": 645
+              },
+              {
+                "asOfDateExclusive": "2023-12-12",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 646
+              },
+              {
+                "asOfDateExclusive": "2023-12-13",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 646
+              },
+              {
+                "asOfDateExclusive": "2023-12-14",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 646
+              },
+              {
+                "asOfDateExclusive": "2023-12-15",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 647
+              },
+              {
+                "asOfDateExclusive": "2023-12-16",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 648
+              },
+              {
+                "asOfDateExclusive": "2023-12-17",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 649
+              },
+              {
+                "asOfDateExclusive": "2023-12-18",
+                "gameCount": 11,
+                "excludedGameCount": 1,
+                "playerCount": 649
+              },
+              {
+                "asOfDateExclusive": "2023-12-19",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 649
+              },
+              {
+                "asOfDateExclusive": "2023-12-20",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 649
+              },
+              {
+                "asOfDateExclusive": "2023-12-21",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 649
+              },
+              {
+                "asOfDateExclusive": "2023-12-22",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 649
+              },
+              {
+                "asOfDateExclusive": "2023-12-23",
+                "gameCount": 13,
+                "excludedGameCount": 0,
+                "playerCount": 649
+              },
+              {
+                "asOfDateExclusive": "2023-12-25",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 650
+              },
+              {
+                "asOfDateExclusive": "2023-12-26",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 650
+              },
+              {
+                "asOfDateExclusive": "2023-12-27",
+                "gameCount": 6,
+                "excludedGameCount": 1,
+                "playerCount": 650
+              },
+              {
+                "asOfDateExclusive": "2023-12-28",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 650
+              },
+              {
+                "asOfDateExclusive": "2023-12-29",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2023-12-30",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2023-12-31",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-01",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-02",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-03",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-04",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-05",
+                "gameCount": 14,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-06",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-07",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-08",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-09",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-10",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-11",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-12",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-13",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-14",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-15",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-16",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-17",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-18",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-19",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-20",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 651
+              },
+              {
+                "asOfDateExclusive": "2024-01-21",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 653
+              },
+              {
+                "asOfDateExclusive": "2024-01-22",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 654
+              },
+              {
+                "asOfDateExclusive": "2024-01-23",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 654
+              },
+              {
+                "asOfDateExclusive": "2024-01-24",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 654
+              },
+              {
+                "asOfDateExclusive": "2024-01-25",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 654
+              },
+              {
+                "asOfDateExclusive": "2024-01-26",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 654
+              },
+              {
+                "asOfDateExclusive": "2024-01-27",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 654
+              },
+              {
+                "asOfDateExclusive": "2024-01-28",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 654
+              },
+              {
+                "asOfDateExclusive": "2024-01-29",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 654
+              },
+              {
+                "asOfDateExclusive": "2024-01-30",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 655
+              },
+              {
+                "asOfDateExclusive": "2024-01-31",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 655
+              },
+              {
+                "asOfDateExclusive": "2024-02-01",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 655
+              },
+              {
+                "asOfDateExclusive": "2024-02-02",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 656
+              },
+              {
+                "asOfDateExclusive": "2024-02-03",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 656
+              },
+              {
+                "asOfDateExclusive": "2024-02-04",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 656
+              },
+              {
+                "asOfDateExclusive": "2024-02-05",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 656
+              },
+              {
+                "asOfDateExclusive": "2024-02-06",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 656
+              },
+              {
+                "asOfDateExclusive": "2024-02-07",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 656
+              },
+              {
+                "asOfDateExclusive": "2024-02-08",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 656
+              },
+              {
+                "asOfDateExclusive": "2024-02-09",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 657
+              },
+              {
+                "asOfDateExclusive": "2024-02-10",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 657
+              },
+              {
+                "asOfDateExclusive": "2024-02-11",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 658
+              },
+              {
+                "asOfDateExclusive": "2024-02-12",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 659
+              },
+              {
+                "asOfDateExclusive": "2024-02-13",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 660
+              },
+              {
+                "asOfDateExclusive": "2024-02-14",
+                "gameCount": 13,
+                "excludedGameCount": 0,
+                "playerCount": 661
+              },
+              {
+                "asOfDateExclusive": "2024-02-15",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 661
+              },
+              {
+                "asOfDateExclusive": "2024-02-22",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 661
+              },
+              {
+                "asOfDateExclusive": "2024-02-23",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 664
+              },
+              {
+                "asOfDateExclusive": "2024-02-24",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 664
+              },
+              {
+                "asOfDateExclusive": "2024-02-25",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 664
+              },
+              {
+                "asOfDateExclusive": "2024-02-26",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 665
+              },
+              {
+                "asOfDateExclusive": "2024-02-27",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 665
+              },
+              {
+                "asOfDateExclusive": "2024-02-28",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 666
+              },
+              {
+                "asOfDateExclusive": "2024-02-29",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 666
+              },
+              {
+                "asOfDateExclusive": "2024-03-01",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 666
+              },
+              {
+                "asOfDateExclusive": "2024-03-02",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 666
+              },
+              {
+                "asOfDateExclusive": "2024-03-03",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 666
+              },
+              {
+                "asOfDateExclusive": "2024-03-04",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 666
+              },
+              {
+                "asOfDateExclusive": "2024-03-05",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 667
+              },
+              {
+                "asOfDateExclusive": "2024-03-06",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 669
+              },
+              {
+                "asOfDateExclusive": "2024-03-07",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 669
+              },
+              {
+                "asOfDateExclusive": "2024-03-08",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 669
+              },
+              {
+                "asOfDateExclusive": "2024-03-09",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 669
+              },
+              {
+                "asOfDateExclusive": "2024-03-10",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 669
+              },
+              {
+                "asOfDateExclusive": "2024-03-11",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2024-03-12",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2024-03-13",
+                "gameCount": 9,
+                "excludedGameCount": 1,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2024-03-14",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2024-03-15",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2024-03-16",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2024-03-17",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2024-03-18",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2024-03-19",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2024-03-20",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2024-03-21",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 673
+              },
+              {
+                "asOfDateExclusive": "2024-03-22",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 673
+              },
+              {
+                "asOfDateExclusive": "2024-03-23",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 673
+              },
+              {
+                "asOfDateExclusive": "2024-03-24",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 673
+              },
+              {
+                "asOfDateExclusive": "2024-03-25",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2024-03-26",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2024-03-27",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2024-03-28",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2024-03-29",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2024-03-30",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2024-03-31",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 675
+              },
+              {
+                "asOfDateExclusive": "2024-04-01",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 675
+              },
+              {
+                "asOfDateExclusive": "2024-04-02",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 675
+              },
+              {
+                "asOfDateExclusive": "2024-04-03",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 675
+              },
+              {
+                "asOfDateExclusive": "2024-04-04",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2024-04-05",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2024-04-06",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2024-04-07",
+                "gameCount": 13,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2024-04-09",
+                "gameCount": 14,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2024-04-10",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2024-04-11",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2024-04-12",
+                "gameCount": 15,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2024-04-14",
+                "gameCount": 15,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              }
+            ]
+          },
+          "existingSourceId": null,
+          "existingSnapshotId": null,
+          "inputHash": "74acee32ccef9cc39e7e0a30e64934b22c123ca46b4b3860238b04825e3b738f",
+          "errorCode": null,
+          "message": "Sezon kapsamı doğrulandı. Ortak ham kaynak açık bir üretim isteğiyle dondurulabilir.",
+          "warnings": [
+            "Oyuncu-gün kapsamı yalnız seçili önceki yayın ve o günden önceki kadro gözlemlerinden kurulur.",
+            "Bu önizleme ham kaynağın hazırlığını gösterir; oyuncu-gün sonuçları henüz hesaplanmaz.",
+            "Tarihsel kapsam bugün saklanan kaynaklarla yeniden kurulur; geçmiş yayın zamanı kanıtı değildir.",
+            "İnceleme bekleyen maçların istatistikleri ve kadro kimlikleri tamamen dışlanır. Maç kimliği, tarihi ve dışlama kaydı denetim için korunur; bu maçlar eğitim/backtest örneği olarak kullanılmamalıdır. Oyuncu bazındaki dışlanan maç sayısı bilinmiyor."
+          ]
+        }
+      },
+      {
+        "path": "/api/player-cards/historical-jobs/preview?seasonEndYear=2025&referencePublicationId=2&fromDate=2024-10-01&toDate=2025-09-30",
+        "response": {
+          "scope": {
+            "seasonEndYear": 2025,
+            "referencePublicationId": 2,
+            "fromDate": "2024-10-01",
+            "toDate": "2025-09-30"
+          },
+          "status": "ready",
+          "canCapture": true,
+          "coverage": {
+            "seasonGameCount": 1230,
+            "includedSeasonGameCount": 1227,
+            "excludedSeasonGameCount": 3,
+            "observationCount": 43282,
+            "seasonRosterPlayerCount": 589,
+            "matchDayCount": 163,
+            "expectedPlayerDayCount": 113751,
+            "days": [
+              {
+                "asOfDateExclusive": "2024-10-22",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 595
+              },
+              {
+                "asOfDateExclusive": "2024-10-23",
+                "gameCount": 10,
+                "excludedGameCount": 1,
+                "playerCount": 609
+              },
+              {
+                "asOfDateExclusive": "2024-10-24",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 661
+              },
+              {
+                "asOfDateExclusive": "2024-10-25",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 680
+              },
+              {
+                "asOfDateExclusive": "2024-10-26",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 683
+              },
+              {
+                "asOfDateExclusive": "2024-10-27",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 685
+              },
+              {
+                "asOfDateExclusive": "2024-10-28",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 685
+              },
+              {
+                "asOfDateExclusive": "2024-10-29",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 685
+              },
+              {
+                "asOfDateExclusive": "2024-10-30",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 685
+              },
+              {
+                "asOfDateExclusive": "2024-10-31",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 685
+              },
+              {
+                "asOfDateExclusive": "2024-11-01",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 685
+              },
+              {
+                "asOfDateExclusive": "2024-11-02",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 686
+              },
+              {
+                "asOfDateExclusive": "2024-11-03",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 686
+              },
+              {
+                "asOfDateExclusive": "2024-11-04",
+                "gameCount": 15,
+                "excludedGameCount": 0,
+                "playerCount": 686
+              },
+              {
+                "asOfDateExclusive": "2024-11-06",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 686
+              },
+              {
+                "asOfDateExclusive": "2024-11-07",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-08",
+                "gameCount": 13,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-09",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-10",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-11",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-12",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-13",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-14",
+                "gameCount": 1,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-15",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-16",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-17",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2024-11-18",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 688
+              },
+              {
+                "asOfDateExclusive": "2024-11-19",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 688
+              },
+              {
+                "asOfDateExclusive": "2024-11-20",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 688
+              },
+              {
+                "asOfDateExclusive": "2024-11-21",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 689
+              },
+              {
+                "asOfDateExclusive": "2024-11-22",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 689
+              },
+              {
+                "asOfDateExclusive": "2024-11-23",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 689
+              },
+              {
+                "asOfDateExclusive": "2024-11-24",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-11-25",
+                "gameCount": 9,
+                "excludedGameCount": 1,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-11-26",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-11-27",
+                "gameCount": 14,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-11-29",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-11-30",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-01",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-02",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-03",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-04",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-05",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-06",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-07",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-08",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-09",
+                "gameCount": 1,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-10",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-11",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-12",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-13",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-14",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-15",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-16",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 690
+              },
+              {
+                "asOfDateExclusive": "2024-12-19",
+                "gameCount": 13,
+                "excludedGameCount": 0,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2024-12-20",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2024-12-21",
+                "gameCount": 12,
+                "excludedGameCount": 1,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2024-12-22",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2024-12-23",
+                "gameCount": 14,
+                "excludedGameCount": 0,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2024-12-25",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2024-12-26",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2024-12-27",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 692
+              },
+              {
+                "asOfDateExclusive": "2024-12-28",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 692
+              },
+              {
+                "asOfDateExclusive": "2024-12-29",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 694
+              },
+              {
+                "asOfDateExclusive": "2024-12-30",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 694
+              },
+              {
+                "asOfDateExclusive": "2024-12-31",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 694
+              },
+              {
+                "asOfDateExclusive": "2025-01-01",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 694
+              },
+              {
+                "asOfDateExclusive": "2025-01-02",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 695
+              },
+              {
+                "asOfDateExclusive": "2025-01-03",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 695
+              },
+              {
+                "asOfDateExclusive": "2025-01-04",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 695
+              },
+              {
+                "asOfDateExclusive": "2025-01-05",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 696
+              },
+              {
+                "asOfDateExclusive": "2025-01-06",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 696
+              },
+              {
+                "asOfDateExclusive": "2025-01-07",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 697
+              },
+              {
+                "asOfDateExclusive": "2025-01-08",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 697
+              },
+              {
+                "asOfDateExclusive": "2025-01-09",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 697
+              },
+              {
+                "asOfDateExclusive": "2025-01-10",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 697
+              },
+              {
+                "asOfDateExclusive": "2025-01-11",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 698
+              },
+              {
+                "asOfDateExclusive": "2025-01-12",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-13",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-14",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-15",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-16",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-17",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-18",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-19",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-20",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-21",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-22",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-23",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-24",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-25",
+                "gameCount": 14,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-26",
+                "gameCount": 1,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-27",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2025-01-28",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 700
+              },
+              {
+                "asOfDateExclusive": "2025-01-29",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-01-30",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-01-31",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-01",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-02",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-03",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-04",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-05",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-06",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-07",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-08",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 701
+              },
+              {
+                "asOfDateExclusive": "2025-02-09",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 702
+              },
+              {
+                "asOfDateExclusive": "2025-02-10",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 702
+              },
+              {
+                "asOfDateExclusive": "2025-02-11",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 702
+              },
+              {
+                "asOfDateExclusive": "2025-02-12",
+                "gameCount": 15,
+                "excludedGameCount": 0,
+                "playerCount": 703
+              },
+              {
+                "asOfDateExclusive": "2025-02-13",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2025-02-19",
+                "gameCount": 1,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2025-02-20",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2025-02-21",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 706
+              },
+              {
+                "asOfDateExclusive": "2025-02-22",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 708
+              },
+              {
+                "asOfDateExclusive": "2025-02-23",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 708
+              },
+              {
+                "asOfDateExclusive": "2025-02-24",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 708
+              },
+              {
+                "asOfDateExclusive": "2025-02-25",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 708
+              },
+              {
+                "asOfDateExclusive": "2025-02-26",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 709
+              },
+              {
+                "asOfDateExclusive": "2025-02-27",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 709
+              },
+              {
+                "asOfDateExclusive": "2025-02-28",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 709
+              },
+              {
+                "asOfDateExclusive": "2025-03-01",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 709
+              },
+              {
+                "asOfDateExclusive": "2025-03-02",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 709
+              },
+              {
+                "asOfDateExclusive": "2025-03-03",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 710
+              },
+              {
+                "asOfDateExclusive": "2025-03-04",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 710
+              },
+              {
+                "asOfDateExclusive": "2025-03-05",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              },
+              {
+                "asOfDateExclusive": "2025-03-06",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              },
+              {
+                "asOfDateExclusive": "2025-03-07",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              },
+              {
+                "asOfDateExclusive": "2025-03-08",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              },
+              {
+                "asOfDateExclusive": "2025-03-09",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              },
+              {
+                "asOfDateExclusive": "2025-03-10",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              },
+              {
+                "asOfDateExclusive": "2025-03-11",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              },
+              {
+                "asOfDateExclusive": "2025-03-12",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              },
+              {
+                "asOfDateExclusive": "2025-03-13",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-14",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-15",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-16",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-17",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-18",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-19",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-20",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-21",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-22",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-23",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-24",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 712
+              },
+              {
+                "asOfDateExclusive": "2025-03-25",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 713
+              },
+              {
+                "asOfDateExclusive": "2025-03-26",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 713
+              },
+              {
+                "asOfDateExclusive": "2025-03-27",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 714
+              },
+              {
+                "asOfDateExclusive": "2025-03-28",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 714
+              },
+              {
+                "asOfDateExclusive": "2025-03-29",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 715
+              },
+              {
+                "asOfDateExclusive": "2025-03-30",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 715
+              },
+              {
+                "asOfDateExclusive": "2025-03-31",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 715
+              },
+              {
+                "asOfDateExclusive": "2025-04-01",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 715
+              },
+              {
+                "asOfDateExclusive": "2025-04-02",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 715
+              },
+              {
+                "asOfDateExclusive": "2025-04-03",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 715
+              },
+              {
+                "asOfDateExclusive": "2025-04-04",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 715
+              },
+              {
+                "asOfDateExclusive": "2025-04-05",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 716
+              },
+              {
+                "asOfDateExclusive": "2025-04-06",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 716
+              },
+              {
+                "asOfDateExclusive": "2025-04-07",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 716
+              },
+              {
+                "asOfDateExclusive": "2025-04-08",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 716
+              },
+              {
+                "asOfDateExclusive": "2025-04-09",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 716
+              },
+              {
+                "asOfDateExclusive": "2025-04-10",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 717
+              },
+              {
+                "asOfDateExclusive": "2025-04-11",
+                "gameCount": 15,
+                "excludedGameCount": 0,
+                "playerCount": 717
+              },
+              {
+                "asOfDateExclusive": "2025-04-13",
+                "gameCount": 15,
+                "excludedGameCount": 0,
+                "playerCount": 717
+              }
+            ]
+          },
+          "existingSourceId": null,
+          "existingSnapshotId": null,
+          "inputHash": "ee84cb424d531924bbe32d517a261d59b111a2bc06e9bbb7b712eb014992edce",
+          "errorCode": null,
+          "message": "Sezon kapsamı doğrulandı. Ortak ham kaynak açık bir üretim isteğiyle dondurulabilir.",
+          "warnings": [
+            "Oyuncu-gün kapsamı yalnız seçili önceki yayın ve o günden önceki kadro gözlemlerinden kurulur.",
+            "Bu önizleme ham kaynağın hazırlığını gösterir; oyuncu-gün sonuçları henüz hesaplanmaz.",
+            "Tarihsel kapsam bugün saklanan kaynaklarla yeniden kurulur; geçmiş yayın zamanı kanıtı değildir.",
+            "İnceleme bekleyen maçların istatistikleri ve kadro kimlikleri tamamen dışlanır. Maç kimliği, tarihi ve dışlama kaydı denetim için korunur; bu maçlar eğitim/backtest örneği olarak kullanılmamalıdır. Oyuncu bazındaki dışlanan maç sayısı bilinmiyor.",
+            "Aynı oyuncunun aynı kaynak gününde birden fazla gözlemi var. Günlük hesapta belirsiz sıra kuralı ayrıca uygulanacaktır."
+          ]
+        }
+      },
+      {
+        "path": "/api/player-cards/historical-jobs/preview?seasonEndYear=2026&referencePublicationId=3&fromDate=2025-10-01&toDate=2026-09-30",
+        "response": {
+          "scope": {
+            "seasonEndYear": 2026,
+            "referencePublicationId": 3,
+            "fromDate": "2025-10-01",
+            "toDate": "2026-09-30"
+          },
+          "status": "ready",
+          "canCapture": true,
+          "coverage": {
+            "seasonGameCount": 1230,
+            "includedSeasonGameCount": 1223,
+            "excludedSeasonGameCount": 7,
+            "observationCount": 43022,
+            "seasonRosterPlayerCount": 602,
+            "matchDayCount": 164,
+            "expectedPlayerDayCount": 111672,
+            "days": [
+              {
+                "asOfDateExclusive": "2025-10-21",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 589
+              },
+              {
+                "asOfDateExclusive": "2025-10-22",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 596
+              },
+              {
+                "asOfDateExclusive": "2025-10-23",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 666
+              },
+              {
+                "asOfDateExclusive": "2025-10-24",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-10-25",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-10-26",
+                "gameCount": 9,
+                "excludedGameCount": 2,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-10-27",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-10-28",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-10-29",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-10-30",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-10-31",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-01",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-02",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-03",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-04",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-05",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-06",
+                "gameCount": 1,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-07",
+                "gameCount": 11,
+                "excludedGameCount": 1,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-08",
+                "gameCount": 8,
+                "excludedGameCount": 1,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-09",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-10",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-11",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-12",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-13",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-14",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-15",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-16",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-17",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-18",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 670
+              },
+              {
+                "asOfDateExclusive": "2025-11-19",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-20",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-21",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-22",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-23",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-24",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-25",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-26",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-28",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-29",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-11-30",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-12-01",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-12-02",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 671
+              },
+              {
+                "asOfDateExclusive": "2025-12-03",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-04",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-05",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-06",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-07",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-08",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-09",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-10",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-11",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-12",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-13",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 672
+              },
+              {
+                "asOfDateExclusive": "2025-12-14",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 673
+              },
+              {
+                "asOfDateExclusive": "2025-12-15",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 673
+              },
+              {
+                "asOfDateExclusive": "2025-12-17",
+                "gameCount": 2,
+                "excludedGameCount": 0,
+                "playerCount": 673
+              },
+              {
+                "asOfDateExclusive": "2025-12-18",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 673
+              },
+              {
+                "asOfDateExclusive": "2025-12-19",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2025-12-20",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2025-12-21",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2025-12-22",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2025-12-23",
+                "gameCount": 14,
+                "excludedGameCount": 0,
+                "playerCount": 674
+              },
+              {
+                "asOfDateExclusive": "2025-12-25",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 675
+              },
+              {
+                "asOfDateExclusive": "2025-12-26",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 675
+              },
+              {
+                "asOfDateExclusive": "2025-12-27",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 675
+              },
+              {
+                "asOfDateExclusive": "2025-12-28",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2025-12-29",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2025-12-30",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2025-12-31",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-01",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-02",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-03",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-04",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-05",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-06",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-07",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-08",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-09",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-10",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-11",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-12",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-13",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-14",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-15",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-16",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-17",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-18",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-19",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-20",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-21",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-22",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-23",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-24",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-25",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-26",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-27",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-28",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 676
+              },
+              {
+                "asOfDateExclusive": "2026-01-29",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-01-30",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-01-31",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-02-01",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-02-02",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-02-03",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-02-04",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-02-05",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-02-06",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-02-07",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 677
+              },
+              {
+                "asOfDateExclusive": "2026-02-08",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 679
+              },
+              {
+                "asOfDateExclusive": "2026-02-09",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 679
+              },
+              {
+                "asOfDateExclusive": "2026-02-10",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 680
+              },
+              {
+                "asOfDateExclusive": "2026-02-11",
+                "gameCount": 14,
+                "excludedGameCount": 1,
+                "playerCount": 680
+              },
+              {
+                "asOfDateExclusive": "2026-02-12",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 682
+              },
+              {
+                "asOfDateExclusive": "2026-02-19",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 682
+              },
+              {
+                "asOfDateExclusive": "2026-02-20",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 683
+              },
+              {
+                "asOfDateExclusive": "2026-02-21",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2026-02-22",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2026-02-23",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2026-02-24",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 687
+              },
+              {
+                "asOfDateExclusive": "2026-02-25",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 688
+              },
+              {
+                "asOfDateExclusive": "2026-02-26",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 688
+              },
+              {
+                "asOfDateExclusive": "2026-02-27",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 689
+              },
+              {
+                "asOfDateExclusive": "2026-02-28",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2026-03-01",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 691
+              },
+              {
+                "asOfDateExclusive": "2026-03-02",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 693
+              },
+              {
+                "asOfDateExclusive": "2026-03-03",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 694
+              },
+              {
+                "asOfDateExclusive": "2026-03-04",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 695
+              },
+              {
+                "asOfDateExclusive": "2026-03-05",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 695
+              },
+              {
+                "asOfDateExclusive": "2026-03-06",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 696
+              },
+              {
+                "asOfDateExclusive": "2026-03-07",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 697
+              },
+              {
+                "asOfDateExclusive": "2026-03-08",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 697
+              },
+              {
+                "asOfDateExclusive": "2026-03-09",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 698
+              },
+              {
+                "asOfDateExclusive": "2026-03-10",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 698
+              },
+              {
+                "asOfDateExclusive": "2026-03-11",
+                "gameCount": 6,
+                "excludedGameCount": 1,
+                "playerCount": 698
+              },
+              {
+                "asOfDateExclusive": "2026-03-12",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 699
+              },
+              {
+                "asOfDateExclusive": "2026-03-13",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 700
+              },
+              {
+                "asOfDateExclusive": "2026-03-14",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 702
+              },
+              {
+                "asOfDateExclusive": "2026-03-15",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 703
+              },
+              {
+                "asOfDateExclusive": "2026-03-16",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2026-03-17",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2026-03-18",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2026-03-19",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2026-03-20",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2026-03-21",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 704
+              },
+              {
+                "asOfDateExclusive": "2026-03-22",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 705
+              },
+              {
+                "asOfDateExclusive": "2026-03-23",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 705
+              },
+              {
+                "asOfDateExclusive": "2026-03-24",
+                "gameCount": 4,
+                "excludedGameCount": 0,
+                "playerCount": 705
+              },
+              {
+                "asOfDateExclusive": "2026-03-25",
+                "gameCount": 12,
+                "excludedGameCount": 0,
+                "playerCount": 705
+              },
+              {
+                "asOfDateExclusive": "2026-03-26",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 705
+              },
+              {
+                "asOfDateExclusive": "2026-03-27",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 705
+              },
+              {
+                "asOfDateExclusive": "2026-03-28",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 705
+              },
+              {
+                "asOfDateExclusive": "2026-03-29",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 706
+              },
+              {
+                "asOfDateExclusive": "2026-03-30",
+                "gameCount": 8,
+                "excludedGameCount": 0,
+                "playerCount": 706
+              },
+              {
+                "asOfDateExclusive": "2026-03-31",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 706
+              },
+              {
+                "asOfDateExclusive": "2026-04-01",
+                "gameCount": 9,
+                "excludedGameCount": 0,
+                "playerCount": 706
+              },
+              {
+                "asOfDateExclusive": "2026-04-02",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 707
+              },
+              {
+                "asOfDateExclusive": "2026-04-03",
+                "gameCount": 9,
+                "excludedGameCount": 1,
+                "playerCount": 707
+              },
+              {
+                "asOfDateExclusive": "2026-04-04",
+                "gameCount": 3,
+                "excludedGameCount": 0,
+                "playerCount": 708
+              },
+              {
+                "asOfDateExclusive": "2026-04-05",
+                "gameCount": 11,
+                "excludedGameCount": 0,
+                "playerCount": 708
+              },
+              {
+                "asOfDateExclusive": "2026-04-06",
+                "gameCount": 5,
+                "excludedGameCount": 0,
+                "playerCount": 709
+              },
+              {
+                "asOfDateExclusive": "2026-04-07",
+                "gameCount": 10,
+                "excludedGameCount": 0,
+                "playerCount": 709
+              },
+              {
+                "asOfDateExclusive": "2026-04-08",
+                "gameCount": 7,
+                "excludedGameCount": 0,
+                "playerCount": 710
+              },
+              {
+                "asOfDateExclusive": "2026-04-09",
+                "gameCount": 6,
+                "excludedGameCount": 0,
+                "playerCount": 710
+              },
+              {
+                "asOfDateExclusive": "2026-04-10",
+                "gameCount": 15,
+                "excludedGameCount": 0,
+                "playerCount": 710
+              },
+              {
+                "asOfDateExclusive": "2026-04-12",
+                "gameCount": 15,
+                "excludedGameCount": 0,
+                "playerCount": 711
+              }
+            ]
+          },
+          "existingSourceId": null,
+          "existingSnapshotId": null,
+          "inputHash": "8b40868eb57e6c55bd87dcff30239ff750985566e59a9e073b6e4e9b29ae8c2e",
+          "errorCode": null,
+          "message": "Sezon kapsamı doğrulandı. Ortak ham kaynak açık bir üretim isteğiyle dondurulabilir.",
+          "warnings": [
+            "Oyuncu-gün kapsamı yalnız seçili önceki yayın ve o günden önceki kadro gözlemlerinden kurulur.",
+            "Bu önizleme ham kaynağın hazırlığını gösterir; oyuncu-gün sonuçları henüz hesaplanmaz.",
+            "Tarihsel kapsam bugün saklanan kaynaklarla yeniden kurulur; geçmiş yayın zamanı kanıtı değildir.",
+            "İnceleme bekleyen maçların istatistikleri ve kadro kimlikleri tamamen dışlanır. Maç kimliği, tarihi ve dışlama kaydı denetim için korunur; bu maçlar eğitim/backtest örneği olarak kullanılmamalıdır. Oyuncu bazındaki dışlanan maç sayısı bilinmiyor.",
+            "Aynı oyuncunun aynı kaynak gününde birden fazla gözlemi var. Günlük hesapta belirsiz sıra kuralı ayrıca uygulanacaktır."
+          ]
+        }
+      }
+    ]
+  },
+  "sourcePreservation": {
+    "nbaTableCount": 32,
+    "mlTableCount": 22,
+    "viewCount": 14,
+    "existingRowsMatched": true,
+    "viewDefinitionsMatched": true,
+    "oldMigrationHistoryMatched": true,
+    "addedMigration": "20261101174725_AddHistoricalFullReviewExclusion",
+    "rowDigestBefore": "b97e760185f60efebb58fedc45cc92a7de5188bbb8c942a0d2b750632140a6ce",
+    "rowDigestAfter": "b97e760185f60efebb58fedc45cc92a7de5188bbb8c942a0d2b750632140a6ce",
+    "migrationHistoryDigestBefore": "701e94d278297341a2c0f81c7eb6012cad3497efcfb92189116c8f9ef8f15f17",
+    "migrationHistoryDigestAfter": "d1e40da7c823beb6ac26374534019cf95a089915e8e6d7ad549a1c6be6ba3997"
+  },
+  "realProductionCountsAfterPreview": {
+    "dailyStates": 0,
+    "historicalDays": 0,
+    "historicalJobs": 0,
+    "appliedMigration": "20261101174725_AddHistoricalFullReviewExclusion",
+    "historicalHalves": 0,
+    "historicalSources": 0,
+    "historicalWindows": 0,
+    "historicalDatasets": 0,
+    "historicalPlayerDays": 0,
+    "historicalSourceGames": 0
+  },
+  "publishedPilot": null,
+  "measurementScope": "Real read-only previews and isolated synthetic calculation/storage/worker/publication/API tests. Expected player-day counts are not produced rows or a completed full-season pilot. No full-season runtime, RAM, model training or cron measurement."
+}

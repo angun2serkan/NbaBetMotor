@@ -40,13 +40,17 @@ public sealed partial class HistoricalCardSourceService
             var observations = included[binding.Key].ToArray();
             if (excluded && observations.Length > 0 || observations.Any(row => row.Game.GameDate != binding.Value
                     || row.Game.SeasonEndYear != capture.SeasonEndYear)) throw NotReady("historical_source_catalogue_changed");
-            var roster = (excluded ? exclusion!.PlayerIds : observations.Select(row => row.Game.PlayerId))
+            var roster = (excluded ? exclusionPolicy == HistoricalExclusionPolicy.Full
+                    ? Enumerable.Empty<long>() : exclusion!.PlayerIds : observations.Select(row => row.Game.PlayerId))
                 .Distinct().Order().ToArray();
-            if (roster.Length == 0 || roster.Any(id => id <= 0)) throw NotReady("historical_source_catalogue_changed");
+            if ((exclusionPolicy != HistoricalExclusionPolicy.Full || !excluded) && roster.Length == 0
+                || roster.Any(id => id <= 0)) throw NotReady("historical_source_catalogue_changed");
             result.Add(new(binding.Key, binding.Value, excluded, Array.AsReadOnly(roster),
                 CatalogueHash(binding.Key, binding.Value, excluded, roster)));
         }
-        if (!result.SelectMany(g => g.RosterPlayerIds).Distinct().Order().SequenceEqual(capture.PlayerIds.Order()))
+        if (!result.SelectMany(g => g.RosterPlayerIds).Distinct().Order()
+                .SequenceEqual(exclusionPolicy == HistoricalExclusionPolicy.Full
+                    ? capture.Rows.Select(r => r.Game.PlayerId).Distinct().Order() : capture.PlayerIds.Order()))
             throw NotReady("historical_source_catalogue_changed");
         return Array.AsReadOnly(result.ToArray());
     }

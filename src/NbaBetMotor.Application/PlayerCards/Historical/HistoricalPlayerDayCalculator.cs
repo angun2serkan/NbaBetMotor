@@ -24,7 +24,8 @@ internal static class HistoricalCalculationRules
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(input.Source);
         var source = input.Source;
-        if (source.SourceId <= 0 || source.SnapshotId <= 0 || input.ReferencePublicationId <= 0
+        if (!HistoricalExclusionPolicy.IsSupported(source.ExclusionPolicy)
+            || source.SourceId <= 0 || source.SnapshotId <= 0 || input.ReferencePublicationId <= 0
             || source.SeasonEndYear is < 1947 or > 9998 || string.IsNullOrWhiteSpace(source.SourceHash)
             || string.IsNullOrWhiteSpace(input.ReferenceManifestHash) || source.Games.Count == 0
             || source.ObservationCount != input.Observations.Count)
@@ -47,7 +48,9 @@ internal static class HistoricalCalculationRules
         var games = source.Games.ToDictionary(g => g.GameId);
         foreach (var game in source.Games)
             if (game.GameId <= 0 || game.GameDate < minimum || game.GameDate >= maximum
-                || game.RosterPlayerIds.Count == 0 || game.RosterPlayerIds.Any(p => p <= 0)
+                || (source.ExclusionPolicy == HistoricalExclusionPolicy.Full && game.IsExcluded
+                    ? game.RosterPlayerIds.Count != 0 : game.RosterPlayerIds.Count == 0)
+                || game.RosterPlayerIds.Any(p => p <= 0)
                 || game.RosterPlayerIds.Distinct().Count() != game.RosterPlayerIds.Count)
                 throw new ArgumentException("Frozen game catalogue is invalid.", nameof(input));
         if (input.Observations.GroupBy(g => (g.PlayerId, g.GameId)).Any(g => g.Count() > 1))
@@ -93,11 +96,16 @@ internal static class HistoricalCalculationRules
             var wrapped = value with
             {
                 Status = value.Status == "empty_current_season" && excludedIds.Length > 0 ? "no_usable_history" : value.Status,
-                Coverage = new("exclude_pending_reviews_v1", prefix.Length, prefix.Length - excluded.Length, excluded.Length,
+                Coverage = new(input.Source.ExclusionPolicy == HistoricalExclusionPolicy.Full
+                        ? HistoricalExclusionPolicy.Full : "exclude_pending_reviews_v1", prefix.Length, prefix.Length - excluded.Length, excluded.Length,
                     value.SeasonToDate.GamesObserved, excludedIds.Length, Array.AsReadOnly(excludedIds),
                     value.SeasonToDate.GamesObserved == 0 && excludedIds.Length > 0 ? "all_observed_games_excluded"
                         : excluded.Length > 0 ? "review_games_excluded" : "complete"),
-                Issues = Array.AsReadOnly(value.Issues.Concat(excludedIds.Select(id => new CardIssue("pending_review_game_excluded", GameId: id))).ToArray())
+                Issues = Array.AsReadOnly(value.Issues
+                    .Concat(excludedIds.Select(id => new CardIssue("pending_review_game_excluded", GameId: id)))
+                    .Concat(input.Source.ExclusionPolicy == HistoricalExclusionPolicy.Full && excluded.Length > 0
+                        ? new[] { new CardIssue("full_review_games_excluded") }
+                        : []).ToArray())
             };
             return new HistoricalCalculatedPlayer(value.PlayerId, reference?.AnnualCardId, reference?.ResultHash, wrapped);
         }).ToArray();

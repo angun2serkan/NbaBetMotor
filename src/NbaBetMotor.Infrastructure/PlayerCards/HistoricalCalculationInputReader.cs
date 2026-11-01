@@ -50,7 +50,8 @@ public sealed class HistoricalCalculationInputReader(NbaDbContext db, IHistorica
         if (snapshot.Status != "ready" || snapshot.Kind != "annual" || snapshot.InputHash != source.SourceHash
             || snapshot.SeasonEndYear != source.SeasonEndYear || snapshot.AsOfDateExclusive.HasValue
             || snapshot.SourceCoverage != "complete" || snapshot.QualityStatus != "accepted" || !snapshot.IsSeasonClosed
-            || snapshot.ReviewPolicy != "exclude_pending_reviews_v1")
+            || snapshot.ReviewPolicy != "exclude_pending_reviews_v1"
+            || !HistoricalExclusionPolicy.IsSupported(source.ExclusionPolicy))
             throw InvalidFrozen("Dondurulmuş ham kaynak desteklenmiyor.");
         var rows = await db.CardInputRows.AsNoTracking().Where(r => r.SnapshotId == source.SnapshotId)
             .OrderBy(r => r.GameDate).ThenBy(r => r.GameId).ThenBy(r => r.PlayerId).ToArrayAsync(cancellationToken);

@@ -131,10 +131,10 @@ internal static class HistoricalDatasetPublicationVerification
         Check(JsonSerializer.Serialize(pair[0]) == JsonSerializer.Serialize(pair[1]),
             "Concurrent identical publication created different manifests or publication timestamps.");
         Check(result.DatasetId == prepared.Dataset.DatasetId && result.JobId == prepared.JobId
-            && result.DayCount == 5 && result.PlayerDayCount == 15 && result.ManifestHash.Length == 64,
+            && result.DayCount == 5 && result.PlayerDayCount == 13 && result.ManifestHash.Length == 64,
             "Publication did not describe its exact complete dataset/job and expected player-day coverage.");
         Check(result.Days.Select(d => d.AsOfDateExclusive).SequenceEqual(Enumerable.Range(1, 5).Select(Day))
-            && result.Days.Select(d => d.PlayerCount).SequenceEqual([2, 3, 3, 3, 4])
+            && result.Days.Select(d => d.PlayerCount).SequenceEqual([2, 2, 2, 3, 4])
             && result.Days.All(d => d.DayHash.Length == 64),
             "The manifest lost its ordered frozen day/player membership or per-day hashes.");
         var after = await Job(provider, prepared.JobId);

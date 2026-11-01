@@ -293,6 +293,11 @@ internal static partial class HistoricalWeeklyPilotVerification
         var services = new ServiceCollection(); services.AddLogging(); services.AddApplication(); services.AddInfrastructure(config);
         services.AddSingleton<TimeProvider>(new HistoricalWeeklyPilotFixture.Clock());
         services.AddScoped(_ => Context(connection, meter));
+        // Step18/19 compare the retained-roster v1 contract on both paths; v2 full exclusion has separate tests.
+        services.AddScoped<IHistoricalCardSourceService>(scope => new HistoricalCardSourceService(
+            scope.GetRequiredService<NbaDbContext>(), scope.GetRequiredService<ISeasonCardManifestBuilder>(),
+            scope.GetRequiredService<ICardInputReader>(), scope.GetRequiredService<ICardPersistenceStore>(),
+            scope.GetRequiredService<TimeProvider>(), HistoricalExclusionPolicy.Legacy));
         if (fixture is not null) services.AddSingleton(fixture.SeasonManifest);
         if (control is not null) { services.AddScoped<HistoricalPlayerDatasetStore>(); services.AddScoped<IHistoricalPlayerDatasetStore>(s => new ControlledStore(s.GetRequiredService<HistoricalPlayerDatasetStore>(), control)); }
         return services.BuildServiceProvider();

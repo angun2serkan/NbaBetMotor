@@ -46,7 +46,7 @@ internal static class HistoricalDatasetRuntimeVerification
                 "A completed calculation was published prematurely or did not retain its prepared checkpoint.");
             Check(await Process(provider) is null, "The same completed historical job was claimed again.");
             var baselineValues = await Values(isolated, complete.Dataset.DatasetId);
-            Check(baselineValues.Count == 15, "The runtime did not create the complete 2/3/3/3/4 player-day universe.");
+            Check(baselineValues.Count == 13, "The runtime did not create the complete 2/2/2/3/4 player-day universe.");
             await Reject(() => Call(provider, s => s.GetRequiredService<IHistoricalDatasetQueue>().CancelAsync(complete.JobId)),
                 "A prepared calculation could be cancelled.");
             await Reject(() => Retry(provider, complete.JobId, "prepared-retry"), "A prepared job could be retried as unfinished.");

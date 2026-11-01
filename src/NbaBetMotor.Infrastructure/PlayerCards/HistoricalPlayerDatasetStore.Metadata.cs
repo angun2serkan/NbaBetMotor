@@ -72,7 +72,7 @@ public sealed partial class HistoricalPlayerDatasetStore
     private static string DatasetHash(FrozenMetadata metadata, string profileHash, DateOnly fromDate, DateOnly toDate,
         IReadOnlyList<HistoricalDatasetDayInfo> days) => CardStorageJson.Hash(new
         {
-            contractVersion = ContractVersion, metadata.Source.SourceId, metadata.Source.SourceHash,
+            contractVersion = ContractVersion(metadata), metadata.Source.SourceId, metadata.Source.SourceHash,
             metadata.Source.SnapshotId, referencePublicationId = metadata.Reference.PublicationId,
             referenceManifestHash = metadata.Reference.ManifestHash, profileHash, fromDate, toDate,
             days = days.Select(x => new { x.AsOfDateExclusive, x.ExpectedPlayerCount }).ToArray()
@@ -81,7 +81,7 @@ public sealed partial class HistoricalPlayerDatasetStore
     private static void ValidateEnvelope(HistoricalPlayerDatasetRecord dataset, FrozenMetadata metadata,
         long profileId, string profileHash, IReadOnlyList<HistoricalDatasetDayInfo> days)
     {
-        if (dataset.ContractVersion != ContractVersion || dataset.SourceId != metadata.Source.SourceId
+        if (dataset.ContractVersion != ContractVersion(metadata) || dataset.SourceId != metadata.Source.SourceId
             || dataset.ReferencePublicationId != metadata.Reference.PublicationId || dataset.ProfileId != profileId
             || dataset.SeasonEndYear != metadata.Source.SeasonEndYear || dataset.ExpectedDayCount != days.Count
             || dataset.ExpectedPlayerDayCount != days.Sum(x => (long)x.ExpectedPlayerCount)

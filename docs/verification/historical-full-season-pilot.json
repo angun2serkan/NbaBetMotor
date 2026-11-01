@@ -1,0 +1,453 @@
+{
+  "reportVersion": "historical-full-season-pilot-preflight-v1",
+  "generatedAtUtc": "2026-11-01T17:35:03.610565+00:00",
+  "checklistStep": 20,
+  "status": "blocked_before_production",
+  "stepCompleted": false,
+  "scope": "real configured database and localhost UI/API; read-only preflight, not a successful full-season pilot",
+  "databaseHealth": {
+    "path": "/health/database",
+    "status": "Healthy"
+  },
+  "proposedScope": {
+    "seasonEndYear": 2024,
+    "referencePublicationId": 1,
+    "fromDate": "2023-10-01",
+    "toDate": "2024-09-30"
+  },
+  "reference": {
+    "publicationId": 1,
+    "seasonEndYear": 2023,
+    "playerCount": 554,
+    "manifestHash": "bd49a7ed184bbbe819b82cf6fd74148cd7b517fc505815c3d9f50621ae95f9e0",
+    "profileVersion": "season-card-v3",
+    "publishedAt": "2026-10-28T12:20:39.365932+00:00"
+  },
+  "previewResponses": [
+    {
+      "scope": {
+        "seasonEndYear": 2024,
+        "referencePublicationId": 1,
+        "fromDate": "2023-10-01",
+        "toDate": "2024-09-30"
+      },
+      "status": "waiting_source",
+      "canCapture": false,
+      "coverage": null,
+      "existingSourceId": null,
+      "existingSnapshotId": null,
+      "inputHash": null,
+      "errorCode": "historical_source_catalogue_changed",
+      "message": "Kaynak takvimi ile yakalanan maç/kadro kapsamı eşleşmiyor. Önizlemeyi yenileyin.",
+      "warnings": [
+        "Önizleme hiçbir kaynak, profil, iş veya oyuncu-gün kaydı oluşturmaz."
+      ]
+    },
+    {
+      "scope": {
+        "seasonEndYear": 2025,
+        "referencePublicationId": 2,
+        "fromDate": "2024-10-01",
+        "toDate": "2025-09-30"
+      },
+      "status": "waiting_source",
+      "canCapture": false,
+      "coverage": null,
+      "existingSourceId": null,
+      "existingSnapshotId": null,
+      "inputHash": null,
+      "errorCode": "historical_source_catalogue_changed",
+      "message": "Kaynak takvimi ile yakalanan maç/kadro kapsamı eşleşmiyor. Önizlemeyi yenileyin.",
+      "warnings": [
+        "Önizleme hiçbir kaynak, profil, iş veya oyuncu-gün kaydı oluşturmaz."
+      ]
+    },
+    {
+      "scope": {
+        "seasonEndYear": 2026,
+        "referencePublicationId": 3,
+        "fromDate": "2025-10-01",
+        "toDate": "2026-09-30"
+      },
+      "status": "waiting_source",
+      "canCapture": false,
+      "coverage": null,
+      "existingSourceId": null,
+      "existingSnapshotId": null,
+      "inputHash": null,
+      "errorCode": "historical_source_catalogue_changed",
+      "message": "Kaynak takvimi ile yakalanan maç/kadro kapsamı eşleşmiyor. Önizlemeyi yenileyin.",
+      "warnings": [
+        "Önizleme hiçbir kaynak, profil, iş veya oyuncu-gün kaydı oluşturmaz."
+      ]
+    }
+  ],
+  "databaseDiagnostic": {
+    "seasons": [
+      {
+        "end_year": 2023,
+        "last_date": "2023-04-09",
+        "first_date": "2022-10-18",
+        "game_count": 1230,
+        "match_day_count": 164,
+        "zero_roster_count": 1,
+        "roster_join_mismatch_count": 0
+      },
+      {
+        "end_year": 2024,
+        "last_date": "2024-04-14",
+        "first_date": "2023-10-24",
+        "game_count": 1230,
+        "match_day_count": 160,
+        "zero_roster_count": 6,
+        "roster_join_mismatch_count": 0
+      },
+      {
+        "end_year": 2025,
+        "last_date": "2025-04-13",
+        "first_date": "2024-10-22",
+        "game_count": 1230,
+        "match_day_count": 163,
+        "zero_roster_count": 3,
+        "roster_join_mismatch_count": 0
+      },
+      {
+        "end_year": 2026,
+        "last_date": "2026-04-12",
+        "first_date": "2025-10-21",
+        "game_count": 1230,
+        "match_day_count": 164,
+        "zero_roster_count": 7,
+        "roster_join_mismatch_count": 0
+      }
+    ],
+    "observedAtUtc": "2026-11-01T17:32:35.303471+00:00",
+    "schemaInventory": {
+      "viewCount": 14,
+      "mlTableCount": 22,
+      "nbaTableCount": 32
+    },
+    "productionCounts": {
+      "dailyJobs": 0,
+      "annualJobs": 0,
+      "dailyStates": 0,
+      "historicalDays": 0,
+      "historicalJobs": 0,
+      "historicalHalves": 0,
+      "historicalSources": 0,
+      "historicalWindows": 0,
+      "historicalDatasets": 0,
+      "historicalPlayerDays": 0,
+      "historicalSourceGames": 0
+    },
+    "missingRosterGames": [
+      {
+        "game_id": 1027,
+        "reviews": [
+          {
+            "status": "draft",
+            "reviewId": 1,
+            "isCurrent": true,
+            "sourceSnapshotId": 1107,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2023,
+        "game_date": "2022-10-22",
+        "bref_game_id": "202210220MIL",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 1375,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 2,
+            "isCurrent": true,
+            "sourceSnapshotId": 1478,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2024,
+        "game_date": "2023-11-13",
+        "bref_game_id": "202311130MIL",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 1517,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 3,
+            "isCurrent": true,
+            "sourceSnapshotId": 1620,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2024,
+        "game_date": "2023-12-02",
+        "bref_game_id": "202312020MIA",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 1564,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 4,
+            "isCurrent": true,
+            "sourceSnapshotId": 1668,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2024,
+        "game_date": "2023-12-11",
+        "bref_game_id": "202312110SAC",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 1614,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 5,
+            "isCurrent": true,
+            "sourceSnapshotId": 1718,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2024,
+        "game_date": "2023-12-18",
+        "bref_game_id": "202312180MIA",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 1675,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 6,
+            "isCurrent": true,
+            "sourceSnapshotId": 1779,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2024,
+        "game_date": "2023-12-27",
+        "bref_game_id": "202312270BRK",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 2211,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 7,
+            "isCurrent": true,
+            "sourceSnapshotId": 2315,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2024,
+        "game_date": "2024-03-13",
+        "bref_game_id": "202403130ORL",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 2470,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 8,
+            "isCurrent": true,
+            "sourceSnapshotId": 2584,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2025,
+        "game_date": "2024-10-23",
+        "bref_game_id": "202410230POR",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 2718,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 9,
+            "isCurrent": true,
+            "sourceSnapshotId": 2833,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2025,
+        "game_date": "2024-11-25",
+        "bref_game_id": "202411250SAC",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 2871,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 10,
+            "isCurrent": true,
+            "sourceSnapshotId": 2989,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2025,
+        "game_date": "2024-12-21",
+        "bref_game_id": "202412210ORL",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 3726,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 11,
+            "isCurrent": true,
+            "sourceSnapshotId": 3856,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2026,
+        "game_date": "2025-10-26",
+        "bref_game_id": "202510260SAS",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 3727,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 12,
+            "isCurrent": true,
+            "sourceSnapshotId": 3857,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2026,
+        "game_date": "2025-10-26",
+        "bref_game_id": "202510260WAS",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 3816,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 13,
+            "isCurrent": true,
+            "sourceSnapshotId": 3947,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2026,
+        "game_date": "2025-11-07",
+        "bref_game_id": "202511070WAS",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 3823,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 14,
+            "isCurrent": true,
+            "sourceSnapshotId": 3954,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2026,
+        "game_date": "2025-11-08",
+        "bref_game_id": "202511080SAS",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 4488,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 15,
+            "isCurrent": true,
+            "sourceSnapshotId": 4624,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2026,
+        "game_date": "2026-02-11",
+        "bref_game_id": "202602110GSW",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 4658,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 16,
+            "isCurrent": true,
+            "sourceSnapshotId": 4794,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2026,
+        "game_date": "2026-03-11",
+        "bref_game_id": "202603110ORL",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      },
+      {
+        "game_id": 4834,
+        "reviews": [
+          {
+            "status": "pending",
+            "reviewId": 17,
+            "isCurrent": true,
+            "sourceSnapshotId": 4970,
+            "keepsApprovedData": false
+          }
+        ],
+        "end_year": 2026,
+        "game_date": "2026-04-03",
+        "bref_game_id": "202604030MEM",
+        "roster_count": 0,
+        "joined_roster_count": 0
+      }
+    ]
+  },
+  "ui": {
+    "route": "#/player-cards/historical?seasonEndYear=2024&referencePublicationId=1&fromDate=2023-10-01&toDate=2024-09-30",
+    "selectedReferencePlayerCount": 554,
+    "startButtonVisibleAfterPreview": true,
+    "startButtonEnabled": false,
+    "productionMessage": "Bu kapsam üretime hazır değil. Kaynak uyarılarını giderip kapsamı yeniden kontrol edin.",
+    "screenshot": "historical-full-season-preflight.jpg"
+  },
+  "actions": {
+    "productionPostRequestsByAgent": 0,
+    "sourceCaptured": false,
+    "jobStarted": false,
+    "reviewApprovalOrSourceRepair": false,
+    "productionCodeOrMigrationChanged": false
+  },
+  "publishedPilot": null,
+  "validationLimit": "Coverage is null for all three previews. Canonical match/day counts are diagnostics, not a frozen/published dataset or expected player-day count. No runtime, memory, result equality or final manifest measurement exists.",
+  "readOnlyMethod": "API GET preview plus PostgreSQL RepeatableRead READ ONLY diagnostic transaction; no review changes or production POST."
+}

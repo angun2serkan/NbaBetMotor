@@ -7,6 +7,7 @@ public sealed class HistoricalCardSourceRecord
     public short SeasonEndYear { get; set; }
     public long SnapshotId { get; set; }
     public required string SourceHash { get; set; }
+    public string ExclusionPolicy { get; set; } = "retain_review_rosters_v1";
     public string Status { get; set; } = "capturing";
     public int GameCount { get; set; }
     public long ObservationCount { get; set; }
@@ -14,7 +15,7 @@ public sealed class HistoricalCardSourceRecord
     public DateTimeOffset? SealedAt { get; set; }
 }
 
-/// <summary>Frozen catalogue membership, including the full roster of excluded games.</summary>
+/// <summary>Frozen catalogue membership; fully excluded review games carry no usable roster identities.</summary>
 public sealed class HistoricalCardSourceGameRecord
 {
     public long SourceId { get; set; }

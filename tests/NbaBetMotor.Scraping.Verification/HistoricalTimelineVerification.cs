@@ -13,6 +13,7 @@ internal static class HistoricalTimelineVerification
         VerifyDirectMidSeasonAndSkippedDates();
         VerifyFutureAmbiguityAndRejectedAdvance();
         VerifyFractionalMinuteOrder();
+        VerifyFullReviewExclusion();
         Console.WriteLine($"Historical timeline verification passed: {_checks} offline checks for exact daily parity, separate roster/played windows, nullable statistics, priors, stints, strict cutoffs and cumulative processing.");
     }
 
@@ -142,6 +143,64 @@ internal static class HistoricalTimelineVerification
         return new(new(71, 2024, 81, new string('a', 64), observations.Count,
             DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, catalogue.AsReadOnly()), 91,
             new string('9', 64), Array.AsReadOnly(references), observations.AsReadOnly());
+    }
+
+    private static void VerifyFullReviewExclusion()
+    {
+        var legacy = Input();
+        var input = legacy with
+        {
+            Source = legacy.Source with
+            {
+                ExclusionPolicy = "exclude_review_games_v2",
+                Games = legacy.Source.Games.Select(game => game.IsExcluded
+                    ? game with { RosterPlayerIds = Array.Empty<long>() } : game).ToArray()
+            }
+        };
+        var timeline = new HistoricalPlayerDayTimeline(input);
+        var calculator = new HistoricalPlayerDayCalculator();
+        var excludedIds = input.Source.Games.Where(game => game.IsExcluded).Select(game => game.GameId).ToHashSet();
+        foreach (var day in input.Source.Games.Select(game => game.GameDate).Distinct().Order())
+        {
+            var direct = calculator.Calculate(input, day);
+            Equal(timeline.AdvanceTo(day), direct, "Full exclusion changed standalone/incremental parity.");
+            var prefix = input.Source.Games.Where(game => game.GameDate < day).ToArray();
+            var excludedCount = prefix.Count(game => game.IsExcluded);
+            Check(direct.Players.All(player => player.PlayerId != 4),
+                "An excluded-only player's identity entered the complete-exclusion universe.");
+            Check(direct.Players.All(player => player.Value.Coverage is { ReviewPolicy: "exclude_review_games_v2", ExcludedPlayerGames: 0 }
+                && player.Value.Coverage.ExcludedPlayerGameIds.Count == 0
+                && player.Value.Coverage.SeasonGameCount == prefix.Length
+                && player.Value.Coverage.ExcludedSeasonGameCount == excludedCount),
+                "Full exclusion attributed an ignored roster or used a target/future exclusion in coverage.");
+            Check(direct.Players.All(player => player.Value.Issues.Any(issue => issue.Code == "full_review_games_excluded") == (excludedCount > 0)),
+                "The unknown excluded-roster warning must depend only on the strict past prefix.");
+            foreach (var player in direct.Players)
+            foreach (var window in player.Value.Windows.Values)
+                Check(!window.PlayedGameIds.Any(excludedIds.Contains) && !window.RosterGameIds.Any(excludedIds.Contains),
+                    "A fully excluded game entered a 5/10/20 played or roster window.");
+            foreach (var player in direct.Players)
+            {
+                var previous = calculator.Calculate(legacy, day).Players.Single(value => value.PlayerId == player.PlayerId).Value;
+                Check(JsonSerializer.Serialize(player.Value.SeasonToDate) == JsonSerializer.Serialize(previous.SeasonToDate)
+                    && JsonSerializer.Serialize(player.Value.Windows) == JsonSerializer.Serialize(previous.Windows),
+                    "Removing excluded identity evidence altered usable numeric statistics.");
+            }
+        }
+        var first = calculator.Calculate(input, input.Source.Games.Min(game => game.GameDate));
+        Check(first.Players.Select(player => player.PlayerId).SequenceEqual(new long[] { 1, 3 })
+            && first.Players.All(player => player.Value.Status == "empty_current_season"),
+            "The full-exclusion opening day must still bootstrap from the previous annual publication.");
+        var excludedGame = input.Source.Games.First(game => game.IsExcluded);
+        var invalidExcluded = input with { Source = input.Source with { Games = input.Source.Games.Select(game => game.GameId == excludedGame.GameId
+            ? game with { RosterPlayerIds = new long[] { 4 } } : game).ToArray() } };
+        Reject(() => calculator.Calculate(invalidExcluded, input.Source.Games[10].GameDate),
+            "A v2 excluded catalogue row must never carry even a known player identity.");
+        var includedGame = input.Source.Games.First(game => !game.IsExcluded);
+        var invalidIncluded = input with { Source = input.Source with { Games = input.Source.Games.Select(game => game.GameId == includedGame.GameId
+            ? game with { RosterPlayerIds = Array.Empty<long>() } : game).ToArray() } };
+        Reject(() => new HistoricalPlayerDayTimeline(invalidIncluded),
+            "Full exclusion must not allow an included game with a missing roster.");
     }
 
     private static CardGameInput Game(long id, long player, DateOnly date, int variant)

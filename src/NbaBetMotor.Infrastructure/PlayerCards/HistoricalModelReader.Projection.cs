@@ -32,7 +32,8 @@ public sealed partial class HistoricalModelReader
         return new(player.PlayerDayId, player.DatasetId, player.PlayerId, player.AsOfDateExclusive, player.AnnualCardId,
             player.AnnualCardId.HasValue ? "available" : "annual_reference_missing",
             player.AnnualCardId.HasValue ? dataset.SeasonEndYear - 1 : null, player.Status,
-            player.IncludedPlayerGames, player.ExcludedPlayerGames, player.CoverageStatus,
+            player.IncludedPlayerGames, HistoricalExclusionPolicy.ExcludedPlayerGames(dataset.ContractVersion,
+                player.CoverageStatus, player.ExcludedPlayerGames), player.CoverageStatus,
             player.DaysSinceLastObservation, player.DaysSinceLastParticipation, player.InputHash, player.ResultHash,
             player.CalculatedAt, Freeze(result), Freeze(stints), Freeze(CardStorageJson.Read<CardIssue[]>(player.IssuesJson)));
     }

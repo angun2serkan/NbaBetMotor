@@ -224,7 +224,7 @@ internal static class HistoricalMonthlyScaleVerification
         var prefix = source.Games.Where(g => g.GameDate < v.AsOfDateExclusive).ToArray();
         var excluded = prefix.Where(g => g.IsExcluded).ToArray();
         var coverage = new CardSeasonCoverage("exclude_pending_reviews_v1", prefix.Length, prefix.Length - excluded.Length,
-            excluded.Length, v.IncludedPlayerGames, v.ExcludedPlayerGames,
+            excluded.Length, v.IncludedPlayerGames, v.ExcludedPlayerGames ?? throw new InvalidOperationException("The archived legacy scale benchmark requires known excluded-player membership."),
             excluded.Where(g => g.RosterPlayerIds.Contains(v.PlayerId)).Select(g => g.GameId).Order().ToArray(), v.CoverageStatus);
         var converted = v.Windows.Where(p => p.Key != 0).ToDictionary(p => p.Key, p => new CardWindowSummary(p.Key,
             p.Value.HalfLife, p.Value.GamesObserved, p.Value.GamesPlayed, p.Value.GamesParticipationKnown,
@@ -263,7 +263,7 @@ internal static class HistoricalMonthlyScaleVerification
     private sealed record RowDigest(DateOnly Date, long PlayerId, string Hash);
     private sealed record ComparableValue(long PlayerId, DateOnly AsOfDateExclusive, long? AnnualCardId,
         string ReferenceStatus, int? ReferenceSeasonEndYear, string Status, int IncludedPlayerGames,
-        int ExcludedPlayerGames, string CoverageStatus, int? DaysSinceLastObservation,
+        int? ExcludedPlayerGames, string CoverageStatus, int? DaysSinceLastObservation,
         int? DaysSinceLastParticipation, IReadOnlyDictionary<int, HistoricalModelWindow> Windows,
         IReadOnlyList<CardTeamStint> TeamStints, IReadOnlyList<CardIssue> Issues, CardSeasonCoverage Coverage,
         IReadOnlyList<CardWindowDifference> Differences);

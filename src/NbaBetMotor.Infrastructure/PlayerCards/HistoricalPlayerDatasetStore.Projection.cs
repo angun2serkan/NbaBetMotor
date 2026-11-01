@@ -46,7 +46,9 @@ public sealed partial class HistoricalPlayerDatasetStore
             var coverage = value.Coverage;
             var coverageStatus = included.Length == 0 && excluded.Length > 0 ? "all_observed_games_excluded"
                 : prefix.Any(x => x.IsExcluded) ? "review_games_excluded" : "complete";
-            if (coverage is null || coverage.ReviewPolicy != "exclude_pending_reviews_v1"
+            var reviewPolicy = metadata.Source.ExclusionPolicy == HistoricalExclusionPolicy.Full
+                ? HistoricalExclusionPolicy.Full : "exclude_pending_reviews_v1";
+            if (coverage is null || coverage.ReviewPolicy != reviewPolicy
                 || coverage.SeasonGameCount != prefix.Length || coverage.IncludedSeasonGameCount != prefix.Count(x => !x.IsExcluded)
                 || coverage.ExcludedSeasonGameCount != prefix.Count(x => x.IsExcluded)
                 || coverage.IncludedPlayerGames != included.Length || coverage.ExcludedPlayerGames != excluded.Length
@@ -106,7 +108,7 @@ public sealed partial class HistoricalPlayerDatasetStore
     private static string PlayerInputHash(FrozenMetadata metadata, CardProfileRecord profile, DateOnly cutoff,
         long playerId, long? annualCardId, string? annualResultHash) => CardStorageJson.Hash(new
         {
-            contractVersion = ContractVersion, metadata.Source.SourceId, metadata.Source.SourceHash, metadata.Source.SnapshotId,
+            contractVersion = ContractVersion(metadata), metadata.Source.SourceId, metadata.Source.SourceHash, metadata.Source.SnapshotId,
             referencePublicationId = metadata.Reference.PublicationId, referenceManifestHash = metadata.Reference.ManifestHash,
             profile.ProfileHash, profile.Version, profile.CalculatorVersion, AsOfDateExclusive = cutoff, PlayerId = playerId,
             AnnualCardId = annualCardId, annualDependencyHash = annualResultHash ?? CardStorageJson.MissingAnnualHash

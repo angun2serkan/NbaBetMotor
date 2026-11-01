@@ -37,7 +37,7 @@ public sealed record HistoricalDatasetDaysReadPage(long DatasetId, string Datase
 
 /// <summary>PlayerName is a current display label; IDs and frozen hashes identify the historical state.</summary>
 public sealed record HistoricalPlayerDayReadRow(long PlayerDayId, long PlayerId, string PlayerName,
-    long? AnnualCardId, string Status, string CoverageStatus, int IncludedPlayerGames, int ExcludedPlayerGames,
+    long? AnnualCardId, string Status, string CoverageStatus, int IncludedPlayerGames, int? ExcludedPlayerGames,
     int? DaysSinceLastObservation, int? DaysSinceLastParticipation, string InputHash, string ResultHash,
     DateTimeOffset CalculatedAt);
 public sealed record HistoricalDayPlayersReadPage(long DatasetId, string DatasetHash, string? ManifestHash,

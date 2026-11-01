@@ -24,7 +24,7 @@ public sealed record HistoricalSourceGame(long GameId, DateOnly GameDate, bool I
 /// <summary>A sealed raw source is independent of a model profile or a previous annual publication.</summary>
 public sealed record StoredHistoricalCardSource(long SourceId, int SeasonEndYear, long SnapshotId,
     string SourceHash, long ObservationCount, DateTimeOffset CreatedAt, DateTimeOffset SealedAt,
-    IReadOnlyList<HistoricalSourceGame> Games);
+    IReadOnlyList<HistoricalSourceGame> Games, string ExclusionPolicy = HistoricalExclusionPolicy.Legacy);
 
 public sealed record HistoricalSourceCaptureResult(StoredHistoricalCardSource Source, bool Reused);
 

@@ -77,13 +77,13 @@ internal static class HistoricalModelReadVerification
     {
         var header = batch.Dataset;
         Check(batch.ReadContractVersion == HistoricalModelReadContract.Version && batch.FromDate == Day(1) && batch.ToDate == Day(5)
-            && batch.Items.Count == 15 && batch.NextCursor is null,
+            && batch.Items.Count == 13 && batch.NextCursor is null,
             "A complete model batch lost its explicit read contract, selected inclusive dates or complete player-day count.");
         Check(header.DatasetId == main.Dataset.DatasetId && header.PublicationJobId == main.JobId
             && header.DatasetHash == main.Dataset.DatasetHash && header.ManifestHash == publication.ManifestHash
             && header.PublishedAt == publication.PublishedAt && header.SeasonEndYear == 2024
             && header.FromDate == Day(1) && header.ToDate == Day(5) && header.ExpectedDayCount == 5
-            && header.ExpectedPlayerDayCount == 15 && header.ContractVersion == "historical-player-day-v1",
+            && header.ExpectedPlayerDayCount == 13 && header.ContractVersion == "historical-player-day-v2",
             "Model provenance is not tied to the selected published dataset and exact successful owner.");
         Check(header.SourceId == input.Source.SourceId && header.SourceHash == input.Source.SourceHash
             && header.SnapshotId == input.Source.SnapshotId && header.ReferencePublicationId == input.ReferencePublicationId
@@ -107,7 +107,7 @@ internal static class HistoricalModelReadVerification
             Check(row.PlayerDayId > 0 && row.DatasetId > 0 && row.AnnualCardId == expectedRow.Player.AnnualCardId
                 && row.ReferenceStatus == value.ReferenceStatus && row.ReferenceSeasonEndYear == value.ReferenceSeasonEndYear
                 && row.Status == value.Status && row.IncludedPlayerGames == value.Coverage!.IncludedPlayerGames
-                && row.ExcludedPlayerGames == value.Coverage.ExcludedPlayerGames && row.CoverageStatus == value.Coverage.Status
+                && row.ExcludedPlayerGames == (row.AsOfDateExclusive == Day(1) ? 0 : (int?)null) && row.CoverageStatus == value.Coverage.Status
                 && row.DaysSinceLastObservation == value.DaysSinceLastObservation
                 && row.DaysSinceLastParticipation == value.DaysSinceLastParticipation
                 && row.InputHash.Length == 64 && row.ResultHash.Length == 64,
@@ -155,9 +155,11 @@ internal static class HistoricalModelReadVerification
         Check(known.Windows[0].Halves[CardScope.H1].Metrics["ast"].Total is null
             && known.Windows[0].Halves[CardScope.H1].Metrics["stl"].Total == 0m,
             "A missing numeric value was coerced to real zero or vice versa.");
-        Check(actual.Single(x => x.PlayerId == fixture.Newcomer && x.AsOfDateExclusive == Day(2)) is
-            { AnnualCardId: null, Status: "no_usable_history", ReferenceStatus: "annual_reference_missing", ExcludedPlayerGames: 1 },
-            "Excluded-only history or a missing personal annual card was hidden or replaced with a current card.");
+        Check(actual.All(x => x.PlayerId != fixture.Newcomer || x.AsOfDateExclusive >= Day(4))
+            && actual.Single(x => x.PlayerId == fixture.Newcomer && x.AsOfDateExclusive == Day(4)) is
+            { AnnualCardId: null, Status: "ready", ReferenceStatus: "annual_reference_missing", ExcludedPlayerGames: null }
+            && actual.Where(x => x.AsOfDateExclusive > Day(1)).All(x => x.ExcludedPlayerGames is null),
+            "A fully excluded roster leaked an early identity, replaced a missing annual, or exposed unknown membership as zero.");
     }
 
     private static async Task VerifyPaging(IServiceProvider provider, HistoricalModelBatch all)
@@ -195,7 +197,7 @@ internal static class HistoricalModelReadVerification
             && continuation.Items.All(p => Compare(p, first.Items[^1]) > 0),
             "Filtered continuation changed player selection or failed to advance date/player order.");
         var singleDate = await Read(provider, filtered with { FromDate = Day(3), ToDate = Day(3), BatchSize = 250 });
-        Check(singleDate.Items.Count == 2 && singleDate.Items.All(p => p.AsOfDateExclusive == Day(3)) && singleDate.NextCursor is null,
+        Check(singleDate.Items.Count == 1 && singleDate.Items.All(p => p.AsOfDateExclusive == Day(3)) && singleDate.NextCursor is null,
             "Inclusive day filtering read another game's cutoff or an unnecessary continuation.");
         var absent = await Read(provider, Request(all.Dataset.DatasetId) with { PlayerIds = new[] { long.MaxValue } });
         var early = await Read(provider, Request(all.Dataset.DatasetId) with { FromDate = Day(1), ToDate = Day(4), PlayerIds = new[] { fixture.Future } });

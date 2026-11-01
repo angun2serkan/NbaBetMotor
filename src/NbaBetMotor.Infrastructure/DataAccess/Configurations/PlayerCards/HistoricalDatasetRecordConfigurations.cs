@@ -16,12 +16,14 @@ internal sealed class HistoricalCardSourceRecordConfiguration : IEntityTypeConfi
             t.HasCheckConstraint("historical_card_sources_status_check", "status IN ('capturing','ready')");
             t.HasCheckConstraint("historical_card_sources_counts_check", "game_count >= 0 AND observation_count >= 0");
             t.HasCheckConstraint("historical_card_sources_seal_check", "(status = 'ready') = (sealed_at IS NOT NULL)");
+            t.HasCheckConstraint("historical_card_sources_exclusion_policy_check", "exclusion_policy IN ('retain_review_rosters_v1','exclude_review_games_v2')");
         });
         b.HasKey(x => x.SourceId).HasName("historical_card_sources_pkey");
         b.Property(x => x.SourceId).HasColumnName("source_id").UseIdentityAlwaysColumn();
         b.Property(x => x.SeasonEndYear).HasColumnName("season_end_year").HasColumnType("smallint");
         b.Property(x => x.SnapshotId).HasColumnName("snapshot_id");
         b.Property(x => x.SourceHash).HasColumnName("source_hash").IsRequired();
+        b.Property(x => x.ExclusionPolicy).HasColumnName("exclusion_policy").IsRequired().HasDefaultValue("retain_review_rosters_v1");
         b.Property(x => x.Status).HasColumnName("status").IsRequired().HasDefaultValue("capturing");
         b.Property(x => x.GameCount).HasColumnName("game_count");
         b.Property(x => x.ObservationCount).HasColumnName("observation_count");
@@ -44,7 +46,7 @@ internal sealed class HistoricalCardSourceGameRecordConfiguration : IEntityTypeC
         b.ToTable("historical_card_source_games", "ml", t =>
         {
             t.HasCheckConstraint("historical_card_source_games_hash_check", "row_hash ~ '^[a-f0-9]{64}$'");
-            t.HasCheckConstraint("historical_card_source_games_roster_check", "ml.card_storage_ids_valid(roster_player_ids, false)");
+            t.HasCheckConstraint("historical_card_source_games_roster_check", "ml.card_storage_ids_valid(roster_player_ids, is_excluded)");
         });
         b.HasKey(x => new { x.SourceId, x.GameId }).HasName("historical_card_source_games_pkey");
         b.Property(x => x.SourceId).HasColumnName("source_id").ValueGeneratedNever();

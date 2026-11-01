@@ -1,6 +1,7 @@
 using System.Data;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using NbaBetMotor.Application.PlayerCards;
 using NbaBetMotor.Application.PlayerCards.Generation;
@@ -15,11 +16,13 @@ namespace NbaBetMotor.Infrastructure.PlayerCards;
 
 /// <summary>Verifies one season consistently and seals its shared raw source; does not calculate player-day values.</summary>
 public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeasonCardManifestBuilder manifests,
-    ICardInputReader reader, ICardPersistenceStore store, TimeProvider clock) : IHistoricalCardSourceService
+    ICardInputReader reader, ICardPersistenceStore store, TimeProvider clock,
+    string exclusionPolicy = HistoricalExclusionPolicy.Full) : IHistoricalCardSourceService
 {
     public async Task<HistoricalSourcePreview> PreviewAsync(HistoricalSourceSelection selection, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(selection);
+        if (!HistoricalExclusionPolicy.IsSupported(exclusionPolicy)) throw new InvalidOperationException("Unsupported historical source exclusion policy.");
         var scope = Normalize(selection);
         EnsureOwnTransaction();
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, token);
@@ -31,6 +34,8 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
             var referencePlayers = await ReferencePlayersAsync(scope, token);
             var report = await manifests.BuildInCurrentTransactionAsync(scope.SeasonEndYear, token);
             ValidateReport(report, scope.SeasonEndYear);
+            if (exclusionPolicy == HistoricalExclusionPolicy.Full)
+                report = report with { Request = FullExclusionRequest(report.Request) };
             var capture = await reader.ReadAsync(report.Request, token);
             RequireReady(capture, scope.SeasonEndYear);
             var games = await CatalogueAsync(report, capture, token);
@@ -47,7 +52,9 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
                 "Bu önizleme ham kaynağın hazırlığını gösterir; oyuncu-gün sonuçları henüz hesaplanmaz.",
                 "Tarihsel kapsam bugün saklanan kaynaklarla yeniden kurulur; geçmiş yayın zamanı kanıtı değildir."
             };
-            if (capture.ExcludedGames?.Count > 0) warnings.Add("İnceleme bekleyen maçlar sayımlardan dışlanır; maç günü ve oyuncu kimlikleri katalogda korunur.");
+            if (capture.ExcludedGames?.Count > 0) warnings.Add(exclusionPolicy == HistoricalExclusionPolicy.Full
+                ? "İnceleme bekleyen maçların istatistikleri ve kadro kimlikleri tamamen dışlanır. Maç kimliği, tarihi ve dışlama kaydı denetim için korunur; bu maçlar eğitim/backtest örneği olarak kullanılmamalıdır. Oyuncu bazındaki dışlanan maç sayısı bilinmiyor."
+                : "Eski kaynak politikası: inceleme bekleyen maçların sayımları dışlanır, roster kimlikleri korunur.");
             if (capture.Rows.GroupBy(r => (r.Game.PlayerId, r.Game.GameDate)).Any(group => group.Count() > 1))
                 warnings.Add("Aynı oyuncunun aynı kaynak gününde birden fazla gözlemi var. Günlük hesapta belirsiz sıra kuralı ayrıca uygulanacaktır.");
             result = new(scope, "ready", true, coverage, existingSource, existingSnapshot, hash, null,
@@ -80,6 +87,7 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
     private async Task<HistoricalSourceCaptureResult> CaptureCoreAsync(int seasonEndYear, string? expectedSourceHash, CancellationToken token)
     {
         ValidateYear(seasonEndYear);
+        if (!HistoricalExclusionPolicy.IsSupported(exclusionPolicy)) throw new InvalidOperationException("Unsupported historical source exclusion policy.");
         EnsureOwnTransaction();
         for (var attempt = 0; ; attempt++)
         {
@@ -103,6 +111,8 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
                 }
                 var report = await manifests.BuildInCurrentTransactionAsync(seasonEndYear, token);
                 ValidateReport(report, seasonEndYear);
+                if (exclusionPolicy == HistoricalExclusionPolicy.Full)
+                    report = report with { Request = FullExclusionRequest(report.Request) };
                 var snapshot = await store.CaptureInCurrentTransactionAsync(report.Request, token);
                 RequireReady(snapshot.Capture, seasonEndYear);
                 if (expectedSourceHash is not null && snapshot.InputHash != expectedSourceHash)
@@ -116,6 +126,7 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
                     source = new HistoricalCardSourceRecord
                     {
                         SeasonEndYear = checked((short)seasonEndYear), SnapshotId = snapshot.SnapshotId,
+                        ExclusionPolicy = exclusionPolicy,
                         SourceHash = snapshot.InputHash, GameCount = games.Count, ObservationCount = snapshot.Capture.Rows.Count,
                         CreatedAt = clock.GetUtcNow()
                     };
@@ -171,16 +182,34 @@ public sealed partial class HistoricalCardSourceService(NbaDbContext db, ISeason
         var snapshot = await db.CardInputSnapshots.AsNoTracking().SingleAsync(s => s.SnapshotId == source.SnapshotId, token);
         var games = await db.HistoricalCardSourceGames.AsNoTracking().Where(g => g.SourceId == sourceId)
             .OrderBy(g => g.GameDate).ThenBy(g => g.GameId).ToArrayAsync(token);
-        if (snapshot.Status != "ready" || snapshot.Kind != "annual" || snapshot.SeasonEndYear != source.SeasonEndYear
+        if (!HistoricalExclusionPolicy.IsSupported(source.ExclusionPolicy)
+            || snapshot.Status != "ready" || snapshot.Kind != "annual" || snapshot.SeasonEndYear != source.SeasonEndYear
             || snapshot.InputHash != source.SourceHash || games.Length != source.GameCount
             || !games.Select(g => g.GameId).Order().SequenceEqual(snapshot.GameIds.Order())
             || games.Any(g => g.RowHash != CatalogueHash(g.GameId, g.GameDate, g.IsExcluded, g.RosterPlayerIds))
+            || games.Any(g => source.ExclusionPolicy == HistoricalExclusionPolicy.Full && g.IsExcluded
+                ? g.RosterPlayerIds.Length != 0 : g.RosterPlayerIds.Length == 0)
             || await db.CardInputRows.LongCountAsync(r => r.SnapshotId == source.SnapshotId, token) != source.ObservationCount)
             throw NotReady("historical_source_integrity_invalid");
         return new(source.SourceId, source.SeasonEndYear, source.SnapshotId, source.SourceHash,
             source.ObservationCount, source.CreatedAt, source.SealedAt.Value,
             Array.AsReadOnly(games.Select(g => new HistoricalSourceGame(g.GameId, g.GameDate, g.IsExcluded,
-                Array.AsReadOnly(g.RosterPlayerIds), g.RowHash)).ToArray()));
+                Array.AsReadOnly(g.RosterPlayerIds), g.RowHash)).ToArray()), source.ExclusionPolicy);
+    }
+
+    /// <summary>Pins full review exclusion into the raw snapshot identity without changing annual/daily policy.</summary>
+    public static CardInputReadRequest FullExclusionRequest(CardInputReadRequest request)
+    {
+        var evidence = JsonNode.Parse(request.AttestationEvidenceJson ?? "{}") as JsonObject
+            ?? throw new ArgumentException("Historical source evidence must be an object.", nameof(request));
+        evidence["historicalExclusionPolicy"] = HistoricalExclusionPolicy.Full;
+        var suffix = ":" + HistoricalExclusionPolicy.Full;
+        return request with
+        {
+            AttestationEvidenceJson = CardStorageJson.Canonicalize(evidence.ToJsonString()),
+            SourceCatalogVersion = request.SourceCatalogVersion?.EndsWith(suffix, StringComparison.Ordinal) == true
+                ? request.SourceCatalogVersion : request.SourceCatalogVersion + suffix
+        };
     }
 
     private HistoricalSourceScope Normalize(HistoricalSourceSelection request)

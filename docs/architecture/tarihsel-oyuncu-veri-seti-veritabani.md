@@ -56,7 +56,7 @@ erDiagram
 
 ## 3. Kaynak kataloğu ve tarihsel oyuncu evreni
 
-Kaynak kataloğu snapshot'ın **bütün** normal sezon maçlarını, dışlananlar dahil saklar. Her satırda `game_date`, `is_excluded`, `roster_player_ids` bulunur. Review maçının sayısal gözlemleri `card_input_rows` içinde yer almasa bile kimlikleri snapshot'ın exclusion kanıtından gelir. Dahil maçların roster kimlikleri frozen input satırlarıyla eşleşir. Kimlik dizileri pozitif, tekil, boş olmayan ve artan sıradadır.
+Kaynak kataloğu snapshot'ın **bütün** normal sezon maçlarını denetim için saklar. Her satırda `game_date`, `is_excluded`, `roster_player_ids` bulunur. **1 Kasım 2026 v2 güncellemesi:** `historical_card_sources.exclusion_policy` frozen politikanın sahibidir. Yeni `exclude_review_games_v2` kaynağında review maçının roster dizisi zorunlu boştur; bu kimlikler evrene girmez. Dahil maçın kimlik dizisi pozitif, tekil, dolu, artan sırada ve frozen input satırlarıyla eşleşmek zorundadır. Eski `retain_review_rosters_v1` kaynaklarında dışlanan kimliklerin korunması/dolu olması kuralı değişmez. Migration ve hash/politika bağı [tam dışlama belgesindedir](tarihsel-oyuncu-veri-seti-tam-review-dislamasi.md).
 
 Günün oyuncu evrenini tanımlayan `ml.historical_expected_players(source, reference, D)` fonksiyonu yalnız şunu birleştirir:
 
@@ -66,7 +66,7 @@ UNION
 Kaynak kataloğunda game_date < D olan maçların roster oyuncuları
 ```
 
-İkinci küme review nedeniyle dışlanan roster kimliklerini de içerir. Sayısal pencere üyeliğinde ise dışlanan maçlara izin verilmez. Böylece oyuncunun geçmişte görüldüğü bilgisi ile kullanılabilir performans sayımları ayrılır. Güncel depth chart, sezon sonu oyuncu listesi ve `D` gününün maç kadrosu erken güne taşınmaz.
+İkinci küme v2'de yalnız dahil maçların kimliklerini içerir; review maçlarında boş roster tutulur. V1'de eski dışlanan kimlikler korunur. Sayısal pencere üyeliğinde her iki sürümde dışlanan maçlara izin verilmez. Güncel depth chart, sezon sonu oyuncu listesi ve `D` gününün maç kadrosu erken güne taşınmaz.
 
 Her veri setinin beklenen günleri, kaynak kataloğunda seçili kapsayıcı `from_date/to_date` aralığında bulunan farklı maç tarihleridir. Beklenen oyuncu-gün toplamı her günün bu ayrı prefix evreninden hesaplanır. Gelecek oyuncuları bütün günlere uygulayan sabit sezon evreni kabul edilmez. Önceki gözlemlerin seçimi, set aralığı sezon ortasında başlasa da hedef sezonun başından `D` öncesine kadar olan ortak kaynaktan gelir.
 

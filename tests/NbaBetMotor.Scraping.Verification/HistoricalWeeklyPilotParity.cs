@@ -56,7 +56,7 @@ internal static partial class HistoricalWeeklyPilotVerification
             var prefix = input.Source.Games.Where(g => g.GameDate < row.AsOfDateExclusive).ToArray();
             var excluded = prefix.Where(g => g.IsExcluded).ToArray();
             var reconstructed = new CardSeasonCoverage("exclude_pending_reviews_v1", prefix.Length, prefix.Length - excluded.Length,
-                excluded.Length, row.IncludedPlayerGames, row.ExcludedPlayerGames,
+                excluded.Length, row.IncludedPlayerGames, row.ExcludedPlayerGames ?? throw new InvalidOperationException("The archived legacy benchmark requires known excluded-player membership."),
                 excluded.Where(g => g.RosterPlayerIds.Contains(row.PlayerId)).Select(g => g.GameId).Order().ToArray(), row.CoverageStatus);
             Check(Canonical(reconstructed) == Canonical(expected.Coverage), "Stored player coverage plus frozen catalogue does not reconstruct the full legacy coverage.");
             foreach (var size in new[] { 0, 5, 10, 20 })

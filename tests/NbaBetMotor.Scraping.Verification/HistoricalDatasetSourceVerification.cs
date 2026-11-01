@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,6 +8,7 @@ using NbaBetMotor.Application.PlayerCards.Historical;
 using NbaBetMotor.Application.PlayerCards.Persistence;
 using NbaBetMotor.Domain.Constants;
 using NbaBetMotor.Domain.Entities;
+using NbaBetMotor.Domain.Entities.PlayerCards;
 using NbaBetMotor.Infrastructure;
 using NbaBetMotor.Infrastructure.DataAccess;
 using NbaBetMotor.Infrastructure.PlayerCards;
@@ -41,6 +43,8 @@ internal static class HistoricalDatasetSourceVerification
             var originalSource = await VerifyReferenceFreeConcurrentCaptureAsync(isolated, provider, fixture);
             fixture = await AddReferenceAsync(isolated, seedProvider, fixture);
             await VerifyPreviewAsync(isolated, provider, manifest, control, fixture, originalSource);
+            await VerifyFullExclusionGuardsAsync(isolated, provider, manifest, fixture, originalSource);
+            await VerifyMissingReviewRosterAsync(isolated, provider, fixture, originalSource);
             await VerifyAtomicFailureAsync(isolated, provider, manifest, control);
             await VerifyFrozenReuseAsync(isolated, provider, manifest, fixture, originalSource);
             await VerifySourceFailuresAsync(isolated, provider, manifest, control, fixture);
@@ -82,9 +86,10 @@ internal static class HistoricalDatasetSourceVerification
         Check(source.SeasonEndYear == 2024 && source.Games.Count == 3 && source.ObservationCount == 3
             && source.Games.Single(game => game.GameId == fixture.ExcludedGame).IsExcluded,
             "Reference-free raw-season capture lost games, observations or review exclusion identity.");
-        Check(source.Games.Single(game => game.GameId == fixture.ExcludedGame).RosterPlayerIds.SequenceEqual([fixture.Newcomer])
+        Check(source.ExclusionPolicy == "exclude_review_games_v2"
+            && source.Games.Single(game => game.GameId == fixture.ExcludedGame).RosterPlayerIds.Count == 0
             && source.Games.All(game => game.RowHash.Length == 64) && source.SourceHash.Length == 64,
-            "The frozen source lost excluded-only roster identity or stable hash evidence.");
+            "The frozen source retained an excluded roster or lost its explicit policy/hash evidence.");
         await using (var db = Context(connectionString))
         {
             Check(await db.CardInputSnapshots.CountAsync() == 1 && await db.CardInputRows.CountAsync() == 3
@@ -118,15 +123,15 @@ internal static class HistoricalDatasetSourceVerification
         var coverage = preview.Coverage!;
         Check(coverage.SeasonGameCount == 3 && coverage.IncludedSeasonGameCount == 2
             && coverage.ExcludedSeasonGameCount == 1 && coverage.ObservationCount == 3
-            && coverage.SeasonRosterPlayerCount == 3 && coverage.MatchDayCount == 3 && coverage.ExpectedPlayerDayCount == 7,
+            && coverage.SeasonRosterPlayerCount == 2 && coverage.MatchDayCount == 3 && coverage.ExpectedPlayerDayCount == 6,
             "Scope preview counted the full-season universe on early days or lost excluded games.");
-        Check(coverage.Days.Select(day => day.PlayerCount).SequenceEqual([2, 2, 3])
+        Check(coverage.Days.Select(day => day.PlayerCount).SequenceEqual([2, 2, 2])
             && coverage.Days.Select(day => day.GameCount).SequenceEqual([1, 1, 1])
             && coverage.Days.Select(day => day.ExcludedGameCount).SequenceEqual([0, 1, 0]),
             "Scope preview leaked same/future-day newcomers or removed an excluded-only match day.");
         var subset = await Source(provider, service => service.PreviewAsync(selection with { FromDate = Day(2), ToDate = Day(3) }));
-        Check(subset.Coverage is { MatchDayCount: 2, ExpectedPlayerDayCount: 5 }
-            && subset.Coverage.Days[0].PlayerCount == 2 && subset.Coverage.Days[1].PlayerCount == 3,
+        Check(subset.Coverage is { MatchDayCount: 2, ExpectedPlayerDayCount: 4 }
+            && subset.Coverage.Days[0].PlayerCount == 2 && subset.Coverage.Days[1].PlayerCount == 2,
             "A subrange discarded earlier source history or counted days outside its range.");
         await Throws<ArgumentException>(() => Source(provider, service => service.PreviewAsync(selection with { FromDate = Day(3), ToDate = Day(1) })),
             "Preview accepted a reversed range.");
@@ -192,10 +197,181 @@ internal static class HistoricalDatasetSourceVerification
             "Cancelled source capture left a snapshot, source or child row behind.");
     }
 
+    private static async Task VerifyFullExclusionGuardsAsync(string connection, IServiceProvider provider,
+        Manifest manifest, Fixture fixture, StoredHistoricalCardSource original)
+    {
+        var legacyRequest = (await manifest.BuildAsync(2024)).Request;
+        var legacySnapshot = await Store(provider, store => store.CaptureAsync(legacyRequest));
+        Check(legacySnapshot.InputHash != original.SourceHash,
+            "Full exclusion reused an unversioned retained-roster snapshot hash.");
+        await Throws<DbUpdateException>(async () =>
+        {
+            await using var db = Context(connection);
+            db.HistoricalCardSources.Add(new HistoricalCardSourceRecord
+            {
+                SeasonEndYear = 2024, SnapshotId = legacySnapshot.SnapshotId, SourceHash = legacySnapshot.InputHash,
+                ExclusionPolicy = "exclude_review_games_v2", GameCount = 3, ObservationCount = 3, CreatedAt = DateTimeOffset.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }, "SQL accepted a v2 source without its exact snapshot policy attestation.");
+
+        manifest.Revision += 100;
+        var fullRequest = HistoricalCardSourceService.FullExclusionRequest((await manifest.BuildAsync(2024)).Request);
+        var fullSnapshot = await Store(provider, store => store.CaptureAsync(fullRequest));
+        manifest.Revision -= 100;
+        await Throws<DbUpdateException>(async () =>
+        {
+            await using var db = Context(connection);
+            db.HistoricalCardSources.Add(new HistoricalCardSourceRecord
+            {
+                SeasonEndYear = 2024, SnapshotId = fullSnapshot.SnapshotId, SourceHash = fullSnapshot.InputHash,
+                ExclusionPolicy = "retain_review_rosters_v1", GameCount = 3, ObservationCount = 3, CreatedAt = DateTimeOffset.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }, "SQL reinterpreted a full-exclusion snapshot as a legacy retained-roster source.");
+        var fullId = await InsertSourceAsync(fullSnapshot.SnapshotId, fullSnapshot.InputHash, "exclude_review_games_v2");
+        await Throws<DbUpdateException>(() => InsertGameAsync(fullId, fixture.ExcludedGame, Day(2), true, [fixture.Newcomer]),
+            "SQL allowed a fully excluded catalogue row to retain a known roster.");
+        await Throws<DbUpdateException>(() => InsertGameAsync(fullId, fixture.FirstGame, Day(1), false, []),
+            "SQL allowed a nonexcluded catalogue game without its verified roster.");
+        foreach (var game in original.Games)
+            await InsertGameAsync(fullId, game.GameId, game.GameDate, game.IsExcluded, game.RosterPlayerIds.ToArray());
+        await SealAsync(fullId);
+        var full = await Source(provider, service => service.GetAsync(fullId));
+        Check(full.ExclusionPolicy == "exclude_review_games_v2" && full.Games.Single(game => game.IsExcluded).RosterPlayerIds.Count == 0,
+            "A sealed v2 source failed immutable readback or acquired an ignored roster.");
+
+        var legacyId = await InsertSourceAsync(legacySnapshot.SnapshotId, legacySnapshot.InputHash, "retain_review_rosters_v1");
+        await Throws<DbUpdateException>(() => InsertGameAsync(legacyId, fixture.ExcludedGame, Day(2), true, []),
+            "The v2 migration weakened the legacy nonempty excluded-roster contract.");
+        foreach (var game in original.Games)
+            await InsertGameAsync(legacyId, game.GameId, game.GameDate, game.IsExcluded,
+                game.IsExcluded ? [fixture.Newcomer] : game.RosterPlayerIds.ToArray());
+        await SealAsync(legacyId);
+        var legacy = await Source(provider, service => service.GetAsync(legacyId));
+        Check(legacy.ExclusionPolicy == "retain_review_rosters_v1"
+            && legacy.Games.Single(game => game.IsExcluded).RosterPlayerIds.SequenceEqual([fixture.Newcomer])
+            && legacy.SourceHash == legacySnapshot.InputHash,
+            "A legacy source lost its frozen excluded identity or semantic hash after the v2 migration.");
+
+        var profile = await Store(provider, store => store.EnsureProfileAsync("daily"));
+        await Throws<DbUpdateException>(async () =>
+        {
+            await using var db = Context(connection);
+            db.HistoricalPlayerDatasets.Add(new HistoricalPlayerDatasetRecord
+            {
+                SourceId = fullId, ReferencePublicationId = fixture.ReferencePublicationId, ProfileId = profile.ProfileId,
+                SeasonEndYear = 2024, FromDate = Day(1), ToDate = Day(3), ContractVersion = "historical-player-day-v1",
+                DatasetHash = new('9', 64), ExpectedDayCount = 3, ExpectedPlayerDayCount = 6, CreatedAt = DateTimeOffset.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }, "SQL bound a v1 dataset contract to a v2 full-exclusion source.");
+        await using (var db = Context(connection))
+            await Throws<PostgresException>(() => db.Database.MigrateAsync("20261031195536_AddHistoricalDatasetCaptureRequests"),
+                "Migration downgrade silently removed the policy while v2 frozen sources existed.");
+        Check((await Source(provider, service => service.GetAsync(fullId))).ExclusionPolicy == "exclude_review_games_v2",
+            "A rejected migration downgrade changed the sealed full-exclusion source.");
+
+        async Task<long> InsertSourceAsync(long snapshotId, string hash, string policy)
+        {
+            await using var db = Context(connection);
+            var source = new HistoricalCardSourceRecord
+            {
+                SeasonEndYear = 2024, SnapshotId = snapshotId, SourceHash = hash, ExclusionPolicy = policy,
+                GameCount = 3, ObservationCount = 3, CreatedAt = DateTimeOffset.UtcNow
+            };
+            db.HistoricalCardSources.Add(source); await db.SaveChangesAsync(); return source.SourceId;
+        }
+        async Task InsertGameAsync(long sourceId, long gameId, DateOnly date, bool excluded, long[] players)
+        {
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                gameDate = date, gameId, isExcluded = excluded, rosterPlayerIds = players
+            });
+            await using var db = Context(connection);
+            db.HistoricalCardSourceGames.Add(new HistoricalCardSourceGameRecord
+            {
+                SourceId = sourceId, GameId = gameId, GameDate = date, IsExcluded = excluded, RosterPlayerIds = players,
+                RowHash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()
+            });
+            await db.SaveChangesAsync();
+        }
+        async Task SealAsync(long id)
+        {
+            await using var db = Context(connection);
+            await db.HistoricalCardSources.Where(source => source.SourceId == id).ExecuteUpdateAsync(set => set
+                .SetProperty(source => source.Status, "ready").SetProperty(source => source.SealedAt, DateTimeOffset.UtcNow));
+        }
+    }
+
+    private static async Task VerifyMissingReviewRosterAsync(string connection, IServiceProvider provider,
+        Fixture fixture, StoredHistoricalCardSource original)
+    {
+        GamePlayer[] excludedRoster;
+        PlayerBoxScore[] excludedBoxes;
+        await using (var db = Context(connection))
+        {
+            excludedRoster = await db.GamePlayers.AsNoTracking().Where(player => player.GameId == fixture.ExcludedGame).ToArrayAsync();
+            excludedBoxes = await db.PlayerBoxScores.AsNoTracking().Where(row => row.GameId == fixture.ExcludedGame).ToArrayAsync();
+            await db.PlayerBoxScores.Where(row => row.GameId == fixture.ExcludedGame).ExecuteDeleteAsync();
+            await db.GamePlayers.Where(player => player.GameId == fixture.ExcludedGame).ExecuteDeleteAsync();
+            await db.DataReviewCases.Where(review => review.ReviewId == fixture.ReviewId).ExecuteUpdateAsync(set => set
+                .SetProperty(review => review.Status, "pending").SetProperty(review => review.KeepsApprovedData, false));
+        }
+        try
+        {
+            var preview = await Source(provider, service => service.PreviewAsync(new(2024, fixture.ReferencePublicationId)));
+            Check(preview.CanCapture && preview.Coverage is { ExcludedSeasonGameCount: 1, SeasonRosterPlayerCount: 2, ExpectedPlayerDayCount: 6 },
+                "An empty pending-review roster still blocked full exclusion or introduced its former player's identity.");
+            await using (var db = Context(connection))
+                await db.DataReviewCases.Where(review => review.ReviewId == fixture.ReviewId).ExecuteUpdateAsync(set => set
+                    .SetProperty(review => review.Status, "draft"));
+            var draft = await Source(provider, service => service.PreviewAsync(new(2024, fixture.ReferencePublicationId)));
+            Check(draft.CanCapture && draft.Coverage is { ExcludedSeasonGameCount: 1, ExpectedPlayerDayCount: 6 },
+                "An empty draft-review roster was treated differently from a fully excluded pending roster.");
+            var captured = (await Source(provider, service => service.CaptureAsync(2024))).Source;
+            Check(captured.SourceId != original.SourceId && captured.SourceHash != original.SourceHash
+                && captured.Games.Single(game => game.IsExcluded).RosterPlayerIds.Count == 0 && captured.ObservationCount == 3,
+                "Empty-review capture retained an unknown roster, changed usable observations, or overwrote an older source.");
+            var loaded = await Source(provider, service => service.GetAsync(original.SourceId));
+            Check(loaded.SourceHash == original.SourceHash && loaded.ExclusionPolicy == original.ExclusionPolicy,
+                "Current review/roster corrections changed a previously sealed source version.");
+        }
+        finally
+        {
+            await using var db = Context(connection);
+            db.GamePlayers.AddRange(excludedRoster); await db.SaveChangesAsync();
+            db.PlayerBoxScores.AddRange(excludedBoxes); await db.SaveChangesAsync();
+            await db.DataReviewCases.Where(review => review.ReviewId == fixture.ReviewId).ExecuteUpdateAsync(set => set
+                .SetProperty(review => review.Status, "pending").SetProperty(review => review.KeepsApprovedData, true));
+        }
+
+        GamePlayer[] includedRoster;
+        PlayerBoxScore[] includedBoxes;
+        await using (var db = Context(connection))
+        {
+            includedRoster = await db.GamePlayers.AsNoTracking().Where(player => player.GameId == fixture.LastGame).ToArrayAsync();
+            includedBoxes = await db.PlayerBoxScores.AsNoTracking().Where(row => row.GameId == fixture.LastGame).ToArrayAsync();
+            await db.PlayerBoxScores.Where(row => row.GameId == fixture.LastGame).ExecuteDeleteAsync();
+            await db.GamePlayers.Where(player => player.GameId == fixture.LastGame).ExecuteDeleteAsync();
+        }
+        try
+        {
+            var preview = await Source(provider, service => service.PreviewAsync(new(2024, fixture.ReferencePublicationId)));
+            Check(!preview.CanCapture && preview.ErrorCode == "historical_source_catalogue_changed",
+                "The full-exclusion policy accepted a missing roster on a nonexcluded game.");
+        }
+        finally
+        {
+            await using var db = Context(connection); db.GamePlayers.AddRange(includedRoster); await db.SaveChangesAsync();
+            db.PlayerBoxScores.AddRange(includedBoxes); await db.SaveChangesAsync();
+        }
+    }
+
     private static async Task VerifyFrozenReuseAsync(string connectionString, IServiceProvider provider,
         Manifest manifest, Fixture fixture, StoredHistoricalCardSource first)
     {
-        var request = (await manifest.BuildAsync(2024)).Request;
+        var request = HistoricalCardSourceService.FullExclusionRequest((await manifest.BuildAsync(2024)).Request);
         var preparedSnapshot = await Store(provider, store => store.CaptureAsync(request));
         var beforeOther = await FingerprintAsync(connectionString, includeSources: false);
         var next = await Source(provider, service => service.CaptureAsync(2024));
@@ -212,7 +388,7 @@ internal static class HistoricalDatasetSourceVerification
         Check(loaded.SourceId == first.SourceId && loaded.SourceHash == first.SourceHash
             && loaded.Games.Single(game => game.GameId == fixture.LastGame).GameDate == Day(3)
             && loaded.Games.Single(game => game.GameId == fixture.ExcludedGame).IsExcluded
-            && loaded.Games.Single(game => game.GameId == fixture.ExcludedGame).RosterPlayerIds.SequenceEqual([fixture.Newcomer]),
+            && loaded.Games.Single(game => game.GameId == fixture.ExcludedGame).RosterPlayerIds.Count == 0,
             "Reading a frozen source replaced its dates, exclusions or roster with corrected canonical values.");
         Check(manifest.Calls == calls && await FingerprintAsync(connectionString) == beforeRead,
             "Frozen source lookup reread the current source catalogue or wrote data.");

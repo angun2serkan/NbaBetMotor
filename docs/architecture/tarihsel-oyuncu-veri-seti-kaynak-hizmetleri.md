@@ -8,6 +8,8 @@ Durum: [Tarihsel geliştirme checklist'inin](../plans/tarihsel-oyuncu-veri-seti-
 
 30 Ekim'de 6–8. görevlerin tek gün/ilerlemeli hesap ve atomik günlük saklama altyapısı tamamlandı; [ayrı belgede](tarihsel-oyuncu-veri-seti-hesaplama-ve-saklama.md) açıklanır. Bu kaynak hizmetinin sorumluluğu aynı kaldı; kalıcı iş, set yayını ve tarihsel API/UI halen sonraki görevlerdir.
 
+**1 Kasım 2026 güncellemesi:** Yeni tarihsel kaynaklar `exclude_review_games_v2` politikasını kullanır: review maçının sayımları ve roster kimlikleri birlikte dışlanır, katalogda yalnız audit bilgisi kalır. Boş excluded roster geçerli; dahil roster boş olamaz. Bu belgedeki dışlanan kimlikleri koruma anlatımı ve önceki test sayıları legacy v1 teslim kaydıdır. Güncel davranış, migration ve doğrulama [tam dışlama belgesindedir](tarihsel-oyuncu-veri-seti-tam-review-dislamasi.md).
+
 ## 1. İki ayrı bağımlılık
 
 Örnek hedef sezon `SeasonEndYear=2024`, yani 2023–2024 sezonudur:

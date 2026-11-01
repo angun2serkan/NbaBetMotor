@@ -84,7 +84,7 @@ public sealed partial class HistoricalModelReader(NbaDbContext db) : IHistorical
     }
 
     private sealed record Header(HistoricalPlayerDatasetRecord Dataset, HistoricalDatasetJobRecord? Job,
-        string SourceHash, long SnapshotId, string SourceStatus, DateTimeOffset? SealedAt, int SourceSeason,
+        string SourceHash, long SnapshotId, string SourceStatus, DateTimeOffset? SealedAt, int SourceSeason, string ExclusionPolicy,
         string ReferenceHash, string ReferenceKind, string ReferenceStatus, string ReferenceScope, int ReferenceSeason,
         string ProfileHash, string ProfileKind, string ProfileVersion, string CalculatorVersion, string NumericContractVersion);
 
@@ -97,7 +97,7 @@ public sealed partial class HistoricalModelReader(NbaDbContext db) : IHistorical
             join p in db.CardProfiles.AsNoTracking() on d.ProfileId equals p.ProfileId
             from j in db.HistoricalDatasetJobs.AsNoTracking().Where(j => j.DatasetId == d.DatasetId && j.Status == "succeeded").DefaultIfEmpty()
             where d.DatasetId == datasetId
-            select new Header(d, j, s.SourceHash, s.SnapshotId, s.Status, s.SealedAt, s.SeasonEndYear,
+            select new Header(d, j, s.SourceHash, s.SnapshotId, s.Status, s.SealedAt, s.SeasonEndYear, s.ExclusionPolicy,
                 r.ManifestHash, r.Kind, r.Status, r.PublicationScope, r.SeasonEndYear,
                 p.ProfileHash, p.Kind, p.Version, p.CalculatorVersion, p.NumericContractVersion))
             .TagWith("HistoricalModelRead/header").SingleOrDefaultAsync(token)
@@ -106,7 +106,9 @@ public sealed partial class HistoricalModelReader(NbaDbContext db) : IHistorical
         var job = row.Job;
         if (dataset.Status != "published" || !dataset.PublishedAt.HasValue || dataset.ManifestHash is null
             || !HashFormat(dataset.ManifestHash) || !HashFormat(dataset.DatasetHash)
-            || dataset.ContractVersion != "historical-player-day-v1" || row.NumericContractVersion != "decimal-mathpow-v1"
+            || !HistoricalExclusionPolicy.IsSupported(row.ExclusionPolicy)
+            || dataset.ContractVersion != HistoricalExclusionPolicy.Contract(row.ExclusionPolicy)
+            || row.NumericContractVersion != "decimal-mathpow-v1"
             || row.SourceStatus != "ready" || !row.SealedAt.HasValue || row.SourceSeason != dataset.SeasonEndYear
             || row.ReferenceKind != "annual" || row.ReferenceStatus != "published" || row.ReferenceScope != "full"
             || row.ReferenceSeason != dataset.SeasonEndYear - 1 || row.ProfileKind != "daily"

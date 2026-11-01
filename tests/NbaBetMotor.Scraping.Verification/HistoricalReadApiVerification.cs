@@ -73,7 +73,7 @@ internal static class HistoricalReadApiVerification
                 var preparedBefore = await Fingerprint(isolated);
                 var prepared = await Get<HistoricalJobReadInfo>(client, $"historical-jobs/{main.JobId}");
                 Check(prepared.Status == "prepared" && prepared.DatasetStatus == "building" && prepared.ReadyDayCount == 5
-                    && prepared.ReadyPlayerDayCount == 15 && prepared.ManifestHash is null,
+                    && prepared.ReadyPlayerDayCount == 13 && prepared.ManifestHash is null,
                     "Prepared progress incorrectly exposed publication success or lost its completed player/day scope.");
                 await Error(client, Detail(main.Dataset.DatasetId, fixture.Known, 3), HttpStatusCode.Conflict, "historical_dataset_not_published");
                 Check(await Fingerprint(isolated) == preparedBefore, "Prepared metadata/conflict browsing changed stored state.");
@@ -136,7 +136,7 @@ internal static class HistoricalReadApiVerification
             "Empty historical browsing invented a dataset or production job.");
         var preview = await Get<HistoricalSourcePreview>(client, $"historical-jobs/preview?seasonEndYear=2024&referencePublicationId={fixture.PublicationId}");
         Check(preview.CanCapture && preview.Status == "ready" && preview.ExistingSourceId is null
-            && preview.Coverage is { MatchDayCount: 5, ExpectedPlayerDayCount: 15 } && preview.Warnings.Count > 0,
+            && preview.Coverage is { MatchDayCount: 5, ExpectedPlayerDayCount: 13 } && preview.Warnings.Count > 0,
             "Read-only source preview did not report its unsaved exact historical scope.");
         source.Missing = true;
         var waiting = await Get<HistoricalSourcePreview>(client, $"historical-jobs/preview?seasonEndYear=2024&referencePublicationId={fixture.PublicationId}");
@@ -154,7 +154,7 @@ internal static class HistoricalReadApiVerification
         var before = await Fingerprint(connection);
         var header = await Get<HistoricalDatasetReadInfo>(client, $"historical-datasets/{main.Dataset.DatasetId}");
         var job = await Get<HistoricalJobReadInfo>(client, $"historical-jobs/{main.JobId}");
-        Check(header.Status == "building" && header.ExpectedDayCount == 5 && header.ExpectedPlayerDayCount == 15
+        Check(header.Status == "building" && header.ExpectedDayCount == 5 && header.ExpectedPlayerDayCount == 13
             && header.ReadyDayCount == 0 && header.ReadyPlayerDayCount == 0 && header.ManifestHash is null && header.PublicationJobId is null
             && job.Status == "queued" && job.DatasetId == header.DatasetId && job.DatasetHash == header.DatasetHash,
             "Pending browsing changed preparation state or lost pinned progress/dependencies.");
@@ -188,7 +188,7 @@ internal static class HistoricalReadApiVerification
             "Dataset filters, SQL pagination or deterministic descending identities changed.");
         var header = await Get<HistoricalDatasetReadInfo>(client, $"historical-datasets/{id}");
         Check(header.Status == "published" && header.ManifestHash == publication.ManifestHash && header.PublicationJobId == main.JobId
-            && header.ReadyDayCount == 5 && header.ReadyPlayerDayCount == 15 && header.SourceId == main.Dataset.SourceId
+            && header.ReadyDayCount == 5 && header.ReadyPlayerDayCount == 13 && header.SourceId == main.Dataset.SourceId
             && header.ReferencePublicationId == fixture.PublicationId && header.ProfileId == main.Dataset.ProfileId,
             "Published dataset header lost its immutable identity, exact dependencies or sealed progress.");
         var success = await Get<HistoricalReadPage<HistoricalJobReadInfo>>(client, $"historical-jobs?seasonEndYear=2024&datasetId={id}&status=succeeded&pageSize=1");
@@ -203,21 +203,23 @@ internal static class HistoricalReadApiVerification
             "Job pagination ignored the page or lost stable descending attempt identities.");
         var job = await Get<HistoricalJobReadInfo>(client, $"historical-jobs/{main.JobId}");
         Check(job.Status == "succeeded" && job.LastCompletedDate == Day(5) && job.DatasetId == id
-            && job.ReadyDayCount == 5 && job.ReadyPlayerDayCount == 15 && job.CompletedAt.HasValue,
+            && job.ReadyDayCount == 5 && job.ReadyPlayerDayCount == 13 && job.CompletedAt.HasValue,
             "Job detail did not preserve the exact succeeded owner's checkpoint and calculation audit.");
         var days = await Get<HistoricalDatasetDaysReadPage>(client, $"historical-datasets/{id}/days");
         Check(days.DatasetHash == header.DatasetHash && days.ManifestHash == header.ManifestHash && days.Days.Total == 5
-            && days.Days.Items.Select(x => x.ExpectedPlayerCount).SequenceEqual(new int?[] { 2, 3, 3, 3, 4 })
+            && days.Days.Items.Select(x => x.ExpectedPlayerCount).SequenceEqual(new int?[] { 2, 2, 2, 3, 4 })
             && days.Days.Items.All(x => x.Status == "ready" && x.ReadyAt.HasValue && x.StoredPlayerCount == x.ExpectedPlayerCount),
             "Ready day browsing lost complete materialized scope or the publication pin.");
         var p1 = await Get<HistoricalDayPlayersReadPage>(client, $"historical-datasets/{id}/days/2024-01-03/players?pageSize=1");
         var p2 = await Get<HistoricalDayPlayersReadPage>(client, $"historical-datasets/{id}/days/2024-01-03/players?page=2&pageSize=1");
-        Check(p1.Players.Total == 3 && p1.Players.Items.Single().PlayerId < p2.Players.Items.Single().PlayerId
+        Check(p1.Players.Total == 2 && p1.Players.Items.Single().PlayerId < p2.Players.Items.Single().PlayerId
             && p1.ManifestHash == header.ManifestHash && p1.Players.Items.All(x => x.InputHash.Length == 64 && x.ResultHash.Length == 64),
             "Player metadata pagination lost deterministic identity order, total or frozen dependency hashes.");
         var selected = await Get<HistoricalDayPlayersReadPage>(client, $"historical-datasets/{id}/days/2024-01-02/players?playerId={fixture.Newcomer}");
-        Check(selected.Players.Total == 1 && selected.Players.Items.Single() is { AnnualCardId: null, Status: "no_usable_history", ExcludedPlayerGames: 1 },
-            "Metadata filtering hid missing annual or excluded-only player history.");
+        Check(selected.Players.Total == 0 && selected.Players.Items.Count == 0,
+            "A metadata filter exposed a newcomer known only through a fully excluded roster.");
+        Check(p1.Players.Items.All(x => x.ExcludedPlayerGames is null),
+            "Historical metadata reported unknown excluded-player membership as a real zero.");
         var absent = await Get<HistoricalDayPlayersReadPage>(client, $"historical-datasets/{id}/days/2024-01-01/players?playerId={fixture.Future}");
         Check(absent.Players.Total == 0 && absent.Players.Items.Count == 0, "An early metadata filter fell back to future player history.");
         var detail = await Get<HistoricalPlayerDayReadDetail>(client, Detail(id, fixture.Known, 3));
@@ -227,7 +229,7 @@ internal static class HistoricalReadApiVerification
             && detail.Value.Windows[0].Halves[CardScope.H1].Metrics["ast"].Total is null
             && detail.Value.Windows[0].Halves[CardScope.H1].Metrics["stl"].Total == 0m,
             "HTTP typed detail changed decimal/null/zero values, historical H1/H2 or publication identity.");
-        var missing = await Get<HistoricalPlayerDayReadDetail>(client, Detail(id, fixture.Newcomer, 2));
+        var missing = await Get<HistoricalPlayerDayReadDetail>(client, Detail(id, fixture.Newcomer, 4));
         Check(missing.Value.ReferenceStatus == "annual_reference_missing" && missing.Value.AnnualCardId is null,
             "Typed detail replaced a missing personal annual with a current reference.");
         var basePath = $"historical-datasets/{id}/model-batch?fromDate=2024-01-01&toDate=2024-01-07&batchSize=2";
@@ -245,7 +247,7 @@ internal static class HistoricalReadApiVerification
                 "The HTTP cursor did not advance or switched the selected publication.");
         }
         var all = await Call(services, s => s.GetRequiredService<IHistoricalModelReader>().ReadAsync(new(id, Day(1), Day(7))));
-        Check(rows.Select(x => x.PlayerDayId).Distinct().Count() == 15 && Serialize(rows) == Serialize(all.Items),
+        Check(rows.Select(x => x.PlayerDayId).Distinct().Count() == 13 && Serialize(rows) == Serialize(all.Items),
             "HTTP cursor transport skipped, duplicated, reordered or altered ready typed player rows.");
         var replay = await Get<ModelBatch>(client, basePath);
         Check(Serialize(batch) == Serialize(replay), "Refreshing a published batch created a different cursor or feature result.");

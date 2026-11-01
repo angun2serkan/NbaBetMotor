@@ -84,11 +84,12 @@ internal static class HistoricalPlayerDayVerification
             && opening.Players.All(row => row.Value.Coverage!.Status == "complete"),
             "Opening-day cold start used same-day data or a future review exclusion.");
         var excluded = calculator.Calculate(input, Day(2));
-        var newcomer = excluded.Players.Single(row => row.PlayerId == fixture.Newcomer);
-        Check(newcomer.AnnualCardId is null && newcomer.Value.Status == "no_usable_history"
-            && newcomer.Value.Coverage is { IncludedPlayerGames: 0, ExcludedPlayerGames: 1, Status: "all_observed_games_excluded" },
-            "An excluded-only newcomer was omitted or represented as usable zero history.");
-        Check(excluded.Players.Count == 3 && excluded.Players.All(row => row.PlayerId != fixture.Future)
+        Check(input.Source.ExclusionPolicy == "exclude_review_games_v2"
+            && input.Source.Games.Single(row => row.GameId == fixture.Games[0]).RosterPlayerIds.Count == 0
+            && excluded.Players.All(row => row.PlayerId != fixture.Newcomer)
+            && excluded.Players.All(row => row.Value.Coverage is { ReviewPolicy: "exclude_review_games_v2", ExcludedPlayerGames: 0, Status: "review_games_excluded" }),
+            "A fully excluded roster introduced an identity or invented player-specific excluded membership.");
+        Check(excluded.Players.Count == 2 && excluded.Players.All(row => row.PlayerId != fixture.Future)
             && excluded.Players.Single(row => row.PlayerId == fixture.Known).Value.SeasonToDate.GamesObserved == 0,
             "The strict cutoff leaked same-day statistics or a later player's identity.");
         var third = calculator.Calculate(input, Day(3)).Players.Single(row => row.PlayerId == fixture.Known).Value;
@@ -145,8 +146,8 @@ internal static class HistoricalPlayerDayVerification
         var dataset = prepared[0].Dataset;
         Check(prepared[0].Dataset.DatasetId == prepared[1].Dataset.DatasetId && prepared.Count(row => row.Reused) == 1,
             "Concurrent preparation created different datasets for the same immutable envelope.");
-        Check(dataset.Status == "building" && dataset.ExpectedDayCount == 5 && dataset.ExpectedPlayerDayCount == 15
-            && dataset.Days.Select(day => day.ExpectedPlayerCount).SequenceEqual([2, 3, 3, 3, 4])
+        Check(dataset.Status == "building" && dataset.ExpectedDayCount == 5 && dataset.ExpectedPlayerDayCount == 13
+            && dataset.Days.Select(day => day.ExpectedPlayerCount).SequenceEqual([2, 2, 2, 3, 4])
             && dataset.Days.All(day => day.Status == "pending" && day.ReadyAt is null),
             "The building dataset calendar did not use its exact strict-prefix universe.");
         await using (var db = Context(connection))
@@ -163,7 +164,7 @@ internal static class HistoricalPlayerDayVerification
         var excluded = calculator.Calculate(input, Day(2));
         var duplicate = await Task.WhenAll(Datasets(provider, store => store.WriteDayAsync(dataset.DatasetId, excluded)),
             Datasets(provider, store => store.WriteDayAsync(dataset.DatasetId, excluded)));
-        Check(duplicate.Count(row => row.Reused) == 1 && duplicate.All(row => row.PlayerCount == 3),
+        Check(duplicate.Count(row => row.Reused) == 1 && duplicate.All(row => row.PlayerCount == 2),
             "Concurrent identical writes duplicated a day or failed replay recognition.");
         var beforeReplay = await FingerprintAsync(connection);
         var replay = await Datasets(provider, store => store.WriteDayAsync(dataset.DatasetId, excluded));
