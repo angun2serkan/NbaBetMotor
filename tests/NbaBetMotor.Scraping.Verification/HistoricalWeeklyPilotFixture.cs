@@ -25,12 +25,13 @@ internal static class HistoricalWeeklyPilotFixture
 
     internal sealed record Fixture(long PublicationId, long AnnualSnapshotId, long[] AnnualPlayerIds,
         long[] RegularPlayerIds, long Known, long Dormant, long MissingAnnual, long Newcomer, long Future,
-        long[] ReviewIds, IReadOnlyList<GameBinding> Games)
+        long[] ReviewIds, IReadOnlyList<GameBinding> Games, int CutoffCount = 7)
     {
         public int SeasonEndYear => TargetSeason;
         public DateOnly FromDate => FirstCutoff;
-        public DateOnly ToDate => LastCutoff;
-        public DateOnly[] Cutoffs => Enumerable.Range(0, 7).Select(FirstCutoff.AddDays).ToArray();
+        public DateOnly ToDate => FirstCutoff.AddDays(CutoffCount - 1);
+        public DateOnly FutureDate => Games.Max(game => game.GameDate);
+        public DateOnly[] Cutoffs => Enumerable.Range(0, CutoffCount).Select(FirstCutoff.AddDays).ToArray();
         public ISeasonCardManifestBuilder SeasonManifest => new Manifest(this);
         public long[] TargetGameIds => Games.Select(game => game.GameId).ToArray();
 
@@ -84,8 +85,9 @@ internal static class HistoricalWeeklyPilotFixture
         gameDate = game.GameDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
     }).ToArray();
 
-    internal static async Task<Fixture> SeedAsync(string connection, IServiceProvider provider)
+    internal static async Task<Fixture> SeedAsync(string connection, IServiceProvider provider, int cutoffCount = 7)
     {
+        if (cutoffCount is not (7 or 31)) throw new ArgumentOutOfRangeException(nameof(cutoffCount));
         if (new NpgsqlConnectionStringBuilder(connection).Database?.StartsWith("nba_scrape_workflow_test_", StringComparison.Ordinal) != true)
             throw new InvalidOperationException("Weekly pilot seeding requires a disposable workflow database.");
         long[] regular, annualPlayers; long dormant, newcomer, future, priorGame;
@@ -117,12 +119,13 @@ internal static class HistoricalWeeklyPilotFixture
             annualPlayers = regular.Take(23).Append(dormant).Order().ToArray();
             priorGame = await AddGame(db, previous, previousHome, previousAway, raw, new(2023, 1, 15),
                 players.Where(player => annualPlayers.Contains(player.PlayerId)).ToArray(), -1);
-            for (var index = 0; index < 48; index++)
+            var sentinelIndex = 40 + cutoffCount;
+            for (var index = 0; index <= sentinelIndex; index++)
             {
                 var date = index < 40 ? new DateOnly(2023, 11, 1).AddDays(index)
-                    : index < 47 ? FirstCutoff.AddDays(index - 40) : new DateOnly(2024, 1, 10);
+                    : index < sentinelIndex ? FirstCutoff.AddDays(index - 40) : FirstCutoff.AddDays(cutoffCount + 2);
                 var roster = players.Take(24).Concat(index >= 42 ? [players[25]] : Array.Empty<Player>())
-                    .Concat(index == 47 ? [players[26]] : Array.Empty<Player>()).ToArray();
+                    .Concat(index == sentinelIndex ? [players[26]] : Array.Empty<Player>()).ToArray();
                 var game = await AddGame(db, target, targetHome, targetAway, raw, date, roster, index);
                 var excluded = index is 10 or 42;
                 if (excluded)
@@ -157,7 +160,7 @@ internal static class HistoricalWeeklyPilotFixture
             || generated.CalculatedPlayers != annualPlayers.Length)
             throw new InvalidOperationException("The weekly pilot's exact prior annual publication was not generated completely.");
         return new(generated.PublicationId.Value, reference.SnapshotId, annualPlayers, regular,
-            regular[0], dormant, regular[23], newcomer, future, reviews.ToArray(), bindings.AsReadOnly());
+            regular[0], dormant, regular[23], newcomer, future, reviews.ToArray(), bindings.AsReadOnly(), cutoffCount);
     }
 
     private sealed record RosterValue(Player Player, TeamSeason Team, string Status, bool? Starter, int Ordinal);
