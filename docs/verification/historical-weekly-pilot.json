@@ -1,0 +1,1119 @@
+{
+  "reportVersion": "historical-weekly-pilot-report-v1",
+  "generatedAtUtc": "2026-11-01T16:44:08.393420+00:00",
+  "pilot": {
+    "reportVersion": "historical-weekly-pilot-v1",
+    "generatedAtUtc": "2026-11-01T16:43:37.374493+00:00",
+    "environment": {
+      "runtime": ".NET 8.0.13",
+      "os": "Darwin 25.1.0 Darwin Kernel Version 25.1.0: Mon Oct 20 19:26:04 PDT 2025; root:xnu-12377.41.6~2/RELEASE_ARM64_T8122",
+      "processorCount": 8,
+      "postgres": "18.1 (Homebrew)"
+    },
+    "scope": {
+      "seasonEndYear": 2024,
+      "fromDate": "2024-01-01",
+      "toDate": "2024-01-07",
+      "matchDayCount": 7,
+      "annualPlayerCount": 24,
+      "canonicalPlayerCount": 27,
+      "frozenCatalogGames": 48,
+      "frozenExcludedGames": 2,
+      "playerDays": 179,
+      "playerDaysPerCutoff": [
+        {
+          "date": "2024-01-01",
+          "players": 25
+        },
+        {
+          "date": "2024-01-02",
+          "players": 25
+        },
+        {
+          "date": "2024-01-03",
+          "players": 25
+        },
+        {
+          "date": "2024-01-04",
+          "players": 26
+        },
+        {
+          "date": "2024-01-05",
+          "players": 26
+        },
+        {
+          "date": "2024-01-06",
+          "players": 26
+        },
+        {
+          "date": "2024-01-07",
+          "players": 26
+        }
+      ],
+      "windowsPerPlayerDay": 4,
+      "halvesPerPlayerDay": 8,
+      "synthetic": true
+    },
+    "equality": {
+      "passed": true,
+      "checks": 17241,
+      "rawPrefixDigests": {
+        "2024-01-01": "52f85fc30094c9807e600d53e37d1a8357698f93821e47d0f0c1d9a0953a98ed",
+        "2024-01-02": "684dffba126ef2b772afdb623b07e9df11a490a41c303d55bfb41c11b226ca72",
+        "2024-01-03": "1fc52528963ea1142ddf91da0acf4791f40e60edebe35a3d69f4d38197d971a2",
+        "2024-01-04": "d9a6186fc41fcb8731d86a3a5247315c36e78a02212e395cc6404c0f51a91560",
+        "2024-01-05": "d1c339a250475c206377763e9a54e14157c3e211c3fcfad8e7f25764e80d8cd6",
+        "2024-01-06": "fc67ca5fedc647d1b4b367664c6df00d245fb07f5d1675810b4eee935c5eb949",
+        "2024-01-07": "1bcabe4cc322e2b39c626ac6b39534f19a950f7ca25a2933dc8a55747c48e5c9"
+      },
+      "modelSemanticDigest": "cb418567617c73a97648ca1d26a16d6362518443097ec41b75f4552c3de63efb",
+      "cloneCanonicalAndAnnualFingerprint": {
+        "legacy": "6b2a5d4e56e935942f0db94b155f42fb7b35dd34234e13b0051ce0188c657d9a",
+        "shared": "6b2a5d4e56e935942f0db94b155f42fb7b35dd34234e13b0051ce0188c657d9a",
+        "resume": "6b2a5d4e56e935942f0db94b155f42fb7b35dd34234e13b0051ce0188c657d9a"
+      },
+      "compared": "All model numeric/support/date/role/shooting fields; references/status/coverage/recency/team stints/issues; recent membership; derived legacy differences; exact decimal/null semantics.",
+      "normalized": "Physical state/dataset/job/publication IDs and calculation timestamps; unbounded season game-ID lists are deliberately absent in model output. Daily input/result hash encodings differ by storage family and are not equated; shared clean/resume input/result hashes are equated."
+    },
+    "setup": {
+      "elapsedMilliseconds": 5940.1149,
+      "clonedDatabases": 3,
+      "excludedFromPathMeasurements": true
+    },
+    "legacy": {
+      "phases": [
+        {
+          "name": "seven_daily_prefix_captures",
+          "elapsedMilliseconds": 4072.5271,
+          "commands": {
+            "commands": 129,
+            "selectCommands": 105,
+            "writeCommands": 24,
+            "otherCommands": 0,
+            "readerCommands": 122,
+            "scalarCommands": 0,
+            "nonQueryCommands": 7,
+            "commandTextUtf8Bytes": 1602949
+          }
+        },
+        {
+          "name": "seven_legacy_daily_generations_and_publications",
+          "elapsedMilliseconds": 6802.5673,
+          "commands": {
+            "commands": 4243,
+            "selectCommands": 3291,
+            "writeCommands": 952,
+            "otherCommands": 0,
+            "readerCommands": 2755,
+            "scalarCommands": 0,
+            "nonQueryCommands": 1488,
+            "commandTextUtf8Bytes": 1076935
+          }
+        },
+        {
+          "name": "legacy_full_result_reads",
+          "elapsedMilliseconds": 1132.6032,
+          "commands": {
+            "commands": 179,
+            "selectCommands": 179,
+            "writeCommands": 0,
+            "otherCommands": 0,
+            "readerCommands": 179,
+            "scalarCommands": 0,
+            "nonQueryCommands": 0,
+            "commandTextUtf8Bytes": 51552
+          }
+        },
+        {
+          "name": "legacy_identical_replay",
+          "elapsedMilliseconds": 5975.5672,
+          "commands": {
+            "commands": 824,
+            "selectCommands": 824,
+            "writeCommands": 0,
+            "otherCommands": 0,
+            "readerCommands": 789,
+            "scalarCommands": 0,
+            "nonQueryCommands": 35,
+            "commandTextUtf8Bytes": 209526
+          }
+        }
+      ],
+      "before": {
+        "tables": {
+          "card_input_snapshots": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 4967,
+            "relationBytes": 65536
+          },
+          "card_input_rows": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 139515,
+            "relationBytes": 147456
+          },
+          "player_season_daily_states": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "card_generation_runs": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 543,
+            "relationBytes": 98304
+          },
+          "card_run_items": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 3870,
+            "relationBytes": 81920
+          },
+          "card_publications": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 457,
+            "relationBytes": 81920
+          },
+          "card_publication_items": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 1998,
+            "relationBytes": 57344
+          },
+          "card_publication_heads": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 217,
+            "relationBytes": 81920
+          },
+          "historical_card_sources": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "historical_card_source_games": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 32768
+          },
+          "historical_player_datasets": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 57344
+          },
+          "historical_dataset_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 24576
+          },
+          "historical_player_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "historical_player_windows": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "historical_player_window_halves": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "historical_dataset_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 90112
+          },
+          "card_calculation_profiles": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 724,
+            "relationBytes": 65536
+          },
+          "player_season_cards": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 332591,
+            "relationBytes": 188416
+          },
+          "player_profile_curve_points": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 49152
+          },
+          "daily_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "daily_card_job_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "annual_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          }
+        },
+        "rawObservationPayloadUtf8Bytes": 133932,
+        "dailyResultPayloadUtf8Bytes": 0
+      },
+      "after": {
+        "tables": {
+          "card_input_snapshots": {
+            "rows": 8,
+            "rowJsonUtf8Bytes": 845374,
+            "relationBytes": 253952
+          },
+          "card_input_rows": {
+            "rows": 6990,
+            "rowJsonUtf8Bytes": 40716418,
+            "relationBytes": 15204352
+          },
+          "player_season_daily_states": {
+            "rows": 179,
+            "rowJsonUtf8Bytes": 31878908,
+            "relationBytes": 7323648
+          },
+          "card_generation_runs": {
+            "rows": 8,
+            "rowJsonUtf8Bytes": 4493,
+            "relationBytes": 98304
+          },
+          "card_run_items": {
+            "rows": 203,
+            "rowJsonUtf8Bytes": 32876,
+            "relationBytes": 131072
+          },
+          "card_publications": {
+            "rows": 8,
+            "rowJsonUtf8Bytes": 3728,
+            "relationBytes": 81920
+          },
+          "card_publication_items": {
+            "rows": 203,
+            "rowJsonUtf8Bytes": 17042,
+            "relationBytes": 90112
+          },
+          "card_publication_heads": {
+            "rows": 9,
+            "rowJsonUtf8Bytes": 2029,
+            "relationBytes": 98304
+          },
+          "historical_card_sources": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "historical_card_source_games": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 32768
+          },
+          "historical_player_datasets": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 57344
+          },
+          "historical_dataset_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 24576
+          },
+          "historical_player_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "historical_player_windows": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "historical_player_window_halves": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "historical_dataset_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 90112
+          },
+          "card_calculation_profiles": {
+            "rows": 2,
+            "rowJsonUtf8Bytes": 1456,
+            "relationBytes": 65536
+          },
+          "player_season_cards": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 332591,
+            "relationBytes": 188416
+          },
+          "player_profile_curve_points": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 49152
+          },
+          "daily_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "daily_card_job_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "annual_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          }
+        },
+        "rawObservationPayloadUtf8Bytes": 39084745,
+        "dailyResultPayloadUtf8Bytes": 31793737
+      },
+      "delta": {
+        "tables": {
+          "card_input_snapshots": {
+            "rows": 7,
+            "rowJsonUtf8Bytes": 840407,
+            "relationBytes": 188416
+          },
+          "card_input_rows": {
+            "rows": 6966,
+            "rowJsonUtf8Bytes": 40576903,
+            "relationBytes": 15056896
+          },
+          "player_season_daily_states": {
+            "rows": 179,
+            "rowJsonUtf8Bytes": 31878908,
+            "relationBytes": 7282688
+          },
+          "card_generation_runs": {
+            "rows": 7,
+            "rowJsonUtf8Bytes": 3950,
+            "relationBytes": 0
+          },
+          "card_run_items": {
+            "rows": 179,
+            "rowJsonUtf8Bytes": 29006,
+            "relationBytes": 49152
+          },
+          "card_publications": {
+            "rows": 7,
+            "rowJsonUtf8Bytes": 3271,
+            "relationBytes": 0
+          },
+          "card_publication_items": {
+            "rows": 179,
+            "rowJsonUtf8Bytes": 15044,
+            "relationBytes": 32768
+          },
+          "card_publication_heads": {
+            "rows": 8,
+            "rowJsonUtf8Bytes": 1812,
+            "relationBytes": 16384
+          },
+          "historical_card_sources": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "historical_card_source_games": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "historical_player_datasets": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "historical_dataset_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "historical_player_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "historical_player_windows": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "historical_player_window_halves": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "historical_dataset_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "card_calculation_profiles": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 732,
+            "relationBytes": 0
+          },
+          "player_season_cards": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "player_profile_curve_points": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "daily_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "daily_card_job_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "annual_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          }
+        },
+        "rawObservationPayloadUtf8Bytes": 38950813,
+        "dailyResultPayloadUtf8Bytes": 31793737
+      },
+      "replayMlFingerprintUnchanged": true
+    },
+    "shared": {
+      "phases": [
+        {
+          "name": "one_shared_season_capture",
+          "elapsedMilliseconds": 636.8815,
+          "commands": {
+            "commands": 29,
+            "selectCommands": 22,
+            "writeCommands": 7,
+            "otherCommands": 0,
+            "readerCommands": 27,
+            "scalarCommands": 0,
+            "nonQueryCommands": 2,
+            "commandTextUtf8Bytes": 263896
+          }
+        },
+        {
+          "name": "queue_calculate_and_atomic_publish",
+          "elapsedMilliseconds": 3465.7413,
+          "commands": {
+            "commands": 221,
+            "selectCommands": 167,
+            "writeCommands": 49,
+            "otherCommands": 5,
+            "readerCommands": 178,
+            "scalarCommands": 0,
+            "nonQueryCommands": 43,
+            "commandTextUtf8Bytes": 13309068
+          }
+        },
+        {
+          "name": "shared_full_result_bounded_reads",
+          "elapsedMilliseconds": 119.3891,
+          "commands": {
+            "commands": 11,
+            "selectCommands": 9,
+            "writeCommands": 0,
+            "otherCommands": 2,
+            "readerCommands": 9,
+            "scalarCommands": 0,
+            "nonQueryCommands": 2,
+            "commandTextUtf8Bytes": 20996
+          }
+        },
+        {
+          "name": "shared_identical_replay",
+          "elapsedMilliseconds": 377.9625,
+          "commands": {
+            "commands": 46,
+            "selectCommands": 46,
+            "writeCommands": 0,
+            "otherCommands": 0,
+            "readerCommands": 44,
+            "scalarCommands": 0,
+            "nonQueryCommands": 2,
+            "commandTextUtf8Bytes": 12291
+          }
+        }
+      ],
+      "before": {
+        "tables": {
+          "card_input_snapshots": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 4967,
+            "relationBytes": 65536
+          },
+          "card_input_rows": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 139515,
+            "relationBytes": 147456
+          },
+          "player_season_daily_states": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "card_generation_runs": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 543,
+            "relationBytes": 98304
+          },
+          "card_run_items": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 3870,
+            "relationBytes": 81920
+          },
+          "card_publications": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 457,
+            "relationBytes": 81920
+          },
+          "card_publication_items": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 1998,
+            "relationBytes": 57344
+          },
+          "card_publication_heads": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 217,
+            "relationBytes": 81920
+          },
+          "historical_card_sources": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "historical_card_source_games": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 32768
+          },
+          "historical_player_datasets": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 57344
+          },
+          "historical_dataset_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 24576
+          },
+          "historical_player_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "historical_player_windows": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "historical_player_window_halves": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "historical_dataset_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 90112
+          },
+          "card_calculation_profiles": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 724,
+            "relationBytes": 65536
+          },
+          "player_season_cards": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 332591,
+            "relationBytes": 188416
+          },
+          "player_profile_curve_points": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 49152
+          },
+          "daily_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "daily_card_job_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "annual_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          }
+        },
+        "rawObservationPayloadUtf8Bytes": 133932,
+        "dailyResultPayloadUtf8Bytes": 0
+      },
+      "after": {
+        "tables": {
+          "card_input_snapshots": {
+            "rows": 2,
+            "rowJsonUtf8Bytes": 139518,
+            "relationBytes": 114688
+          },
+          "card_input_rows": {
+            "rows": 1134,
+            "rowJsonUtf8Bytes": 6605407,
+            "relationBytes": 2547712
+          },
+          "player_season_daily_states": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "card_generation_runs": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 543,
+            "relationBytes": 98304
+          },
+          "card_run_items": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 3870,
+            "relationBytes": 81920
+          },
+          "card_publications": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 457,
+            "relationBytes": 81920
+          },
+          "card_publication_items": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 1998,
+            "relationBytes": 57344
+          },
+          "card_publication_heads": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 217,
+            "relationBytes": 81920
+          },
+          "historical_card_sources": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 291,
+            "relationBytes": 81920
+          },
+          "historical_card_source_games": {
+            "rows": 48,
+            "rowJsonUtf8Bytes": 12978,
+            "relationBytes": 106496
+          },
+          "historical_player_datasets": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 545,
+            "relationBytes": 114688
+          },
+          "historical_dataset_days": {
+            "rows": 7,
+            "rowJsonUtf8Bytes": 1267,
+            "relationBytes": 49152
+          },
+          "historical_player_days": {
+            "rows": 179,
+            "rowJsonUtf8Bytes": 156441,
+            "relationBytes": 229376
+          },
+          "historical_player_windows": {
+            "rows": 716,
+            "rowJsonUtf8Bytes": 953144,
+            "relationBytes": 376832
+          },
+          "historical_player_window_halves": {
+            "rows": 1432,
+            "rowJsonUtf8Bytes": 14211388,
+            "relationBytes": 3891200
+          },
+          "historical_dataset_jobs": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 529,
+            "relationBytes": 180224
+          },
+          "card_calculation_profiles": {
+            "rows": 2,
+            "rowJsonUtf8Bytes": 1456,
+            "relationBytes": 65536
+          },
+          "player_season_cards": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 332591,
+            "relationBytes": 188416
+          },
+          "player_profile_curve_points": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 49152
+          },
+          "daily_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "daily_card_job_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "annual_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          }
+        },
+        "rawObservationPayloadUtf8Bytes": 6340690,
+        "dailyResultPayloadUtf8Bytes": 0
+      },
+      "delta": {
+        "tables": {
+          "card_input_snapshots": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 134551,
+            "relationBytes": 49152
+          },
+          "card_input_rows": {
+            "rows": 1110,
+            "rowJsonUtf8Bytes": 6465892,
+            "relationBytes": 2400256
+          },
+          "player_season_daily_states": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "card_generation_runs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "card_run_items": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "card_publications": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "card_publication_items": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "card_publication_heads": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "historical_card_sources": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 291,
+            "relationBytes": 40960
+          },
+          "historical_card_source_games": {
+            "rows": 48,
+            "rowJsonUtf8Bytes": 12978,
+            "relationBytes": 73728
+          },
+          "historical_player_datasets": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 545,
+            "relationBytes": 57344
+          },
+          "historical_dataset_days": {
+            "rows": 7,
+            "rowJsonUtf8Bytes": 1267,
+            "relationBytes": 24576
+          },
+          "historical_player_days": {
+            "rows": 179,
+            "rowJsonUtf8Bytes": 156441,
+            "relationBytes": 188416
+          },
+          "historical_player_windows": {
+            "rows": 716,
+            "rowJsonUtf8Bytes": 953144,
+            "relationBytes": 360448
+          },
+          "historical_player_window_halves": {
+            "rows": 1432,
+            "rowJsonUtf8Bytes": 14211388,
+            "relationBytes": 3874816
+          },
+          "historical_dataset_jobs": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 529,
+            "relationBytes": 90112
+          },
+          "card_calculation_profiles": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 732,
+            "relationBytes": 0
+          },
+          "player_season_cards": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "player_profile_curve_points": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "daily_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "daily_card_job_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          },
+          "annual_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 0
+          }
+        },
+        "rawObservationPayloadUtf8Bytes": 6206758,
+        "dailyResultPayloadUtf8Bytes": 0
+      },
+      "replayMlFingerprintUnchanged": true,
+      "sourceId": 1,
+      "sourceHash": "99fa6704501f2bfdaa940fa64d717bc58744ca5f32dc6ffce2544d8542c16078",
+      "datasetId": 1,
+      "jobId": 1
+    },
+    "resume": {
+      "phases": [
+        {
+          "name": "first_three_committed_days_before_simulated_host_loss",
+          "elapsedMilliseconds": 1464.8096,
+          "commands": {
+            "commands": 78,
+            "selectCommands": 56,
+            "writeCommands": 19,
+            "otherCommands": 3,
+            "readerCommands": 61,
+            "scalarCommands": 0,
+            "nonQueryCommands": 17,
+            "commandTextUtf8Bytes": 5572217
+          }
+        },
+        {
+          "name": "new_provider_recovery_frozen_retry_and_publish",
+          "elapsedMilliseconds": 2050.0443,
+          "commands": {
+            "commands": 172,
+            "selectCommands": 137,
+            "writeCommands": 30,
+            "otherCommands": 5,
+            "readerCommands": 141,
+            "scalarCommands": 0,
+            "nonQueryCommands": 31,
+            "commandTextUtf8Bytes": 7744107
+          }
+        },
+        {
+          "name": "late_revoked_producer_completion",
+          "elapsedMilliseconds": 2.907,
+          "commands": {
+            "commands": 2,
+            "selectCommands": 2,
+            "writeCommands": 0,
+            "otherCommands": 0,
+            "readerCommands": 1,
+            "scalarCommands": 0,
+            "nonQueryCommands": 1,
+            "commandTextUtf8Bytes": 451
+          }
+        }
+      ],
+      "parentJobId": 1,
+      "childJobId": 2,
+      "committedPrefixDays": 3,
+      "recalculatedRemainingDays": 4,
+      "prefixFingerprintUnchanged": true,
+      "frozenCanonicalReviewChangeIgnored": true,
+      "exactCleanSemanticAndResultHashParity": true,
+      "finalStorage": {
+        "tables": {
+          "card_input_snapshots": {
+            "rows": 2,
+            "rowJsonUtf8Bytes": 139518,
+            "relationBytes": 114688
+          },
+          "card_input_rows": {
+            "rows": 1134,
+            "rowJsonUtf8Bytes": 6605407,
+            "relationBytes": 2539520
+          },
+          "player_season_daily_states": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "card_generation_runs": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 543,
+            "relationBytes": 98304
+          },
+          "card_run_items": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 3870,
+            "relationBytes": 81920
+          },
+          "card_publications": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 457,
+            "relationBytes": 81920
+          },
+          "card_publication_items": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 1998,
+            "relationBytes": 57344
+          },
+          "card_publication_heads": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 217,
+            "relationBytes": 81920
+          },
+          "historical_card_sources": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 291,
+            "relationBytes": 81920
+          },
+          "historical_card_source_games": {
+            "rows": 48,
+            "rowJsonUtf8Bytes": 12978,
+            "relationBytes": 106496
+          },
+          "historical_player_datasets": {
+            "rows": 1,
+            "rowJsonUtf8Bytes": 545,
+            "relationBytes": 114688
+          },
+          "historical_dataset_days": {
+            "rows": 7,
+            "rowJsonUtf8Bytes": 1267,
+            "relationBytes": 49152
+          },
+          "historical_player_days": {
+            "rows": 179,
+            "rowJsonUtf8Bytes": 156441,
+            "relationBytes": 229376
+          },
+          "historical_player_windows": {
+            "rows": 716,
+            "rowJsonUtf8Bytes": 953144,
+            "relationBytes": 376832
+          },
+          "historical_player_window_halves": {
+            "rows": 1432,
+            "rowJsonUtf8Bytes": 14211388,
+            "relationBytes": 3883008
+          },
+          "historical_dataset_jobs": {
+            "rows": 2,
+            "rowJsonUtf8Bytes": 1149,
+            "relationBytes": 180224
+          },
+          "card_calculation_profiles": {
+            "rows": 2,
+            "rowJsonUtf8Bytes": 1456,
+            "relationBytes": 65536
+          },
+          "player_season_cards": {
+            "rows": 24,
+            "rowJsonUtf8Bytes": 332591,
+            "relationBytes": 188416
+          },
+          "player_profile_curve_points": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 49152
+          },
+          "daily_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          },
+          "daily_card_job_days": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 16384
+          },
+          "annual_card_jobs": {
+            "rows": 0,
+            "rowJsonUtf8Bytes": 0,
+            "relationBytes": 40960
+          }
+        },
+        "rawObservationPayloadUtf8Bytes": 6340690,
+        "dailyResultPayloadUtf8Bytes": 0
+      }
+    },
+    "measurementContract": {
+      "trials": 1,
+      "order": "legacy then shared then recovery; common seeded template; no forced OS/PostgreSQL cache flush",
+      "timing": "Stopwatch wall time; setup/cloning and equality comparison excluded from measured production phases; capture, generation/publication and full-result reads separate",
+      "sql": "EF command starts, including monitor and failed attempts; batched statements count as one; direct Npgsql audit/storage queries excluded; commandTextUtf8Bytes is SQL text only, not network bytes",
+      "storage": "Observed row counts, UTF8 JSON text bytes and pg_total_relation_size including indexes/TOAST; physical deltas depend on page allocation",
+      "limits": "Synthetic seven-day integration pilot, not an NBA-sized capacity benchmark; no full-season extrapolation, prediction metric or production rollout"
+    },
+    "cloneCleanup": {
+      "ownedDatabases": [
+        "nba_scrape_workflow_test_weekly_4b041e6d32294ed4_legacy",
+        "nba_scrape_workflow_test_weekly_4b041e6d32294ed4_shared",
+        "nba_scrape_workflow_test_weekly_4b041e6d32294ed4_resume"
+      ],
+      "removed": true,
+      "count": 3
+    }
+  },
+  "sourcePreservation": {
+    "nbaTableCount": 32,
+    "mlTableCount": 22,
+    "viewCount": 14,
+    "nbaFingerprintMatched": true,
+    "mlFingerprintMatched": true,
+    "migrationHistoryMatched": true,
+    "schemaInventoryMatched": true,
+    "viewDefinitionsMatched": true,
+    "rowFingerprintDigestBefore": "b97e760185f60efebb58fedc45cc92a7de5188bbb8c942a0d2b750632140a6ce",
+    "rowFingerprintDigestAfter": "b97e760185f60efebb58fedc45cc92a7de5188bbb8c942a0d2b750632140a6ce",
+    "migrationHistoryDigest": "701e94d278297341a2c0f81c7eb6012cad3497efcfb92189116c8f9ef8f15f17"
+  },
+  "cleanup": {
+    "isolatedDatabasesRemoved": [
+      "nba_scrape_workflow_test_weekly_4b041e6d32294ed4"
+    ],
+    "noOwnedDatabaseRemains": true,
+    "temporaryArtifactsRemoved": true
+  },
+  "measurementScope": {
+    "input": "deterministic synthetic fixture",
+    "sourceDatabase": "schema and read-only fingerprints only",
+    "networkScraping": false,
+    "productionGeneration": false,
+    "modelTraining": false
+  }
+}

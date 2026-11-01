@@ -5,6 +5,13 @@ using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
 using NbaBetMotor.Infrastructure.Scraping;
 
+if (args.SequenceEqual(new[] { "--historical-weekly-pilot-only" }))
+{
+    await HistoricalWeeklyPilotVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
+    return;
+}
+
 if (args.SequenceEqual(new[] { "--historical-player-days-only" }))
 {
     await HistoricalPlayerDayVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
