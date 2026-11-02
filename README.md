@@ -2,6 +2,8 @@
 
 .NET 8 backend; PostgreSQL `nba_bet_motor` veritabanında canonical kaynaklar için `nba`, türetilmiş oyuncu kartları için `ml` şemasını kullanır.
 
+Tarihsel üretimde durmuş ve yayımlanmamış çalışmaların hesap kayıtları artık UI'daki **Verileri kalıcı sil** önizlemesi ve yazılı onayla temizlenebilir. Ortak dataset'i paylaşan bütün denemeler birlikte kaldırılır; kaynaklar, sabit yayınlar ve diğer dataset'ler korunur. Migration: `20261102200123_AddHistoricalDatasetCleanup`. [Kalıcı temizleme akışı ve testleri](docs/architecture/tarihsel-veri-kalici-temizleme.md).
+
 2 Kasım 2026: günlük ve tarihsel hesaplar yeni `daily-state-v3` profilinde aynı günün eşdeğer, çelişkisiz inactive kadro kayıtlarını birlikte destekler. Eski V2 sonuçlar ve 102 hazır günü bulunan 2024–25 veri seti korunur; yeni kurallar ayrı profil/dataset oluşturur. Kullanım, sürüm sınırı ve testler: [Aynı gün inactive düzeltmesi](docs/architecture/gunluk-ve-tarihsel-ayni-gun-inactive.md).
 
 ## Oyuncu kartlarının saf hesaplama çekirdeği
@@ -14,7 +16,7 @@ Girdi sözleşmeleri, formüller, sınırlar ve çalıştırma örneği: [Oyuncu
 
 `CardInputReader`, review kurallarına göre görünen Q1–Q4 verilerini tutarlı bir kaynak görünümünden okur. `CardPersistenceStore` bu girdileri dondurur, saf hesaplayıcıların sezon/günlük sonuçlarını saklar ve üretim işi ile atomik yayın kayıtlarını yönetir. Aynı girdi/profil/annual bağımlılığı tekrar kullanılır; eski kart ve yayınlar değişmez. Tam yayın için sürümlü oyuncu evreni, maç kataloğu, kalite ve gerekiyorsa sezon kapanış kanıtı gerekir; altküme ve eski tarihli üretim güncel tam yayını geri götüremez.
 
-`20261028105310_AddPlayerCardStorage` migration'ı, canonical `nba` kaynaklarını değiştirmeden `ml` şemasında ilk 11 tabloyu kurar. Günlük yönetim iki, sabit sezon yönetimi bir, tarihsel veri seti altyapısı sekiz tablo ekleyerek toplamı 22'ye çıkarır. Diğer ortamda kurulum: `dotnet ef database update --project src/NbaBetMotor.Infrastructure --startup-project src/NbaBetMotor.Infrastructure`. Annual/daily ve tarihsel kaynak/hesap/saklama/kuyruk/worker/yayın/model okuma/inceleme hizmetleri DI üzerinden kullanılabilir; tarihsel okuma ve üretim API'leri hazırdır. Tarihsel UI seçim/önizleme, üretim takibi ve salt okunur veri seti/oyuncu-gün incelemesi hazırdır. Günlük cron henüz etkin değildir. Tasarım, hash/transaction/yayın kuralları ve testler: [Oyuncu kartlarının veritabanı altyapısı](docs/architecture/oyuncu-kartlari-veritabani.md).
+`20261028105310_AddPlayerCardStorage` migration'ı, canonical `nba` kaynaklarını değiştirmeden `ml` şemasında ilk 11 tabloyu kurar. Günlük yönetim iki, sabit sezon yönetimi bir, tarihsel veri seti altyapısı sekiz, kalıcı temizleme denetimi bir tablo ekleyerek toplamı 23'e çıkarır. Diğer ortamda kurulum: `dotnet ef database update --project src/NbaBetMotor.Infrastructure --startup-project src/NbaBetMotor.Infrastructure`. Annual/daily ve tarihsel kaynak/hesap/saklama/kuyruk/worker/yayın/model okuma/inceleme hizmetleri DI üzerinden kullanılabilir; tarihsel okuma ve üretim API'leri hazırdır. Tarihsel UI seçim/önizleme, üretim takibi ve salt okunur veri seti/oyuncu-gün incelemesi hazırdır. Günlük cron henüz etkin değildir. Tasarım, hash/transaction/yayın kuralları ve testler: [Oyuncu kartlarının veritabanı altyapısı](docs/architecture/oyuncu-kartlari-veritabani.md).
 
 ## Tarihsel oyuncu-gün veri seti altyapısı
 

@@ -2094,6 +2094,74 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.HistoricalCleanupReceiptRecord", b =>
+                {
+                    b.Property<Guid>("CleanupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cleanup_id");
+
+                    b.Property<string>("CountsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("counts_json");
+
+                    b.Property<long?>("DatasetId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("dataset_id");
+
+                    b.Property<DateTimeOffset>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<long>("JobId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("job_id");
+
+                    b.PrimitiveCollection<long[]>("JobIds")
+                        .IsRequired()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("job_ids");
+
+                    b.PrimitiveCollection<string[]>("RequestKeyHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("request_key_hashes");
+
+                    b.Property<string>("ScopeFingerprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("scope_fingerprint");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<long>("TransactionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("transaction_id");
+
+                    b.HasKey("CleanupId")
+                        .HasName("historical_cleanup_receipts_pkey");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("historical_cleanup_receipts_idempotency_key");
+
+                    b.HasIndex("RequestKeyHashes")
+                        .HasDatabaseName("historical_cleanup_receipts_request_keys_idx")
+                        .HasAnnotation("Npgsql:IndexMethod", "gin");
+
+                    b.ToTable("historical_cleanup_receipts", "ml", t =>
+                        {
+                            t.HasCheckConstraint("historical_cleanup_receipts_shape_check", "job_id > 0 AND cardinality(job_ids) > 0 AND job_id = ANY(job_ids) AND cardinality(request_key_hashes) = cardinality(job_ids) AND array_position(request_key_hashes,NULL) IS NULL AND btrim(idempotency_key) <> '' AND length(idempotency_key) <= 160 AND scope_fingerprint ~ '^[a-f0-9]{64}$' AND jsonb_typeof(counts_json) = 'object'");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.HistoricalDatasetDayRecord", b =>
                 {
                     b.Property<long>("DatasetId")

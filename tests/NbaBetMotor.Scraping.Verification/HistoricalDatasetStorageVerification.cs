@@ -62,8 +62,8 @@ internal static class HistoricalDatasetStorageVerification
         await using var db = Context(connectionString);
         await db.Database.MigrateAsync(); await db.Database.MigrateAsync();
         Check(!db.Database.HasPendingModelChanges(), "Historical EF snapshot differs from the runtime model.");
-        Check(db.Model.GetEntityTypes().Count(entity => entity.GetSchema() == "ml") == 22,
-            "Historical foundation did not add exactly eight tables to the existing fourteen.");
+        Check(db.Model.GetEntityTypes().Count(entity => entity.GetSchema() == "ml") == 23,
+            "Historical storage and cleanup receipts were not fully mapped with the existing fourteen ML tables.");
         // This test removes the historical foundation, even after later runtime migrations are added.
         await db.GetService<IMigrator>().MigrateAsync("20261029140337_AddAnnualCardManagement");
         Check(await ScalarAsync<long>(connectionString, "SELECT count(*) FROM information_schema.tables WHERE table_schema='ml' AND table_type='BASE TABLE'") == 14,

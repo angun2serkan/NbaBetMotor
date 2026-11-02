@@ -21,6 +21,7 @@ public sealed partial class HistoricalDatasetQueue
             try
             {
                 await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(186872682, 2)", token);
+                await RejectDeletedRequestKeyAsync(request.IdempotencyKey, token);
                 var existing = await db.HistoricalDatasetJobs.AsNoTracking()
                     .SingleOrDefaultAsync(j => j.IdempotencyKey == request.IdempotencyKey, token);
                 if (existing is not null)

@@ -26,7 +26,7 @@ internal static partial class HistoricalWeeklyPilotVerification
         "card_generation_runs", "card_run_items", "card_publications", "card_publication_items", "card_publication_heads",
         "historical_card_sources", "historical_card_source_games", "historical_player_datasets", "historical_dataset_days",
         "historical_player_days", "historical_player_windows", "historical_player_window_halves", "historical_dataset_jobs",
-        "card_calculation_profiles", "player_season_cards", "player_profile_curve_points", "daily_card_jobs", "daily_card_job_days", "annual_card_jobs"];
+        "card_calculation_profiles", "player_season_cards", "player_profile_curve_points", "daily_card_jobs", "daily_card_job_days", "annual_card_jobs", "historical_cleanup_receipts"];
 
     public static async Task RunAsync(string connectionString)
     {
