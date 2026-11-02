@@ -2,6 +2,8 @@
 
 .NET 8 backend; PostgreSQL `nba_bet_motor` veritabanında canonical kaynaklar için `nba`, türetilmiş oyuncu kartları için `ml` şemasını kullanır.
 
+2 Kasım 2026: günlük ve tarihsel hesaplar yeni `daily-state-v3` profilinde aynı günün eşdeğer, çelişkisiz inactive kadro kayıtlarını birlikte destekler. Eski V2 sonuçlar ve 102 hazır günü bulunan 2024–25 veri seti korunur; yeni kurallar ayrı profil/dataset oluşturur. Kullanım, sürüm sınırı ve testler: [Aynı gün inactive düzeltmesi](docs/architecture/gunluk-ve-tarihsel-ayni-gun-inactive.md).
+
 ## Oyuncu kartlarının saf hesaplama çekirdeği
 
 `NbaBetMotor.Application.PlayerCards`, H1/H2 sezon kartlarını ve tarih kesimli günlük durumu veritabanı/ağ/saat bağımlılığı olmadan hesaplar. Son 5/10/20 maç, aynı yarı ömürler, önceki sezonun aynı yarı/atış türündeki oranıyla 20 denemelik isabet dengelemesi, rol/form farkları ve gözlenen takım dönemleri desteklenir. Alan bazlı null/gerçek sıfır ve katılım paydaları ayrı korunur; aynı girdi/sürüm aynı sonucu verir.

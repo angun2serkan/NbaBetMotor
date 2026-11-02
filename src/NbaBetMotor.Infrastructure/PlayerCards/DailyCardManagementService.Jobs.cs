@@ -62,6 +62,8 @@ public sealed partial class DailyCardManagementService
         }
         if (IsActive(parent.Status) || parent.Status == "succeeded")
             throw new DailyCardJobConflictException("Yalnız tamamlanamamış ve durmuş işler yeniden denenebilir.");
+        if (await UsesPreviousDailyProfileAsync(jobId, token))
+            throw new DailyCardJobConflictException("Bu iş önceki hesaplama sürümüne bağlı. Mevcut sonuçlar korunur; yeni sürüm için yeni üretim başlatın.");
         await EnsureIdleAsync(token);
         var job = new DailyCardJobRecord { SeasonEndYear = parent.SeasonEndYear, FromDate = parent.FromDate, ToDate = parent.ToDate,
             ReferencePublicationId = parent.ReferencePublicationId, IdempotencyKey = request.IdempotencyKey,
@@ -98,6 +100,22 @@ public sealed partial class DailyCardManagementService
                 .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, "cancelled"), token);
         await transaction.CommitAsync(token);
         return await GetJobAsync(jobId, token);
+    }
+
+    private async Task<bool> UsesPreviousDailyProfileAsync(long jobId, CancellationToken token)
+    {
+        var prefix = $"daily-job:{jobId}:";
+        if (await (from run in db.CardGenerationRuns.AsNoTracking()
+                   join profile in db.CardProfiles.AsNoTracking() on run.ProfileId equals profile.ProfileId
+                   where run.Kind == "daily" && profile.Version != CardCalculationProfile.DailyVersion
+                       && (run.IdempotencyKey.StartsWith(prefix)
+                           || db.DailyCardJobDays.Any(day => day.JobId == jobId && day.RunId == run.RunId))
+                   select run.RunId).AnyAsync(token)) return true;
+        return await (from day in db.DailyCardJobDays.AsNoTracking()
+                      join publication in db.CardPublications.AsNoTracking() on day.PublicationId equals publication.PublicationId
+                      join profile in db.CardProfiles.AsNoTracking() on publication.ProfileId equals profile.ProfileId
+                      where day.JobId == jobId && profile.Version != CardCalculationProfile.DailyVersion
+                      select publication.PublicationId).AnyAsync(token);
     }
 
     private Task AdmissionLockAsync(CancellationToken token) =>

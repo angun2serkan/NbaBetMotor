@@ -464,7 +464,7 @@ internal static class PlayerCardPersistenceVerification
             "Daily full generation lost excluded-only/no-prior players or failed to publish an accepted prefix.");
         var state = await WithStoreAsync(provider, store => store.GetDailyAsync(result.Run.Items
             .Single(item => item.PlayerId == excludedOnlyId).DailyStateId!.Value));
-        Check(state.Value.ProfileVersion == "daily-state-v2" && state.Value.Status == "no_usable_history"
+        Check(state.Value.ProfileVersion == CardCalculationProfile.DailyVersion && state.Value.Status == "no_usable_history"
             && state.Value.ReferenceStatus == "annual_reference_missing"
             && state.Value.Coverage is { IncludedPlayerGames: 0, ExcludedPlayerGames: 1, ExcludedSeasonGameCount: 1 }
             && state.Value.Coverage.ExcludedPlayerGameIds.SequenceEqual([fixture.FirstCurrentGameId])

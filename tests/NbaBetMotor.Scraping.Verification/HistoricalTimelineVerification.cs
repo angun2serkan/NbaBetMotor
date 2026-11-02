@@ -12,6 +12,7 @@ internal static class HistoricalTimelineVerification
         VerifyChronologicalParity();
         VerifyDirectMidSeasonAndSkippedDates();
         VerifyFutureAmbiguityAndRejectedAdvance();
+        VerifyInactiveTradeDayRecoveryAndWindows();
         VerifyFractionalMinuteOrder();
         VerifyFullReviewExclusion();
         Console.WriteLine($"Historical timeline verification passed: {_checks} offline checks for exact daily parity, separate roster/played windows, nullable statistics, priors, stints, strict cutoffs and cumulative processing.");
@@ -117,6 +118,135 @@ internal static class HistoricalTimelineVerification
         foreach (var day in catalogue.Select(game => game.GameDate))
             Equal(timeline.AdvanceTo(day), new HistoricalPlayerDayCalculator().Calculate(input, day),
                 "Fractional-minute totals must exactly preserve canonical decimal addition order.");
+    }
+
+    private static void VerifyInactiveTradeDayRecoveryAndWindows()
+    {
+        // The first 102 cutoffs end on 2025-02-05. The two inactive rows enter
+        // history on cutoff 103 (2025-02-06), exactly where the real pilot stopped.
+        var start = new DateOnly(2024, 10, 27);
+        var tradeDate = new DateOnly(2025, 2, 5);
+        var observations = Enumerable.Range(0, 150).Select(index => Game(100 + index, 1,
+            start.AddDays(index), 5) with { SeasonEndYear = 2025 }).ToList();
+        var inactive = new CardGameInput(3199, 1, 2025, tradeDate, 11, 90, CardParticipation.Inactive,
+            null, Enumerable.Range(1, 4).Select(scope => new CardPeriodInput((short)scope,
+                false, null, new(), Issues: new[] { new CardIssue("player_basic_unavailable",
+                    GameId: 3199, ScopeNo: (short)scope) })).ToArray());
+        observations[101] = inactive;
+        var other = inactive with
+        {
+            GameId = 3206, FranchiseId = 22, TeamSeasonId = 89,
+            Periods = inactive.Periods.Select(period => period with
+            { Issues = period.Issues.Select(issue => issue with { GameId = 3206 }).ToArray() }).ToArray()
+        };
+        observations.Add(other);
+        var catalogue = observations.Select(game => new HistoricalSourceGame(game.GameId, game.GameDate,
+            false, new long[] { 1 }, new string('e', 64))).ToArray();
+        var prior = new SeasonCardCalculator().Calculate(1, 2024,
+            [Game(10, 1, new DateOnly(2024, 1, 1), 5)], true);
+        var input = new HistoricalCalculationInput(new(71, 2025, 81, new string('a', 64), observations.Count,
+            DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, catalogue), 91, new string('9', 64),
+            new[] { new HistoricalAnnualReference(1, 11, new string('b', 64), prior) }, observations);
+        var original = JsonSerializer.Serialize(input);
+        var dates = catalogue.Select(game => game.GameDate).Distinct().Order().ToArray();
+        Check(dates[101] == tradeDate && dates[102] == tradeDate.AddDays(1),
+            "The trade-day regression must reproduce the 102-ready/103rd-cutoff boundary.");
+        var timeline = new HistoricalPlayerDayTimeline(input);
+        var baseline = new HistoricalPlayerDayCalculator();
+        var legacy = new HistoricalPlayerDayTimeline(input, CardCalculationProfile.LegacyDailyVersion);
+        HistoricalCalculatedDay? lastLegacy = null;
+        for (var index = 0; index < dates.Length; index++)
+        {
+            var day = dates[index];
+            var result = timeline.AdvanceTo(day);
+            Equal(result, baseline.Calculate(input, day),
+                "Inactive trade-day processing lost exact standalone/timeline parity around a rolling-buffer boundary.");
+            Check(timeline.ProcessedObservationCount == observations.Count(game => game.GameDate < day),
+                "A same-date inactive row was skipped, counted twice or admitted at its own cutoff.");
+            var player = result.Players.Single().Value;
+            if (index <= 101)
+            {
+                lastLegacy = legacy.AdvanceTo(day);
+                var oldValue = lastLegacy.Players.Single().Value;
+                Check(JsonSerializer.Serialize(player with { ProfileVersion = oldValue.ProfileVersion })
+                        == JsonSerializer.Serialize(oldValue),
+                    "The corrected profile changed numeric or evidence results in the 102 previously valid cutoffs.");
+            }
+            else
+            {
+                Check(player.TeamStints.Count == 0
+                    && player.Issues.Any(issue => issue.Code == "same_date_inactive_rosters_equivalent")
+                    && player.Issues.Any(issue => issue.Code == "team_stints_unavailable_same_date"),
+                    "Unavailable trade-day chronology must remain explicit after inactive rows leave every rolling buffer.");
+                Check(player.SeasonToDate.GamesObserved == index + 1
+                    && player.SeasonToDate.GamesPlayed == index - 1,
+                    "Incremental season totals must preserve both inactive observations without increasing games played.");
+            }
+        }
+        var processed = legacy.ProcessedObservationCount;
+        Reject(() => legacy.AdvanceTo(dates[102]),
+            "The existing frozen v2 profile must retain its original trade-day rejection.");
+        Check(legacy.ProcessedObservationCount == processed
+            && ReferenceEquals(lastLegacy, legacy.AdvanceTo(dates[101])),
+            "A rejected legacy trade-day advance must preserve its completed checkpoint and cumulative state.");
+        Reject(() => baseline.Calculate(input, dates[102], CardCalculationProfile.LegacyDailyVersion),
+            "The legacy independent calculator must not silently use the corrected timeline policy.");
+        var retry = new HistoricalPlayerDayTimeline(input);
+        Equal(retry.AdvanceTo(dates[102]), baseline.Calculate(input, dates[102]),
+            "A corrected timeline reconstructed directly at cutoff 103 must consume both trade-day observations.");
+        Equal(retry.AdvanceTo(dates[^1]), baseline.Calculate(input, dates[^1]),
+            "Skipping requested cutoffs must not lose the accepted trade-day warning or season counts.");
+        var reversed = input with { Observations = input.Observations.Reverse().ToArray(),
+            Source = input.Source with { Games = input.Source.Games.Reverse().ToArray() } };
+        Equal(new HistoricalPlayerDayTimeline(reversed).AdvanceTo(dates[^1]), baseline.Calculate(input, dates[^1]),
+            "Caller enumeration order altered the corrected trade-day calculation.");
+        Check(original == JsonSerializer.Serialize(input),
+            "Trade-day reconstruction or legacy comparison mutated frozen source/reference inputs.");
+
+        // A group can contain more than two equivalent roster observations. Pairwise
+        // accumulation must retain every identity and preserve the warning after buffers expire.
+        var third = other with
+        {
+            GameId = 3207, FranchiseId = 23, TeamSeasonId = 91,
+            Periods = other.Periods.Select(period => period with
+            { Issues = period.Issues.Select(issue => issue with { GameId = 3207 }).ToArray() }).ToArray()
+        };
+        var triple = input with
+        {
+            Observations = input.Observations.Append(third).ToArray(),
+            Source = input.Source with
+            {
+                ObservationCount = input.Source.ObservationCount + 1,
+                Games = input.Source.Games.Append(new(third.GameId, tradeDate, false,
+                    new long[] { 1 }, new string('e', 64))).ToArray()
+            }
+        };
+        var tripleTimeline = new HistoricalPlayerDayTimeline(triple);
+        Equal(tripleTimeline.AdvanceTo(dates[102]), baseline.Calculate(triple, dates[102]),
+            "A three-member inactive group lost canonical membership or cumulative parity at the first affected cutoff.");
+        var tripleFinal = tripleTimeline.AdvanceTo(dates[^1]);
+        Equal(tripleFinal, baseline.Calculate(triple, dates[^1]),
+            "A three-member inactive group changed results after leaving all roster buffers.");
+        Check(tripleFinal.Players.Single().Value.TeamStints.Count == 0
+            && tripleFinal.Players.Single().Value.Issues
+                .Where(issue => issue.Code == "same_date_inactive_rosters_equivalent")
+                .Select(issue => issue.GameId).Order().SequenceEqual(new long?[] { 3199, 3206, 3207 }),
+            "Equivalent-group identity evidence or unavailable team chronology was lost for a third inactive record.");
+
+        // Rejecting an unsafe group must happen before either member mutates the
+        // timeline, so a completed earlier result stays reusable.
+        var unsafeOther = other with { Periods = other.Periods.Select((period, index) => index == 0
+            ? period with { Stats = new CardStats { SecondsPlayed = 1 } } : period).ToArray() };
+        var unsafeInput = input with
+        { Observations = input.Observations.Select(game => game.GameId == other.GameId ? unsafeOther : game).ToArray() };
+        var unsafeTimeline = new HistoricalPlayerDayTimeline(unsafeInput);
+        var early = unsafeTimeline.AdvanceTo(tradeDate);
+        var beforeCount = unsafeTimeline.ProcessedObservationCount;
+        Reject(() => unsafeTimeline.AdvanceTo(tradeDate.AddDays(1)),
+            "A positive raw statistic hidden by incomplete coverage must not pass inactive equivalence.");
+        Check(unsafeTimeline.ProcessedObservationCount == beforeCount
+            && ReferenceEquals(early, unsafeTimeline.AdvanceTo(tradeDate)),
+            "Rejecting a contradictory inactive group changed already-completed incremental state.");
     }
 
     private static HistoricalCalculationInput Input()

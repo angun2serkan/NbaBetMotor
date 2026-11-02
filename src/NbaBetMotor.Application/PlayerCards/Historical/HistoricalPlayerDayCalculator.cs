@@ -3,8 +3,10 @@ namespace NbaBetMotor.Application.PlayerCards.Historical;
 /// <summary>Independent one-day baseline over a pinned source; performs no reads or writes.</summary>
 public sealed class HistoricalPlayerDayCalculator
 {
-    public HistoricalCalculatedDay Calculate(HistoricalCalculationInput input, DateOnly asOfDateExclusive)
+    public HistoricalCalculatedDay Calculate(HistoricalCalculationInput input, DateOnly asOfDateExclusive,
+        string profileVersion = CardCalculationProfile.DailyVersion)
     {
+        DailyRosterDatePolicy.ValidateVersion(profileVersion);
         HistoricalCalculationRules.ValidateInput(input);
         HistoricalCalculationRules.ValidateDay(input, asOfDateExclusive);
         var references = input.References.ToDictionary(r => r.PlayerId);
@@ -12,7 +14,7 @@ public sealed class HistoricalPlayerDayCalculator
         var calculator = new DailyStateCalculator();
         var values = HistoricalCalculationRules.Players(input, asOfDateExclusive).Select(playerId =>
             calculator.Calculate(playerId, input.Source.SeasonEndYear, asOfDateExclusive,
-                history[playerId], references.GetValueOrDefault(playerId)?.Value)).ToArray();
+                history[playerId], references.GetValueOrDefault(playerId)?.Value, profileVersion)).ToArray();
         return HistoricalCalculationRules.Wrap(input, asOfDateExclusive, values);
     }
 }

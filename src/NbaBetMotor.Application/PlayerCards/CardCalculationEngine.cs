@@ -181,7 +181,7 @@ internal static class CardCalculationEngine
         .OrderBy(i => i.GameId).ThenBy(i => i.ScopeNo).ThenBy(i => i.MetricKey, StringComparer.Ordinal)
         .ThenBy(i => i.Code, StringComparer.Ordinal));
 
-    private static bool IsParticipationKnown(ProjectedCardGame game)
+    internal static bool IsParticipationKnown(ProjectedCardGame game)
     {
         if (game.Source.Participation == CardParticipation.Unknown) return false;
         if (game.Source.Participation == CardParticipation.Played) return true;

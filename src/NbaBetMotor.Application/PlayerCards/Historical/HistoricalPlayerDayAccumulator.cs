@@ -9,6 +9,9 @@ internal sealed class HistoricalPlayerDayAccumulator
     private readonly long _playerId;
     private readonly int _seasonEndYear;
     private readonly SeasonCardResult? _reference;
+    private readonly string _profileVersion;
+    private ProjectedCardGame? _latestGame;
+    private bool _sameDateRoster;
     private readonly List<ProjectedCardGame> _roster = new();
     private readonly List<ProjectedCardGame> _played = new();
     private readonly List<long> _rosterIds = new();
@@ -25,22 +28,31 @@ internal sealed class HistoricalPlayerDayAccumulator
     private DateOnly? _latestPlayed;
     private DailyStateResult? _cached;
 
-    internal HistoricalPlayerDayAccumulator(long playerId, int seasonEndYear, SeasonCardResult? reference)
+    internal HistoricalPlayerDayAccumulator(long playerId, int seasonEndYear, SeasonCardResult? reference,
+        string profileVersion)
     {
         _playerId = playerId;
         _seasonEndYear = seasonEndYear;
         _reference = reference;
+        _profileVersion = profileVersion;
         var empty = CardCalculationEngine.Summarize([], null, reference, daily: true);
         _halves = empty.Halves.ToDictionary(pair => pair.Key, pair => new HalfTotals(pair.Value));
     }
 
     internal void Add(ProjectedCardGame game)
     {
-        if (_latestObserved.HasValue && game.Source.GameDate <= _latestObserved.Value)
-            throw new ArgumentException("Player observations must have strictly increasing source dates.", nameof(game));
+        if (_latestObserved.HasValue && game.Source.GameDate < _latestObserved.Value)
+            throw new ArgumentException("Player observations must have nondecreasing source dates.", nameof(game));
+        if (_latestObserved == game.Source.GameDate)
+        {
+            _gameIssues.UnionWith(DailyRosterDatePolicy.Validate(new[] { _latestGame!, game }, _profileVersion));
+            _sameDateRoster = true;
+            _stints.Clear();
+        }
         var single = CardCalculationEngine.Summarize([game], null, _reference, daily: true);
         _firstObserved ??= game.Source.GameDate;
         _latestObserved = game.Source.GameDate;
+        _latestGame = game;
         _rosterIds.Add(game.Source.GameId);
         _knownCount += single.GamesParticipationKnown;
         Push(_roster, game);
@@ -55,7 +67,7 @@ internal sealed class HistoricalPlayerDayAccumulator
         _h2Share.Add(single.H2TimeShare);
         foreach (var scope in _halves.Keys) _halves[scope].Add(single.Halves[scope]);
         _gameIssues.UnionWith(CardCalculationEngine.GameIssues([game]));
-        AddStint(game.Source, single.GamesPlayed);
+        if (!_sameDateRoster) AddStint(game.Source, single.GamesPlayed);
         _cached = null;
     }
 
@@ -76,7 +88,7 @@ internal sealed class HistoricalPlayerDayAccumulator
                 .OrderByDescending(game => game.Source.GameDate).ThenBy(game => game.Source.GameId).ToArray();
             var windows = CardCalculationProfile.WindowLengths.ToDictionary(length => length,
                 length => CardCalculationEngine.Summarize(bounded, length, _reference, daily: true));
-            _cached = new(_playerId, _seasonEndYear, cutoff, CardCalculationProfile.DailyVersion,
+            _cached = new(_playerId, _seasonEndYear, cutoff, _profileVersion,
                 CardCalculationProfile.CalculatorVersion, _rosterIds.Count == 0 ? "empty_current_season"
                     : _playedIds.Count == 0 ? "no_played_games" : "ready",
                 _reference is null ? "annual_reference_missing" : "available", _reference?.SeasonEndYear,

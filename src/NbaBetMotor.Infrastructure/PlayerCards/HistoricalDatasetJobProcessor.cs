@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NbaBetMotor.Application.PlayerCards;
 using NbaBetMotor.Application.PlayerCards.Historical;
 using NbaBetMotor.Domain.Entities.PlayerCards;
 using NbaBetMotor.Infrastructure.DataAccess;
@@ -64,7 +65,10 @@ public sealed class HistoricalDatasetJobProcessor(NbaDbContext db, IHistoricalPl
             if (remaining.Length > 0)
             {
                 var input = await inputs.LoadAsync(dataset.SourceId, dataset.ReferencePublicationId, execution.Token);
-                var timeline = new HistoricalPlayerDayTimeline(input);
+                // A retry must keep the calculation policy pinned by its original profile.
+                var profileVersion = await db.CardProfiles.AsNoTracking().Where(p => p.ProfileId == job.ProfileId)
+                    .Select(p => p.Version).SingleAsync(execution.Token);
+                var timeline = new HistoricalPlayerDayTimeline(input, profileVersion);
                 foreach (var day in remaining)
                 {
                     execution.Token.ThrowIfCancellationRequested();
@@ -78,14 +82,20 @@ public sealed class HistoricalDatasetJobProcessor(NbaDbContext db, IHistoricalPl
         catch (OperationCanceledException) { await EndAsync(job.JobId, "interrupted"); }
         catch (Exception exception) when (exception is not OutOfMemoryException and not AccessViolationException)
         {
-            logger.LogWarning("Historical preparation stopped. JobId={JobId}; ErrorType={ErrorType}.", job.JobId, exception.GetType().Name);
+            logger.LogWarning("Historical preparation stopped. JobId={JobId}; ErrorType={ErrorType}; Code={Code}.",
+                job.JobId, exception.GetType().Name, (exception as SameDateRosterAmbiguousException)?.Code);
+            var ambiguity = exception as SameDateRosterAmbiguousException;
             await EndAsync(job.JobId, exception is ArgumentException or HistoricalSourceNotReadyException ? "failed" : "interrupted",
-                (exception as HistoricalSourceNotReadyException)?.Code,
-                exception is HistoricalSourceNotReadyException ? exception.Message : null);
+                ambiguity is not null ? "historical_same_date_roster_ambiguous" : (exception as HistoricalSourceNotReadyException)?.Code,
+                ambiguity is not null ? AmbiguityMessage(ambiguity)
+                    : exception is HistoricalSourceNotReadyException ? exception.Message : null);
         }
         finally { execution.Cancel(); await monitor; }
         return job.JobId;
     }
+
+    private static string AmbiguityMessage(SameDateRosterAmbiguousException error) =>
+        FormattableString.Invariant($"Oyuncu {error.PlayerId}, {error.GameDate:yyyy-MM-dd} tarihinde birden fazla kadro kaydına sahip (maçlar: {string.Join(", ", error.GameIds)}). Kayıtlar bu hesaplama sürümünde güvenle sıralanamıyor. Tamamlanan günler korunur; güncel hesaplama sürümüyle yeni üretim başlatın.");
 
     private async Task<HistoricalDatasetJobRecord> BindCaptureAsync(long jobId, StoredHistoricalCardSource source,
         CancellationToken token)

@@ -5,9 +5,23 @@ using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
 using NbaBetMotor.Infrastructure.Scraping;
 
+if (args.SequenceEqual(new[] { "--inactive-roster-only" }))
+{
+    PlayerCardsVerification.Run();
+    HistoricalTimelineVerification.Run();
+    return;
+}
+
 if (args.SequenceEqual(new[] { "--historical-monthly-scale-setup" }))
 {
     await HistoricalMonthlyScaleVerification.SetupAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
+    return;
+}
+
+if (args.SequenceEqual(new[] { "--inactive-roster-persistence-only" }))
+{
+    await SameDateRosterPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
         ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
     return;
 }
@@ -97,6 +111,7 @@ if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TE
     await PlayerCardPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetStorageVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetSourceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await SameDateRosterPersistenceVerification.RunInSeparateProcessAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalPlayerDayVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetQueueVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetRuntimeVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);

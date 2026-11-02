@@ -15,7 +15,7 @@ public sealed record DailyStateQualitySummary(int ReadyPlayers, int EmptyCurrent
 public sealed record DailyStateGenerationResult(CardRunInfo Run, int SeasonEndYear,
     DateOnly AsOfDateExclusive, int CalculatedPlayers, int ReusedPlayers,
     DailyStateQualitySummary Quality, string PublicationStatus, long? PublicationId,
-    string? PublicationErrorCode);
+    string? PublicationErrorCode, string? CalculationErrorMessage = null);
 
 public interface IDailyStateGenerationService
 {

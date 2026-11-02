@@ -108,12 +108,17 @@ public sealed partial class CardPersistenceStore
         if (publicationScope is not ("full" or "subset") || (current && (kind != "daily" || publicationScope != "full"))
             || (kind == "annual" && asOfDateExclusive.HasValue) || (kind == "daily" && !current && !asOfDateExclusive.HasValue))
             throw new ArgumentException("Select an exact annual/daily head or the full current daily head.");
-        var profile = await db.CardProfiles.AsNoTracking().SingleOrDefaultAsync(p => p.Kind == kind
-            && p.Version == (kind == "annual" ? Application.PlayerCards.CardCalculationProfile.SeasonVersion
-                : Application.PlayerCards.CardCalculationProfile.DailyVersion), cancellationToken);
-        if (profile is null) return null;
-        var key = HeadKey(kind, seasonEndYear, profile.ProfileId, publicationScope, asOfDateExclusive, current);
-        var head = await db.CardPublicationHeads.AsNoTracking().SingleOrDefaultAsync(h => h.HeadKey == key, cancellationToken);
+        // Reads continue to expose the old immutable head until a new-profile
+        // publication exists for this exact scope. New writes have separate keys.
+        var head = await (from h in db.CardPublicationHeads.AsNoTracking()
+                          join profile in db.CardProfiles.AsNoTracking() on h.ProfileId equals profile.ProfileId
+                          where h.Kind == kind && h.SeasonEndYear == seasonEndYear && h.PublicationScope == publicationScope
+                              && h.IsCurrent == current && (current || h.AsOfDateExclusive == asOfDateExclusive)
+                              && (kind == "annual" ? profile.Version == Application.PlayerCards.CardCalculationProfile.SeasonVersion
+                                  : profile.Version == Application.PlayerCards.CardCalculationProfile.DailyVersion
+                                      || profile.Version == Application.PlayerCards.CardCalculationProfile.LegacyDailyVersion)
+                          orderby profile.Version == Application.PlayerCards.CardCalculationProfile.DailyVersion descending
+                          select h).FirstOrDefaultAsync(cancellationToken);
         return head is null ? null : await GetPublicationAsync(head.PublicationId, cancellationToken);
     }
 

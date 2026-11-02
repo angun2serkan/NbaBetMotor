@@ -45,6 +45,7 @@ public sealed class DailyStateGenerationService(ICardPersistenceStore store) : I
         var calculated = 0;
         var reused = 0;
         var states = new List<StoredDailyState>(run.Items.Count);
+        string? calculationErrorMessage = null;
         var active = run.Status is "queued" or "capturing" or "running";
         foreach (var item in run.Items.OrderBy(item => item.PlayerId))
         {
@@ -66,9 +67,10 @@ public sealed class DailyStateGenerationService(ICardPersistenceStore store) : I
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or ArithmeticException)
             {
-                var code = exception is ArgumentException
-                    && exception.Message.StartsWith("Multiple games on one player/source date", StringComparison.Ordinal)
-                    ? "daily_same_date_roster_ambiguous" : "daily_calculation_failed";
+                var code = exception is SameDateRosterAmbiguousException ? "daily_same_date_roster_ambiguous" : "daily_calculation_failed";
+                if (exception is SameDateRosterAmbiguousException ambiguity)
+                    calculationErrorMessage ??= FormattableString.Invariant(
+                        $"Oyuncu {ambiguity.PlayerId}, {ambiguity.GameDate:yyyy-MM-dd} tarihinde birden fazla kadro kaydına sahip (maçlar: {string.Join(", ", ambiguity.GameIds)}). Bu kayıtlar güvenle sıralanamadığı için günlük yayın yapılmadı.");
                 await store.SaveRunItemAsync(run.RunId, item.PlayerId, "failed", errorCode: code,
                     cancellationToken: cancellationToken);
                 continue;
@@ -123,6 +125,6 @@ public sealed class DailyStateGenerationService(ICardPersistenceStore store) : I
             }
         }
         return new(run, capture.SeasonEndYear, capture.AsOfDateExclusive.Value, calculated, reused,
-            quality, publicationStatus, publicationId, publicationError);
+            quality, publicationStatus, publicationId, publicationError, calculationErrorMessage);
     }
 }

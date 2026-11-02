@@ -55,10 +55,15 @@ public sealed partial class DailyCardManagementService
         try
         {
             var days = await db.DailyCardJobDays.AsNoTracking().Where(d => d.JobId == job.JobId).OrderBy(d => d.AsOfDateExclusive).ToArrayAsync(execution.Token);
+            var previousProfile = await UsesPreviousDailyProfileAsync(job.JobId, execution.Token);
             foreach (var day in days.Where(d => d.Status != "succeeded"))
             {
                 execution.Token.ThrowIfCancellationRequested();
-                await ProcessDayAsync(job, day, execution.Token);
+                if (previousProfile)
+                    await SetDayStatusAsync(day, "failed", "daily_profile_changed",
+                        "Bu iş önceki hesaplama sürümüne bağlı. Başarılı günler korunur; güncel sürümle yeni üretim başlatın.", execution.Token);
+                else
+                    await ProcessDayAsync(job, day, execution.Token);
             }
             execution.Token.ThrowIfCancellationRequested();
             var statuses = await db.DailyCardJobDays.AsNoTracking().Where(d => d.JobId == job.JobId).Select(d => d.Status).ToArrayAsync(execution.Token);
@@ -133,7 +138,8 @@ public sealed partial class DailyCardManagementService
                 : result.Run.Status == "partial" ? "partial" : "failed";
             var error = result.PublicationErrorCode ?? result.Run.Items.FirstOrDefault(i => i.Status == "failed")?.ErrorCode
                 ?? (status == "succeeded" ? null : result.PublicationStatus);
-            await SetDayStatusAsync(day, status, error, ErrorMessage(error), token);
+            await SetDayStatusAsync(day, status, error,
+                error == "daily_same_date_roster_ambiguous" ? result.CalculationErrorMessage ?? ErrorMessage(error) : ErrorMessage(error), token);
         }
         catch (OperationCanceledException) { throw; }
         catch (DailyCardSourceNotReadyException exception)

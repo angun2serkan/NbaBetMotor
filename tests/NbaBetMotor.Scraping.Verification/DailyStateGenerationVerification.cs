@@ -210,6 +210,11 @@ internal static class DailyStateGenerationVerification
             "A same-date roster ambiguity invented a recency order or lost its explicit player failure classification.");
         Check(result.PublicationStatus == "incomplete" && ambiguous.PublishCalls == 0 && ambiguous.HeadPublicationId == 900,
             "Same-date roster ambiguity replaced the previous complete daily publication.");
+        Check(result.CalculationErrorMessage is not null
+            && result.CalculationErrorMessage.Contains("Oyuncu 1", StringComparison.Ordinal)
+            && result.CalculationErrorMessage.Contains(first.Game.GameDate.ToString("yyyy-MM-dd"), StringComparison.Ordinal)
+            && result.CalculationErrorMessage.Contains("11", StringComparison.Ordinal),
+            "A rejected same-date group lost its controlled player/date/game explanation.");
 
         var allFailed = new Store();
         foreach (var player in Store.Players) allFailed.CalculationErrors[player] = new ArithmeticException("fixture");

@@ -36,6 +36,18 @@ public sealed partial class CardPersistenceStore(NbaDbContext db, ICardInputRead
             whitelist = new[] { "secondsPlayed", "fgm", "fga", "fg2m", "fg2a", "fg3m", "fg3a", "ftm", "fta",
                 "orb", "drb", "trb", "ast", "stl", "blk", "tov", "pf", "pts" }
         });
+        if (kind == "daily")
+        {
+            // The policy belongs to the new daily profile only. Existing annual/v2
+            // profile encodings and all frozen source identities remain unchanged.
+            using var document = System.Text.Json.JsonDocument.Parse(parameters);
+            var versioned = document.RootElement.EnumerateObject()
+                .ToDictionary(property => property.Name, property => (object)property.Value.Clone());
+            versioned.Add("sameDateRoster", "equivalent-inactive-only-v1");
+            versioned.Add("sameDateIdentityOrder", "game-id-serialization-not-chronology-v1");
+            versioned.Add("sameDateTeamStints", "unavailable-with-issue-v1");
+            parameters = CardStorageJson.Write(versioned);
+        }
         var hash = CardStorageJson.Hash(new { kind, version, calculator = CardCalculationProfile.CalculatorVersion,
             numeric = "decimal-mathpow-v1", parameters });
         await LockAsync("card-profile:" + kind, token);

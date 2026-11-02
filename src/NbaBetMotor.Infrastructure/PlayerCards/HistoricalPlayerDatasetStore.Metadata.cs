@@ -42,7 +42,7 @@ public sealed partial class HistoricalPlayerDatasetStore
     private async Task<CardProfileRecord> ValidateDailyProfileAsync(long profileId, CancellationToken token)
     {
         var profile = await db.CardProfiles.AsNoTracking().SingleAsync(x => x.ProfileId == profileId, token);
-        if (profile.Kind != "daily" || profile.Version != CardCalculationProfile.DailyVersion
+        if (profile.Kind != "daily" || !CardCalculationProfile.IsSupportedDailyVersion(profile.Version)
             || profile.CalculatorVersion != CardCalculationProfile.CalculatorVersion
             || profile.NumericContractVersion != "decimal-mathpow-v1")
             throw new InvalidOperationException("Historical storage requires the approved daily calculation profile.");

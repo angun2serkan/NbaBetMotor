@@ -7,6 +7,7 @@ namespace NbaBetMotor.Application.PlayerCards.Historical;
 public sealed class HistoricalPlayerDayTimeline
 {
     private readonly HistoricalCalculationInput _input;
+    private readonly string _profileVersion;
     private readonly CardGameInput[] _observations;
     private readonly HistoricalSourceGame[] _games;
     private readonly Dictionary<long, HistoricalAnnualReference> _references;
@@ -17,8 +18,11 @@ public sealed class HistoricalPlayerDayTimeline
     private DateOnly? _lastDate;
     private HistoricalCalculatedDay? _lastResult;
 
-    public HistoricalPlayerDayTimeline(HistoricalCalculationInput input)
+    public HistoricalPlayerDayTimeline(HistoricalCalculationInput input,
+        string profileVersion = CardCalculationProfile.DailyVersion)
     {
+        DailyRosterDatePolicy.ValidateVersion(profileVersion);
+        _profileVersion = profileVersion;
         HistoricalCalculationRules.ValidateInput(input);
         // Preserve the constructor's frozen envelope even if the caller supplied mutable lists.
         var sourceGames = input.Source.Games.Select(game => game with
@@ -30,7 +34,9 @@ public sealed class HistoricalPlayerDayTimeline
             Observations = Array.AsReadOnly(input.Observations.ToArray())
         };
         _references = _input.References.ToDictionary(reference => reference.PlayerId);
-        _observations = _input.Observations.OrderBy(game => game.GameDate).ThenBy(game => game.GameId)
+        // Accumulators prepend observations. Reverse ID serialization within equal dates makes
+        // their frozen newest-first membership agree with the independent calculator.
+        _observations = _input.Observations.OrderBy(game => game.GameDate).ThenByDescending(game => game.GameId)
             .ThenBy(game => game.PlayerId).ToArray();
         _games = _input.Source.Games.OrderBy(game => game.GameDate).ThenBy(game => game.GameId).ToArray();
         foreach (var playerId in _references.Keys) AddPlayer(playerId);
@@ -50,17 +56,13 @@ public sealed class HistoricalPlayerDayTimeline
 
         var end = _nextObservation;
         while (end < _observations.Length && _observations[end].GameDate < asOfDateExclusive) end++;
-        // Check the whole incoming date group before changing state. A future ambiguous date does not
-        // invalidate earlier days, and GameId must never stand in for an unknown intra-day order.
-        if (_observations.Skip(_nextObservation).Take(end - _nextObservation)
-            .GroupBy(game => (game.PlayerId, game.GameDate)).Any(group => group.Count() > 1))
-            throw new ArgumentException("Multiple games on one player/source date have no unambiguous recency order.",
-                nameof(asOfDateExclusive));
-
         // Scope validation and projection can reject malformed periods. Do that before changing
         // the known player universe or any cumulative state.
         var projected = _observations.Skip(_nextObservation).Take(end - _nextObservation)
             .Select(ScopeProjector.Project).ToArray();
+        // Validate every incoming same-date group before any accumulator changes. A future
+        // unsupported date never invalidates earlier days or invents an intra-day recency order.
+        DailyRosterDatePolicy.Validate(projected, _profileVersion);
         try
         {
             while (_nextGame < _games.Length && _games[_nextGame].GameDate < asOfDateExclusive)
@@ -94,7 +96,8 @@ public sealed class HistoricalPlayerDayTimeline
     {
         if (_players.TryGetValue(playerId, out var existing)) return existing;
         _references.TryGetValue(playerId, out var reference);
-        var added = new HistoricalPlayerDayAccumulator(playerId, _input.Source.SeasonEndYear, reference?.Value);
+        var added = new HistoricalPlayerDayAccumulator(playerId, _input.Source.SeasonEndYear, reference?.Value,
+            _profileVersion);
         _players.Add(playerId, added);
         return added;
     }

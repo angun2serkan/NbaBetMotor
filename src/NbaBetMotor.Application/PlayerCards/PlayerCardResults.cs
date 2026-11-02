@@ -4,11 +4,13 @@ namespace NbaBetMotor.Application.PlayerCards;
 public static class CardCalculationProfile
 {
     public const string SeasonVersion = "season-card-v3";
-    public const string DailyVersion = "daily-state-v2";
+    public const string LegacyDailyVersion = "daily-state-v2";
+    public const string DailyVersion = "daily-state-v3";
     public const string CalculatorVersion = "player-cards-calculator-v1";
     public const decimal ShotPriorAttempts = 20m;
     public static IReadOnlyList<int> WindowLengths { get; } = Array.AsReadOnly(new[] { 5, 10, 20 });
     public static bool IsSupportedSeasonVersion(string version) => version is "season-card-v1" or "season-card-v2" or SeasonVersion;
+    public static bool IsSupportedDailyVersion(string version) => version is LegacyDailyVersion or DailyVersion;
 }
 
 /// <summary>Totals/means use only valid fields; missing observations are never coerced to zero.</summary>

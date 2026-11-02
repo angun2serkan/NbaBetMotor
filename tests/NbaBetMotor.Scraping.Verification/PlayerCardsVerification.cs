@@ -22,6 +22,9 @@ internal static class PlayerCardsVerification
         VerifySeasonAndDateBoundaries();
         VerifyTeamStintsAndDeterminism();
         VerifyAnnualSameDateRoster();
+        VerifyDailyEquivalentInactiveRoster();
+        VerifyDailyInactiveRosterWindowBoundaries();
+        VerifyDailyInactiveRosterRejections();
         VerifyInvalidInputBoundaries();
         Console.WriteLine($"Player cards verification passed: {_checks} offline checks for half scopes, nullable/zero participation, paired denominators, 5/10/20 windows and weights, annual shooting references, season/date isolation, team stints and deterministic immutable results.");
     }
@@ -550,14 +553,180 @@ internal static class PlayerCardsVerification
 
         var daily = new DailyStateCalculator();
         Throws<ArgumentException>(() => daily.Calculate(PlayerId, 2023, new(2023, 2, 10),
-            [oldTeamInactive, newTeamInactive]),
-            "Daily recency must still reject ambiguous same-date roster observations even when both are inactive.");
+            [oldTeamInactive, newTeamInactive], profileVersion: CardCalculationProfile.LegacyDailyVersion),
+            "The legacy daily profile must retain its strict same-date rejection.");
         Throws<ArgumentException>(() => daily.Calculate(PlayerId, 2023, new(2023, 2, 10),
             [oldTeamInactive, newTeamPlayed]),
             "Daily recency must still reject mixed same-date observations instead of ranking them by GameId.");
         Throws<ArgumentException>(() => annual.Calculate(PlayerId, 2023, [oldTeamInactive, oldTeamInactive], true),
             "Annual same-date permission must not allow duplicate player/game identity double counting.");
     }
+
+    private static void VerifyDailyEquivalentInactiveRoster()
+    {
+        var date = new DateOnly(2025, 2, 5);
+        // Match the actual frozen trade-day source: both teams list Inactive, but
+        // quarter participation and player statistics are unavailable, not zeros.
+        var washington = IncompleteInactive(3199, date) with
+        { PlayerId = 170, SeasonEndYear = 2025, FranchiseId = 11, TeamSeasonId = 90 };
+        var sacramento = IncompleteInactive(3206, date) with
+        { PlayerId = 170, SeasonEndYear = 2025, FranchiseId = 22, TeamSeasonId = 89 };
+        var calculator = new DailyStateCalculator();
+        var original = JsonSerializer.Serialize(new[] { washington, sacramento });
+        var before = calculator.Calculate(170, 2025, date, [washington, sacramento]);
+        Check(before.SeasonToDate.GamesObserved == 0 && before.TeamStints.Count == 0,
+            "Trade-day observations must not enter their own cutoff or create early warnings.");
+        var result = calculator.Calculate(170, 2025, date.AddDays(1), [washington, sacramento]);
+        Check(result.ProfileVersion == CardCalculationProfile.DailyVersion
+            && result.Status == "no_played_games" && result.SeasonToDate.GamesObserved == 2
+            && result.SeasonToDate.GamesPlayed == 0 && result.SeasonToDate.GamesParticipationKnown == 2
+            && result.SeasonToDate.Participation is { Value: 0m, Numerator: 0m, Denominator: 2m },
+            "Equivalent inactive rows must both count as observed nonappearances under the new profile.");
+        Check(result.SeasonToDate.RosterGameIds.SequenceEqual([3199L, 3206L])
+            && result.SeasonToDate.PlayedGameIds.Count == 0
+            && result.DaysSinceLastObservation == 1 && result.DaysSinceLastParticipation is null,
+            "Accepting the inactive pair changed identity evidence, played windows or recency dates.");
+        foreach (var scope in new[] { CardScope.H1, CardScope.H2 })
+            Check(result.SeasonToDate.Halves[scope].Metrics["rosterMinutesPlayed"]
+                is { Total: null, PerGame: null, ValidGames: 0, MissingGames: 2 }
+                && result.SeasonToDate.Halves[scope].Metrics["pts"].Total is null,
+                "Incomplete inactive periods must stay unknown instead of becoming invented zero minutes/statistics.");
+        Check(result.TeamStints.Count == 0
+            && result.Issues.Where(issue => issue.Code == "same_date_roster_order_ambiguous")
+                .Select(issue => issue.GameId).Order().SequenceEqual(new long?[] { 3199, 3206 })
+            && result.Issues.Any(issue => issue.Code == "same_date_inactive_rosters_equivalent")
+            && result.Issues.Any(issue => issue.Code == "team_stints_unavailable_same_date"),
+            "Accepted trade-day groups must expose equivalence and unavailable chronology without fabricating stints.");
+        Check(JsonSerializer.Serialize(result) == JsonSerializer.Serialize(calculator.Calculate(170, 2025,
+                date.AddDays(1), [sacramento, washington]))
+            && original == JsonSerializer.Serialize(new[] { washington, sacramento }),
+            "Inactive acceptance must be deterministic and leave its frozen nullable source unchanged.");
+        Throws<SameDateRosterAmbiguousException>(() => calculator.Calculate(170, 2025, date.AddDays(1),
+            [washington, sacramento], profileVersion: CardCalculationProfile.LegacyDailyVersion),
+            "Existing v2 frozen calculations must not acquire v3 same-date semantics.");
+    }
+
+    private static void VerifyDailyInactiveRosterWindowBoundaries()
+    {
+        var date = new DateOnly(2026, 10, 26);
+        var older = Enumerable.Range(1, 25).Select(index => VolumeGame(10_000 + index,
+            date.AddDays(-index), index % 4 + 1)).ToArray();
+        var calculator = new DailyStateCalculator();
+        foreach (var incomplete in new[] { false, true })
+        foreach (var newerCount in new[] { 0, 3, 4, 5, 8, 9, 10, 18, 19, 20, 21 })
+        {
+            var first = incomplete ? IncompleteInactive(50_001, date)
+                : Nonappearance(50_001, date, CardParticipation.Inactive);
+            var second = first with { GameId = 50_002, FranchiseId = 20, TeamSeasonId = 200 };
+            var newer = Enumerable.Range(1, newerCount).Select(index => VolumeGame(20_000 + index,
+                date.AddDays(index), index % 3 + 1)).ToArray();
+            CardGameInput[] games = [.. older, first, second, .. newer];
+            var cutoff = date.AddDays(newerCount + 1);
+            var result = calculator.Calculate(PlayerId, 2027, cutoff, games);
+            var reversed = calculator.Calculate(PlayerId, 2027, cutoff, games.Reverse());
+            Check(JsonSerializer.Serialize(result) == JsonSerializer.Serialize(reversed),
+                "Input order changed an accepted tie at a roster window boundary.");
+            // Swap the old/new franchise identities assigned to the stable tie IDs.
+            // The numeric contract must not depend on which equivalent identity wins
+            // the final slot of the 5/10/20 roster window.
+            CardGameInput[] swapped = [.. older, first with { GameId = second.GameId },
+                second with { GameId = first.GameId }, .. newer];
+            var alternate = calculator.Calculate(PlayerId, 2027, cutoff, swapped);
+            Check(NumericWindow(result.SeasonToDate) == NumericWindow(alternate.SeasonToDate)
+                && JsonSerializer.Serialize(result.Differences) == JsonSerializer.Serialize(alternate.Differences),
+                "Changing equivalent same-date identity order altered season totals or window differences.");
+            var played = games.Where(game => game.Participation == CardParticipation.Played)
+                .OrderByDescending(game => game.GameDate).ToArray();
+            foreach (var size in CardCalculationProfile.WindowLengths)
+            {
+                var window = result.Windows[size];
+                var roster = games.OrderByDescending(game => game.GameDate).ThenBy(game => game.GameId)
+                    .Take(size).ToArray();
+                var inactiveCount = roster.Count(game => game.Participation == CardParticipation.Inactive);
+                var weight = roster.Select((game, rank) => new
+                { game.Participation, Value = (decimal)Math.Pow(2d, -(double)rank / size) }).ToArray();
+                var weightedParticipation = weight.Where(row => row.Participation == CardParticipation.Played)
+                    .Sum(row => row.Value) / weight.Sum(row => row.Value);
+                Check(window.GamesObserved == size && window.GamesPlayed == size
+                    && window.RosterGameIds.SequenceEqual(roster.Select(game => game.GameId))
+                    && window.PlayedGameIds.SequenceEqual(played.Take(size).Select(game => game.GameId))
+                    && window.GamesParticipationKnown == size
+                    && Near(window.Participation.Value, (decimal)(size - inactiveCount) / size)
+                    && Near(window.Participation.WeightedValue, weightedParticipation),
+                    "Inactive tie handling changed fixed window size, played membership or rank-decay participation.");
+                Check(NumericWindow(window) == NumericWindow(alternate.Windows[size]),
+                    "Equivalent inactive rows changed numeric results when the roster window cuts through their tie.");
+                foreach (var scope in new[] { CardScope.H1, CardScope.H2 })
+                    Check(window.Halves[scope].Metrics["rosterMinutesPlayed"].MissingGames
+                            == (incomplete ? inactiveCount : 0),
+                        "Equivalent inactive ties erased the distinction between missing roster minutes and covered zeros.");
+            }
+        }
+    }
+
+    private static void VerifyDailyInactiveRosterRejections()
+    {
+        var date = new DateOnly(2026, 11, 1);
+        var first = IncompleteInactive(60_001, date);
+        var second = first with { GameId = 60_002, FranchiseId = 20, TeamSeasonId = 200 };
+        var calculator = new DailyStateCalculator();
+        var variants = new[]
+        {
+            Nonappearance(second.GameId, date, CardParticipation.Inactive), // covered zero vs unknown minute
+            second with { Participation = CardParticipation.Played },
+            second with { Participation = CardParticipation.Unknown },
+            second with { Participation = CardParticipation.DidNotPlay },
+            second with { IsStarter = true },
+            second with { Periods = second.Periods.Select((period, index) => index == 0
+                ? period with { Stats = null! } : period).ToArray() },
+            second with { Periods = second.Periods.Select((period, index) => index == 0
+                ? period with { Participated = true } : period).ToArray() },
+            second with { Periods = second.Periods.Select((period, index) => index == 0
+                ? period with { Stats = new CardStats { SecondsPlayed = 1 } } : period).ToArray() },
+            second with { Periods = second.Periods.Select((period, index) => index == 0
+                ? period with { Stats = new CardStats { Pts = 1 } } : period).ToArray() }
+        };
+        foreach (var invalid in variants)
+        {
+            try
+            {
+                _ = calculator.Calculate(PlayerId, 2027, date.AddDays(1), [first, invalid]);
+                throw new InvalidOperationException("A mixed, contradictory or numerically inequivalent inactive tie was accepted.");
+            }
+            catch (SameDateRosterAmbiguousException exception)
+            {
+                Check(exception.PlayerId == PlayerId && exception.GameDate == date
+                    && exception.GameIds.SequenceEqual([60_001L, 60_002L])
+                    && exception.Code == "daily_same_date_roster_ambiguous",
+                    "Rejected same-date groups must preserve actionable player/date/game identity evidence.");
+            }
+        }
+        Throws<ArgumentException>(() => calculator.Calculate(PlayerId, 2027, date.AddDays(1), [first, first]),
+            "Inactive equivalence must not allow the same player/game identity twice.");
+        var ordinary = Enumerable.Range(1, 28).Select(index => VolumeGame(61_000 + index,
+            date.AddDays(-index), index % 4 + 1)).ToArray();
+        var current = calculator.Calculate(PlayerId, 2027, date, ordinary);
+        var legacy = calculator.Calculate(PlayerId, 2027, date, ordinary,
+            profileVersion: CardCalculationProfile.LegacyDailyVersion);
+        Check(JsonSerializer.Serialize(current with { ProfileVersion = legacy.ProfileVersion })
+                == JsonSerializer.Serialize(legacy),
+            "The v3 profile changed ordinary no-tie daily results rather than only version metadata.");
+    }
+
+    private static string NumericWindow(CardWindowSummary window) => JsonSerializer.Serialize(window with
+    {
+        RosterGameIds = Array.Empty<long>(), PlayedGameIds = Array.Empty<long>(),
+        Halves = window.Halves.ToDictionary(pair => pair.Key,
+            pair => pair.Value with { Issues = Array.Empty<CardIssue>() })
+    });
+
+    private static CardGameInput IncompleteInactive(long id, DateOnly date) =>
+        Nonappearance(id, date, CardParticipation.Inactive) with
+        {
+            IsStarter = null,
+            Periods = Enumerable.Range(1, 4).Select(scope => new CardPeriodInput((short)scope,
+                false, null, new(), Issues: new[] { new CardIssue("player_basic_unavailable", GameId: id, ScopeNo: (short)scope) })).ToArray()
+        };
 
     private static void VerifyInvalidInputBoundaries()
     {
