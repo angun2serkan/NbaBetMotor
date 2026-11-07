@@ -88,12 +88,15 @@ NBA’in resmî verisiyle devreye girdiği doğrulanan maçın Bilyoner’de o a
 
 ### B. Tarayıcı ve kaynak pilotu
 
-- [ ] **4. Playwright ve Chromium’u kur.** `server/Directory.Packages.props` dosyasına `Microsoft.Playwright` `1.64.1` ekle. Infrastructure projesine sürümsüz `PackageReference` koy. Yerel ortamda `pwsh` bulunmadığı için verification projesine açık bir `--install-halftime-chromium` seçeneği ekle. Seçenek `Microsoft.Playwright.Program.Main(new[] { "install", "chromium" })` çıkış kodunu döndürsün. Chromium’u kurduktan sonra tarayıcıyı headless açıp kapatan küçük bir doğrulama yap. Linux sunucuda tarayıcı sistem bağımlılıklarını dağıtım sırasında kur. [Playwright tarayıcı kurulumu](https://playwright.dev/dotnet/docs/browsers#install-browsers)
+- [x] **4. Playwright ve Chromium’u kur.** `server/Directory.Packages.props` dosyasına `Microsoft.Playwright` `1.64.1` ekle. Infrastructure projesine sürümsüz `PackageReference` koy. Yerel ortamda `pwsh` bulunmadığı için verification projesine açık bir `--install-halftime-chromium` seçeneği ekle. Seçenek `Microsoft.Playwright.Program.Main(new[] { "install", "chromium" })` çıkış kodunu döndürsün. `--verify-halftime-chromium` ile headless Chromium’da bir test sayfası açıp başlığını oku. Linux sunucuda tarayıcı sistem bağımlılıklarını dağıtım sırasında kur. [Playwright tarayıcı kurulumu](https://playwright.dev/dotnet/docs/browsers#install-browsers)
 
   ```sh
-  dotnet build NbaBetMotor.sln
-  dotnet run --project tests/NbaBetMotor.Scraping.Verification -- --install-halftime-chromium
+  dotnet build NbaBetMotor.sln --disable-build-servers -m:1 -p:UseSharedCompilation=false
+  dotnet run --no-build --project tests/NbaBetMotor.Scraping.Verification -- --install-halftime-chromium
+  dotnet run --no-build --project tests/NbaBetMotor.Scraping.Verification -- --verify-halftime-chromium
   ```
+
+  Doğrulama 7 Kasım 2026. Playwright `1.64.1` ve Chromium `156.0.8078.4` macOS arm64 üzerinde kuruldu. Headless tarayıcı test sayfasının başlığını okudu ve düzgün kapandı. `System.Text.Json` EF’in kullandığı `9.0.21` sürümünde eşitlendi. Çözüm 0 uyarı ve 0 hatayla derlendi, mevcut çevrimdışı doğrulamalar geçti.
 
 - [ ] **5. Gerçek kaynakları bir NBA devresinde dene.** NBA takvimi ve canlı skorundan aynı maçın kimliğini, devre işaretini ve Q3 geçişini gözlemle. Bilyoner’de canlı basketbol bülteni, maç detayı, ilk açık oran anı, varsa pazar sekmeleri ve kilitli oran görünümünü kontrol et. Erişilebilen DOM alanlarını ve örnek PNG’yi kaydet. Üretim seçicilerini bu pilotun kanıtına göre belirle. [NBA skorları](https://www.nba.com/games), [Bilyoner canlı basketbol bülteni](https://www.bilyoner.com/canli-iddaa/basketbol)
 

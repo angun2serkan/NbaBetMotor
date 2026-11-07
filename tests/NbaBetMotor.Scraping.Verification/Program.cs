@@ -3,7 +3,28 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Playwright;
 using NbaBetMotor.Infrastructure.Scraping;
+
+if (args.SequenceEqual(new[] { "--install-halftime-chromium" }))
+{
+    Environment.ExitCode = Microsoft.Playwright.Program.Main(new[] { "install", "chromium" });
+    return;
+}
+
+if (args.SequenceEqual(new[] { "--verify-halftime-chromium" }))
+{
+    using var playwright = await Playwright.CreateAsync();
+    await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+    var page = await browser.NewPageAsync();
+    await page.SetContentAsync("<h1>Halftime Chromium check</h1>");
+    var heading = await page.GetByRole(AriaRole.Heading).InnerTextAsync();
+    if (heading != "Halftime Chromium check")
+        throw new InvalidOperationException($"Unexpected page heading: {heading}");
+
+    Console.WriteLine($"Halftime Chromium verification passed (Chromium {browser.Version}).");
+    return;
+}
 
 if (args.SequenceEqual(new[] { "--historical-cleanup-only" }))
 {
