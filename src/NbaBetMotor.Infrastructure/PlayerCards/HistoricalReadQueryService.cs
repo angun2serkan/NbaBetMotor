@@ -52,7 +52,7 @@ public sealed partial class HistoricalReadQueryService(NbaDbContext db, TimeProv
         ArgumentNullException.ThrowIfNull(request);
         ValidatePage(request.Page, request.PageSize);
         ValidateYear(request.SeasonEndYear);
-        if (request.Status is not null and not ("building" or "published" or "failed"))
+        if (request.Status is not null and not ("building" or "published" or "failed" or "deleting"))
             throw new ArgumentException("Invalid historical dataset status.", nameof(request));
         return ReadAsync(async () =>
         {
@@ -167,10 +167,16 @@ public sealed partial class HistoricalReadQueryService(NbaDbContext db, TimeProv
     private sealed record DatasetScope(long DatasetId, long SourceId, DateOnly FromDate, DateOnly ToDate,
         string DatasetHash, string? ManifestHash, string ContractVersion);
 
-    private async Task<DatasetScope> ScopeAsync(long datasetId, CancellationToken token) =>
-        await db.HistoricalPlayerDatasets.AsNoTracking().Where(d => d.DatasetId == datasetId)
-            .Select(d => new DatasetScope(d.DatasetId, d.SourceId, d.FromDate, d.ToDate, d.DatasetHash, d.ManifestHash, d.ContractVersion))
-            .SingleOrDefaultAsync(token) ?? throw new KeyNotFoundException("Historical dataset was not found.");
+    private async Task<DatasetScope> ScopeAsync(long datasetId, CancellationToken token)
+    {
+        var dataset = await db.HistoricalPlayerDatasets.AsNoTracking().SingleOrDefaultAsync(d => d.DatasetId == datasetId, token)
+            ?? throw new KeyNotFoundException("Historical dataset was not found.");
+        if (dataset.Status == "deleting")
+            throw new HistoricalReadConflictException("historical_dataset_deleting",
+                "Bu veri seti temizleniyor. Kısmi sonuçlar görüntülenemez; ilerlemeyi temizleme işinden takip edin.");
+        return new(dataset.DatasetId, dataset.SourceId, dataset.FromDate, dataset.ToDate, dataset.DatasetHash,
+            dataset.ManifestHash, dataset.ContractVersion);
+    }
 
     private async Task<HistoricalDatasetDayReadInfo> DayAsync(DatasetScope scope, DateOnly date, CancellationToken token)
     {

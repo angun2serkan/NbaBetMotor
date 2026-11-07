@@ -99,6 +99,8 @@ public sealed class HistoricalPlayerCardsController(IHistoricalReadQueryService 
             || hash.Any(c => !(c is >= '0' and <= '9' or >= 'a' and <= 'f'))))
             throw new ArgumentException("Geçersiz manifest hash'i.", nameof(request));
         var dataset = await queries.GetDatasetAsync(request.DatasetId, token);
+        if (dataset.Status == "deleting")
+            throw new HistoricalReadConflictException("historical_dataset_deleting", "Bu veri seti temizleniyor; kısmi model verisi okunamaz.");
         if (dataset.Status != "published" || dataset.PublicationJobId is null || dataset.ManifestHash is null)
             throw new HistoricalReadConflictException("historical_dataset_not_published", "Sayısal ayrıntı için tamamlanmış ve yayımlanmış bir veri seti seçin.");
         if (request.ExpectedManifestHash is not null && request.ExpectedManifestHash != dataset.ManifestHash)

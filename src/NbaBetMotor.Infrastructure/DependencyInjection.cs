@@ -81,6 +81,7 @@ public static class DependencyInjection
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalDatasetQueue, HistoricalDatasetQueue>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalDatasetProductionQueue, HistoricalDatasetQueue>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalDatasetCleanupService, HistoricalDatasetCleanupService>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalCleanupProcessor, HistoricalDatasetCleanupService>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalDatasetJobProcessor, HistoricalDatasetJobProcessor>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalDatasetPublicationService, HistoricalPlayerDatasetStore>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalDatasetPublicationProcessor, HistoricalDatasetPublicationProcessor>();

@@ -614,7 +614,7 @@ internal static class PlayerCardPersistenceVerification
             "card_publication_items", "card_publication_heads", "player_profile_curve_points", "daily_card_jobs", "daily_card_job_days", "annual_card_jobs",
             "historical_card_sources", "historical_card_source_games", "historical_player_datasets", "historical_dataset_days",
             "historical_player_days", "historical_player_windows", "historical_player_window_halves", "historical_dataset_jobs",
-            "historical_cleanup_receipts"
+            "historical_cleanup_receipts", "historical_cleanup_jobs"
         };
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
@@ -622,9 +622,9 @@ internal static class PlayerCardPersistenceVerification
         var actual = new List<string>();
         await using (var reader = await command.ExecuteReaderAsync())
             while (await reader.ReadAsync()) actual.Add(reader.GetString(0));
-        Check(actual.ToHashSet().SetEquals(expected), "The ML schema did not contain the exact twenty-three player-card tables.");
-        Check(db.Model.GetEntityTypes().Count(entity => entity.GetSchema() == "ml") == 23,
-            "The twenty-three ML tables were not explicitly mapped in EF.");
+        Check(actual.ToHashSet().SetEquals(expected), "The ML schema did not contain the exact twenty-four player-card tables.");
+        Check(db.Model.GetEntityTypes().Count(entity => entity.GetSchema() == "ml") == 24,
+            "The twenty-four ML tables were not explicitly mapped in EF.");
         await using var foreignKeys = new NpgsqlCommand("""
             SELECT count(*) FROM pg_constraint c
             JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace

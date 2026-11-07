@@ -104,6 +104,8 @@ public sealed partial class HistoricalModelReader(NbaDbContext db) : IHistorical
             ?? throw new KeyNotFoundException("Historical dataset was not found.");
         var dataset = row.Dataset;
         var job = row.Job;
+        if (dataset.Status == "deleting")
+            throw new HistoricalReadConflictException("historical_dataset_deleting", "Bu veri seti temizleniyor; kısmi model verisi okunamaz.");
         if (dataset.Status != "published" || !dataset.PublishedAt.HasValue || dataset.ManifestHash is null
             || !HashFormat(dataset.ManifestHash) || !HashFormat(dataset.DatasetHash)
             || !HistoricalExclusionPolicy.IsSupported(row.ExclusionPolicy)

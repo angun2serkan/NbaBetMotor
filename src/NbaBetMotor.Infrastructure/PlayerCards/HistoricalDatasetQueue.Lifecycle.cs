@@ -59,6 +59,7 @@ public sealed partial class HistoricalDatasetQueue
             await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(186872682, 2)", token);
             await RejectDeletedRequestKeyAsync(request.IdempotencyKey, token);
             var parent = await LockJobAsync(jobId, token) ?? throw new KeyNotFoundException("Tarihsel hazırlama işi bulunamadı.");
+            await RejectDeletedRequestKeyAsync(parent.IdempotencyKey, token);
             ValidateRetryBindings(parent);
             // Legacy result contracts cannot represent unbound capture requests. Reject before any mutation.
             if (requireDataset && (!parent.DatasetId.HasValue || !parent.SourceId.HasValue))

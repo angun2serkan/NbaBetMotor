@@ -62,6 +62,7 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<HistoricalPlayerDayRecord> HistoricalPlayerDays => Set<HistoricalPlayerDayRecord>();
     public DbSet<HistoricalDatasetJobRecord> HistoricalDatasetJobs => Set<HistoricalDatasetJobRecord>();
     public DbSet<HistoricalCleanupReceiptRecord> HistoricalCleanupReceipts => Set<HistoricalCleanupReceiptRecord>();
+    public DbSet<HistoricalCleanupJobRecord> HistoricalCleanupJobs => Set<HistoricalCleanupJobRecord>();
     public DbSet<HistoricalPlayerWindowRecord> HistoricalPlayerWindows => Set<HistoricalPlayerWindowRecord>();
     public DbSet<HistoricalPlayerWindowHalfRecord> HistoricalPlayerWindowHalves => Set<HistoricalPlayerWindowHalfRecord>();
 

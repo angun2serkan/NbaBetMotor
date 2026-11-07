@@ -1,0 +1,24 @@
+{
+  "reportVersion": "historical-cleanup-regressions-v1",
+  "passed": true,
+  "generatedAtUtc": "2026-11-04T12:48:05.199427+00:00",
+  "elapsedSeconds": 83.65319033386186,
+  "isolation": "Fresh prefixed disposable PostgreSQL databases; synthetic fixtures only.",
+  "results": [
+    "EF Core verification passed: existing data adoption, legacy job types, fresh installation, repeatable migration, 32 NBA + 24 ML tables/14 views, snapshot, identity/FK/domain writes, nulls/precision and incompatible schema rejection.",
+    "Player-card persistence verification passed: 153 isolated checks for migration, review-aware capture, frozen replay, semantic deduplication, constraints, runs and atomic publication.",
+    "Historical dataset storage verification passed: 55 isolated checks for migration, shared frozen source, time boundaries, reference identity, typed values, lifecycle and existing-data preservation.",
+    "Historical source verification passed: 57 isolated checks for read-only scope, strict chronology, reference-free capture, concurrent reuse, atomic rollback and frozen evidence.",
+    "Historical player/day verification passed: 1841 isolated checks for frozen reads, chronological prefixes, typed decimal parity, idempotency and atomic failure/cancellation.",
+    "Historical queue verification passed: 78 isolated checks for atomic durable requests, pinned calendars, replay, restart persistence, cross-kind admission and failure/cancellation rollback.",
+    "Historical runtime verification passed: 48 isolated checks for prepared output, owned checkpoint writes, frozen retries, queued/running cancellation, interruption recovery and stale-producer isolation.",
+    "Historical worker verification passed: 16 isolated checks with two actual HTTP hosts, shared PostgreSQL leadership, historical recovery ordering, ownership cancellation and failover.",
+    "Historical publication verification passed: 60 isolated checks for immutable manifests, automatic finalization, atomic rollback, cancellation, frozen references and migration downgrade safety.",
+    "Historical model read verification passed: 1929 isolated checks for typed numeric parity, bounded read-only batches, chronological cursors, frozen versions, missing histories and immutable output.",
+    "Historical read API verification passed: 241 isolated checks for read-only HTTP browsing, frozen pending calendars, bounded pagination, typed details, publication gates, cursors and unchanged data.",
+    "Historical production API verification passed: 140 isolated checks for explicit HTTP admission, shared-worker capture, exact retries, cancellation, source-version isolation and migration audit safety.",
+    "Daily-card worker verification passed: 22 isolated checks with two real HTTP hosts, one PostgreSQL leader, standby admission, terminated lease failover and stale-producer isolation.",
+    "Annual-card management verification passed: 49 isolated checks for empty-ML API bootstrap, read-only preview, explicit shared-worker production, cross-kind admission, frozen retry and atomic publication.",
+    "Durable cleanup affected regressions verification passed: EF, storage/source, production queue/runtime/worker/publication, read/API and daily/annual workers."
+  ]
+}

@@ -39,6 +39,7 @@ public sealed class HistoricalPlayerDatasetRecord
     public string ContractVersion { get; set; } = "historical-player-day-v1";
     public required string DatasetHash { get; set; }
     public string Status { get; set; } = "building";
+    public Guid? CleanupJobId { get; set; }
     public int ExpectedDayCount { get; set; }
     public long ExpectedPlayerDayCount { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

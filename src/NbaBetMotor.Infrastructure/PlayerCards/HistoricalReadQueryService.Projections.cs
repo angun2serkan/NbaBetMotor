@@ -27,8 +27,8 @@ public sealed partial class HistoricalReadQueryService
         select new DatasetRow
         {
             Dataset = dataset, Source = source, Reference = reference, Profile = profile,
-            ReadyDays = db.HistoricalDatasetDays.Count(day => day.DatasetId == dataset.DatasetId && day.Status == "ready"),
-            ReadyPlayers = db.HistoricalDatasetDays.Where(day => day.DatasetId == dataset.DatasetId && day.Status == "ready")
+            ReadyDays = dataset.Status == "deleting" ? 0 : db.HistoricalDatasetDays.Count(day => day.DatasetId == dataset.DatasetId && day.Status == "ready"),
+            ReadyPlayers = dataset.Status == "deleting" ? 0 : db.HistoricalDatasetDays.Where(day => day.DatasetId == dataset.DatasetId && day.Status == "ready")
                 .Sum(day => (long?)day.ExpectedPlayerCount) ?? 0L,
             PublicationJobId = db.HistoricalDatasetJobs.Where(job => job.DatasetId == dataset.DatasetId && job.Status == "succeeded"
                 && job.SourceId == dataset.SourceId && job.ReferencePublicationId == dataset.ReferencePublicationId
@@ -42,7 +42,8 @@ public sealed partial class HistoricalReadQueryService
             row.Dataset.SourceId, row.Source.SnapshotId, row.Source.SourceHash, row.Dataset.ReferencePublicationId, row.Reference.ManifestHash,
             row.Dataset.ProfileId, row.Profile.ProfileHash, row.Profile.Version, row.Profile.CalculatorVersion, row.Profile.NumericContractVersion,
             row.Dataset.ContractVersion, row.Dataset.DatasetHash, row.Dataset.Status, row.Dataset.ExpectedDayCount, row.Dataset.ExpectedPlayerDayCount,
-            row.ReadyDays, row.ReadyPlayers, row.Dataset.CreatedAt, row.Dataset.PublishedAt, row.Dataset.ManifestHash, row.PublicationJobId);
+            row.ReadyDays, row.ReadyPlayers, row.Dataset.CreatedAt, row.Dataset.PublishedAt, row.Dataset.ManifestHash, row.PublicationJobId,
+            row.Dataset.CleanupJobId);
 
     private sealed class JobRow
     {
@@ -59,8 +60,8 @@ public sealed partial class HistoricalReadQueryService
         select new JobRow
         {
             Job = job, Dataset = dataset,
-            ReadyDays = dataset == null ? null : db.HistoricalDatasetDays.Count(day => day.DatasetId == dataset.DatasetId && day.Status == "ready"),
-            ReadyPlayers = dataset == null ? null : db.HistoricalDatasetDays.Where(day => day.DatasetId == dataset.DatasetId && day.Status == "ready")
+            ReadyDays = dataset == null || dataset.Status == "deleting" ? null : db.HistoricalDatasetDays.Count(day => day.DatasetId == dataset.DatasetId && day.Status == "ready"),
+            ReadyPlayers = dataset == null || dataset.Status == "deleting" ? null : db.HistoricalDatasetDays.Where(day => day.DatasetId == dataset.DatasetId && day.Status == "ready")
                 .Sum(day => (long?)day.ExpectedPlayerCount) ?? 0L
         };
 
@@ -71,7 +72,8 @@ public sealed partial class HistoricalReadQueryService
             row.Job.ErrorCode, row.Job.Message, row.Dataset == null ? null : row.Dataset.Status,
             row.Dataset == null ? null : row.Dataset.DatasetHash, row.Dataset == null ? null : row.Dataset.ManifestHash,
             row.Dataset == null ? null : row.Dataset.ExpectedDayCount, row.Dataset == null ? null : row.Dataset.ExpectedPlayerDayCount,
-            row.ReadyDays, row.ReadyPlayers, row.Job.SourceSelectionMode, row.Job.ExpectedSourceHash);
+            row.ReadyDays, row.ReadyPlayers, row.Job.SourceSelectionMode, row.Job.ExpectedSourceHash,
+            row.Dataset == null ? null : row.Dataset.CleanupJobId);
 
     private sealed class DayRow
     {

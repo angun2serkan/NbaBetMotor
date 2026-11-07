@@ -59,6 +59,8 @@ public sealed partial class HistoricalPlayerDatasetStore(NbaDbContext db, ICardP
             db.HistoricalPlayerDatasets.Add(dataset);
             await db.SaveChangesAsync(cancellationToken);
         }
+        if (dataset.Status == "deleting")
+            throw new HistoricalCleanupConflictException("Bu veri setinin temizlenmesi sürüyor; aynı kapsamda üretim başlatılamaz.");
         ValidateEnvelope(dataset, metadata, profile.ProfileId, profile.ProfileHash, days);
         return new HistoricalDatasetPrepareResult(await InfoAsync(dataset, days, cancellationToken), reused);
     }
@@ -130,6 +132,8 @@ public sealed partial class HistoricalPlayerDatasetStore(NbaDbContext db, ICardP
                 $"SELECT * FROM ml.historical_player_datasets WHERE dataset_id={datasetId} FOR UPDATE")
             .AsNoTracking().SingleOrDefaultAsync(cancellationToken)
             ?? throw new KeyNotFoundException("Historical dataset was not found.");
+        if (dataset.Status == "deleting")
+            throw new HistoricalCleanupConflictException("Silinmekte olan veri setinde gün yazılamaz veya hazır gün yeniden kullanılamaz.");
         var metadata = await MetadataAsync(dataset.SourceId, dataset.ReferencePublicationId, cancellationToken);
         var profile = await ValidateDailyProfileAsync(dataset.ProfileId, cancellationToken);
         var days = Calendar(metadata, dataset.FromDate, dataset.ToDate);

@@ -371,12 +371,12 @@ internal static class HistoricalCleanupVerification
     }
 
     private static DeleteHistoricalDatasetRequest Request(HistoricalCleanupPreview preview, string key) => new(key, preview.ScopeFingerprint, preview.ConfirmationText);
-    private static Task<HistoricalCleanupPreview> Preview(IServiceProvider p, long id) => Call<IHistoricalDatasetCleanupService, HistoricalCleanupPreview>(p, s => s.PreviewAsync(id));
-    private static Task<HistoricalCleanupReceipt> Delete(IServiceProvider p, long id, DeleteHistoricalDatasetRequest request) => Call<IHistoricalDatasetCleanupService, HistoricalCleanupReceipt>(p, s => s.DeleteAsync(id, request));
-    private static Task<HistoricalDatasetJobInfo> Enqueue(IServiceProvider p, HistoricalCalculationInput input, int from, int to, string key) => Call<IHistoricalDatasetQueue, HistoricalDatasetJobInfo>(p,
+    internal static Task<HistoricalCleanupPreview> Preview(IServiceProvider p, long id) => Call<IHistoricalDatasetCleanupService, HistoricalCleanupPreview>(p, s => s.PreviewAsync(id));
+    internal static Task<HistoricalCleanupReceipt> Delete(IServiceProvider p, long id, DeleteHistoricalDatasetRequest request) => Call<IHistoricalDatasetCleanupService, HistoricalCleanupReceipt>(p, s => s.DeleteAsync(id, request));
+    internal static Task<HistoricalDatasetJobInfo> Enqueue(IServiceProvider p, HistoricalCalculationInput input, int from, int to, string key) => Call<IHistoricalDatasetQueue, HistoricalDatasetJobInfo>(p,
         s => s.EnqueueAsync(new(2024, input.Source.SourceId, input.ReferencePublicationId, Day(from), Day(to), key)));
-    private static Task<HistoricalDatasetJobInfo> Retry(IServiceProvider p, long id, string key) => Call<IHistoricalDatasetQueue, HistoricalDatasetJobInfo>(p, s => s.RetryAsync(id, new(key)));
-    private static async Task<HistoricalDatasetJobInfo> Stopped(IServiceProvider provider, string connection, HistoricalCalculationInput input, int from, int to, string key, int days)
+    internal static Task<HistoricalDatasetJobInfo> Retry(IServiceProvider p, long id, string key) => Call<IHistoricalDatasetQueue, HistoricalDatasetJobInfo>(p, s => s.RetryAsync(id, new(key)));
+    internal static async Task<HistoricalDatasetJobInfo> Stopped(IServiceProvider provider, string connection, HistoricalCalculationInput input, int from, int to, string key, int days)
     {
         var job = await Enqueue(provider, input, from, to, key);
         await Sql(connection, $"UPDATE ml.historical_dataset_jobs SET status='running',started_at=now() WHERE job_id={job.JobId}");
@@ -384,16 +384,16 @@ internal static class HistoricalCleanupVerification
             await Call<IHistoricalPlayerDatasetStore, HistoricalDayWriteReceipt>(provider, s => s.WriteJobDayAsync(job.JobId, new HistoricalPlayerDayCalculator().Calculate(input, day.AsOfDateExclusive)));
         await Stop(connection, job.JobId, "failed"); return job;
     }
-    private static Task Stop(string connection, long id, string status) => Sql(connection, $"UPDATE ml.historical_dataset_jobs SET status='{status}',completed_at=now(),error_code='fixture_stopped',message='Synthetic stopped work' WHERE job_id={id}");
-    private static DateOnly Day(int day) => new(2024, 1, day);
-    private static async Task<T> Call<TService,T>(IServiceProvider p, Func<TService,Task<T>> action) where TService:notnull
+    internal static Task Stop(string connection, long id, string status) => Sql(connection, $"UPDATE ml.historical_dataset_jobs SET status='{status}',completed_at=now(),error_code='fixture_stopped',message='Synthetic stopped work' WHERE job_id={id}");
+    internal static DateOnly Day(int day) => new(2024, 1, day);
+    internal static async Task<T> Call<TService,T>(IServiceProvider p, Func<TService,Task<T>> action) where TService:notnull
     { await using var scope = p.CreateAsyncScope(); return await action(scope.ServiceProvider.GetRequiredService<TService>()); }
-    private static NbaDbContext Context(string connection)
+    internal static NbaDbContext Context(string connection)
     {
         var options = new DbContextOptionsBuilder<NbaDbContext>().UseNpgsql(connection, p => p.MigrationsHistoryTable("__EFMigrationsHistory", "nba"));
         NbaDbContextOptions.AddDomainMappings(options); return new(options.Options);
     }
-    private static ServiceProvider Provider(string connection, HistoricalPlayerDayVerification.Fixture? fixture = null)
+    internal static ServiceProvider Provider(string connection, HistoricalPlayerDayVerification.Fixture? fixture = null)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?> { ["ConnectionStrings:NbaBetMotor"]=connection }).Build();
         var services = new ServiceCollection(); services.AddLogging(); services.AddApplication(); services.AddInfrastructure(configuration);
@@ -401,17 +401,25 @@ internal static class HistoricalCleanupVerification
         if(fixture is not null) services.AddSingleton<ISeasonCardManifestBuilder>(new HistoricalPlayerDayVerification.Manifest(fixture));
         return services.BuildServiceProvider();
     }
-    private static WebApplication App(string connection)
+    internal static WebApplication App(string connection, bool cleanupWorker = false)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ApplicationName=typeof(HistoricalPlayerCardsController).Assembly.GetName().Name, ContentRootPath=Path.GetTempPath(), EnvironmentName="Testing" });
         builder.WebHost.UseUrls("http://127.0.0.1:0"); builder.Logging.ClearProviders();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string,string?> { ["ConnectionStrings:NbaBetMotor"]=connection });
         builder.Services.AddApplication(); builder.Services.AddInfrastructure(builder.Configuration);
         builder.Services.AddScoped<NbaDbContext>(_ => Context(connection));
+        if (cleanupWorker)
+        {
+            builder.Services.Configure<HistoricalCleanupWorkerOptions>(o =>
+            {
+                o.BatchSize = 7; o.BatchDelayMilliseconds = 20; o.IdleDelayMilliseconds = 100;
+            });
+            builder.Services.AddHostedService<HistoricalCleanupWorker>();
+        }
         builder.Services.AddControllers().AddApplicationPart(typeof(HistoricalPlayerCardsController).Assembly);
         var app=builder.Build(); app.UseMiddleware<ApiExceptionMiddleware>(); app.MapControllers(); return app;
     }
-    private static HttpClient Client(WebApplication app) => new() { BaseAddress=new(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()),Timeout=TimeSpan.FromSeconds(30) };
+    internal static HttpClient Client(WebApplication app) => new() { BaseAddress=new(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()),Timeout=TimeSpan.FromSeconds(30) };
     private static async Task HttpError(HttpClient client,long job,DeleteHistoricalDatasetRequest request,HttpStatusCode status)
     { using var response=await client.PostAsJsonAsync(Root+$"historical-jobs/{job}/cleanup",request,Json); Check(response.StatusCode==status && response.Headers.CacheControl?.NoStore is true,$"Cleanup HTTP returned {response.StatusCode}, expected {status}."); }
     private static async Task RejectConflict(Func<Task> action,string message)
@@ -432,18 +440,18 @@ internal static class HistoricalCleanupVerification
     private static async Task<long> Scalar(string connection,string sql) { await using var c=new NpgsqlConnection(connection); await c.OpenAsync(); await using var cmd=new NpgsqlCommand(sql,c); return Convert.ToInt64(await cmd.ExecuteScalarAsync()); }
     private static void Check(bool condition,string message) { if(!condition)throw new InvalidOperationException(message);_checks++; }
 
-    private static async Task<string> DatasetFingerprint(string connection,long dataset)
+    internal static async Task<string> DatasetFingerprint(string connection,long dataset)
     {
         await using var c=new NpgsqlConnection(connection); await c.OpenAsync();
         await using var command=new NpgsqlCommand($"SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM ml.historical_player_datasets WHERE dataset_id={dataset}) AND NOT EXISTS(SELECT 1 FROM ml.historical_player_days WHERE dataset_id={dataset}) AND NOT EXISTS(SELECT 1 FROM ml.historical_dataset_days WHERE dataset_id={dataset}) THEN '{{}}' ELSE jsonb_build_object('dataset',(SELECT to_jsonb(d) FROM ml.historical_player_datasets d WHERE dataset_id={dataset}),'days',(SELECT jsonb_agg(to_jsonb(d) ORDER BY as_of_date_exclusive) FROM ml.historical_dataset_days d WHERE dataset_id={dataset}),'players',(SELECT jsonb_agg(to_jsonb(p) ORDER BY player_day_id) FROM ml.historical_player_days p WHERE dataset_id={dataset}),'windows',(SELECT jsonb_agg(to_jsonb(w) ORDER BY w.player_day_id,w.window_size) FROM ml.historical_player_windows w JOIN ml.historical_player_days p USING(player_day_id) WHERE p.dataset_id={dataset}),'halves',(SELECT jsonb_agg(to_jsonb(h) ORDER BY h.player_day_id,h.window_size,h.scope) FROM ml.historical_player_window_halves h JOIN ml.historical_player_days p USING(player_day_id) WHERE p.dataset_id={dataset}))::text END",c);
         return (string)(await command.ExecuteScalarAsync())!;
     }
-    private static Task<string> ProtectedFingerprint(string connection) => TablesFingerprint(connection,true);
-    private static Task<string> FullFingerprint(string connection) => TablesFingerprint(connection,false);
-    private static async Task<string> TablesFingerprint(string connection,bool protectOnly)
+    internal static Task<string> ProtectedFingerprint(string connection) => TablesFingerprint(connection,true);
+    internal static Task<string> FullFingerprint(string connection) => TablesFingerprint(connection,false);
+    internal static async Task<string> TablesFingerprint(string connection,bool protectOnly)
     {
         await using var c=new NpgsqlConnection(connection); await c.OpenAsync();
-        var excluded=protectOnly ? " AND table_name NOT IN('historical_dataset_jobs','historical_player_datasets','historical_dataset_days','historical_player_days','historical_player_windows','historical_player_window_halves','historical_cleanup_receipts')" : "";
+        var excluded=protectOnly ? " AND table_name NOT IN('historical_dataset_jobs','historical_player_datasets','historical_dataset_days','historical_player_days','historical_player_windows','historical_player_window_halves','historical_cleanup_receipts','historical_cleanup_jobs','historical_cleanup_batch_authorizations')" : "";
         var names=new List<(string Schema,string Table)>();
         await using(var command=new NpgsqlCommand("SELECT table_schema,table_name FROM information_schema.tables WHERE table_schema IN('nba','ml') AND table_type='BASE TABLE'"+excluded+" ORDER BY table_schema,table_name",c))
         await using(var reader=await command.ExecuteReaderAsync()) while(await reader.ReadAsync()) names.Add((reader.GetString(0),reader.GetString(1)));

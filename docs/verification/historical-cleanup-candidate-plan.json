@@ -1,0 +1,81 @@
+{
+  "readOnly": true,
+  "datasetId": 2,
+  "case": "End-of-scope half candidate SELECT with existing large other datasets; no DELETE executed. Before parent had no checkpoint bound; after uses dataset/player_day_id cursor index and explicit parent lower bound.",
+  "before": {
+    "executionMilliseconds": 490.143,
+    "plan": [
+      {
+        "Node Type": "Limit",
+        "Actual Rows": 0.0,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 29861,
+        "Shared Read Blocks": 47043
+      },
+      {
+        "Node Type": "Merge Join",
+        "Actual Rows": 0.0,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 29861,
+        "Shared Read Blocks": 47043
+      },
+      {
+        "Node Type": "Index Only Scan",
+        "Relation Name": "historical_player_window_halves",
+        "Index Name": "historical_player_window_halves_pkey",
+        "Actual Rows": 1.0,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 1,
+        "Shared Read Blocks": 4
+      },
+      {
+        "Node Type": "Index Scan",
+        "Relation Name": "historical_player_days",
+        "Index Name": "historical_player_days_pkey",
+        "Actual Rows": 70402.0,
+        "Actual Loops": 1,
+        "Rows Removed by Filter": 330166,
+        "Shared Hit Blocks": 29860,
+        "Shared Read Blocks": 47039
+      }
+    ]
+  },
+  "after": {
+    "executionMilliseconds": 2.055,
+    "plan": [
+      {
+        "Node Type": "Limit",
+        "Actual Rows": 0.0,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 6,
+        "Shared Read Blocks": 4
+      },
+      {
+        "Node Type": "Merge Join",
+        "Actual Rows": 0.0,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 6,
+        "Shared Read Blocks": 4
+      },
+      {
+        "Node Type": "Index Only Scan",
+        "Relation Name": "historical_player_window_halves",
+        "Index Name": "historical_player_window_halves_pkey",
+        "Actual Rows": 1.0,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 1,
+        "Shared Read Blocks": 4
+      },
+      {
+        "Node Type": "Index Only Scan",
+        "Relation Name": "historical_player_days",
+        "Index Name": "historical_player_days_cleanup_cursor",
+        "Actual Rows": 1.0,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 5,
+        "Shared Read Blocks": 0
+      }
+    ]
+  },
+  "limitation": "Single local read-only query samples; cache conditions differ and this is not a full cleanup speedup benchmark."
+}

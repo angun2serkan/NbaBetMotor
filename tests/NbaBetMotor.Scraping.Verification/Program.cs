@@ -7,7 +7,14 @@ using NbaBetMotor.Infrastructure.Scraping;
 
 if (args.SequenceEqual(new[] { "--historical-cleanup-only" }))
 {
-    await HistoricalCleanupVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+    await HistoricalCleanupJobVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
+    return;
+}
+
+if (args.SequenceEqual(new[] { "--historical-cleanup-regressions-only" }))
+{
+    await HistoricalCleanupJobVerification.RunRegressionsAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
         ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
     return;
 }
@@ -119,7 +126,7 @@ if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TE
     await HistoricalDatasetStorageVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetSourceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await SameDateRosterPersistenceVerification.RunInSeparateProcessAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
-    await HistoricalCleanupVerification.RunInSeparateProcessAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await HistoricalCleanupJobVerification.RunInSeparateProcessAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalPlayerDayVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetQueueVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await HistoricalDatasetRuntimeVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);

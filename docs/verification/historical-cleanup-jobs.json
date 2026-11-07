@@ -1,0 +1,50 @@
+{
+  "reportVersion": "historical-cleanup-jobs-v1",
+  "passed": true,
+  "checks": 117,
+  "generatedAtUtc": "2026-11-04T12:37:21.305223+00:00",
+  "elapsedSeconds": 101.2210826,
+  "isolation": "Fresh nba_scrape_workflow_test_cleanup_jobs_\u003Crandom\u003E database; synthetic data only; removed in finally.",
+  "coverage": [
+    "202 acceptance and rediscovery",
+    "no-delete cancellation",
+    "partial pause/resume/failure",
+    "transaction rollback",
+    "lease expiry and stale epoch",
+    "fake GUC/direct SQL denial",
+    "request-key tombstones",
+    "published/raw preservation",
+    "shared admission availability",
+    "concurrent unrelated production"
+  ],
+  "scale": {
+    "expected": {
+      "jobs": 4,
+      "datasets": 1,
+      "days": 102,
+      "playerDays": 70402,
+      "windows": 281608,
+      "halves": 563216
+    },
+    "totalRows": 915333,
+    "acceptanceMilliseconds": 725.8026,
+    "elapsedSeconds": 38.5210515,
+    "batchSize": 5000,
+    "batches": 191,
+    "concurrentProductionMilliseconds": 418.5131,
+    "walBytesClusterIncludingParallelProduction": 2419742688,
+    "maxBatchMilliseconds": 858.7646,
+    "p95BatchMilliseconds": 508.9682,
+    "maxProductionAdmissionProbeMilliseconds": 89.5437,
+    "p95ProductionAdmissionProbeMilliseconds": 0.392,
+    "phaseMilliseconds": {
+      "halves": 14381.2219,
+      "windows": 18953.1747,
+      "playerDays": 4475.581999999999,
+      "days": 615.9319,
+      "finalize": 90.9757
+    },
+    "fixture": "Typed rows cloned from actual writer output with realistic decimal/null fields. Only INSERT validation triggers disabled temporarily for bulk construction inside this disposable DB; all checks/FKs/indexes and production DELETE guards enabled during measurement. Canonical synthetic players removed with the database, never user data.",
+    "limitation": "Single local run; shared admission probes and unrelated real production verified. No whole-job legacy timing or production p95/SLO claim is inferred."
+  }
+}

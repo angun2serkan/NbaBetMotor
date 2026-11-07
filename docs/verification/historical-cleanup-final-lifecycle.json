@@ -1,0 +1,21 @@
+{
+  "reportVersion": "historical-cleanup-jobs-v1",
+  "passed": true,
+  "checks": 112,
+  "generatedAtUtc": "2026-11-04T12:41:52.289539+00:00",
+  "elapsedSeconds": 8.6396772,
+  "isolation": "Fresh nba_scrape_workflow_test_cleanup_jobs_\u003Crandom\u003E database; synthetic data only; removed in finally.",
+  "coverage": [
+    "202 acceptance and rediscovery",
+    "no-delete cancellation",
+    "partial pause/resume/failure",
+    "transaction rollback",
+    "lease expiry and stale epoch",
+    "fake GUC/direct SQL denial",
+    "request-key tombstones",
+    "published/raw preservation",
+    "shared admission availability",
+    "concurrent unrelated production"
+  ],
+  "scale": null
+}

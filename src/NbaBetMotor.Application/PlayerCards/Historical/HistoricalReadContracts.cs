@@ -19,14 +19,15 @@ public sealed record HistoricalDatasetReadInfo(long DatasetId, int SeasonEndYear
     long ProfileId, string ProfileHash, string ProfileVersion, string CalculatorVersion, string NumericContractVersion,
     string ContractVersion, string DatasetHash, string Status, int ExpectedDayCount, long ExpectedPlayerDayCount,
     int ReadyDayCount, long ReadyPlayerDayCount, DateTimeOffset CreatedAt, DateTimeOffset? PublishedAt,
-    string? ManifestHash, long? PublicationJobId);
+    string? ManifestHash, long? PublicationJobId, Guid? CleanupJobId = null);
 
 public sealed record HistoricalJobReadInfo(long JobId, int SeasonEndYear, long? DatasetId, long? SourceId,
     long ReferencePublicationId, long ProfileId, DateOnly FromDate, DateOnly ToDate, string IdempotencyKey,
     string Status, long? ParentJobId, DateTimeOffset CreatedAt, DateTimeOffset? StartedAt, DateTimeOffset? CompletedAt,
     DateOnly? LastCompletedDate, string? ErrorCode, string? Message, string? DatasetStatus,
     string? DatasetHash, string? ManifestHash, int? ExpectedDayCount, long? ExpectedPlayerDayCount,
-    int? ReadyDayCount, long? ReadyPlayerDayCount, string SourceSelectionMode = "frozen", string? ExpectedSourceHash = null);
+    int? ReadyDayCount, long? ReadyPlayerDayCount, string SourceSelectionMode = "frozen", string? ExpectedSourceHash = null,
+    Guid? CleanupJobId = null);
 
 /// <summary>Frozen calendar dates exist before day rows; pending days have no materialized expected-player count.</summary>
 public sealed record HistoricalDatasetDayReadInfo(long DatasetId, DateOnly AsOfDateExclusive, int GameCount,

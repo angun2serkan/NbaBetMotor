@@ -1,0 +1,296 @@
+{
+  "passed": true,
+  "verifiedAtUtc": "2026-11-04T12:56:31.000401+00:00",
+  "migration": "20261104122422_AddDurableHistoricalCleanupJobs",
+  "method": "Count plus MD5 of sorted full-row binary-record hashes per existing table; dataset hashes use original JSON columns excluding only the newly added null cleanup_job_id. View definitions compared exactly.",
+  "preservedTables": 55,
+  "preservedViews": 14,
+  "changedTables": [],
+  "viewDefinitionsUnchanged": true,
+  "addedTables": [
+    {
+      "count": 0,
+      "table": "ml.historical_cleanup_jobs",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+  ],
+  "realCleanupStarted": false,
+  "tables": [
+    {
+      "count": 4,
+      "table": "ml.annual_card_jobs",
+      "digest": "774d4d07975f3b4466368acc93f43b0f"
+    },
+    {
+      "count": 4,
+      "table": "ml.card_calculation_profiles",
+      "digest": "c14346bae298d94915ca392b76f8d9b9"
+    },
+    {
+      "count": 9,
+      "table": "ml.card_generation_runs",
+      "digest": "19b0f6b837f2ae7ea666875d33a1fd77"
+    },
+    {
+      "count": 299875,
+      "table": "ml.card_input_rows",
+      "digest": "579b65463c3c328b5f0e525174b92561"
+    },
+    {
+      "count": 7,
+      "table": "ml.card_input_snapshots",
+      "digest": "564e75558ba554dac537e24af6410542"
+    },
+    {
+      "count": 4,
+      "table": "ml.card_publication_heads",
+      "digest": "f480113237b3e768b2f167cdff4db0be"
+    },
+    {
+      "count": 2340,
+      "table": "ml.card_publication_items",
+      "digest": "2b6cb872e38f5e3b28a1b68b054d802f"
+    },
+    {
+      "count": 4,
+      "table": "ml.card_publications",
+      "digest": "8276a7cde311ffdad9d1c27155b9e634"
+    },
+    {
+      "count": 5234,
+      "table": "ml.card_run_items",
+      "digest": "036ce4bb8e3cde7f613c316f92c0c309"
+    },
+    {
+      "count": 0,
+      "table": "ml.daily_card_job_days",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "count": 0,
+      "table": "ml.daily_card_jobs",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "count": 3690,
+      "table": "ml.historical_card_source_games",
+      "digest": "7cb6e6891669807c833eb0d32202c670"
+    },
+    {
+      "count": 3,
+      "table": "ml.historical_card_sources",
+      "digest": "f7cfa1cbfcc7fe0dd9050bb5907a23d5"
+    },
+    {
+      "count": 0,
+      "table": "ml.historical_cleanup_receipts",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "count": 589,
+      "table": "ml.historical_dataset_days",
+      "digest": "cbcc6781b73573071e928089b530df2c"
+    },
+    {
+      "count": 7,
+      "table": "ml.historical_dataset_jobs",
+      "digest": "d0d822402bc237f46b392407125c0d93"
+    },
+    {
+      "count": 4,
+      "table": "ml.historical_player_datasets",
+      "digest": "60a1bb648eab864d5ebec2eeaf35fa54"
+    },
+    {
+      "count": 400568,
+      "table": "ml.historical_player_days",
+      "digest": "c1d1560822786c763b23a79855ea3dda"
+    },
+    {
+      "count": 3204544,
+      "table": "ml.historical_player_window_halves",
+      "digest": "f91c81af4997af79e8f028211bc1c1c2"
+    },
+    {
+      "count": 1602272,
+      "table": "ml.historical_player_windows",
+      "digest": "9169c31e8935ab59eb4e50e533d1f13c"
+    },
+    {
+      "count": 0,
+      "table": "ml.player_profile_curve_points",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "count": 2892,
+      "table": "ml.player_season_cards",
+      "digest": "322c32d8bf4e873979eca1116416599e"
+    },
+    {
+      "count": 0,
+      "table": "ml.player_season_daily_states",
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "count": 242380,
+      "table": "nba.box_score_coverage",
+      "digest": "fdcf63b229115b21d3ebc3a735ddd7cd"
+    },
+    {
+      "count": 1,
+      "table": "nba.box_score_source_imports",
+      "digest": "6cec1bc53ec6b011218d994927aad16f"
+    },
+    {
+      "count": 34,
+      "table": "nba.box_score_warnings",
+      "digest": "1df438ab59a1eaf7abf468f4b788313e"
+    },
+    {
+      "count": 20,
+      "table": "nba.data_review_cases",
+      "digest": "ac03df23596c4df7ffa99568543bc3c7"
+    },
+    {
+      "count": 2,
+      "table": "nba.data_review_changes",
+      "digest": "2a323358c657daa00f57c5b74dbe2f90"
+    },
+    {
+      "count": 30,
+      "table": "nba.franchises",
+      "digest": "83a1687fc1cccdf3954475a94a56d0b6"
+    },
+    {
+      "count": 5008,
+      "table": "nba.game_external_ids",
+      "digest": "1aa49e4df43726c9f0400bb010bbfbf0"
+    },
+    {
+      "count": 173440,
+      "table": "nba.game_players",
+      "digest": "38d7092f05873cd4540f28c4a0d0c5b1"
+    },
+    {
+      "count": 25326,
+      "table": "nba.game_scopes",
+      "digest": "578f53369a12a4c051d317033b9cf48d"
+    },
+    {
+      "count": 10016,
+      "table": "nba.game_teams",
+      "digest": "206c19a49615e04a8464a37ba6172241"
+    },
+    {
+      "count": 5008,
+      "table": "nba.games",
+      "digest": "2a7160d634dadf2c58387865c6028b29"
+    },
+    {
+      "count": 40636,
+      "table": "nba.line_scores",
+      "digest": "af4088adaa571fe15ff0dd1af67f172c"
+    },
+    {
+      "count": 106778,
+      "table": "nba.player_box_score_advanced",
+      "digest": "2c44493e6f26f3da107e8433032e842e"
+    },
+    {
+      "count": 539735,
+      "table": "nba.player_box_scores",
+      "digest": "1ca8f21e064151db9880a08e94edf72a"
+    },
+    {
+      "count": 1430,
+      "table": "nba.player_external_ids",
+      "digest": "21750836c3d51f6542f313fa13aa132c"
+    },
+    {
+      "count": 976,
+      "table": "nba.players",
+      "digest": "fd3aff6a16c5b9e4993fd9a3c1b2847f"
+    },
+    {
+      "count": 6684,
+      "table": "nba.scrape_run_games",
+      "digest": "799df0dffaa350a80b02c127ee85562d"
+    },
+    {
+      "count": 9,
+      "table": "nba.scrape_run_seasons",
+      "digest": "7c31df53abe75f4957938aafc6e886c7"
+    },
+    {
+      "count": 241,
+      "table": "nba.scrape_run_team_seasons",
+      "digest": "01c0e1819034ac122aac59fd5914397c"
+    },
+    {
+      "count": 30,
+      "table": "nba.scrape_runs",
+      "digest": "ec1c6f2b6015a0e2aa0939cadacd2276"
+    },
+    {
+      "count": 5,
+      "table": "nba.seasons",
+      "digest": "0e49f1fed37eedbe539e70239d40d8af"
+    },
+    {
+      "count": 5415,
+      "table": "nba.source_snapshots",
+      "digest": "1413cbb8559bce2223455c113ceb5574"
+    },
+    {
+      "count": 9976,
+      "table": "nba.team_box_score_advanced",
+      "digest": "b64b6a9d970ddbe2bea5cf36b1f0a41d"
+    },
+    {
+      "count": 50472,
+      "table": "nba.team_box_scores",
+      "digest": "8f8137c64abe6c0063906b55b28ebb27"
+    },
+    {
+      "count": 3377,
+      "table": "nba.team_depth_chart_entries",
+      "digest": "b82afe53bac74b62be20d49e7b3d931a"
+    },
+    {
+      "count": 11,
+      "table": "nba.team_depth_chart_layout_entries",
+      "digest": "f53114c3c086d66448a8974078bdb80f"
+    },
+    {
+      "count": 31,
+      "table": "nba.team_depth_chart_layout_revisions",
+      "digest": "f9ede25457e4c6144c4047cf82e316c5"
+    },
+    {
+      "count": 180,
+      "table": "nba.team_depth_chart_versions",
+      "digest": "2f5648209be57c6e17831de1a204df43"
+    },
+    {
+      "count": 150,
+      "table": "nba.team_depth_charts",
+      "digest": "8c897ab8c22f0f6876edab352fee7668"
+    },
+    {
+      "count": 180,
+      "table": "nba.team_season_external_ids",
+      "digest": "9ede250ea9fc1fe5986c86f1647a56a1"
+    },
+    {
+      "count": 150,
+      "table": "nba.team_seasons",
+      "digest": "d6c3eb76b0714e84e0fe127f7abf0b7c"
+    },
+    {
+      "count": 44,
+      "table": "nba.venues",
+      "digest": "036f1e04adc3953d305e22efd28bd523"
+    }
+  ],
+  "viewDefinitionsDigest": "7c2cbbb258aa0ae3654cba2d1019f3eadb230ba146fbec4db776d374115dfbea"
+}

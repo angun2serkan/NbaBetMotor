@@ -2094,6 +2094,143 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.HistoricalCleanupJobRecord", b =>
+                {
+                    b.Property<Guid>("CleanupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("cleanup_id");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<int?>("AuthorizationBackendPid")
+                        .HasColumnType("integer")
+                        .HasColumnName("authorization_backend_pid");
+
+                    b.Property<string>("AuthorizationOperation")
+                        .HasColumnType("text")
+                        .HasColumnName("authorization_operation");
+
+                    b.Property<long?>("AuthorizationTransactionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("authorization_transaction_id");
+
+                    b.Property<string>("Checkpoint")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("checkpoint");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("ConfirmationText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("confirmation_text");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("DatasetId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("dataset_id");
+
+                    b.Property<string>("DeletedCounts")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("deleted_counts");
+
+                    b.Property<DateTimeOffset?>("DestructiveStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("destructive_started_at");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ExpectedCounts")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("expected_counts");
+
+                    b.Property<DateTimeOffset?>("HeartbeatAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("heartbeat_at");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<long>("JobId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("job_id");
+
+                    b.PrimitiveCollection<long[]>("JobIds")
+                        .IsRequired()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("job_ids");
+
+                    b.Property<long>("LeaseEpoch")
+                        .HasColumnType("bigint")
+                        .HasColumnName("lease_epoch");
+
+                    b.Property<DateTimeOffset?>("LeaseExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_expires_at");
+
+                    b.Property<string>("LeaseOwner")
+                        .HasColumnType("text")
+                        .HasColumnName("lease_owner");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text")
+                        .HasColumnName("message");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("phase");
+
+                    b.Property<string>("PreviousDatasetStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("previous_dataset_status");
+
+                    b.PrimitiveCollection<string[]>("RequestKeyHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("request_key_hashes");
+
+                    b.Property<string>("ScopeFingerprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("scope_fingerprint");
+
+                    b.Property<short>("SeasonEndYear")
+                        .HasColumnType("smallint")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("CleanupId");
+
+                    b.ToTable("historical_cleanup_jobs", "ml", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerCards.HistoricalCleanupReceiptRecord", b =>
                 {
                     b.Property<Guid>("CleanupId")
@@ -2153,8 +2290,9 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasDatabaseName("historical_cleanup_receipts_idempotency_key");
 
                     b.HasIndex("RequestKeyHashes")
-                        .HasDatabaseName("historical_cleanup_receipts_request_keys_idx")
-                        .HasAnnotation("Npgsql:IndexMethod", "gin");
+                        .HasDatabaseName("historical_cleanup_receipts_request_keys_idx");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("RequestKeyHashes"), "gin");
 
                     b.ToTable("historical_cleanup_receipts", "ml", t =>
                         {
@@ -2355,6 +2493,10 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("DatasetId"));
 
+                    b.Property<Guid?>("CleanupJobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cleanup_job_id");
+
                     b.Property<string>("ContractVersion")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -2441,6 +2583,8 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                     b.ToTable("historical_player_datasets", "ml", t =>
                         {
+                            t.HasCheckConstraint("historical_player_datasets_cleanup_check", "(status = 'deleting') = (cleanup_job_id IS NOT NULL)");
+
                             t.HasCheckConstraint("historical_player_datasets_contract_check", "btrim(contract_version) <> ''");
 
                             t.HasCheckConstraint("historical_player_datasets_counts_check", "expected_day_count > 0 AND expected_player_day_count >= 0");
@@ -2451,7 +2595,7 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
                             t.HasCheckConstraint("historical_player_datasets_publish_check", "status <> 'published' OR (published_at IS NOT NULL AND manifest_hash IS NOT NULL)");
 
-                            t.HasCheckConstraint("historical_player_datasets_status_check", "status IN ('building','published','failed')");
+                            t.HasCheckConstraint("historical_player_datasets_status_check", "status IN ('building','published','failed','deleting')");
 
                             t.HasCheckConstraint("historical_player_datasets_year_check", "season_end_year BETWEEN 1947 AND 9998");
                         });

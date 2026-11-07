@@ -1,0 +1,35 @@
+{
+  "readOnly": true,
+  "passed": true,
+  "results": [
+    {
+      "receipts": 0,
+      "migration": "20261104122422_AddDurableHistoricalCleanupJobs",
+      "cleanupJobs": 0,
+      "fencedDatasets": 0
+    },
+    {
+      "jobId": 5,
+      "counts": {
+        "days": 102,
+        "jobs": 4,
+        "halves": 563216,
+        "windows": 281608,
+        "datasets": 1,
+        "playerDays": 70402
+      },
+      "jobIds": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "canDelete": true,
+      "datasetId": 2
+    },
+    {
+      "jobId": 6,
+      "canDelete": false
+    }
+  ]
+}

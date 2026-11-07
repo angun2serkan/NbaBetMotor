@@ -18,6 +18,9 @@ builder.Services.AddSingleton<IDepthChartJobRunner>(provider => provider.GetRequ
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ScrapeJobCoordinator>());
 builder.Services.AddSingleton<DailyCardJobWorker>();
 builder.Services.AddHostedService(provider => provider.GetRequiredService<DailyCardJobWorker>());
+builder.Services.Configure<NbaBetMotor.Application.PlayerCards.Historical.HistoricalCleanupWorkerOptions>(
+    builder.Configuration.GetSection("HistoricalCleanup"));
+builder.Services.AddHostedService<HistoricalCleanupWorker>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>

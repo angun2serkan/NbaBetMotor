@@ -62,8 +62,8 @@ internal static class HistoricalDatasetStorageVerification
         await using var db = Context(connectionString);
         await db.Database.MigrateAsync(); await db.Database.MigrateAsync();
         Check(!db.Database.HasPendingModelChanges(), "Historical EF snapshot differs from the runtime model.");
-        Check(db.Model.GetEntityTypes().Count(entity => entity.GetSchema() == "ml") == 23,
-            "Historical storage and cleanup receipts were not fully mapped with the existing fourteen ML tables.");
+        Check(db.Model.GetEntityTypes().Count(entity => entity.GetSchema() == "ml") == 24,
+            "Historical storage, cleanup receipts and durable cleanup jobs were not fully mapped with the existing fourteen ML tables.");
         // This test removes the historical foundation, even after later runtime migrations are added.
         await db.GetService<IMigrator>().MigrateAsync("20261029140337_AddAnnualCardManagement");
         Check(await ScalarAsync<long>(connectionString, "SELECT count(*) FROM information_schema.tables WHERE table_schema='ml' AND table_type='BASE TABLE'") == 14,
@@ -281,7 +281,8 @@ internal static class HistoricalDatasetStorageVerification
             UPDATE ml.historical_player_window_halves SET minutes_played_total=0
             WHERE player_day_id={first.PlayerDayId} AND window_size=5 AND scope='H1'
             """, GuardStates, "A ready day's numeric result could be overwritten.");
-        await RejectSqlAsync(connectionString, $"DELETE FROM ml.historical_player_windows WHERE player_day_id={first.PlayerDayId}", GuardStates,
+        // FK RESTRICT can reject before the new statement-level DELETE guard executes.
+        await RejectSqlAsync(connectionString, $"DELETE FROM ml.historical_player_windows WHERE player_day_id={first.PlayerDayId}", GuardStates.Concat(["23001"]).ToArray(),
             "A ready day's window could be deleted.");
         await RejectSqlAsync(connectionString, $"UPDATE ml.historical_player_datasets SET status='published',published_at=now(),manifest_hash=repeat('e',64) WHERE dataset_id={datasetId}", GuardStates,
             "A partially ready dataset was published.");
@@ -291,7 +292,7 @@ internal static class HistoricalDatasetStorageVerification
             "A fully complete synthetic dataset could not be sealed.");
         await RejectSqlAsync(connectionString, $"UPDATE ml.historical_player_datasets SET manifest_hash=repeat('f',64) WHERE dataset_id={datasetId}", GuardStates,
             "An immutable published dataset manifest was changed.");
-        await RejectSqlAsync(connectionString, $"DELETE FROM ml.historical_dataset_days WHERE dataset_id={datasetId}", GuardStates,
+        await RejectSqlAsync(connectionString, $"DELETE FROM ml.historical_dataset_days WHERE dataset_id={datasetId}", GuardStates.Concat(["23001"]).ToArray(),
             "A published dataset lost its day manifest.");
 
         HistoricalPlayerDayRecord PlayerDay(long playerId, DateOnly date, long? annualId, string status, int included) =>

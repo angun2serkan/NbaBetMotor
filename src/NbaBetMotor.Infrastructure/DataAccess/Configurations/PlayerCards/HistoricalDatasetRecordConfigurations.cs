@@ -74,7 +74,8 @@ internal sealed class HistoricalPlayerDatasetRecordConfiguration : IEntityTypeCo
             t.HasCheckConstraint("historical_player_datasets_dates_check", "from_date >= make_date(season_end_year - 1,10,1) AND to_date <= make_date(season_end_year,10,1) AND from_date <= to_date");
             t.HasCheckConstraint("historical_player_datasets_contract_check", "btrim(contract_version) <> ''");
             t.HasCheckConstraint("historical_player_datasets_hash_check", "dataset_hash ~ '^[a-f0-9]{64}$' AND (manifest_hash IS NULL OR manifest_hash ~ '^[a-f0-9]{64}$')");
-            t.HasCheckConstraint("historical_player_datasets_status_check", "status IN ('building','published','failed')");
+            t.HasCheckConstraint("historical_player_datasets_status_check", "status IN ('building','published','failed','deleting')");
+            t.HasCheckConstraint("historical_player_datasets_cleanup_check", "(status = 'deleting') = (cleanup_job_id IS NOT NULL)");
             t.HasCheckConstraint("historical_player_datasets_counts_check", "expected_day_count > 0 AND expected_player_day_count >= 0");
             t.HasCheckConstraint("historical_player_datasets_publish_check", "status <> 'published' OR (published_at IS NOT NULL AND manifest_hash IS NOT NULL)");
         });
@@ -89,6 +90,7 @@ internal sealed class HistoricalPlayerDatasetRecordConfiguration : IEntityTypeCo
         b.Property(x => x.ContractVersion).HasColumnName("contract_version").IsRequired().HasDefaultValue("historical-player-day-v1");
         b.Property(x => x.DatasetHash).HasColumnName("dataset_hash").IsRequired();
         b.Property(x => x.Status).HasColumnName("status").IsRequired().HasDefaultValue("building");
+        b.Property(x => x.CleanupJobId).HasColumnName("cleanup_job_id");
         b.Property(x => x.ExpectedDayCount).HasColumnName("expected_day_count");
         b.Property(x => x.ExpectedPlayerDayCount).HasColumnName("expected_player_day_count");
         b.Property(x => x.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
