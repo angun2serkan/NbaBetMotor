@@ -21,6 +21,11 @@ builder.Services.AddHostedService(provider => provider.GetRequiredService<DailyC
 builder.Services.Configure<NbaBetMotor.Application.PlayerCards.Historical.HistoricalCleanupWorkerOptions>(
     builder.Configuration.GetSection("HistoricalCleanup"));
 builder.Services.AddHostedService<HistoricalCleanupWorker>();
+if (builder.Configuration.GetValue<bool>("Halftime:Enabled"))
+{
+    builder.Services.AddHostedService<HalftimeObserverWorker>();
+}
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
