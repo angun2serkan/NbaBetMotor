@@ -82,6 +82,7 @@ public static class DependencyInjection
         services.AddSingleton<INbaHalftimeLiveSource, NbaHalftimeLiveSource>();
         services.AddScoped<IBoxScoreListQueryService, BoxScoreListQueryService>();
         services.AddScoped<ISecondHalfMinutesPreflight, SecondHalfMinutesPreflightQuery>();
+        services.AddScoped<ISecondHalfMinutesCardReader, SecondHalfMinutesCardReader>();
         services.AddScoped<ITeamQueryService, TeamQueryService>();
         services.AddScoped<ITeamGameQueryService, TeamGameQueryService>();
         services.AddScoped<IPlayerQueryService, PlayerQueryService>();

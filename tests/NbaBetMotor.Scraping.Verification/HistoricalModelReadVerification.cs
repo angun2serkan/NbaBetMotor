@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NbaBetMotor.Application;
+using NbaBetMotor.Application.Models;
 using NbaBetMotor.Application.PlayerCards;
 using NbaBetMotor.Application.PlayerCards.Generation;
 using NbaBetMotor.Application.PlayerCards.Historical;
@@ -54,6 +55,7 @@ internal static class HistoricalModelReadVerification
             await VerifyFiltersAndCursors(provider, all, fixture, newer.Dataset.DatasetId);
             await VerifyInvalidRequests(provider, main.Dataset.DatasetId, legacy);
             await VerifyBoundedQueries(isolated, fixture, all);
+            await VerifyGameCards(provider, fixture, all.Dataset);
             VerifyImmutableCollections(all);
             Check(await Fingerprint(isolated) == before, "Model reads, rejected selections or cancellation changed stored rows.");
 
@@ -63,6 +65,10 @@ internal static class HistoricalModelReadVerification
             var replay = await Read(restarted, Request(main.Dataset.DatasetId));
             Check(JsonSerializer.Serialize(replay) == JsonSerializer.Serialize(all),
                 "A newer publication, canonical correction or new provider changed the selected immutable model dataset.");
+            await Reject(() => GameCards(restarted, fixture.Games[1], all.Dataset, [fixture.Known]),
+                "A changed canonical date could move the game past its frozen card cutoff.");
+            await Reject(() => GameCards(restarted, fixture.Games[0], all.Dataset, [fixture.Known]),
+                "A newly approved review reopened an excluded frozen game.");
             Check(await Fingerprint(isolated) == corrected, "Frozen model replay after canonical correction wrote rows.");
         }
         finally
@@ -71,6 +77,34 @@ internal static class HistoricalModelReadVerification
         }
         Console.WriteLine($"Historical model read verification passed: {_checks} isolated checks for typed numeric parity, bounded read-only batches, chronological cursors, frozen versions, missing histories and immutable output.");
     }
+
+    private static async Task VerifyGameCards(IServiceProvider provider, HistoricalPlayerDayVerification.Fixture fixture,
+        HistoricalModelDataset dataset)
+    {
+        var early = await GameCards(provider, fixture.Games[1], dataset, [fixture.Newcomer, fixture.Known, fixture.Known]);
+        Check(early.GameDate == Day(2) && early.DatasetId == dataset.DatasetId && early.ManifestHash == dataset.ManifestHash
+            && early.Players.Select(p => p.PlayerId).SequenceEqual(new[] { fixture.Known, fixture.Newcomer }),
+            "Match cards did not bind the frozen date/manifest and deduplicate explicit players.");
+        var known = early.Players[0];
+        Check(known is { Status: "empty_current_season", AnnualCardId: not null, ReferenceSeasonEndYear: 2023 }
+            && known.Windows.All(w => w.GamesObserved == 0 && w.H2SecondsPerPlayedGame is null),
+            "An existing prior-only card took data from its target game.");
+        Check(early.Players[1] is { Status: "missing", PlayerDayId: null, AnnualCardId: null, Windows.Count: 0 },
+            "A missing player-day was converted to a card with zero-valued history.");
+
+        var later = await GameCards(provider, fixture.Games[2], dataset, [fixture.Known]);
+        Check(later.Players.Single().Windows.Single(w => w.WindowSize == 0) is
+            { GamesObserved: 1, GamesPlayed: 1, H2SecondsPerPlayedGame: 1282m } season
+            && season.LatestPlayedDate == Day(2), "The same game did not enter history at the next source-day cutoff.");
+        await Reject(() => GameCards(provider, fixture.Games[1], dataset with { ManifestHash = new string('0', 64) }, [fixture.Known]),
+            "Match cards accepted a different publication manifest.");
+        await Reject(() => GameCards(provider, fixture.Games[1], dataset, []), "Empty IDs read every player in the season.");
+    }
+
+    private static Task<SecondHalfMinutesGameCards> GameCards(IServiceProvider provider, long gameId,
+        HistoricalModelDataset dataset, IReadOnlyList<long> ids) => Call(provider, s =>
+            s.GetRequiredService<ISecondHalfMinutesCardReader>().ReadAsync(gameId, dataset.DatasetId,
+                dataset.ManifestHash, ids, CancellationToken.None));
 
     private static void VerifyHeader(HistoricalModelBatch batch, HistoricalDatasetJobInfo main,
         HistoricalDatasetPublicationInfo publication, HistoricalCalculationInput input)

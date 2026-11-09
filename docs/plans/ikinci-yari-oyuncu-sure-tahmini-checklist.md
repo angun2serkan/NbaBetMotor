@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süre tahmini geliştirme checklist’i
 
-**Sıradaki görev → 03. Maç öncesi kartı bağla.** Her turda bir görev al. Kutuyu işaretlemeden önce altındaki kabul ölçütünü doğrula. İlerleme tablosuna kanıtı ve sonraki görevi yaz. Tasarım kararları ve veri kaynakları [Model 1 geliştirme planında](ikinci-yari-oyuncu-sure-tahmini-plani.md).
+**Sıradaki görev → 04. Devre girdisini ve aday kadroyu oluştur.** Her turda bir görev al. Kutuyu işaretlemeden önce altındaki kabul ölçütünü doğrula. İlerleme tablosuna kanıtı ve sonraki görevi yaz. Tasarım kararları ve veri kaynakları [Model 1 geliştirme planında](ikinci-yari-oyuncu-sure-tahmini-plani.md).
 
 ## A. Veri ve tek maç replay’i
 
@@ -10,8 +10,8 @@
   - **Sezonların rolleri.** 2022–23 ısınma, 2023–24 pilot ve geliştirme, 2024–25 doğrulama. Kullanıcı **2025–26’yı bağımsız son test** olarak ayırdı. Son test sonuçları ayar ve model seçimi tamamlandıktan sonra açılır.
 - [x] **02 — Veri ön kontrolünü hazırla.** 2023–24’ün 1.230 maçının tamamı UI’da ve [maç bazında CSV’de](../verification/second-half-minutes-preflight-2023-24.csv) listeleniyor. Her maç için Q1–Q4 oyuncu kapsamı, inceleme durumu, Q3/Q4 süre farkları ve kart, kadro, depth chart zaman kanıtı görünür. Basketball Reference için geçici eşik takım-çeyrek başına ±10 saniye.
   - **Kabul.** 1.221 maç arşiv ön kontrolüne uygun. Altı açık inceleme ile üç süre sapması ayrı nedenlerle gösteriliyor. Zamanı doğrulanmış replay’e uygun maç sayısı 0. Açılış haftasında 51/51 maç arşiv ön kontrolüne uygun. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md).
-- [ ] **03 — Maç öncesi kartı bağla.** `IHistoricalModelReader` ile oyuncu ve kaynak maç günü `D` üzerinden sabit kart setini oku. `GameDate < D` sınırını uygula. İlk gün ve kartsız oyuncu için eksik geçmiş durumunu taşı. Sezonlar arasında `daily-state-v2` ve `v3` ortak alanlarını doğrula.
-  - **Kabul.** Aynı günün erken maç sonucu, geç maçın kartını değiştirmiyor. Yanlış manifest reddediliyor ve kartı bulunmayan oyuncu açık bir durumla dönüyor. [Mevcut model okuyucusu](../architecture/tarihsel-oyuncu-veri-seti-toplu-model-okuma.md).
+- [x] **03 — Maç öncesi kartı bağla.** Maç detayında oyuncu kimliğiyle hazır kartlar okunuyor. `IHistoricalModelReader`, pilotun sabit setinde kaynak maç günü `D` için yalnız `GameDate < D` geçmişini getiriyor. İlk gün mevcut 2022–23 referansı ve o gün kartı bulunmayan oyuncu ayrı durumlarda gösteriliyor.
+  - **Kabul.** `1231` ve `1232` aynı kaynak gününde aynı kartları döndürdü. Ertesi günün kartında önceki maç günü göründü. Yanlış manifest ve katalogdan sapmış maç tarihi reddedildi. `daily-state-v2` ve `v3` ortak süre ve pencere alanları doğrulandı. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#maç-öncesi-oyuncu-kartını-bağlama).
 - [ ] **04 — Devre girdisini ve aday kadroyu oluştur.** Q1+Q2 süre, skor, faul ve doğrulanmış ilk beşi çıkar. Maç kadrosundaki üyeliği çeyrek katılımından ayrı tut. Zamanı kanıtlı aktif listeyi önceliklendir. Arşivde aktif kadro üyeliği maç sonunda kimin oynadığından bağımsız belirlenebiliyorsa oyuncu kimliklerini arşiv adayları olarak kullan. Üyelik kanıtı eksikse önceki takım kadroları ve gerçek H1 katılımından türetilen adayları `inferred` olarak işaretle. Adayları H2 etiketinden önce dondur.
   - **Kabul.** H1’de oynamayan uygun yedek listede kalıyor. Aktif kadro üyeliği aynıyken maç sonu `played`/DNP değişikliği, sonradan alınmış depth chart ve arşivdeki `participated=false` satırlarının varlığı adayları veya H1 özelliklerini değiştirmiyor. Aktiflik ve çeyrek katılımı ayrı gösteriliyor. Kaynağı eksik bilgi `bilinmiyor` olarak görülebiliyor.
 - [ ] **05 — Q3+Q4 gerçekleşen süreyi ayrı okuyucudan üret.** Oyuncu başına süreyi saniye olarak sakla. Uzatmalı maçta da Q3+Q4’ü kullan. Doğrulanmış sıfır, yuvarlanmış `0:00` katılımı, eksik hedef ve inceleme dışlamasını ayır. Aday dışındaki gerçek H2 dakikalarını ayrıca say.
@@ -51,3 +51,4 @@
 | --- | --- | --- | --- | --- |
 | 9 Kasım 2026 | 01 | Tamamlandı | Tam pilot 2023–24. Kontrol maçı `1231` ve 24–30 Ekim haftası yerel veride salt okunur doğrulandı. Kullanıcı 2025–26’yı son test için ayırdı. | 02 |
 | 9 Kasım 2026 | 02 | Tamamlandı | Yerel salt okunur API, 1.230 maç ve 9.840 takım-çeyrek için CSV ile karşılaştırıldı. UI kapsam, sayfalama ve ayrıntı kontrolleri geçti. | 03 |
+| 9 Kasım 2026 | 03 | Tamamlandı | Yerel salt okunur API’de ilk gün, aynı gün, sonraki gün ve yanlış manifest doğrulandı. İzole PostgreSQL ve UI kontrolleri geçti. | 04 |

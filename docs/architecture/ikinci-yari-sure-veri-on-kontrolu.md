@@ -35,3 +35,13 @@ PGOPTIONS='-c default_transaction_read_only=on -c timezone=UTC' \
 ```
 
 Doğrulamada yerel API, worker’ları başlatmayan geçici bir sunucuda `200` ve `no-store` döndürdü. 1.230 maçın durumları, neden kodları ve 9.840 takım-çeyreğin kapsamı CSV ile karşılaştırıldı. Açık incelemelerde ham sürelerin gizlendiği doğrulandı. .NET çözümü ve Vite derlendi, 197 UI testi geçti. Sentetik veriyle tarayıcıda kapsam değişimi, sayfalama, maç ayrıntısı, hata sonrası tekrar ve mobil menü kontrol edildi.
+
+## Maç öncesi oyuncu kartını bağlama
+
+Maç ayrıntısındaki **Maç öncesi oyuncu kartı** alanı, verilen oyuncu kimliklerini pilotun hazır tarihsel seti `#1` ve önceki sezonun sabit 2022–23 yayını `#1` ile eşleştirir. `GET /api/models/second-half-minutes/games/{gameId}/cards`, tekrarlanabilir `playerIds` parametresi ve ön kontrolde gösterilen `expectedManifestHash` ile çağrılır. Tarih, veri setinin sabit maç kataloğundan alınır. Güncel maç tarihi katalogdan sapmışsa okuma durur. Açık inceleme, sabit sette dışlama, yayımlanmamış set, hazır olmayan gün ve uyuşmayan manifest ayrı gerekçelerle reddedilir.
+
+Okuyucu yalnız `[D, D]` kart kesimini açar. Kart pencerelerindeki maçların kaynak günü `D`’den küçüktür. H2 süre alanları bu geçmiş maçların ikinci yarı ortalamalarıdır. Sezon, 5, 10 ve 20 maç pencerelerinde kadro gözlemi ve oynanan maç paydaları ayrı gösterilir. Yanıtta sezon içi geçmişi boş olan hazır kart ile o gün kart kaydı bulunmayan oyuncu ayrı durumlar alır. 2022–23 projenin ilk kaynak sezonu olduğu için 2021–22 referansı bulunmaz. Tamamlanmış 2022–23 kartları 2023–24 için referans olarak kullanılır. [Tarihsel model okuyucusu](tarihsel-oyuncu-veri-seti-toplu-model-okuma.md).
+
+2023–24 `daily-state-v2` ve 2024–25 `daily-state-v3` kartları aynı pencereler, saniye birimi ve geçerli maç paydalarıyla okunur. Yanıtta profil sürümü korunur. V3’ün eşdeğer aynı gün inactive kayıtlarını kabul etmesi, bazı geçmiş gözlem sayılarında fark yaratabilir. [V3 davranışı](gunluk-ve-tarihsel-ayni-gun-inactive.md).
+
+Yerel salt okunur HTTP doğrulamasında ilk kontrol maçı `1231`, Jokić `501` için 2022–23 kartı `987` ve boş sezon içi geçmiş döndürdü. Pickett `2146` için o gün kart bulunamadı. `1232`, UTC tarihi farklı olsa da aynı kaynak gününde aynı oyuncu kartlarını döndürdü. `1233`’te önceki kaynak günü geçmişe girdi. Yanlış manifest, boş oyuncu seçimi, açık inceleme ve bilinmeyen maç için HTTP retleri doğrulandı. 2024–25’te ortak okuyucu aynı pencere biçimini döndürdü. Valančiūnas örneği 51 kadro gözlemi ile 49 oynanan maçı ayrı korudu. İzole PostgreSQL model okuma paketinde 1.937 kontrol, UI’da 200 test ve sentetik tarayıcı kontrolü geçti.

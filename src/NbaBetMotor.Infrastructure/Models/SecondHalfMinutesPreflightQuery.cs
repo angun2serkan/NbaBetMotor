@@ -24,8 +24,8 @@ internal sealed class SecondHalfMinutesPreflightQuery(NpgsqlDataSource dataSourc
             games.Add(JsonSerializer.Deserialize<SecondHalfMinutesPreflightGame>(reader.GetString(0), JsonOptions)
                 ?? throw new InvalidOperationException("The preflight query returned an empty game record."));
 
-        return new SecondHalfMinutesPreflightReport(2024, 1,
-            "89ffa6eb083fa2fed7b31edc5d9fdd76777aa0f2e7653e7ebdc96807c58fbd26", 10, games);
+        return new SecondHalfMinutesPreflightReport(SecondHalfMinutesPilot.SeasonEndYear, SecondHalfMinutesPilot.DatasetId,
+            SecondHalfMinutesPilot.ManifestHash, 10, games);
     }
 
     private static string ReadQuery()
