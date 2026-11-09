@@ -7,3 +7,4 @@ obj/
 appsettings.json
 appsettings.Development.json
 **/data/raw-html/
+**/data/logs/

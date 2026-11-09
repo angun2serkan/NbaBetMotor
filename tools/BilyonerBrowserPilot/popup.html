@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Bilyoner oran takibi</title>
+<style>
+  body { width: 365px; margin: 16px; font: 14px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 18px; }
+  label { display: block; margin-bottom: 8px; }
+  input { box-sizing: border-box; width: 100%; }
+  #status, #error, #worker-error, #jobs { overflow-wrap: anywhere; }
+  #error, #worker-error { color: #a32020; }
+  #jobs { max-height: 210px; overflow: auto; padding-left: 20px; }
+  #jobs li { margin-bottom: 6px; }
+  button { margin-right: 6px; }
+</style>
+<h1>Bilyoner oran takibi</h1>
+<p>Takibi NBA Bet Motor’un Devre Arası ekranından açıp kapatın.</p>
+<form id="pairing">
+  <label>Yerel API anahtarı<input type="password" id="api-key" autocomplete="off" maxlength="256"></label>
+  <button type="submit" id="pair" disabled>Bağlan</button>
+  <button type="button" id="export" disabled>JSON indir</button>
+</form>
+<p id="status" role="status"></p>
+<p id="error" role="alert"></p>
+<p id="worker-error" role="alert"></p>
+<ul id="jobs"></ul>
+<script src="popup.js"></script>
+</html>

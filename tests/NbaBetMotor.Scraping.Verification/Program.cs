@@ -26,6 +26,13 @@ if (args.SequenceEqual(new[] { "--verify-halftime-chromium" }))
     return;
 }
 
+if (args.SequenceEqual(new[] { "--halftime-odds-only" }))
+{
+    await HalftimeOddsApiVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
+    return;
+}
+
 if (args.SequenceEqual(new[] { "--historical-cleanup-only" }))
 {
     await HistoricalCleanupJobVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
@@ -164,6 +171,7 @@ if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TE
     await EspnIdentityVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await EspnDepthChartWorkflowVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await NbaApiWorkflowVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await HalftimeOddsApiVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartLayoutPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartLayoutVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);

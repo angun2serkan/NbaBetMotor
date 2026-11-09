@@ -17,6 +17,15 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<Player> Players => Set<Player>();
     public DbSet<Venue> Venues => Set<Venue>();
     public DbSet<Game> Games => Set<Game>();
+    public DbSet<HalftimeGame> HalftimeGames => Set<HalftimeGame>();
+    public DbSet<HalftimeObservation> HalftimeObservations => Set<HalftimeObservation>();
+    public DbSet<HalftimeTrackingState> HalftimeTrackingStates => Set<HalftimeTrackingState>();
+    public DbSet<HalftimeTrackingEvent> HalftimeTrackingEvents => Set<HalftimeTrackingEvent>();
+    public DbSet<BilyonerBrowserCapture> BilyonerBrowserCaptures => Set<BilyonerBrowserCapture>();
+    public DbSet<BilyonerAutomationState> BilyonerAutomationStates => Set<BilyonerAutomationState>();
+    public DbSet<BilyonerBrowserJob> BilyonerBrowserJobs => Set<BilyonerBrowserJob>();
+    public DbSet<ManualHalftimeOddsObservation> ManualHalftimeOddsObservations => Set<ManualHalftimeOddsObservation>();
+    public DbSet<ManualHalftimeOddsLine> ManualHalftimeOddsLines => Set<ManualHalftimeOddsLine>();
     public DbSet<GameTeam> GameTeams => Set<GameTeam>();
     public DbSet<GameScope> GameScopes => Set<GameScope>();
     public DbSet<GamePlayer> GamePlayers => Set<GamePlayer>();

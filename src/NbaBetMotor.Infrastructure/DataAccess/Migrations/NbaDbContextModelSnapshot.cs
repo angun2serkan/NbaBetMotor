@@ -24,6 +24,140 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BilyonerAutomationState", b =>
+                {
+                    b.Property<short>("Id")
+                        .HasColumnType("smallint")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.Property<DateTimeOffset?>("LastBrowserSeenAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_browser_seen_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("bilyoner_automation_state_pkey");
+
+                    b.ToTable("bilyoner_automation_state", "nba", t =>
+                        {
+                            t.HasCheckConstraint("bilyoner_automation_state_singleton", "id = 1");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BilyonerBrowserCapture", b =>
+                {
+                    b.Property<string>("NbaGameId")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("nba_game_id");
+
+                    b.Property<string>("EventId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("event_id");
+
+                    b.Property<DateTimeOffset>("ObservedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("observed_at_utc");
+
+                    b.Property<string>("BrowserClock")
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)")
+                        .HasColumnName("browser_clock");
+
+                    b.Property<string>("MarketsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("markets_json");
+
+                    b.Property<DateTimeOffset>("NbaConfirmedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("nba_confirmed_at_utc");
+
+                    b.Property<DateTimeOffset>("NbaVerifiedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("nba_verified_at_utc");
+
+                    b.Property<DateTimeOffset>("ReceivedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at_utc");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at_utc");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("source_url");
+
+                    b.Property<string>("Team1")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("team1");
+
+                    b.Property<bool>("Team1IsHome")
+                        .HasColumnType("boolean")
+                        .HasColumnName("team1_is_home");
+
+                    b.Property<string>("Team2")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("team2");
+
+                    b.HasKey("NbaGameId", "EventId", "ObservedAtUtc")
+                        .HasName("bilyoner_browser_captures_pkey");
+
+                    b.ToTable("bilyoner_browser_captures", "nba", t =>
+                        {
+                            t.HasCheckConstraint("bilyoner_browser_captures_event_id_check", "event_id ~ '^[0-9]{1,32}$'");
+
+                            t.HasCheckConstraint("bilyoner_browser_captures_markets_check", "jsonb_typeof(markets_json) = 'object'");
+
+                            t.HasCheckConstraint("bilyoner_browser_captures_teams_check", "btrim(team1) <> '' AND btrim(team2) <> '' AND team1 <> team2");
+
+                            t.HasCheckConstraint("bilyoner_browser_captures_time_check", "nba_confirmed_at_utc <= observed_at_utc AND observed_at_utc <= nba_verified_at_utc\nAND observed_at_utc <= received_at_utc AND nba_verified_at_utc <= recorded_at_utc\nAND received_at_utc <= recorded_at_utc");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BilyonerBrowserJob", b =>
+                {
+                    b.Property<string>("NbaGameId")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("nba_game_id");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("error");
+
+                    b.Property<DateTimeOffset?>("LastSnapshotAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_snapshot_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("NbaGameId")
+                        .HasName("bilyoner_browser_jobs_pkey");
+
+                    b.ToTable("bilyoner_browser_jobs", "nba");
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.BoxScoreCoverage", b =>
                 {
                     b.Property<long>("GameId")
@@ -694,6 +828,269 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.HalftimeGame", b =>
+                {
+                    b.Property<string>("NbaGameId")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("nba_game_id");
+
+                    b.Property<string>("AwayTeam")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("away_team");
+
+                    b.Property<long?>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<string>("HomeTeam")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("home_team");
+
+                    b.Property<bool>("IsScheduleManaged")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_schedule_managed");
+
+                    b.Property<DateTimeOffset>("ScheduledStartAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scheduled_start_at_utc");
+
+                    b.HasKey("NbaGameId")
+                        .HasName("halftime_games_pkey");
+
+                    b.HasIndex("GameId")
+                        .IsUnique()
+                        .HasDatabaseName("halftime_games_game_key");
+
+                    b.HasIndex("ScheduledStartAtUtc", "NbaGameId")
+                        .HasDatabaseName("halftime_games_start_idx");
+
+                    b.ToTable("halftime_games", "nba", t =>
+                        {
+                            t.HasCheckConstraint("halftime_games_nba_id_check", "nba_game_id ~ '^[0-9]{10}$'");
+
+                            t.HasCheckConstraint("halftime_games_teams_check", "btrim(home_team) <> '' AND btrim(away_team) <> ''");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.HalftimeObservation", b =>
+                {
+                    b.Property<string>("NbaGameId")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("nba_game_id");
+
+                    b.Property<short?>("AwayScore")
+                        .HasColumnType("smallint")
+                        .HasColumnName("away_score");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at_utc");
+
+                    b.Property<short?>("HomeScore")
+                        .HasColumnType("smallint")
+                        .HasColumnName("home_score");
+
+                    b.Property<DateTimeOffset>("ObservedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("observed_at_utc");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at_utc");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("source_url");
+
+                    b.Property<string>("StatisticsJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("statistics_json");
+
+                    b.HasKey("NbaGameId")
+                        .HasName("halftime_observations_pkey");
+
+                    b.ToTable("halftime_observations", "nba", t =>
+                        {
+                            t.HasCheckConstraint("halftime_observations_score_check", "home_score >= 0 AND away_score >= 0");
+
+                            t.HasCheckConstraint("halftime_observations_time_check", "(confirmed_at_utc IS NULL OR confirmed_at_utc <= observed_at_utc) AND observed_at_utc <= recorded_at_utc");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.HalftimeTrackingEvent", b =>
+                {
+                    b.Property<long>("EventId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("event_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("EventId"));
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("message");
+
+                    b.Property<string>("NbaGameId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("nba_game_id");
+
+                    b.Property<DateTimeOffset>("OccurredAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at_utc");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("retry_count");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)")
+                        .HasColumnName("stage");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("EventId")
+                        .HasName("halftime_tracking_events_pkey");
+
+                    b.HasIndex("NbaGameId", "Revision")
+                        .IsUnique()
+                        .HasDatabaseName("halftime_tracking_events_revision_key");
+
+                    b.ToTable("halftime_tracking_events", "nba");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.HalftimeTrackingState", b =>
+                {
+                    b.Property<string>("NbaGameId")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("nba_game_id");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<long>("FirstRevision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("first_revision");
+
+                    b.Property<DateTimeOffset?>("FirstSecondHalfAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_second_half_at_utc");
+
+                    b.Property<string>("FixtureAwayTeam")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("fixture_away_team");
+
+                    b.Property<string>("FixtureHomeTeam")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("fixture_home_team");
+
+                    b.Property<DateTimeOffset>("FixtureScheduledStartAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fixture_scheduled_start_at_utc");
+
+                    b.Property<DateTimeOffset?>("HalftimeConfirmedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("halftime_confirmed_at_utc");
+
+                    b.Property<DateTimeOffset>("LastCheckedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_checked_at_utc");
+
+                    b.Property<DateTimeOffset?>("LastConfirmedHalftimeAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_confirmed_halftime_at_utc");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("message");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at_utc");
+
+                    b.Property<string>("PendingCaptureJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pending_capture_json");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("retry_count");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)")
+                        .HasColumnName("stage");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("NbaGameId")
+                        .HasName("halftime_tracking_pkey");
+
+                    b.ToTable("halftime_tracking", "nba", t =>
+                        {
+                            t.HasCheckConstraint("halftime_tracking_counts_check", "attempt_count > 0 AND retry_count BETWEEN 0 AND attempt_count");
+
+                            t.HasCheckConstraint("halftime_tracking_revision_check", "first_revision > 0 AND revision >= first_revision");
+
+                            t.HasCheckConstraint("halftime_tracking_status_check", "status IN ('waiting', 'watching', 'captured', 'partial', 'missed', 'source-error', 'postponed', 'expired')");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.LineScore", b =>
                 {
                     b.Property<long>("GameId")
@@ -722,6 +1119,98 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.ToTable("line_scores", "nba", t =>
                         {
                             t.HasCheckConstraint("line_scores_scope_no_check", "(scope_no > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ManualHalftimeOddsLine", b =>
+                {
+                    b.Property<Guid>("SubmissionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("submission_id");
+
+                    b.Property<short>("LineNo")
+                        .HasColumnType("smallint")
+                        .HasColumnName("line_no");
+
+                    b.Property<string>("HandicapSide")
+                        .HasColumnType("text")
+                        .HasColumnName("handicap_side");
+
+                    b.Property<decimal>("Line")
+                        .HasColumnType("numeric")
+                        .HasColumnName("line");
+
+                    b.Property<string>("Market")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("market");
+
+                    b.Property<decimal?>("OverOdds")
+                        .HasColumnType("numeric")
+                        .HasColumnName("over_odds");
+
+                    b.Property<decimal?>("Team1Odds")
+                        .HasColumnType("numeric")
+                        .HasColumnName("team1_odds");
+
+                    b.Property<decimal?>("Team2Odds")
+                        .HasColumnType("numeric")
+                        .HasColumnName("team2_odds");
+
+                    b.Property<decimal?>("UnderOdds")
+                        .HasColumnType("numeric")
+                        .HasColumnName("under_odds");
+
+                    b.HasKey("SubmissionId", "LineNo")
+                        .HasName("manual_halftime_odds_lines_pkey");
+
+                    b.ToTable("manual_halftime_odds_lines", "nba", t =>
+                        {
+                            t.HasCheckConstraint("manual_halftime_odds_lines_line_check", "line <= 999.99 AND line = round(line, 2)");
+
+                            t.HasCheckConstraint("manual_halftime_odds_lines_market_check", "(market = 'total' AND line > 0 AND handicap_side IS NULL\n    AND team1_odds IS NULL AND team2_odds IS NULL AND (over_odds IS NOT NULL OR under_odds IS NOT NULL))\nOR (market = 'handicap' AND line >= 0 AND handicap_side IS NOT NULL AND handicap_side IN ('team1', 'team2')\n    AND over_odds IS NULL AND under_odds IS NULL AND (team1_odds IS NOT NULL OR team2_odds IS NOT NULL))");
+
+                            t.HasCheckConstraint("manual_halftime_odds_lines_number_check", "line_no >= 0");
+
+                            t.HasCheckConstraint("manual_halftime_odds_lines_prices_check", "(over_odds IS NULL OR (over_odds BETWEEN 1 AND 999.99 AND over_odds = round(over_odds, 2)))\nAND (under_odds IS NULL OR (under_odds BETWEEN 1 AND 999.99 AND under_odds = round(under_odds, 2)))\nAND (team1_odds IS NULL OR (team1_odds BETWEEN 1 AND 999.99 AND team1_odds = round(team1_odds, 2)))\nAND (team2_odds IS NULL OR (team2_odds BETWEEN 1 AND 999.99 AND team2_odds = round(team2_odds, 2)))");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ManualHalftimeOddsObservation", b =>
+                {
+                    b.Property<Guid>("SubmissionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("submission_id");
+
+                    b.Property<string>("NbaGameId")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("nba_game_id");
+
+                    b.Property<DateTimeOffset>("ObservedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("observed_at_utc");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at_utc");
+
+                    b.Property<bool?>("Team1IsHome")
+                        .HasColumnType("boolean")
+                        .HasColumnName("team1_is_home");
+
+                    b.HasKey("SubmissionId")
+                        .HasName("manual_halftime_odds_observations_pkey");
+
+                    b.HasIndex("NbaGameId", "ObservedAtUtc", "SubmissionId")
+                        .HasDatabaseName("manual_halftime_odds_game_observed_idx");
+
+                    b.ToTable("manual_halftime_odds_observations", "nba", t =>
+                        {
+                            t.HasCheckConstraint("manual_halftime_odds_submission_check", "submission_id <> '00000000-0000-0000-0000-000000000000'");
+
+                            t.HasCheckConstraint("manual_halftime_odds_time_check", "observed_at_utc <= recorded_at_utc");
                         });
                 });
 
@@ -7986,6 +8475,26 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                     b.ToView("v_team_season_stats", "nba");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BilyonerBrowserCapture", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.HalftimeGame", null)
+                        .WithMany()
+                        .HasForeignKey("NbaGameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("bilyoner_browser_captures_fixture_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.BilyonerBrowserJob", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.HalftimeGame", null)
+                        .WithOne()
+                        .HasForeignKey("NbaBetMotor.Domain.Entities.BilyonerBrowserJob", "NbaGameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("bilyoner_browser_jobs_fixture_fkey");
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.BoxScoreCoverage", b =>
                 {
                     b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
@@ -8166,6 +8675,45 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasConstraintName("game_teams_season_id_team_season_id_fkey");
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.HalftimeGame", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("halftime_games_game_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.HalftimeObservation", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.HalftimeGame", null)
+                        .WithOne()
+                        .HasForeignKey("NbaBetMotor.Domain.Entities.HalftimeObservation", "NbaGameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("halftime_observations_fixture_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.HalftimeTrackingEvent", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.HalftimeGame", null)
+                        .WithMany()
+                        .HasForeignKey("NbaGameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("halftime_tracking_events_fixture_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.HalftimeTrackingState", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.HalftimeGame", null)
+                        .WithOne()
+                        .HasForeignKey("NbaBetMotor.Domain.Entities.HalftimeTrackingState", "NbaGameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("halftime_tracking_fixture_fkey");
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.LineScore", b =>
                 {
                     b.HasOne("NbaBetMotor.Domain.Entities.SourceSnapshot", null)
@@ -8188,6 +8736,26 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("line_scores_game_id_team_season_id_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ManualHalftimeOddsLine", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.ManualHalftimeOddsObservation", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("manual_halftime_odds_lines_observation_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ManualHalftimeOddsObservation", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.HalftimeGame", null)
+                        .WithMany()
+                        .HasForeignKey("NbaGameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("manual_halftime_odds_fixture_fkey");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerBoxScore", b =>
@@ -9077,6 +9645,11 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("team_season_external_ids_season_team_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.ManualHalftimeOddsObservation", b =>
+                {
+                    b.Navigation("Lines");
                 });
 #pragma warning restore 612, 618
         }
