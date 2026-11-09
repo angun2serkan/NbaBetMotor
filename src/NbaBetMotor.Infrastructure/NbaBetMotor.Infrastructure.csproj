@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="DataAccess/Migrations/Sql/*" />
+    <EmbeddedResource Include="../../tools/second-half-minutes-preflight.sql" LogicalName="SecondHalfMinutesPreflight.sql" />
   </ItemGroup>
 </Project>
 

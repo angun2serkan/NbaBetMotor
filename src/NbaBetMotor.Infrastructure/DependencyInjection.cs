@@ -27,6 +27,8 @@ using NbaBetMotor.Application.Players;
 using NbaBetMotor.Infrastructure.Players;
 using NbaBetMotor.Application.PlayerCards.Persistence;
 using NbaBetMotor.Infrastructure.PlayerCards;
+using NbaBetMotor.Application.Models;
+using NbaBetMotor.Infrastructure.Models;
 
 namespace NbaBetMotor.Infrastructure;
 
@@ -79,6 +81,7 @@ public static class DependencyInjection
         services.AddScoped<IBilyonerAutomationStore, BilyonerAutomationStore>();
         services.AddSingleton<INbaHalftimeLiveSource, NbaHalftimeLiveSource>();
         services.AddScoped<IBoxScoreListQueryService, BoxScoreListQueryService>();
+        services.AddScoped<ISecondHalfMinutesPreflight, SecondHalfMinutesPreflightQuery>();
         services.AddScoped<ITeamQueryService, TeamQueryService>();
         services.AddScoped<ITeamGameQueryService, TeamGameQueryService>();
         services.AddScoped<IPlayerQueryService, PlayerQueryService>();
