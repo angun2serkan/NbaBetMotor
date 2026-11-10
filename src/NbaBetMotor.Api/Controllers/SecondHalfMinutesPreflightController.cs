@@ -9,7 +9,8 @@ namespace NbaBetMotor.Api.Controllers;
 [Route("api/models/second-half-minutes")]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class SecondHalfMinutesPreflightController(ISecondHalfMinutesPreflight preflight,
-    ISecondHalfMinutesCardReader cards, ISecondHalfMinutesHalftimeReader halftime) : ControllerBase
+    ISecondHalfMinutesCardReader cards, ISecondHalfMinutesHalftimeReader halftime,
+    ISecondHalfMinutesActualsReader actuals, ISecondHalfMinutesReplay replay, ISecondHalfMinutesBaselines baselines) : ControllerBase
 {
     [HttpGet("preflight")]
     public Task<SecondHalfMinutesPreflightReport> Get(CancellationToken cancellationToken) =>
@@ -29,6 +30,39 @@ public sealed class SecondHalfMinutesPreflightController(ISecondHalfMinutesPrefl
     {
         ValidatePilotManifest(expectedManifestHash);
         return halftime.ReadAsync(gameId, SecondHalfMinutesPilot.DatasetId, expectedManifestHash, cancellationToken);
+    }
+
+    [HttpGet("games/{gameId:long}/actuals")]
+    public Task<SecondHalfMinutesActuals> Actuals(long gameId,
+        [FromQuery, BindRequired] string expectedManifestHash, CancellationToken cancellationToken)
+    {
+        ValidatePilotManifest(expectedManifestHash);
+        return actuals.ReadAsync(gameId, SecondHalfMinutesPilot.DatasetId, expectedManifestHash, cancellationToken);
+    }
+
+    [HttpGet("games/{gameId:long}/replay/prediction")]
+    public Task<SecondHalfMinutesReplayPrediction> ReplayPrediction(long gameId,
+        [FromQuery, BindRequired] string expectedManifestHash, CancellationToken cancellationToken)
+    {
+        ValidatePilotManifest(expectedManifestHash);
+        return replay.CaptureAsync(gameId, SecondHalfMinutesPilot.DatasetId, expectedManifestHash, cancellationToken);
+    }
+
+    [HttpGet("games/{gameId:long}/replay")]
+    public Task<SecondHalfMinutesReplayResult> Replay(long gameId,
+        [FromQuery, BindRequired] string expectedManifestHash, CancellationToken cancellationToken)
+    {
+        ValidatePilotManifest(expectedManifestHash);
+        return replay.RunAsync(gameId, SecondHalfMinutesPilot.DatasetId, expectedManifestHash, cancellationToken);
+    }
+
+    [HttpGet("games/{gameId:long}/baselines")]
+    public Task<SecondHalfMinutesBaselinesResult> Baselines(long gameId,
+        [FromQuery, BindRequired] string expectedManifestHash, CancellationToken cancellationToken,
+        [FromQuery] decimal b2FirstHalfWeight = ISecondHalfMinutesBaselines.DefaultB2FirstHalfWeight)
+    {
+        ValidatePilotManifest(expectedManifestHash);
+        return baselines.RunAsync(gameId, SecondHalfMinutesPilot.DatasetId, expectedManifestHash, b2FirstHalfWeight, cancellationToken);
     }
 
     private static void ValidatePilotManifest(string expectedManifestHash)

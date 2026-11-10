@@ -57,3 +57,55 @@ Arşiv oyuncu kimlikleri sabit katalogla eşleştiğinde, iki takımın Basketba
 2023–24’te zaman damgalı aktif liste bulunmadığından panel bu veriyi arşivden kurulan devre olarak gösterir. H2 süre sapmaları 05. adımın etiket kalitesine aittir. H1 kaynakları geçerliyse devre girdisi okunabilir.
 
 Salt okunur HTTP doğrulamasında `1231` maçı Lakers 54, Denver 63 ve iki doğrulanmış ilk beş döndürdü. H1’de görünmeyen sekiz aday aynı kuralla sıfır süre aldı. `1390` maçında ikinci yarı süre sapmasına rağmen H1 girdisi okunabildi. İzole PostgreSQL paketinde 1.948 kontrol geçti. Q3/Q4, final skor, final katılımı ve geç depth chart değişiklikleri devre girdisini değiştirmedi. UI’da 201 test, Vite derlemesi ve sentetik tarayıcı kontrolü geçti.
+
+## Gerçekleşen ikinci yarı süreleri
+
+Maç ayrıntısındaki **Gerçekleşen ikinci yarı süreleri** paneli `GET /api/models/second-half-minutes/games/{gameId}/actuals` üzerinden beklenen pilot manifestiyle açılır. Okuyucu mevcut `game_scopes`, `box_score_coverage`, `player_box_scores` ve `game_players` verisini salt okunur olarak kullanır. Aday üyeliği aynı DB görünümünde, maç öncesi kartları yüklemeden ve Q3/Q4 verisine erişmeden önce hesaplanır. Sonuç ayrı bir API yanıtıdır. Koşu sonuçlarının kalıcı kaydı 08. adımdadır.
+
+Hedef oyuncu başına Q3+Q4 saniyesidir. Tam maç toplamı ve uzatma çeyrekleri hesaplamaya girmez. Doğrulanmış oynamama sıfırdır. Süresi `0:00` kaydedilmiş bir katılım ayrı durum olarak korunur. Eksik veya süre kontrolünü geçemeyen çeyreğin oyuncu süreleri ve etkilenen oyuncuların toplamı `null` kalır. Varsa diğer çeyreğin geçerli değeri gösterilir. Ham takım toplamındaki sapma korunur. Basketball Reference için eşik ±10 saniyedir. Kaynak ve oyuncu kayıtları da tutarlı olmalıdır. Güncel ya da sabit yayındaki inceleme dışlamasında API durum ve neden döndürür, takım ve oyuncu sürelerini gizler.
+
+UI’da takım ve oyuncu süreleri dakika:saniye olarak gösterilir. Aday olup olmadığı aynı maçın 04. adım kadrosuna göre belirlenir. Aday dışında doğrulanmış katılım ayrı listelenir. İki çeyrek de geçerliyse ve aday karşılaştırması yapılabildiyse, takım bazında bu oyuncuların sayısı ve toplam saniyesi gösterilir.
+
+Yerel salt okunur HTTP kontrolünde `1231` maçında Jokić 1.108 saniye, Pickett 43 saniye ve Jordan doğrulanmış sıfır döndürdü. Uzatmalı `1249` maçında DeRozan’ın hedefi 1.145 saniyeydi. Uzatmadaki 300 saniyesi toplama girmedi. `2396` maçında Kevin Love’ın ikinci yarısı `0:00` katılımı olarak kaldı. `1390` maçında Sacramento Q4 sapması −33 saniye olarak raporlandı ve ilgili hedefler boş kaldı. `1375` maçında inceleme dışlaması takım ve oyuncu verisini gizledi. API 2023–24 normal sezonunun 1.230 maçının tamamında bağımsız SQL kontrolüyle eşleşti. 1.221 maç Q3/Q4 kontrolünü geçti, 3 maç süre eşiğini aştı ve 6 maç inceleme nedeniyle dışlandı.
+
+## Tek maç replay’i
+
+`GET /api/models/second-half-minutes/games/{gameId}/replay/prediction` pilot manifestiyle çağrıldığında devre girdisini, aday listesini ve sabit kontrol tahminini JSON olarak verir. `GET /api/models/second-half-minutes/games/{gameId}/replay` önce aynı tahmin kaydını oluşturur, ardından gerçekleşen Q3/Q4 sürelerini okuyup oyuncu başına hatayı hesaplar. Kontrol kuralı aday oyuncunun H1 saniyesini kopyalar. H1 süresi bilinmiyorsa tahmin boş kalır. Bu kural tek maçlık akışı sınamak için kullanılır. Koşuların kalıcı kaydı 08. adımda, UI’dan başlatma 09. adımdadır.
+
+Kaynak maç günü geçmiş için dışlayıcı sınırdır. Planlanan başlangıç ayrıca saklanır. Gerçek başlangıç kanıtı yoksa maç öncesi zaman sınırı kaynak gününün başıdır. Devre girdisinin sınırı Q2 sonudur. Kesin Q2 bitiş saati arşivde bilinmiyorsa `null` kalır. Varsa devre gözleminin saati ayrı taşınır. `1231` maçının kaynak günü 24 Ekim 2023, planlanan başlangıcı `23:30 UTC`. Gerçek başlangıç ve Q2 bitiş saati doğrulanamadı. Bu koşu arşivden yeniden kurma modundadır.
+
+Tahmin kaydı, kart seti ve özellik sözleşmesi sürümlerini, sıralı devre özelliklerini, adayları ve tahminleri içerir. SHA-256 girdi özeti, model girdileri ve adaylardan hesaplanır. Gösterim adları ile kanıt saatleri özete girmez. Gerçekleşen süre okuyucusu bu kayıttaki aday ve H1 katılım bilgilerini kullanır. Oyuncu hatası iki süre de biliniyorsa hesaplanır. Maç ortalaması yalnız tüm adaylar geçerli süreyle skorlandığında gösterilir. Aday dışında oynayanlar gerçekleşen süre bölümünde ayrı raporlanır.
+
+Yerel salt okunur HTTP kontrolünde `1231` maçının tekrarlanan replay yanıtları ve ayrı tahmin kaydı birebir eşleşti. 27 aday için toplam mutlak hata 2.340 saniye, oyuncu başına ortalama 86,67 saniyeydi. Jokić’in 1.068 saniye tahmini ve 1.108 saniye gerçekleşen süresi 40 saniye hata verdi. `1390` için geçerli oyuncuların satır hataları görüldü ve eksik H2 nedeniyle maç ortalaması boş kaldı. İzole PostgreSQL’de 1.971 kontrol geçti. Q3/Q4, maç sonu katılımı ve sonraki maç değiştiğinde tahmin kaydı aynı kaldı. H1 değiştiğinde girdi özeti değişti.
+
+## Takım dakika dağıtımı ve referans tahminleri
+
+`GET /api/models/second-half-minutes/games/{gameId}/baselines` beklenen pilot manifestiyle çalışır. Tek devre girdisi ve aday kadroyla üç referans üretir. Ham ve dağıtılmış süreler, kullanılan kaynak, geçmiş gözlem sayısı ve varsa tahmin yapılamama nedeni oyuncu ve takım düzeyinde görünür. Gerçekleşen süreler, üç tahmin de hesaplandıktan sonra aynı aday listesiyle bir kez okunur.
+
+- **B0** H1 saniyesiyle başlar. H1 süresi sıfır olan, ilk beşte görünmeyen bir aday için geçmişte pozitif H2 süresi veya kayıtta `0:00` H1 katılımı varsa 120 saniye başlangıç değeri kullanılır.
+- **B1** sabit sezon kaynağı ve ona bağlı önceki yıllık yayının kaynağından, kaynak maç gününden önceki son 10 uygun kadro gözlemini alır. Kapsamı doğrulanmış DNP sıfır olarak girer. Eksik süreler paydadan çıkar. En az beş geçerli gözlemde oyuncu ortalaması kullanılır. Daha az gözlemde geçmiş ilk beş sıklığından belirlenen benzer rolün önce takım, sonra lig ortalamasına yaklaşılır. Rol veya yeterli karşılaştırma verisi bulunamazsa B0 değeri `insufficient_history_b0` koduyla kullanılır.
+- **B2** ham H1 ve ham B1 sürelerini birleştirir. Varsayılan H1 ağırlığı `0.5`, geçerli aralık `0–1`. Ağırlık `b2FirstHalfWeight` parametresinden okunur ve `exploratory_fixed` olarak işaretlenir. Kronolojik doğrulamayla ağırlık seçimi referans karşılaştırması aşamasına aittir. B1 geçmiş desteği yoksa B0, H1 bilinmiyorsa ve karışım geçmişe ağırlık veriyorsa mevcut B1 kullanılır. Geri dönüşler yanıttaki `source` alanında görünür.
+
+Dağıtım her takımda toplamı 7.200 saniyeye, oyuncu değerlerini 0–1.440 saniyeye sınırlar. Ham sürelerden kareli sapması en düşük dağıtımı bulur ve tam saniyelere çevirirken toplamı korur. Eşit kesirlerde oyuncu kimliği sıra belirler. Aday olmayan oyuncular sabit sıfır alır. Beşten az aday varsa veya bir adayın ham süresi belirlenemiyorsa takım için tahmin ve toplam boş kalır. Geçerli takım sonuçları ayrı okunabilir.
+
+`1231` ve `1403` maçlarında API üç referans için de iki takımın bütçesini tam doldurdu. `1231` maçında Jordan’ın ham B0 tahmini 120 saniyeydi. `1403` öncesi ham B1 tahmini, son 10 uygun kadro gözlemindeki dokuz DNP sıfırını dahil ederek 30,7 saniye oldu. B2 ağırlığı değiştiğinde yalnız B2 sonucu değişti. İzole PostgreSQL’de 1.990 kontrol ve bağımsız dağıtım testinde 416 kontrol geçti.
+
+## Model koşusu ve iş takibi
+
+`POST /api/models/second-half-minutes/runs` 2023–24 pilotunun sabit veri setiyle bir tarih aralığı veya o aralıktaki tek maç için koşu açar. Başlangıçta maç envanteri, kaynak ve kart manifestleri, hesaplama sürümleri, replay modu ve B2 ağırlığı koşuyla kaydedilir. Aynı istek anahtarı ve aynı seçimler aynı koşuyu döndürür. Ayar değişince yeni istek anahtarı kullanılır. Arşivden yeniden kurma modu desteklenir. Zamanı doğrulanmış modu isteyen istek pilotun veri eksiği nedeniyle reddedilir.
+
+Worker maçları kaynak günü ve maç kimliği sırasıyla işler. Devre girdisi, adaylar ve üç referans tahmini ayrı bir veritabanı işleminde kaydedildikten sonra gerçekleşen süreler okunur. Tahmin kaydı tamamlanmışsa kesinti sonrası iş doğrudan skor aşamasından devam eder. İki dakikalık iş sahipliği maçın kayıt noktalarında yenilenir. İş başka bir worker’a geçtiğinde eski worker sonuç yazamaz. İptal tamamlanmış maçları ve kaydedilmiş tahminleri korur. Yeniden deneme aynı koşu ve ayarlarla devam eder. İnceleme gibi nedenlerle atlanan maçlar koşu listesinde kalır.
+
+Koşu ve maç listeleri sayfalanır. Maç ayrıntısında son skor veya `scoreRevision` ile önceki bir sürüm okunabilir. `POST /api/models/second-half-minutes/runs/{runId}/games/{gameId}/rescore` kaydedilmiş tahmini kullanır. Q3/Q4 hedefi, kapsamı ya da inceleme durumu değiştiyse yeni skor sürümü ekler. Aynı gerçekleşen veri için istek tekrarlanırsa son sürümü döndürür.
+
+`20261110192931_AddSecondHalfMinutesRuns` migration’ı `ml` şemasına koşu, maç ve skor sürümü tablolarını ekler. Yerel geliştirme veritabanına uygulandı ve üç tablonun boş olduğu doğrulandı. Worker normal API başlatmasında çalışır. Gerekirse `SecondHalfMinutes:WorkerEnabled=false` ile kapatılabilir. UI akışı 09. adımdadır.
+
+İzole PostgreSQL’de 2.007 kontrol geçti. Bunlar eşzamanlı koşu açma, etiket okunmadan tahminin kaydedilmesi, iş sahipliği süresi dolduğunda devralma, eski worker’ın yazamaması, iptal, aynı koşuyla yeniden deneme ve skor revizyonu senaryolarını kapsadı. Ayrı HTTP denetiminde 37 kontrol geçti.
+
+## Referans koşularının UI akışı
+
+**Modeller → İkinci yarı süreleri → Referans koşuları** ekranı, 2023–24 pilotunu ve ön kontrolden gelen yayımlanmış kart setini kullanır. Tek maç, açılış haftası ve özel aralık seçilebilir. Ön kontrol maç ayrıntısındaki **Bu maç için koşu hazırla** düğmesi formu o maçla açar. Zamanı doğrulanmış mod seçildiğinde, seçili kapsamda doğrulanmış maç sayısı ve eksik devre veya kadro kanıtı görünür. Arşivden yeniden kurma ayrı mod olarak seçilebilir.
+
+Seçili koşu ve maç URL’de kalır. Koşu durumu aktifken otomatik yenilenir. Koşu geçmişi önceki çalışmaları açar ve maç listesi sonuçlanmamış ya da atlanan maçları da gösterir. Kullanıcı aktif koşuyu iptal edebilir veya iptal edilmiş ya da başarısız koşuyu yeniden deneyebilir. Maç ayrıntısı, tahmin kaydını ve gerçekleşen süre durumunu ayrı gösterir. B0, B1 ve B2 tahminleri, Q3+Q4 toplamı ve kaydedilmiş mutlak hatalar dakika:saniye olarak yan yana okunur. Aday dışı oyuncular ve varsa önceki skor sürümleri aynı ayrıntıdan açılabilir.
+
+204 UI testi ve üretim derlemesi geçti. Chromium’da sentetik API ile tek maç ve haftalık koşu, ön kontrolden maç seçimi, otomatik ilerleme, yenileme sonrası aynı sonuç, atlama ve eksik etiket nedenleri, yeniden deneme ve doğrulanmış modun engellenmesi doğrulandı. Ayrı sonuç bileşeni denetiminde skor sürümleri ve kayıtlı sıfır ile eksik süre ayrımı da doğrulandı.

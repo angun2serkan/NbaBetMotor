@@ -1214,6 +1214,202 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.SecondHalfMinutesRunGameRecord", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<DateOnly>("GameDate")
+                        .HasColumnType("date")
+                        .HasColumnName("game_date");
+
+                    b.Property<string>("PredictionJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("prediction_json");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("RunId", "GameId")
+                        .HasName("second_half_minutes_run_games_pkey");
+
+                    b.HasIndex("GameId")
+                        .HasDatabaseName("second_half_minutes_run_games_game_idx");
+
+                    b.HasIndex("RunId", "Status", "GameDate", "GameId")
+                        .HasDatabaseName("second_half_minutes_run_games_queue_idx");
+
+                    b.ToTable("second_half_minutes_run_games", "ml", t =>
+                        {
+                            t.HasCheckConstraint("second_half_minutes_run_games_prediction_check", "(prediction_json IS NULL OR jsonb_typeof(prediction_json) = 'object') AND (status NOT IN ('predicted','completed') OR prediction_json IS NOT NULL)");
+
+                            t.HasCheckConstraint("second_half_minutes_run_games_status_check", "status IN ('pending','predicted','completed','skipped','failed')");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.SecondHalfMinutesRunRecord", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("DatasetId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("dataset_id");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date")
+                        .HasColumnName("from_date");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<DateTimeOffset?>("LeaseExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_expires_at");
+
+                    b.Property<Guid?>("LeaseToken")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lease_token");
+
+                    b.Property<string>("ManifestHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("manifest_hash");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("request_hash");
+
+                    b.Property<int>("SeasonEndYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<string>("SettingsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("settings_json");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly>("ToDate")
+                        .HasColumnType("date")
+                        .HasColumnName("to_date");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("RunId")
+                        .HasName("second_half_minutes_runs_pkey");
+
+                    b.HasIndex("DatasetId")
+                        .HasDatabaseName("second_half_minutes_runs_dataset_idx");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("second_half_minutes_runs_idempotency_key");
+
+                    b.HasIndex("Status", "CreatedAt", "RunId")
+                        .HasDatabaseName("second_half_minutes_runs_queue_idx");
+
+                    b.ToTable("second_half_minutes_runs", "ml", t =>
+                        {
+                            t.HasCheckConstraint("second_half_minutes_runs_dates_check", "from_date <= to_date AND from_date >= make_date(season_end_year - 1, 10, 1) AND to_date < make_date(season_end_year, 10, 1)");
+
+                            t.HasCheckConstraint("second_half_minutes_runs_hashes_check", "request_hash ~ '^[a-f0-9]{64}$' AND manifest_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("second_half_minutes_runs_key_check", "length(idempotency_key) BETWEEN 1 AND 160 AND btrim(idempotency_key) <> ''");
+
+                            t.HasCheckConstraint("second_half_minutes_runs_lease_check", "(lease_token IS NULL) = (lease_expires_at IS NULL)");
+
+                            t.HasCheckConstraint("second_half_minutes_runs_settings_check", "jsonb_typeof(settings_json) = 'object'");
+
+                            t.HasCheckConstraint("second_half_minutes_runs_status_check", "status IN ('queued','running','completed','cancelled','failed')");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.SecondHalfMinutesRunScoreRecord", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("LabelStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("label_status");
+
+                    b.Property<string>("ScoreJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("score_json");
+
+                    b.Property<string>("TruthHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("truth_hash");
+
+                    b.HasKey("RunId", "GameId", "Revision")
+                        .HasName("second_half_minutes_run_scores_pkey");
+
+                    b.ToTable("second_half_minutes_run_scores", "ml", t =>
+                        {
+                            t.HasCheckConstraint("second_half_minutes_run_scores_label_status_check", "label_status IN ('valid','missing','review_excluded')");
+
+                            t.HasCheckConstraint("second_half_minutes_run_scores_payload_check", "jsonb_typeof(score_json) = 'object'");
+
+                            t.HasCheckConstraint("second_half_minutes_run_scores_revision_check", "revision > 0");
+
+                            t.HasCheckConstraint("second_half_minutes_run_scores_truth_hash_check", "truth_hash ~ '^[a-f0-9]{64}$'");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.Player", b =>
                 {
                     b.Property<long>("PlayerId")
@@ -8756,6 +8952,43 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("manual_halftime_odds_fixture_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.SecondHalfMinutesRunGameRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("second_half_minutes_run_games_game_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.SecondHalfMinutesRunRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("second_half_minutes_run_games_run_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.SecondHalfMinutesRunRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.PlayerCards.HistoricalPlayerDatasetRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DatasetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("second_half_minutes_runs_dataset_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.SecondHalfMinutesRunScoreRecord", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.SecondHalfMinutesRunGameRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RunId", "GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("second_half_minutes_run_scores_game_fkey");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerBoxScore", b =>

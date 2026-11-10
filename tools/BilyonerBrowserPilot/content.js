@@ -2,8 +2,6 @@
   const core = globalThis.BilyonerPilotCore;
   const rowSelector = '.event-row-live';
   const teamSelector = 'a.event-row-live__title__teams__names';
-  const nbaLabels = new Set(['nba', 'nba ligi', 'abd nba', 'abd nba ligi']);
-  const text = node => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const visible = node => !node.checkVisibility || node.checkVisibility({ visibilityProperty: true });
   let job;
   let queued = false;
@@ -15,13 +13,6 @@
   let lastStatus;
   let lastClickAt = 0;
   let interval;
-
-  function isNbaRow(row) {
-    const header = row.closest('.events-container__group')?.previousElementSibling;
-    return header?.classList.contains('events-container__group--header')
-      && header.querySelector('img')?.getAttribute('alt') === 'basketbol'
-      && nbaLabels.has(text(header).toLocaleLowerCase('tr-TR'));
-  }
 
   function report(status, snapshot) {
     const key = status + (snapshot?.eventId ?? '');
@@ -35,18 +26,17 @@
 
   function discover() {
     const matches = [...document.querySelectorAll(rowSelector)].filter(visible)
-      .map(row => ({ row, link: row.querySelector(teamSelector) }))
-      .filter(({ link }) => link && visible(link)
+      .map(row => row.querySelector(teamSelector))
+      .filter(link => link && visible(link)
         && core.sameTeams(job, (link.getAttribute('title') || '').trim().split(/\s+-\s+/)));
-    const verified = matches.filter(({ row }) => isNbaRow(row));
-    if (verified.length !== 1) {
-      report(verified.length > 1 ? 'ambiguous' : matches.length ? 'league-unknown' : 'not-listed');
+    if (matches.length !== 1) {
+      report(matches.length > 1 ? 'ambiguous' : 'not-listed');
       return;
     }
     if (Date.now() - lastClickAt < 10_000) return;
     lastClickAt = Date.now();
     report('opening');
-    verified[0].link.click();
+    matches[0].click();
   }
 
   async function read() {

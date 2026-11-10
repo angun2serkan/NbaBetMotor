@@ -51,7 +51,7 @@ internal sealed class SecondHalfMinutesHalftimeReader(NbaDbContext db, ISecondHa
             withCards, warnings.ToArray());
     }
 
-    private async Task<SecondHalfMinutesHalftimeTeam[]> ReadFirstHalfAsync(long gameId, SecondHalfMinutesGameBinding binding,
+    internal async Task<SecondHalfMinutesHalftimeTeam[]> ReadFirstHalfAsync(long gameId, SecondHalfMinutesGameBinding binding,
         SortedSet<string> warnings, CancellationToken token)
     {
         var teams = await (from gameTeam in db.GameTeams.AsNoTracking()

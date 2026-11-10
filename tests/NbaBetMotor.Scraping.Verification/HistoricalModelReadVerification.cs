@@ -19,7 +19,7 @@ using NbaBetMotor.Infrastructure.DataAccess;
 using Npgsql;
 
 /// <summary>Read-only, bounded model batches from real synthetic publications in a disposable database.</summary>
-internal static class HistoricalModelReadVerification
+internal static partial class HistoricalModelReadVerification
 {
     private const string Prefix = "nba_scrape_workflow_test_";
     private static int _checks;
@@ -58,6 +58,7 @@ internal static class HistoricalModelReadVerification
             await VerifyInvalidRequests(provider, main.Dataset.DatasetId, legacy);
             await VerifyBoundedQueries(isolated, fixture, all);
             await VerifyGameCards(provider, fixture, all.Dataset);
+            await VerifyReviewExcludedActuals(provider, fixture.Games[0], all.Dataset);
             VerifyImmutableCollections(all);
             Check(await Fingerprint(isolated) == before, "Model reads, rejected selections or cancellation changed stored rows.");
             await VerifyHalftimeInputs(isolated, fixture);
@@ -72,6 +73,7 @@ internal static class HistoricalModelReadVerification
                 "A changed canonical date could move the game past its frozen card cutoff.");
             await Reject(() => GameCards(restarted, fixture.Games[0], all.Dataset, [fixture.Known]),
                 "A newly approved review reopened an excluded frozen game.");
+            await VerifyReviewExcludedActuals(restarted, fixture.Games[0], all.Dataset);
             Check(await Fingerprint(isolated) == corrected, "Frozen model replay after canonical correction wrote rows.");
         }
         finally
@@ -112,10 +114,12 @@ internal static class HistoricalModelReadVerification
     private static async Task VerifyHalftimeInputs(string connection, HistoricalPlayerDayVerification.Fixture fixture)
     {
         var gameId = fixture.Games[4];
-        var (homeId, awayId, snapshotId, benchId, zeroId, inactiveId, notDressedId, newIds) = await SeedHalftimeGame(connection, fixture);
-        await using var provider = Provider(connection, manifest: new HalftimeManifest(fixture, newIds));
+        var seed = await SeedHalftimeGame(connection, fixture);
+        var (homeId, awayId, snapshotId, benchId, zeroId, inactiveId, notDressedId, newIds) = seed;
+        var earlierGames = await SeedBaselineHistory(connection, fixture, seed);
+        await using var provider = Provider(connection, manifest: new HalftimeManifest(fixture, newIds, earlierGames));
         var source = await Call(provider, async s => (await s.GetRequiredService<IHistoricalCardSourceService>().CaptureAsync(2024)).Source);
-        var prepared = await Prepare(provider, source.SourceId, fixture.PublicationId, 5, 5, "model-read-halftime");
+        var prepared = await Prepare(provider, source.SourceId, fixture.PublicationId, 1, 5, "model-read-halftime");
         var publication = await Call(provider, s => s.GetRequiredService<IHistoricalDatasetPublicationService>().PublishAsync(prepared.JobId));
         Task<SecondHalfMinutesHalftimeInput> ReadInput(string? manifest = null) => Call(provider, s =>
             s.GetRequiredService<ISecondHalfMinutesHalftimeReader>().ReadAsync(gameId, prepared.Dataset.DatasetId,
@@ -139,7 +143,9 @@ internal static class HistoricalModelReadVerification
         Check(away.Players.Single(p => p.PlayerId == notDressedId) is { IsCandidate: false, Availability: "inactive", Card: null },
             "An archived Did Not Dress reason did not exclude the player from allocation.");
         await Reject(() => ReadInput(new string('0', 64)), "Halftime input accepted a different publication manifest.");
+        await VerifyArchivedBaselines(provider, gameId, prepared.Dataset.DatasetId, publication.ManifestHash, seed, fixture.Known);
         Check(await Fingerprint(connection) == before, "Halftime input or manifest rejection wrote stored rows.");
+        await VerifyDurableRuns(connection, provider, fixture, seed, prepared.Dataset.DatasetId, publication.ManifestHash);
 
         await Sql(connection, $"""
             UPDATE nba.game_teams SET reported_score=200 WHERE game_id={gameId};
@@ -186,9 +192,363 @@ internal static class HistoricalModelReadVerification
             && fallback.Players.Any(p => p.PlayerId == fixture.Known && p is { IsCandidate: true, RosterSource: "first_half_appearance", Played: true })
             && fallback.Players.All(p => p.PlayerId != benchId && p.PlayerId != fixture.Newcomer),
             "Missing archive coverage did not use only the latest preceding frozen same-team roster and observed H1 players.");
+        await VerifyActuals(connection, provider, fixture, seed, prepared.Dataset.DatasetId, publication.ManifestHash);
     }
 
-    private static async Task<(long HomeId, long AwayId, long SnapshotId, long BenchId, long ZeroId, long InactiveId, long NotDressedId, long[] NewIds)>
+    private sealed record HalftimeFixture(long HomeId, long AwayId, long SnapshotId, long BenchId,
+        long ZeroId, long InactiveId, long NotDressedId, long[] NewIds);
+
+    private static Task<SecondHalfMinutesBaselinesResult> RunBaselines(IServiceProvider provider, long gameId,
+        long datasetId, string manifest, decimal firstHalfWeight = .25m) => Call(provider, s =>
+            s.GetRequiredService<ISecondHalfMinutesBaselines>().RunAsync(gameId, datasetId, manifest, firstHalfWeight, CancellationToken.None));
+
+    private static async Task VerifyArchivedBaselines(IServiceProvider provider, long gameId, long datasetId,
+        string manifest, HalftimeFixture seed, long knownId)
+    {
+        var result = await RunBaselines(provider, gameId, datasetId, manifest);
+        Check(result.GameDate == Day(5) && result.DatasetId == datasetId && result.ManifestHash == manifest
+            && result.Baselines.Select(b => b.Id).SequenceEqual(new[] { "B0", "B1", "B2" })
+            && result.Settings.B2FirstHalfWeight == .25m && result.Settings.B2WeightStatus == "exploratory_fixed",
+            "Baseline provenance did not retain the pinned cutoff, three methods, and exploratory blend configuration.");
+        foreach (var baseline in result.Baselines)
+        {
+            Check(baseline.Status == "ready" && baseline.Teams.Count == 2 && baseline.Teams.All(team =>
+                team.Status == "ready" && team.TotalSeconds == 7200 && team.Players.Sum(p => p.PredictedSeconds) == 7200
+                && team.Players.All(p => p.PredictedSeconds is >= 0 and <= 1440)),
+                $"{baseline.Id} returned an invalid allocation or failed to assign the exact team budget.");
+            var away = baseline.Teams.Single(t => t.TeamSeasonId == seed.AwayId);
+            Check(new[] { seed.InactiveId, seed.NotDressedId }.All(id => away.Players.Single(p => p.PlayerId == id)
+                    is { IsCandidate: false, PredictedSeconds: 0, Source: "unavailable" })
+                && baseline.Score.Players.All(p => p.PlayerId != seed.InactiveId && p.PlayerId != seed.NotDressedId),
+                $"{baseline.Id} allocated time to or scored an unavailable player.");
+        }
+
+        var b0 = result.Baselines[0];
+        var b1 = result.Baselines[1];
+        var b2 = result.Baselines[2];
+        var roundedZero = b0.Teams.Single(t => t.TeamSeasonId == seed.AwayId).Players.Single(p => p.PlayerId == seed.ZeroId);
+        Check(roundedZero.RawSeconds == result.Settings.BenchPriorSeconds && roundedZero.PredictedSeconds is > 0
+            && roundedZero.PredictedSeconds < 720, "B0 lost its small prior for a nonstarter with recorded 0:00 participation.");
+        var noHistory = b1.Teams.Single(t => t.TeamSeasonId == seed.AwayId).Players.Single(p => p.PlayerId == seed.ZeroId);
+        Check(noHistory is { HistoricalGames: 0, Source: "insufficient_history_b0" }
+            && noHistory.PredictedSeconds == roundedZero.PredictedSeconds,
+            "An eligible player without any prior games received an unlabeled B1 history estimate instead of the B0 fallback.");
+        Check(b1.Teams.Single(t => t.TeamSeasonId == seed.HomeId).Players.Single(p => p.PlayerId == knownId)
+                is { RawSeconds: 795.2m, HistoricalGames: 5, Source: "history_mixed" }
+            && b2.Teams.Single(t => t.TeamSeasonId == seed.HomeId).Players.Single(p => p.PlayerId == knownId)
+                is { RawSeconds: 956.4m, HistoricalGames: 5, Source: "blend" },
+            "B1/B2 did not use exactly the five prior observations, including verified DNP zero and the prior-season reference.");
+        foreach (var team in b2.Teams)
+        {
+            var byB0 = b0.Teams.Single(t => t.TeamSeasonId == team.TeamSeasonId).Players.ToDictionary(p => p.PlayerId);
+            var byB1 = b1.Teams.Single(t => t.TeamSeasonId == team.TeamSeasonId).Players.ToDictionary(p => p.PlayerId);
+            Check(team.Players.Where(p => p.IsCandidate).All(p => p.RawSeconds ==
+                .25m * byB0[p.PlayerId].RawSeconds + .75m * byB1[p.PlayerId].RawSeconds),
+                "B2 did not combine the raw B0/B1 inputs with the recorded exploratory weight before allocation.");
+        }
+        await Reject(() => RunBaselines(provider, gameId, datasetId, manifest, 1.1m),
+            "Baseline accepted an invalid B2 weight outside 0–1.");
+    }
+
+    private static async Task VerifyBaselineFeasibility(string connection, IServiceProvider provider, long gameId,
+        long datasetId, string manifest, HalftimeFixture seed)
+    {
+        var zeroId = seed.ZeroId;
+        var awayStarter = seed.NewIds[9];
+        await Sql(connection, $"""
+            UPDATE nba.player_box_scores SET participated_in_scope=false,seconds_played=NULL,pts=NULL,pf=NULL
+              WHERE game_id={gameId} AND player_id={zeroId} AND scope_no IN (1,2);
+            """);
+        var five = await RunBaselines(provider, gameId, datasetId, manifest);
+        Check(five.Baselines.All(b => b.Teams.Single(t => t.TeamSeasonId == seed.AwayId) is { Status: "ready", TotalSeconds: 7200 } away
+            && away.Players.Count(p => p.IsCandidate) == 5 && away.Players.Where(p => p.IsCandidate).All(p => p.PredictedSeconds == 1440)),
+            "Exactly five eligible players did not each receive the binding 1,440-second allocation.");
+
+        await Sql(connection, $"""
+            UPDATE nba.player_box_scores SET participated_in_scope=false,seconds_played=NULL,pts=NULL,pf=NULL
+              WHERE game_id={gameId} AND player_id={awayStarter} AND scope_no IN (1,2);
+            """);
+        var four = await RunBaselines(provider, gameId, datasetId, manifest);
+        Check(four.Baselines.All(b => b.Status == "partial" && b.Teams.Single(t => t.TeamSeasonId == seed.AwayId)
+                is { Status: "skipped", ReasonCode: "insufficient_candidates", TotalSeconds: null } away
+            && away.Players.Count(p => p.IsCandidate) == 4 && away.Players.Where(p => p.IsCandidate).All(p => p.PredictedSeconds is null)),
+            "Four eligible players caused the baseline to invent or over-allocate time instead of recording infeasibility.");
+        await Sql(connection, $"""
+            UPDATE nba.player_box_scores SET participated_in_scope=true,seconds_played=CASE WHEN player_id={zeroId} THEN 0 ELSE 720 END,
+                pts=CASE WHEN player_id={zeroId} THEN 0 ELSE 6 END,pf=0
+              WHERE game_id={gameId} AND player_id IN ({zeroId},{awayStarter}) AND scope_no IN (1,2);
+            """);
+    }
+
+    private static Task<SecondHalfMinutesActuals> ReadActuals(IServiceProvider provider, long gameId, long datasetId, string manifest) =>
+        Call(provider, s => s.GetRequiredService<ISecondHalfMinutesActualsReader>()
+            .ReadAsync(gameId, datasetId, manifest, CancellationToken.None));
+
+    private static async Task VerifyReviewExcludedActuals(IServiceProvider provider, long gameId, HistoricalModelDataset dataset)
+    {
+        var actuals = await ReadActuals(provider, gameId, dataset.DatasetId, dataset.ManifestHash);
+        Check(actuals.Status == "review_excluded" && actuals.Teams.Count == 0,
+            "A current or frozen review exclusion leaked a team or player target.");
+    }
+
+    private static async Task VerifyActuals(string connection, IServiceProvider provider,
+        HistoricalPlayerDayVerification.Fixture fixture, HalftimeFixture seed, long datasetId, string manifest)
+    {
+        var gameId = fixture.Games[4];
+        var (homeId, awayId, snapshotId, benchId, zeroId, _, notDressedId, _) = seed;
+        // Q2 input/score and archive coverage remain missing from the earlier halftime fixture.
+        // Repair H2 only and add overtime/full-game values that would change a subtraction-based target.
+        await Sql(connection, $"""
+            UPDATE nba.games SET overtime_count=1 WHERE game_id={gameId};
+            UPDATE nba.game_scopes SET duration_seconds=3180 WHERE game_id={gameId} AND scope_no=0;
+            INSERT INTO nba.game_scopes (game_id,scope_no,duration_seconds) VALUES ({gameId},5,300);
+            INSERT INTO nba.player_box_scores (game_id,player_id,team_season_id,scope_no,source_snapshot_id,participated_in_scope,seconds_played)
+            VALUES ({gameId},{fixture.Known},{homeId},0,{snapshotId},true,2900),
+                   ({gameId},{fixture.Known},{homeId},5,{snapshotId},true,300),
+                   ({gameId},{benchId},{homeId},4,{snapshotId},false,NULL);
+            UPDATE nba.player_box_scores SET seconds_played=CASE
+              WHEN player_id={zeroId} THEN 0
+              WHEN player_id={benchId} THEN 120
+              WHEN player_id={fixture.Known} AND scope_no=3 THEN 600 ELSE 720 END
+              WHERE game_id={gameId} AND scope_no IN (3,4) AND participated_in_scope;
+            UPDATE nba.game_players SET participation_status='dnp',status_raw='Did Not Play'
+              WHERE game_id={gameId} AND player_id={notDressedId};
+            INSERT INTO nba.game_players (game_id,team_season_id,player_id,participation_status,status_raw,is_starter)
+            VALUES ({gameId},{homeId},{fixture.Future},'dnp','Did Not Play',false);
+            """);
+
+        var before = await Fingerprint(connection);
+        var first = await ReadActuals(provider, gameId, datasetId, manifest);
+        var home = first.Teams.Single(t => t.TeamSeasonId == homeId);
+        var away = first.Teams.Single(t => t.TeamSeasonId == awayId);
+        var known = home.Players.Single(p => p.PlayerId == fixture.Known);
+        Check(first.Status == "valid" && first.ManifestHash == manifest && first.DatasetId == datasetId
+            && first.Teams.All(t => t.Quarters.Count == 2 && t.Quarters[0].Quarter == 3 && t.Quarters[1].Quarter == 4
+                && t.Quarters.All(q => q is { Status: "valid", SecondsPlayed: 3600, DeltaSeconds: 0 }))
+            && known is { SecondsPlayed: 1320, Q3.SecondsPlayed: 600, Q4.SecondsPlayed: 720 },
+            "Known Q3+Q4 labels were changed by overtime, full-game totals, or missing H1 data: "
+                + JsonSerializer.Serialize(new { first.Status, first.ReasonCodes, home.Quarters, AwayQuarters = away.Quarters, known }));
+        Check(home.Players.Single(p => p.PlayerId == benchId) is { IsCandidate: false, SecondsPlayed: 120,
+                Q3.Status: "played", Q4.Status: "did_not_play", Q4.SecondsPlayed: 0 }
+            && home.OutsideCandidatePlayerCount == 1 && home.OutsideCandidateSeconds == 120,
+            "An actual H2-only player outside the fallback candidates was dropped from truth or missed-minute counts.");
+        Check(away.Players.Single(p => p.PlayerId == zeroId) is { SecondsPlayed: 0, Q3.Status: "appeared_zero", Q4.Status: "appeared_zero" }
+            && home.Players.Single(p => p.PlayerId == fixture.Future) is { IsCandidate: true, SecondsPlayed: 0,
+                Q3.Status: "did_not_play", Q4.Status: "did_not_play" }
+            && away.OutsideCandidatePlayerCount == 0 && away.OutsideCandidateSeconds == 0,
+            "Recorded zero-second appearance, explicit whole-game nonappearance or outside-candidate counts were conflated.");
+        Check(await Fingerprint(connection) == before, "Reading actual durations changed database rows.");
+
+        await VerifySingleGameReplay(connection, fixture, seed, datasetId, manifest);
+
+        await Sql(connection, $"""
+            UPDATE nba.game_players SET participation_status='played',status_raw=NULL WHERE game_id={gameId} AND player_id={notDressedId};
+            INSERT INTO nba.player_box_scores (game_id,player_id,team_season_id,scope_no,source_snapshot_id,participated_in_scope,seconds_played)
+            VALUES ({gameId},{notDressedId},{awayId},3,{snapshotId},true,0),
+                   ({gameId},{notDressedId},{awayId},4,{snapshotId},false,NULL);
+            UPDATE nba.player_box_scores SET seconds_played=610 WHERE game_id={gameId} AND player_id={fixture.Known} AND scope_no=3;
+            """);
+        var rounding = await ReadActuals(provider, gameId, datasetId, manifest);
+        Check(rounding.Status == "valid" && rounding.Teams.Single(t => t.TeamSeasonId == homeId).Quarters.Single(q => q.Quarter == 3)
+                is { Status: "valid", SecondsPlayed: 3610, DeltaSeconds: 10 }
+            && rounding.Teams.Single(t => t.TeamSeasonId == awayId) is { OutsideCandidatePlayerCount: 1, OutsideCandidateSeconds: 0 },
+            "An allowed raw rounding difference was normalized or a zero-second appearance outside candidates was not counted.");
+
+        await Sql(connection, $"UPDATE nba.player_box_scores SET seconds_played=611 WHERE game_id={gameId} AND player_id={fixture.Known} AND scope_no=3;");
+        var excessive = await ReadActuals(provider, gameId, datasetId, manifest);
+        var excessiveHome = excessive.Teams.Single(t => t.TeamSeasonId == homeId);
+        Check(excessive.Status == "missing" && excessiveHome.Quarters.Single(q => q.Quarter == 3) is { Status: "missing", DeltaSeconds: 11 }
+            && excessiveHome.Players.Single(p => p.PlayerId == fixture.Known) is { SecondsPlayed: null, Q3.SecondsPlayed: null, Q4.SecondsPlayed: 720 }
+            && excessiveHome is { OutsideCandidatePlayerCount: null, OutsideCandidateSeconds: null },
+            "An above-tolerance Q3 was accepted, normalized, or allowed to erase the valid Q4.");
+
+        await Sql(connection, $"""
+            UPDATE nba.player_box_scores SET seconds_played=600 WHERE game_id={gameId} AND player_id={fixture.Known} AND scope_no=3;
+            DELETE FROM nba.player_box_scores WHERE game_id={gameId} AND player_id={benchId} AND scope_no=4;
+            """);
+        var missingAppearance = await ReadActuals(provider, gameId, datasetId, manifest);
+        Check(missingAppearance.Teams.Single(t => t.TeamSeasonId == homeId).Players.Single(p => p.PlayerId == benchId)
+                is { SecondsPlayed: null, Q3.SecondsPlayed: 120, Q4.SecondsPlayed: null, Q4.Status: "missing" },
+            "A missing Q4 record for a known game participant was treated as a verified nonappearance.");
+
+        await Sql(connection, $"""
+            INSERT INTO nba.player_box_scores (game_id,player_id,team_season_id,scope_no,source_snapshot_id,participated_in_scope)
+            VALUES ({gameId},{benchId},{homeId},4,{snapshotId},false);
+            DELETE FROM nba.box_score_coverage WHERE game_id={gameId} AND team_season_id={homeId} AND scope_no=4 AND dataset='player_basic';
+            """);
+        var partial = await ReadActuals(provider, gameId, datasetId, manifest);
+        var partialHome = partial.Teams.Single(t => t.TeamSeasonId == homeId);
+        Check(partial.Status == "missing" && partialHome.Quarters.Single(q => q.Quarter == 4).Status == "missing"
+            && partialHome.Players.Single(p => p.PlayerId == fixture.Known) is { SecondsPlayed: null, Q3.SecondsPlayed: 600, Q4.SecondsPlayed: null }
+            && partialHome is { OutsideCandidatePlayerCount: null, OutsideCandidateSeconds: null },
+            "A missing Q4 was silently treated as a partial-duration target or produced outside-candidate totals.");
+
+        await using var db = Context(connection);
+        db.DataReviewCases.Add(new DataReviewCase
+        {
+            GameId = gameId, SourceSnapshotId = snapshotId, SourceFingerprint = new('d', 64),
+            SourceJson = "{}", DraftJson = "[]", IssuesJson = "[]", KeepsApprovedData = true,
+            Version = 1, Status = "pending", IsCurrent = true, Reason = "Current-only second-half actuals exclusion"
+        });
+        await db.SaveChangesAsync();
+        var excluded = await ReadActuals(provider, gameId, datasetId, manifest);
+        Check(excluded.Status == "review_excluded" && excluded.Teams.Count == 0,
+            "A review opened after the dataset publication exposed player targets.");
+    }
+
+    private static async Task VerifySingleGameReplay(string connection, HistoricalPlayerDayVerification.Fixture fixture,
+        HalftimeFixture seed, long datasetId, string manifest)
+    {
+        var gameId = fixture.Games[4];
+        var homeId = seed.HomeId;
+        var snapshotId = seed.SnapshotId;
+        var scheduled = new DateTimeOffset(2024, 1, 6, 0, 30, 0, TimeSpan.Zero);
+        await Sql(connection, $"""
+            UPDATE nba.games SET scheduled_start_at='2024-01-06T00:30:00Z' WHERE game_id={gameId};
+            INSERT INTO nba.box_score_coverage (game_id,team_season_id,scope_no,dataset,state,source_snapshot_id)
+            VALUES ({gameId},{homeId},2,'player_basic','available',{snapshotId});
+            INSERT INTO nba.line_scores (game_id,team_season_id,scope_no,pts,source_snapshot_id)
+            VALUES ({gameId},{homeId},2,35,{snapshotId});
+            """);
+
+        var probe = new QueryProbe();
+        await using var provider = Provider(connection, probe: probe);
+        var capture = await Call(provider, s => s.GetRequiredService<ISecondHalfMinutesReplay>()
+            .CaptureAsync(gameId, datasetId, manifest, CancellationToken.None));
+        Check(capture.Boundaries.HistoryCutoffDateExclusive == Day(5) && capture.Boundaries.ScheduledStartAtUtc == scheduled
+            && capture.Boundaries.ActualStartAtUtc is null && capture.Boundaries.HalftimeCutoffPeriod == 2
+            && capture.Boundaries.Q2EndedAtUtc is null && capture.Boundaries.NativeHalftimeObservedAtUtc is null,
+            "Replay conflated the source game day, scheduled tipoff, and unobserved actual timing.");
+        Check(capture.InputHash.Length == 64 && capture.InputHash.All(Uri.IsHexDigit)
+            && probe.Commands.Any(c => c.Sql.Contains("SecondHalfMinutes/positiveFirstHalf", StringComparison.Ordinal))
+            && probe.Commands.All(c => !c.Sql.Contains("SecondHalfMinutes/actualRegulationSecondHalf", StringComparison.Ordinal)),
+            "Capturing prediction inputs read the realized second half or omitted its input digest.");
+        CheckReadOnly(capture.Input.Teams, "frozen replay teams");
+        CheckReadOnly(capture.Players, "frozen replay predictions");
+
+        Task<SecondHalfMinutesReplayResult> Replay() => Call(provider, s => s.GetRequiredService<ISecondHalfMinutesReplay>()
+            .RunAsync(gameId, datasetId, manifest, CancellationToken.None));
+        var capturedJson = JsonSerializer.Serialize(capture);
+        probe.Reset();
+        var first = await Replay();
+        var phases = probe.Commands.Select(c => c.Sql).Where(sql => sql.Contains("SecondHalfMinutes/positiveFirstHalf", StringComparison.Ordinal)
+            || sql.Contains("SecondHalfMinutes/actualRegulationSecondHalf", StringComparison.Ordinal)).ToArray();
+        Check(phases.Length == 2 && phases[0].Contains("SecondHalfMinutes/positiveFirstHalf", StringComparison.Ordinal)
+            && phases[1].Contains("SecondHalfMinutes/actualRegulationSecondHalf", StringComparison.Ordinal)
+            && JsonSerializer.Serialize(first.Prediction) == capturedJson,
+            "A full replay read labels before capturing the prediction or rebuilt candidates during label reading.");
+        Check(JsonSerializer.Serialize(await Replay()) == JsonSerializer.Serialize(first),
+            "A repeat of the same game and manifest produced different replay output.");
+        var known = first.Score.Players.Single(p => p.TeamSeasonId == homeId && p.PlayerId == fixture.Known);
+        var actualHome = first.Actuals.Teams.Single(t => t.TeamSeasonId == homeId);
+        Check(known is { PredictedSeconds: 1440, ActualSeconds: 1320, AbsoluteErrorSeconds: 120 }
+            && first.Score.Players.All(p => p.PlayerId != seed.BenchId)
+            && actualHome.Players.Single(p => p.PlayerId == seed.BenchId) is { IsCandidate: false, SecondsPlayed: 120 }
+            && actualHome.OutsideCandidateSeconds == 120,
+            "Replay accuracy did not distinguish a scored player from an actual participant outside the candidate pool.");
+        var scored = first.Score.Players.Where(p => p.AbsoluteErrorSeconds.HasValue).ToArray();
+        Check(first.Score.ScoredPlayerCount == scored.Length
+            && first.Score.MeanAbsoluteErrorSeconds == scored.Average(p => (decimal)p.AbsoluteErrorSeconds!.Value),
+            "Replay MAE or sample count included unknown labels or participants without a prediction.");
+
+        probe.Reset();
+        var baselinesBefore = await RunBaselines(provider, gameId, datasetId, manifest);
+        var baselinePhases = probe.Commands.Select(c => c.Sql).Where(sql => sql.Contains("SecondHalfMinutes/positiveFirstHalf", StringComparison.Ordinal)
+            || sql.Contains("SecondHalfMinutes/baselineHistory", StringComparison.Ordinal)
+            || sql.Contains("SecondHalfMinutes/actualRegulationSecondHalf", StringComparison.Ordinal)).ToArray();
+        Check(baselinesBefore.InputHash == capture.InputHash && baselinePhases.Length == 3
+            && baselinePhases[0].Contains("SecondHalfMinutes/positiveFirstHalf", StringComparison.Ordinal)
+            && baselinePhases[1].Contains("SecondHalfMinutes/baselineHistory", StringComparison.Ordinal)
+            && baselinePhases[2].Contains("SecondHalfMinutes/actualRegulationSecondHalf", StringComparison.Ordinal),
+            "The three baselines did not share one frozen H1 capture before the single actuals read.");
+
+        await Sql(connection, $"""
+            UPDATE nba.game_teams SET reported_score=206 WHERE game_id={gameId};
+            UPDATE nba.line_scores SET pts=99 WHERE game_id={gameId} AND scope_no IN (3,4);
+            UPDATE nba.player_box_scores SET seconds_played=seconds_played-20
+              WHERE game_id={gameId} AND player_id={fixture.Known} AND scope_no IN (3,4);
+            UPDATE nba.game_players SET participation_status='played',status_raw=NULL WHERE game_id={gameId} AND player_id={fixture.Future};
+            INSERT INTO nba.player_box_scores (game_id,player_id,team_season_id,scope_no,source_snapshot_id,participated_in_scope,seconds_played)
+            VALUES ({gameId},{fixture.Future},{homeId},1,{snapshotId},false,NULL),
+                   ({gameId},{fixture.Future},{homeId},2,{snapshotId},false,NULL),
+                   ({gameId},{fixture.Future},{homeId},3,{snapshotId},true,20),
+                   ({gameId},{fixture.Future},{homeId},4,{snapshotId},true,20);
+            WITH next_game AS (
+              INSERT INTO nba.games (season_id,game_date,status,game_type,counts_toward_regular_season,overtime_count)
+              SELECT season_id,'2024-01-06','final','regular_season',true,0 FROM nba.games WHERE game_id={gameId}
+              RETURNING game_id,season_id
+            ), next_teams AS (
+              INSERT INTO nba.game_teams (game_id,season_id,team_season_id,side)
+              SELECT next_game.game_id,next_game.season_id,t.team_season_id,t.side FROM next_game
+              CROSS JOIN nba.game_teams t WHERE t.game_id={gameId} RETURNING game_id,team_season_id,side
+            ), next_roster AS (
+              INSERT INTO nba.game_players (game_id,team_season_id,player_id,participation_status)
+              SELECT game_id,team_season_id,{fixture.Known},'played' FROM next_teams WHERE side='home'
+              RETURNING game_id,team_season_id,player_id
+            ), next_scope AS (
+              INSERT INTO nba.game_scopes (game_id,scope_no,duration_seconds)
+              SELECT game_id,1,720 FROM next_game RETURNING game_id,scope_no
+            )
+            INSERT INTO nba.player_box_scores (game_id,player_id,team_season_id,scope_no,source_snapshot_id,participated_in_scope,seconds_played,pts,pf)
+            SELECT r.game_id,r.player_id,r.team_season_id,s.scope_no,{snapshotId},true,719,71,5
+            FROM next_roster r JOIN next_scope s USING (game_id);
+            """);
+        var changed = await Replay();
+        Check(JsonSerializer.Serialize(changed.Prediction) == capturedJson
+            && changed.Score.Players.Single(p => p.TeamSeasonId == homeId && p.PlayerId == fixture.Known)
+                is { PredictedSeconds: 1440, ActualSeconds: 1280, AbsoluteErrorSeconds: 160 }
+            && changed.Score.Players.Single(p => p.TeamSeasonId == homeId && p.PlayerId == fixture.Future)
+                is { PredictedSeconds: 0, ActualSeconds: 40, AbsoluteErrorSeconds: 40 },
+            "Q3/Q4, final participation, or the next game changed frozen predictions instead of only labels and their errors.");
+
+        static string Allocations(SecondHalfMinutesBaselinesResult result) => JsonSerializer.Serialize(result.Baselines
+            .Select(b => new { b.Id, b.Status, b.Teams }));
+        var baselinesAfter = await RunBaselines(provider, gameId, datasetId, manifest);
+        var beforeB0 = baselinesBefore.Baselines.Single(b => b.Id == "B0").Score.Players.Single(p => p.PlayerId == fixture.Known);
+        var afterB0 = baselinesAfter.Baselines.Single(b => b.Id == "B0").Score.Players.Single(p => p.PlayerId == fixture.Known);
+        Check(baselinesAfter.InputHash == baselinesBefore.InputHash && Allocations(baselinesAfter) == Allocations(baselinesBefore)
+            && beforeB0 is { ActualSeconds: 1320, AbsoluteErrorSeconds: not null }
+            && afterB0 is { ActualSeconds: 1280, AbsoluteErrorSeconds: not null }
+            && afterB0.AbsoluteErrorSeconds == beforeB0.AbsoluteErrorSeconds + 40,
+            "Changing later data affected baseline allocations, or corrected H2 truth failed to change evaluation.");
+        Check(JsonSerializer.Serialize(await RunBaselines(provider, gameId, datasetId, manifest)) == JsonSerializer.Serialize(baselinesAfter),
+            "Repeating the same baseline inputs did not reproduce the allocations and scores.");
+
+        await Sql(connection, $"UPDATE nba.player_box_scores SET seconds_played=710 WHERE game_id={gameId} AND player_id={fixture.Known} AND scope_no=1;");
+        var changedFirstHalf = await RunBaselines(provider, gameId, datasetId, manifest);
+        decimal? RawKnown(string id) => changedFirstHalf.Baselines.Single(b => b.Id == id).Teams.Single(t => t.TeamSeasonId == homeId)
+            .Players.Single(p => p.PlayerId == fixture.Known).RawSeconds;
+        Check(changedFirstHalf.InputHash != baselinesAfter.InputHash && RawKnown("B0") == 1430m
+            && RawKnown("B1") == 795.2m && RawKnown("B2") == 953.9m,
+            "A first-half-only change altered the historical B1 input or bypassed the B2 weight.");
+        await Sql(connection, $"UPDATE nba.player_box_scores SET seconds_played=720 WHERE game_id={gameId} AND player_id={fixture.Known} AND scope_no=1;");
+        await VerifyBaselineFeasibility(connection, provider, gameId, datasetId, manifest, seed);
+
+        await Sql(connection, $"""
+            DELETE FROM nba.box_score_coverage WHERE game_id={gameId} AND team_season_id={homeId}
+              AND scope_no IN (2,4) AND dataset='player_basic';
+            DELETE FROM nba.line_scores WHERE game_id={gameId} AND team_season_id={homeId} AND scope_no=2;
+            """);
+        var partial = await Replay();
+        Check(partial.Prediction.InputHash != capture.InputHash && partial.Score.MeanAbsoluteErrorSeconds is null
+            && partial.Score.Players.Single(p => p.TeamSeasonId == homeId && p.PlayerId == fixture.Known)
+                is { PredictedSeconds: 1440, ActualSeconds: null, AbsoluteErrorSeconds: null }
+            && partial.Score.Players.Single(p => p.TeamSeasonId == homeId && p.PlayerId == fixture.Future)
+                is { PredictedSeconds: null, ActualSeconds: null, AbsoluteErrorSeconds: null },
+            "Replay did not reflect a changed H1 input hash, or converted an unknown prediction or label to zero.");
+
+        // Restore the actuals fixture's original coverage and H2 values for its remaining checks.
+        await Sql(connection, $"""
+            INSERT INTO nba.box_score_coverage (game_id,team_season_id,scope_no,dataset,state,source_snapshot_id)
+            VALUES ({gameId},{homeId},4,'player_basic','available',{snapshotId});
+            UPDATE nba.player_box_scores SET seconds_played=seconds_played+20
+              WHERE game_id={gameId} AND player_id={fixture.Known} AND scope_no IN (3,4);
+            UPDATE nba.game_players SET participation_status='dnp',status_raw='Did Not Play' WHERE game_id={gameId} AND player_id={fixture.Future};
+            DELETE FROM nba.player_box_scores WHERE game_id={gameId} AND player_id={fixture.Future};
+            """);
+    }
+
+    private static async Task<HalftimeFixture>
         SeedHalftimeGame(string connection, HistoricalPlayerDayVerification.Fixture fixture)
     {
         await using var db = Context(connection);
@@ -198,7 +558,7 @@ internal static class HistoricalModelReadVerification
         var away = teams[GameSides.Away];
         var knownPeriods = await db.PlayerBoxScores.Where(p => p.GameId == gameId && p.PlayerId == fixture.Known).ToArrayAsync();
         var snapshotId = knownPeriods.First().SourceSnapshotId;
-        foreach (var row in knownPeriods.Where(p => p.ScopeNo <= 2)) row.SecondsPlayed = 720;
+        foreach (var row in knownPeriods) row.SecondsPlayed = 720;
         var players = Enumerable.Range(0, 13).Select(i => new Player { FullName = $"Halftime player {i}", BrefPlayerId = $"hread{i:00}" }).ToArray();
         db.Players.AddRange(players);
         await db.SaveChangesAsync();
@@ -249,17 +609,66 @@ internal static class HistoricalModelReadVerification
             }
         }
         await db.SaveChangesAsync();
-        return (home.TeamSeasonId, away.TeamSeasonId, snapshotId, bench.PlayerId, zero.PlayerId, inactive.PlayerId, notDressed.PlayerId,
+        return new(home.TeamSeasonId, away.TeamSeasonId, snapshotId, bench.PlayerId, zero.PlayerId, inactive.PlayerId, notDressed.PlayerId,
             players.Select(p => p.PlayerId).ToArray());
     }
 
-    private sealed class HalftimeManifest(HistoricalPlayerDayVerification.Fixture fixture, long[] addedPlayerIds) : ISeasonCardManifestBuilder
+    private static async Task<(long GameId, DateOnly GameDate)[]> SeedBaselineHistory(string connection,
+        HistoricalPlayerDayVerification.Fixture fixture, HalftimeFixture seed)
+    {
+        await using var db = Context(connection);
+        var seasonId = await db.Games.Where(g => g.GameId == fixture.Games[4]).Select(g => g.SeasonId).SingleAsync();
+        var games = new[] { Day(1).AddDays(-2), Day(1).AddDays(-1) }.Select(date => new Game
+        {
+            SeasonId = seasonId, GameDate = date, Status = GameStatuses.Final, GameType = GameTypes.RegularSeason,
+            CountsTowardRegularSeason = true, OvertimeCount = 0
+        }).ToArray();
+        db.Games.AddRange(games);
+        await db.SaveChangesAsync();
+        foreach (var (game, seconds) in games.Zip(new[] { 300, 400 }))
+        {
+            db.GameTeams.AddRange(
+                new GameTeam { GameId = game.GameId, SeasonId = seasonId, TeamSeasonId = seed.HomeId, Side = GameSides.Home },
+                new GameTeam { GameId = game.GameId, SeasonId = seasonId, TeamSeasonId = seed.AwayId, Side = GameSides.Away });
+            db.GamePlayers.Add(new GamePlayer { GameId = game.GameId, TeamSeasonId = seed.HomeId, PlayerId = fixture.Known,
+                ParticipationStatus = ParticipationStatuses.Played, IsStarter = true });
+            for (short quarter = 1; quarter <= 4; quarter++)
+            {
+                db.GameScopes.Add(new GameScope { GameId = game.GameId, ScopeNo = quarter, DurationSeconds = 720 });
+                db.BoxScoreCoverage.Add(new BoxScoreCoverage
+                {
+                    GameId = game.GameId, TeamSeasonId = seed.HomeId, ScopeNo = quarter,
+                    Dataset = BoxScoreDatasets.PlayerBasic, State = BoxScoreCoverageStates.Available, SourceSnapshotId = seed.SnapshotId
+                });
+                db.PlayerBoxScores.Add(new PlayerBoxScore
+                {
+                    GameId = game.GameId, TeamSeasonId = seed.HomeId, PlayerId = fixture.Known, ScopeNo = quarter,
+                    SourceSnapshotId = seed.SnapshotId, ParticipatedInScope = true, SecondsPlayed = seconds, Pts = 6, Pf = 0
+                });
+            }
+        }
+        await db.SaveChangesAsync();
+        return games.Select(g => (g.GameId, g.GameDate)).ToArray();
+    }
+
+    private sealed class HalftimeManifest(HistoricalPlayerDayVerification.Fixture fixture, long[] addedPlayerIds,
+        IReadOnlyList<(long GameId, DateOnly GameDate)> addedGames) : ISeasonCardManifestBuilder
     {
         public async Task<SeasonCardManifestReport> BuildAsync(int seasonEndYear, CancellationToken cancellationToken = default)
         {
             var report = await new HistoricalPlayerDayVerification.Manifest(fixture).BuildAsync(seasonEndYear, cancellationToken);
             var ids = report.Request.PlayerIds.Concat(addedPlayerIds).ToArray();
-            return report with { PlayerCount = ids.Length, Request = report.Request with { PlayerIds = ids, ExpectedPlayerIds = ids } };
+            var games = fixture.Games.Select((id, index) => (GameId: id, GameDate: Day(index + 1))).Concat(addedGames).ToArray();
+            var evidence = JsonSerializer.Serialize(new { sourceRegularGameBindings = games.Select(g => new { gameId = g.GameId, gameDate = g.GameDate }) });
+            return report with
+            {
+                GameCount = games.Length, PlayerCount = ids.Length,
+                Request = report.Request with
+                {
+                    PlayerIds = ids, ExpectedPlayerIds = ids, ExpectedGameIds = games.Select(g => g.GameId).ToArray(),
+                    AttestationEvidenceJson = evidence
+                }
+            };
         }
 
         public Task<SeasonCardManifestReport> BuildInCurrentTransactionAsync(int seasonEndYear, CancellationToken cancellationToken = default) =>
@@ -563,7 +972,7 @@ internal static class HistoricalModelReadVerification
     private static async Task<T> Call<T>(IServiceProvider provider, Func<IServiceProvider,Task<T>> action)
     { await using var scope = provider.CreateAsyncScope(); return await action(scope.ServiceProvider); }
     private static ServiceProvider Provider(string connection, HistoricalPlayerDayVerification.Fixture? fixture = null,
-        QueryProbe? probe = null, ISeasonCardManifestBuilder? manifest = null)
+        DbCommandInterceptor? probe = null, ISeasonCardManifestBuilder? manifest = null)
     {
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?> { ["ConnectionStrings:NbaBetMotor"] = connection }).Build();
         var services = new ServiceCollection(); services.AddLogging(); services.AddApplication(); services.AddInfrastructure(config);
@@ -572,7 +981,7 @@ internal static class HistoricalModelReadVerification
         else if (fixture is not null) services.AddSingleton<ISeasonCardManifestBuilder>(new HistoricalPlayerDayVerification.Manifest(fixture));
         return services.BuildServiceProvider();
     }
-    private static NbaDbContext Context(string connection, QueryProbe? probe = null)
+    private static NbaDbContext Context(string connection, DbCommandInterceptor? probe = null)
     {
         var options = new DbContextOptionsBuilder<NbaDbContext>().UseNpgsql(connection, p => p.MigrationsHistoryTable("__EFMigrationsHistory", "nba"));
         NbaDbContextOptions.AddDomainMappings(options); if (probe is not null) options.AddInterceptors(probe); return new(options.Options);

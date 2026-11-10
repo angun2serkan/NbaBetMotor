@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using NbaBetMotor.Domain.Entities;
+using NbaBetMotor.Domain.Entities.Models;
 using NbaBetMotor.Domain.Entities.PlayerCards;
 using NbaBetMotor.Infrastructure.DataAccess.Views;
 
@@ -74,6 +75,9 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<HistoricalCleanupJobRecord> HistoricalCleanupJobs => Set<HistoricalCleanupJobRecord>();
     public DbSet<HistoricalPlayerWindowRecord> HistoricalPlayerWindows => Set<HistoricalPlayerWindowRecord>();
     public DbSet<HistoricalPlayerWindowHalfRecord> HistoricalPlayerWindowHalves => Set<HistoricalPlayerWindowHalfRecord>();
+    public DbSet<SecondHalfMinutesRunRecord> SecondHalfMinutesRuns => Set<SecondHalfMinutesRunRecord>();
+    public DbSet<SecondHalfMinutesRunGameRecord> SecondHalfMinutesRunGames => Set<SecondHalfMinutesRunGameRecord>();
+    public DbSet<SecondHalfMinutesRunScoreRecord> SecondHalfMinutesRunScores => Set<SecondHalfMinutesRunScoreRecord>();
 
     public DbSet<BoxscoreValidationView> BoxscoreValidation => Set<BoxscoreValidationView>();
     public DbSet<GameSummaryView> GameSummary => Set<GameSummaryView>();
