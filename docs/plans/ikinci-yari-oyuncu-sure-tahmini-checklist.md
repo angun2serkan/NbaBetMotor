@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süre tahmini geliştirme checklist’i
 
-**Sıradaki görev → 10. Referans raporunu çıkar ve kabul eşiklerini kaydet.** Her turda bir görev al. Kutuyu işaretlemeden önce altındaki kabul ölçütünü doğrula. İlerleme tablosuna kanıtı ve sonraki görevi yaz. Tasarım kararları ve veri kaynakları [Model 1 geliştirme planında](ikinci-yari-oyuncu-sure-tahmini-plani.md).
+**Sıradaki görev → 11. İlk modeli kronolojik eğit.** Her turda bir görev al. Kutuyu işaretlemeden önce altındaki kabul ölçütünü doğrula. İlerleme tablosuna kanıtı ve sonraki görevi yaz. Tasarım kararları ve veri kaynakları [Model 1 geliştirme planında](ikinci-yari-oyuncu-sure-tahmini-plani.md).
 
 ## A. Veri ve tek maç replay’i
 
@@ -27,8 +27,8 @@
   - **Kabul.** Aynı isteğin eşzamanlı tekrarı bir koşu oluşturdu. İş sahipliği sona erdiğinde worker kayıtlı tahminden devam etti. İptal sonrası aynı koşu yeniden denendi. Ayar değişikliği ayrı koşu açtı. Etiket değişikliği yeni skor sürümü ekledi ve tahmin sabit kaldı. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#model-koşusu-ve-iş-takibi).
 - [x] **09 — İlk UI akışını tamamla.** **Modeller → İkinci yarı süreleri → Referans koşuları** panelinden tek maç, açılış haftası veya özel aralık için koşu başlatılıyor. Koşu ilerlemesi ve maç sonuçları izleniyor. B0/B1/B2 tahmini, gerçekleşen Q3+Q4 süresi ve mutlak hata aynı tabloda gösteriliyor.
   - **Kabul.** Tarayıcı testinde ön kontrolden maç seçimi, tek maç ve haftalık koşu, yenileme sonrası aynı koşu ve maç, atlanan maçın gerekçesi, ayrı tahmin ve etiket durumu ile başarısız koşuda yeniden deneme doğrulandı. Zamanı doğrulanmış mod eksik kanıtı gösterip arşiv seçeneğini sunuyor. [UI akışı ve doğrulama](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#referans-koşularının-ui-akışı).
-- [ ] **10 — Referans raporunu çıkar ve kabul eşiklerini kaydet.** B2 ağırlığını kronolojik doğrulama bloklarında seç. B0/B1/B2’yi aynı geliştirme maçları, adaylar ve etiket sürümünde karşılaştır. Oyuncu MAE, maç başına hata, ±2 dakika oranı, skora giren maç sayısı ve kaçırılan aday dakikalarını göster. En güçlü referansı ve model kabul eşiklerini kaydet.
-  - **Kabul.** Ana MAE iyileşmesi, kapsam alt sınırı, kritik oyuncu grupları ve kalibrasyon hedefleri test dönemi açılmadan sabit. Test sezonu eşik seçiminde kullanılmıyor.
+- [x] **10 — Referans raporunu çıkar ve kabul eşiklerini kaydet.** Açılış haftasının 51/51 maçıyla başlandı. Pilot sezonda 1.221/1.230 maç ortak skora girdi. 2024–25’in ilk 597 maçlık bölümünde B2 için %75 H1 ağırlığı seçildi ve sonraki 633 maçlık bölümden önce sabitlendi. Sonraki bölümün 630 ortak maçında en güçlü referans B2 oldu. Oyuncu MAE’si 174,04 saniye. [Rapor ve koşu kanıtları](../verification/second-half-minutes-reference-v1.json).
+  - **Kabul.** B2’ye göre en az %5 MAE iyileşmesi, maç günü bloklarında %95 güven, en az %98 skor kapsamı ve %99 aday süre kapsamı sabit. En az 100 oyuncu-maç içeren kritik gruplarda izin verilen MAE artışı 15 saniye. P10–P90 kapsama hedefi %80 ±5 yüzde puanı. 2025–26 kilitli kaldı. [Uygulama ve eşik tanımları](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#referans-karşılaştırması-ve-kabul-eşikleri).
 
 ## C. Model, ayar ve bağımsız test
 
@@ -58,3 +58,4 @@
 | 10 Kasım 2026 | 07 | Tamamlandı | `1231` ve `1403` salt okunur API’de doğrulandı. İzole PostgreSQL’de 1.990 kontrol ve bağımsız dağıtımda 416 kontrol geçti. | 08 |
 | 10 Kasım 2026 | 08 | Tamamlandı | İzole PostgreSQL’de 2.007 kontrol ve ayrı HTTP denetiminde 37 kontrol geçti. Koşu tabloları için migration yerel geliştirme veritabanına uygulandı. | 09 |
 | 10 Kasım 2026 | 09 | Tamamlandı | 204 UI testi ve üretim derlemesi geçti. Koşu, yenileme, atlanan maç, eksik etiket ve yeniden deneme akışları sentetik API ile Chromium’da doğrulandı. | 10 |
+| 10 Kasım 2026 | 10 | Tamamlandı | Açılış, tam pilot ve iki doğrulama bölümü kalıcı koşularla işlendi. `reference-v1` raporu ve eşikler UI’da. İzole PostgreSQL’de 2.009 kontrol, 19 referans metriği kontrolü ve 206 UI testi geçti. | 11 |

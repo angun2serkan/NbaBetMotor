@@ -13,8 +13,8 @@ public sealed class SecondHalfMinutesPreflightController(ISecondHalfMinutesPrefl
     ISecondHalfMinutesActualsReader actuals, ISecondHalfMinutesReplay replay, ISecondHalfMinutesBaselines baselines) : ControllerBase
 {
     [HttpGet("preflight")]
-    public Task<SecondHalfMinutesPreflightReport> Get(CancellationToken cancellationToken) =>
-        preflight.ReadAsync(cancellationToken);
+    public Task<SecondHalfMinutesPreflightReport> Get(CancellationToken cancellationToken,
+        [FromQuery] int seasonEndYear = SecondHalfMinutesPilot.SeasonEndYear) => preflight.ReadAsync(seasonEndYear, cancellationToken);
 
     [HttpGet("games/{gameId:long}/cards")]
     public Task<SecondHalfMinutesGameCards> Cards(long gameId, [FromQuery] long[] playerIds,

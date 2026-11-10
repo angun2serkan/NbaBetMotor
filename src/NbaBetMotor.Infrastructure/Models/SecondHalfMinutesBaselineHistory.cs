@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Data;
 using System.Globalization;
@@ -15,7 +16,7 @@ internal sealed record SecondHalfMinutesBaselineHistoryData(IReadOnlyDictionary<
 internal sealed record SecondHalfMinutesHistoryGame(long PlayerId, long FranchiseId, long GameId,
     DateOnly GameDate, bool IsCurrentSeason, bool? Starter, int? H2Seconds);
 
-internal sealed class SecondHalfMinutesBaselineHistory(NbaDbContext db)
+internal sealed class SecondHalfMinutesBaselineHistory(NbaDbContext db, SecondHalfMinutesHistoryCache cache)
 {
     internal const int HistoryWindow = 10;
 
@@ -50,28 +51,32 @@ internal sealed class SecondHalfMinutesBaselineHistory(NbaDbContext db)
         if (!franchises.Keys.ToHashSet().SetEquals(input.Teams.Select(team => team.TeamSeasonId)))
             throw HistoryUnavailable();
 
-        // Bound the eligible roster prefix before projecting the period JSON. Rank within a source date
-        // only to make equal-date rows repeatable, never to admit a game on the target date.
+        var games = await cache.ReadBeforeAsync((binding.SourceId, snapshots.Current, snapshots.Prior), binding.Cutoff,
+            (from, ct) => ReadRangeAsync(binding.SourceId, snapshots.Current, snapshots.Prior, from, binding.Cutoff, ct), token);
+        await transaction.CommitAsync(token);
+        return new(new ReadOnlyDictionary<long, long>(franchises), games);
+    }
+
+    private Task<SecondHalfMinutesHistoryGame[]> ReadRangeAsync(long sourceId, long current, long prior,
+        DateOnly from, DateOnly cutoff, CancellationToken token)
+    {
         var played = ((int)CardParticipation.Played).ToString(CultureInfo.InvariantCulture);
         var dnp = ((int)CardParticipation.DidNotPlay).ToString(CultureInfo.InvariantCulture);
-        var games = await db.Database.SqlQuery<SecondHalfMinutesHistoryGame>($"""
-            WITH ranked AS (
-                SELECT r.*, r.input_json ->> 'participation' AS participation,
-                       row_number() OVER (PARTITION BY r.snapshot_id, r.player_id ORDER BY r.game_date DESC, r.game_id DESC) AS rank
+        return db.Database.SqlQuery<SecondHalfMinutesHistoryGame>($"""
+            WITH history AS MATERIALIZED (
+                SELECT r.*, r.input_json ->> 'participation' AS participation
                 FROM ml.card_input_rows r
-                WHERE r.snapshot_id IN ({snapshots.Current}, {snapshots.Prior}) AND r.game_date < {binding.Cutoff}
+                WHERE r.snapshot_id IN ({current}, {prior}) AND r.game_date >= {from} AND r.game_date < {cutoff}
                   AND r.input_json ->> 'participation' IN ({played}, {dnp})
                   AND r.input_json ->> 'isFinal' = 'true' AND r.input_json ->> 'countsTowardRegularSeason' = 'true'
                   AND r.input_json ->> 'gameType' = 'regular_season'
-                  AND (r.snapshot_id = {snapshots.Prior} OR EXISTS (
+                  AND (r.snapshot_id = {prior} OR EXISTS (
                       SELECT 1 FROM ml.historical_card_source_games f
-                      WHERE f.source_id = {binding.SourceId} AND f.game_id = r.game_id
+                      WHERE f.source_id = {sourceId} AND f.game_id = r.game_id
                         AND f.game_date = r.game_date AND NOT f.is_excluded))
-            ), history AS MATERIALIZED (
-                SELECT * FROM ranked WHERE rank <= {HistoryWindow}
             )
             SELECT h.player_id AS "PlayerId", h.franchise_id AS "FranchiseId", h.game_id AS "GameId",
-                   h.game_date AS "GameDate", h.snapshot_id = {snapshots.Current} AS "IsCurrentSeason",
+                   h.game_date AS "GameDate", h.snapshot_id = {current} AS "IsCurrentSeason",
                    CASE WHEN h.participation = {played} THEN (h.input_json ->> 'isStarter')::boolean END AS "Starter",
                    CASE WHEN h.participation = {played} AND q.complete THEN q.seconds
                         WHEN h.participation = {dnp}
@@ -96,13 +101,66 @@ internal sealed class SecondHalfMinutesBaselineHistory(NbaDbContext db)
                       FROM jsonb_array_elements(h.input_json -> 'periods') value
                       WHERE value ->> 'scopeNo' IN ('3', '4')) p
             ) q ON h.participation = {played}
-            ORDER BY h.player_id, h.game_date DESC, h.game_id DESC
+            ORDER BY h.game_date, h.game_id
             """).TagWith("SecondHalfMinutes/baselineHistory").ToArrayAsync(token);
-
-        await transaction.CommitAsync(token);
-        return new(new ReadOnlyDictionary<long, long>(franchises), Array.AsReadOnly(games));
     }
 
     private static HistoricalReadConflictException HistoryUnavailable() =>
         new("historical_baseline_history_mismatch", "Sabit geçmiş kaynakları seçilen maç ve kart yayınıyla eşleşmiyor.");
+}
+
+/// <summary>Extends a sealed history prefix once. Every caller receives only its own earlier dates.</summary>
+internal sealed class SecondHalfMinutesHistoryCache
+{
+    private readonly ConcurrentDictionary<(long Source, long Current, long Prior), Prefix> prefixes = new();
+
+    public async Task<IReadOnlyList<SecondHalfMinutesHistoryGame>> ReadBeforeAsync(
+        (long Source, long Current, long Prior) key, DateOnly cutoff,
+        Func<DateOnly, CancellationToken, Task<SecondHalfMinutesHistoryGame[]>> read, CancellationToken token)
+    {
+        var prefix = prefixes.GetOrAdd(key, _ => new());
+        await prefix.Lock.WaitAsync(token);
+        try
+        {
+            if (prefix.Through < cutoff)
+            {
+                var additions = await read(prefix.Through, token);
+                foreach (var game in additions)
+                {
+                    if (!prefix.Players.TryGetValue(game.PlayerId, out var history))
+                        prefix.Players.Add(game.PlayerId, history = []);
+                    history.Add(game);
+                }
+                prefix.Through = cutoff;
+            }
+
+            var result = new List<SecondHalfMinutesHistoryGame>(prefix.Players.Count * SecondHalfMinutesBaselineHistory.HistoryWindow);
+            foreach (var history in prefix.Players.Values)
+            {
+                // The source rows are in date/game order. Rewinding never returns later cached rows.
+                var end = history.Count;
+                if (history[^1].GameDate >= cutoff)
+                {
+                    var start = 0;
+                    while (start < end)
+                    {
+                        var mid = start + (end - start) / 2;
+                        if (history[mid].GameDate < cutoff) start = mid + 1;
+                        else end = mid;
+                    }
+                }
+                var first = Math.Max(0, end - SecondHalfMinutesBaselineHistory.HistoryWindow);
+                for (var i = first; i < end; i++) result.Add(history[i]);
+            }
+            return result;
+        }
+        finally { prefix.Lock.Release(); }
+    }
+
+    private sealed class Prefix
+    {
+        public SemaphoreSlim Lock { get; } = new(1);
+        public Dictionary<long, List<SecondHalfMinutesHistoryGame>> Players { get; } = [];
+        public DateOnly Through { get; set; } = DateOnly.MinValue;
+    }
 }

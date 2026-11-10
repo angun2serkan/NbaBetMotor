@@ -451,16 +451,34 @@ internal static partial class HistoricalModelReadVerification
             && first.Score.MeanAbsoluteErrorSeconds == scored.Average(p => (decimal)p.AbsoluteErrorSeconds!.Value),
             "Replay MAE or sample count included unknown labels or participants without a prediction.");
 
+        const string firstHalfRead = "SecondHalfMinutes/positiveFirstHalf";
+        const string historyRead = "SecondHalfMinutes/baselineHistory";
+        const string actualsRead = "SecondHalfMinutes/actualRegulationSecondHalf";
+        string[] BaselinePhases()
+        {
+            string[] tags = [firstHalfRead, historyRead, actualsRead];
+            return probe.Commands.SelectMany(command => tags.Where(tag => command.Sql.Contains(tag, StringComparison.Ordinal))).ToArray();
+        }
+
         probe.Reset();
         var baselinesBefore = await RunBaselines(provider, gameId, datasetId, manifest);
-        var baselinePhases = probe.Commands.Select(c => c.Sql).Where(sql => sql.Contains("SecondHalfMinutes/positiveFirstHalf", StringComparison.Ordinal)
-            || sql.Contains("SecondHalfMinutes/baselineHistory", StringComparison.Ordinal)
-            || sql.Contains("SecondHalfMinutes/actualRegulationSecondHalf", StringComparison.Ordinal)).ToArray();
-        Check(baselinesBefore.InputHash == capture.InputHash && baselinePhases.Length == 3
-            && baselinePhases[0].Contains("SecondHalfMinutes/positiveFirstHalf", StringComparison.Ordinal)
-            && baselinePhases[1].Contains("SecondHalfMinutes/baselineHistory", StringComparison.Ordinal)
-            && baselinePhases[2].Contains("SecondHalfMinutes/actualRegulationSecondHalf", StringComparison.Ordinal),
-            "The three baselines did not share one frozen H1 capture before the single actuals read.");
+        Check(baselinesBefore.InputHash == capture.InputHash
+            && BaselinePhases().SequenceEqual([firstHalfRead, historyRead, actualsRead]),
+            "The cold baseline read did not capture H1, then earlier history, then actuals once.");
+
+        probe.Reset();
+        var earlier = await RunBaselines(provider, fixture.Games[1], datasetId, manifest);
+        var earlierKnown = earlier.Baselines.Single(b => b.Id == "B1").Teams.Single(t => t.TeamSeasonId == homeId)
+            .Players.Single(p => p.PlayerId == fixture.Known);
+        Check(earlier.GameDate == Day(2) && earlierKnown is { HistoricalGames: 3, Source: "insufficient_history_b0", RawSeconds: 1282m }
+            && BaselinePhases().SequenceEqual([firstHalfRead, actualsRead]),
+            "A warm history prefix returned observations on or after the earlier game's cutoff or reloaded the prefix.");
+
+        probe.Reset();
+        var sameDay = await RunBaselines(provider, gameId, datasetId, manifest);
+        Check(JsonSerializer.Serialize(sameDay) == JsonSerializer.Serialize(baselinesBefore)
+            && BaselinePhases().SequenceEqual([firstHalfRead, actualsRead]),
+            "Returning to the warmed cutoff did not reproduce the cold result without another history query.");
 
         await Sql(connection, $"""
             UPDATE nba.game_teams SET reported_score=206 WHERE game_id={gameId};

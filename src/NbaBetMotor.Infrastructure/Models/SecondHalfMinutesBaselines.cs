@@ -9,7 +9,7 @@ internal sealed class SecondHalfMinutesBaselines(ISecondHalfMinutesReplay replay
     private const int BenchPriorSeconds = 120;
     private const string Ready = "ready";
     private const string Skipped = "skipped";
-    private const string HistoryFallback = "insufficient_history_b0";
+    internal const string HistoryFallback = "insufficient_history_b0";
     internal static IReadOnlyList<string> BaselineIds { get; } = Array.AsReadOnly(new[] { "B0", "B1", "B2" });
 
     public async Task<SecondHalfMinutesBaselinesResult> RunAsync(long gameId, long datasetId, string expectedManifestHash,
@@ -119,11 +119,16 @@ internal sealed class SecondHalfMinutesBaselines(ISecondHalfMinutesReplay replay
 
     private static RawPrediction Blend(SecondHalfMinutesHalftimePlayer player, RawPrediction b0, RawPrediction b1, decimal weight)
     {
-        if (b1.Source == HistoryFallback) return new(b0.Seconds, HistoryFallback, b1.HistoricalGames);
-        if (player.Seconds is { } firstHalf)
-            return new(weight * firstHalf + (1 - weight) * b1.Seconds, "blend", b1.HistoricalGames);
-        return weight == 1 ? new(null, "h1_unavailable", b1.HistoricalGames)
-            : new(b1.Seconds, "missing_h1_b1", b1.HistoricalGames);
+        var source = b1.Source == HistoryFallback ? HistoryFallback : player.Seconds.HasValue ? "blend"
+            : weight == 1 ? "h1_unavailable" : "missing_h1_b1";
+        return new(BlendSeconds(player.Seconds, b0.Seconds, b1.Seconds, b1.Source, weight), source, b1.HistoricalGames);
+    }
+
+    internal static decimal? BlendSeconds(int? firstHalf, decimal? b0, decimal? b1, string? b1Source, decimal weight)
+    {
+        if (b1Source == HistoryFallback) return b0;
+        if (firstHalf.HasValue) return weight * firstHalf.Value + (1 - weight) * b1;
+        return weight == 1 ? null : b1;
     }
 
     private static SecondHalfMinutesBaselineTeam Allocate(SecondHalfMinutesHalftimeTeam team,

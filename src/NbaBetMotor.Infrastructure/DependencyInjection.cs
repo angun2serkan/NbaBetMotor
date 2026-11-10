@@ -88,10 +88,12 @@ public static class DependencyInjection
         services.AddScoped<ISecondHalfMinutesActualsReader, SecondHalfMinutesActualsReader>();
         services.AddScoped<ISecondHalfMinutesReplay, SecondHalfMinutesReplay>();
         services.AddScoped<SecondHalfMinutesBaselineHistory>();
+        services.AddSingleton<SecondHalfMinutesHistoryCache>();
         services.AddScoped<ISecondHalfMinutesBaselines, SecondHalfMinutesBaselines>();
         services.AddScoped<SecondHalfMinutesRuns>();
         services.AddScoped<ISecondHalfMinutesRuns>(sp => sp.GetRequiredService<SecondHalfMinutesRuns>());
         services.AddScoped<ISecondHalfMinutesRunProcessor>(sp => sp.GetRequiredService<SecondHalfMinutesRuns>());
+        services.AddScoped<ISecondHalfMinutesReferenceReports, SecondHalfMinutesReferenceReports>();
         services.AddScoped<ITeamQueryService, TeamQueryService>();
         services.AddScoped<ITeamGameQueryService, TeamGameQueryService>();
         services.AddScoped<IPlayerQueryService, PlayerQueryService>();

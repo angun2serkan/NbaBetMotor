@@ -27,7 +27,7 @@ Maç detayı arşivdeki kadroyu her çeyrekte gösterir. «Aktif kadroda değil�
 
 **Zaman kanıtı.** Sabit `#1` kart setinde her maç günü hazır. Kart yayını tarihsel maçlardan sonra oluşturuldu. Kart girdilerinin o tarihlerdeki erişilebilirliği ayrı kanıt gerektiriyor. Bu sezonda maça bağlı devre snapshot’ı bulunmadı. Depth chart’lar iki takım için de sezon özeti ve yerelde maç öncesi aktif kadroyu doğrulayan kaynak yok. Arşiv ön kontrolünden geçen 1.221 maç için aday kadro kurulumu 04. görevde yapılacak.
 
-API’de `GET /api/models/second-half-minutes/preflight` yalnız 2023–24 pilotunu döndürür. API ve PostgreSQL denetimi aynı [SQL sorgusunu](../../tools/second-half-minutes-preflight.sql) çalıştırır. SQL’i yeniden çalıştırmak için salt okunur bir bağlantıyla `server` dizininden aşağıdaki komut kullanılabilir. Ayrıntılı çeyrek denetimi sorgu çıktısındaki `periods` alanındadır. Depodaki CSV, her maçın kapsamını, Q3/Q4 farklarını ve neden kodlarını düz sütunlarda saklar.
+`GET /api/models/second-half-minutes/preflight` varsayılan olarak 2023–24 pilotunu döndürür. `?seasonEndYear=2025` sabit 2024–25 doğrulama setini açar. API ve PostgreSQL denetimi aynı [SQL sorgusunu](../../tools/second-half-minutes-preflight.sql) çalıştırır. SQL’i pilot için yeniden çalıştırmak üzere salt okunur bir bağlantıyla `server` dizininden aşağıdaki komut kullanılabilir. Ayrıntılı çeyrek denetimi sorgu çıktısındaki `periods` alanındadır. Depodaki CSV, her maçın kapsamını, Q3/Q4 farklarını ve neden kodlarını düz sütunlarda saklar.
 
 ```sh
 PGOPTIONS='-c default_transaction_read_only=on -c timezone=UTC' \
@@ -92,7 +92,7 @@ Dağıtım her takımda toplamı 7.200 saniyeye, oyuncu değerlerini 0–1.440 s
 
 ## Model koşusu ve iş takibi
 
-`POST /api/models/second-half-minutes/runs` 2023–24 pilotunun sabit veri setiyle bir tarih aralığı veya o aralıktaki tek maç için koşu açar. Başlangıçta maç envanteri, kaynak ve kart manifestleri, hesaplama sürümleri, replay modu ve B2 ağırlığı koşuyla kaydedilir. Aynı istek anahtarı ve aynı seçimler aynı koşuyu döndürür. Ayar değişince yeni istek anahtarı kullanılır. Arşivden yeniden kurma modu desteklenir. Zamanı doğrulanmış modu isteyen istek pilotun veri eksiği nedeniyle reddedilir.
+`POST /api/models/second-half-minutes/runs` 2023–24 pilotunun veya 2024–25 doğrulamasının sabit veri setiyle bir tarih aralığı ya da o aralıktaki tek maç için koşu açar. Başlangıçta maç envanteri, kaynak ve kart manifestleri, hesaplama sürümleri, replay modu ve B2 ağırlığı koşuyla kaydedilir. Aynı istek anahtarı ve aynı seçimler aynı koşuyu döndürür. Ayar değişince yeni istek anahtarı kullanılır. Arşivden yeniden kurma modu desteklenir. Zamanı doğrulanmış modu isteyen istek veri eksiği nedeniyle reddedilir.
 
 Worker maçları kaynak günü ve maç kimliği sırasıyla işler. Devre girdisi, adaylar ve üç referans tahmini ayrı bir veritabanı işleminde kaydedildikten sonra gerçekleşen süreler okunur. Tahmin kaydı tamamlanmışsa kesinti sonrası iş doğrudan skor aşamasından devam eder. İki dakikalık iş sahipliği maçın kayıt noktalarında yenilenir. İş başka bir worker’a geçtiğinde eski worker sonuç yazamaz. İptal tamamlanmış maçları ve kaydedilmiş tahminleri korur. Yeniden deneme aynı koşu ve ayarlarla devam eder. İnceleme gibi nedenlerle atlanan maçlar koşu listesinde kalır.
 
@@ -109,3 +109,25 @@ Koşu ve maç listeleri sayfalanır. Maç ayrıntısında son skor veya `scoreRe
 Seçili koşu ve maç URL’de kalır. Koşu durumu aktifken otomatik yenilenir. Koşu geçmişi önceki çalışmaları açar ve maç listesi sonuçlanmamış ya da atlanan maçları da gösterir. Kullanıcı aktif koşuyu iptal edebilir veya iptal edilmiş ya da başarısız koşuyu yeniden deneyebilir. Maç ayrıntısı, tahmin kaydını ve gerçekleşen süre durumunu ayrı gösterir. B0, B1 ve B2 tahminleri, Q3+Q4 toplamı ve kaydedilmiş mutlak hatalar dakika:saniye olarak yan yana okunur. Aday dışı oyuncular ve varsa önceki skor sürümleri aynı ayrıntıdan açılabilir.
 
 204 UI testi ve üretim derlemesi geçti. Chromium’da sentetik API ile tek maç ve haftalık koşu, ön kontrolden maç seçimi, otomatik ilerleme, yenileme sonrası aynı sonuç, atlama ve eksik etiket nedenleri, yeniden deneme ve doğrulanmış modun engellenmesi doğrulandı. Ayrı sonuç bileşeni denetiminde skor sürümleri ve kayıtlı sıfır ile eksik süre ayrımı da doğrulandı.
+
+## Referans karşılaştırması ve kabul eşikleri
+
+**Modeller → İkinci yarı süreleri → Referans raporu** ekranı kayıtlı açılış haftasını, 2023–24 pilotunu, 2024–25 doğrulamasını ve kabul eşiklerini gösterir. `GET /api/models/second-half-minutes/reference-report?version=reference-v1` uygulamayla yayımlanan sabit raporu döndürür. `GET /api/models/second-half-minutes/runs/{runId}/reference-report` tamamlanmış tek koşuyu, varsa son skor revizyonuyla özetler. Raporun önizlemesi ve ağırlık taraması kayıtlı koşuları salt okunur işlemlerle karşılaştırır. Sabit rapor ilk skor revizyonunu kullanır. Kapsam kimliği maç listesini, durumları, kullanılan skor revizyonunu, gerçekleşen veri ve tahmin girdisi özetlerini bağlar. Koşu kimlikleri ve manifestler raporda saklanır. [Sürüm kaydı](../verification/second-half-minutes-reference-v1.json).
+
+İlk rapor 24–30 Ekim 2023’teki 51 maçlık `ee224989-f77f-4466-8f8b-54e09b55b2d9` koşusuyla başladı. Oyuncu başına MAE B0’da 160,18, B1’de 215,34 ve %50 H1 ağırlıklı B2’de 167,71 saniye çıktı. Üç yöntem 51 maçın tamamında aynı 1.422 oyuncu-maç kaydında karşılaştırıldı. Ardından %50 H1 ağırlığı korunarak 2023–24 pilotunun 1.230 maçlık envanteri tamamlandı. Altı inceleme ve üç geçersiz H2 etiketi dışında 1.221 maçta 31.478 oyuncu-maç ortak skora girdi.
+
+2024–25 için yayımlanmış kart seti `#3` ve 2023–24 yıllık referans yayını `#2` kullanıldı. 22 Ekim 2024–15 Ocak 2025 ağırlık seçimine ayrıldı. 597 maçın 593’ü ortak skora girdi. H1 ağırlığı `%0`, `%25`, `%50`, `%75` ve `%100` olduğunda B2 MAE sırasıyla 206,80, 188,94, 176,67, 170,70 ve 171,71 saniye oldu. En düşük oyuncu MAE’si %75’te görüldü. Eşitlikte %50’ye en yakın, yakınlık da eşitse düşük ağırlık öncelikli. %75 H1 ve %25 geçmiş karışımı sabitlendikten sonra 16 Ocak–13 Nisan 2025 karşılaştırma koşuları açıldı. Rapor doğrulama aralığının tamamını sabit maç kataloğuyla eşleştirir ve geç koşuların seçilen ayarla açıldığını denetler.
+
+Oyuncu MAE her aday satırına eşit ağırlık verir. Maç MAE önce maç içindeki aday hatasını ortalar, sonra maçlara eşit ağırlık verir. ±2 dakika oranı mutlak hatası en fazla 120 saniye olan satırların payıdır. Yanlılık, tahmin eksi gerçekleşen sürenin ortalamasıdır. P90, aday mutlak hatasının 90. yüzdeliğidir. Aday dışında kalan gerçekleşen Q3+Q4 saniyeleri, oyuncu ve maç kapsamıyla birlikte ayrıca sayılır. Haftalık dilimler kaynak tarihinin pazartesi başlangıcını kullanır. Oyuncu dilimlerinde ilk beş, yedek, ilk beş bilgisi bilinmeyen, H1 süresi sıfır ve beşten az geçerli geçmiş gözlemi olan oyuncular yer alır.
+
+| Dönem | Ortak maç / envanter | Oyuncu-maç | B0 MAE (sn) | B1 MAE (sn) | B2 MAE (sn) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pilot açılış haftası, %50 H1 | 51 / 51 | 1.422 | 160,18 | 215,34 | 167,71 |
+| Pilot sezon, %50 H1 | 1.221 / 1.230 | 31.478 | 183,07 | 210,26 | 180,35 |
+| Doğrulama geç bölüm, %75 H1 | 630 / 633 | 15.831 | 180,93 | 207,88 | 174,04 |
+
+Geç bölümde B2 en düşük oyuncu MAE’sini verdi. B0’a göre fark 6,89 saniye ve göreli iyileşme %3,81. ±2 dakika oranı B0’da %49,42, B1’de %37,46 ve B2’de %48,41. Geç bölümde üç maçın H2 etiketi süre eşiğini aştı. 630 ortak maçta aday dışında doğrulanmış H2 süresi sıfır. Erken ve geç bölüm birlikte 1.223/1.230 arşiv ön kontrolüne uygun maç verdi. Zamanı doğrulanmış replay kapsamı 0/1.230.
+
+`reference-v1` için yeni model en güçlü referans B2’ye göre ortak oyuncu MAE’sini en az %5 düşürmeli ve maç günü bazında eşleştirilmiş blok bootstrap’ında %95 güven aralığı bütünüyle iyileşme yönünde kalmalı. Envanterin en az %98’i skora girmeli ve ölçülebilen Q3+Q4 saniyelerinin en az %99’u aday kadroda kapsanmalı. Bu iki alt sınır geç bölümün gözlenen oranları tam yüzdeye aşağı yuvarlanıp bir yüzde puan pay bırakılarak belirlendi. En az 100 oyuncu-maç içeren ilk beş, yedek, H1 süresi sıfır ve az geçmiş dilimlerinin her birinde MAE artışı en fazla 15 saniye olabilir. P10–P90 aralığı hedefi %80 gerçekleşen kapsama, tolerans ±5 yüzde puanı. Bütün geçerli tahminler oyuncu ve takım süre sınırlarına uymalı ve sızıntı denetimlerinden geçmeli. Eşikler yeni modeli değerlendirmek için kaydedildi.
+
+2025–26 sezonu bağımsız son test için kapalı tutuldu. Bu adımda ek migration gerekmiyor. Arşiv rekonstrüksiyonunda B1 geçmişi sabit kaynak ve snapshot kimlikleriyle bellekte artımlı okunur. Aynı tarih veya daha eski bir tarih tekrar istendiğinde yalnız hedef maç gününden önceki en fazla on gözlem döndürülür.

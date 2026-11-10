@@ -1,20 +1,28 @@
--- Pilot only. Run with psql -X --csv -v ON_ERROR_STOP=1 -f tools/second-half-minutes-preflight.sql.
--- Use a read-only connection. One SELECT, one row per final 2023–24 regular-season game.
+-- Defaults to the pilot when run directly with psql -X --csv -v ON_ERROR_STOP=1 -f tools/second-half-minutes-preflight.sql.
+-- Use a read-only connection. The application replaces the marked fixed scope with pinned parameters.
 -- Final roster and realized seconds below are diagnostic evidence, not prediction inputs.
-WITH pilot_games AS MATERIALIZED (
+WITH scope AS MATERIALIZED (
+    /* fixed_scope_begin */
+    SELECT 2024 AS end_year, 1::bigint AS dataset_id, 1::bigint AS publication_id,
+           DATE '2023-10-24' AS from_date, DATE '2024-04-14' AS to_date,
+           '89ffa6eb083fa2fed7b31edc5d9fdd76777aa0f2e7653e7ebdc96807c58fbd26'::text AS manifest_hash
+    /* fixed_scope_end */
+), pilot_games AS MATERIALIZED (
     SELECT g.game_id, g.game_date, g.bref_game_id, g.scheduled_start_at, g.overtime_count
     FROM nba.games g
     JOIN nba.seasons s USING (season_id)
-    WHERE s.end_year = 2024
-      AND g.game_date BETWEEN DATE '2023-10-24' AND DATE '2024-04-14'
+    CROSS JOIN scope p
+    WHERE s.end_year = p.end_year
+      AND g.game_date BETWEEN p.from_date AND p.to_date
       AND g.status = 'final' AND g.game_type = 'regular_season' AND g.counts_toward_regular_season
 ), pilot_cards AS (
     SELECT d.dataset_id, d.source_id, d.published_at
     FROM ml.historical_player_datasets d
     JOIN ml.historical_card_sources s ON s.source_id = d.source_id
-    WHERE d.dataset_id = 1 AND d.reference_publication_id = 1 AND d.season_end_year = 2024
+    CROSS JOIN scope p
+    WHERE d.dataset_id = p.dataset_id AND d.reference_publication_id = p.publication_id AND d.season_end_year = p.end_year
       AND d.status = 'published' AND s.exclusion_policy = 'exclude_review_games_v2'
-      AND d.manifest_hash = '89ffa6eb083fa2fed7b31edc5d9fdd76777aa0f2e7653e7ebdc96807c58fbd26'
+      AND d.manifest_hash = p.manifest_hash
 ), game_reviews AS (
     SELECT g.game_id, r.review_id, r.status AS review_status,
            coalesce(r.status <> 'approved', false) AS review_excluded,

@@ -30,9 +30,12 @@ internal sealed partial class SecondHalfMinutesRuns(NbaDbContext db, ISecondHalf
         ArgumentNullException.ThrowIfNull(request);
         var key = request.IdempotencyKey?.Trim();
         if (string.IsNullOrEmpty(key) || key.Length > 160 || key.Any(char.IsControl)
-            || request.SeasonEndYear != SecondHalfMinutesPilot.SeasonEndYear || request.DatasetId <= 0
+            || request.SeasonEndYear is not (2024 or 2025) || request.DatasetId <= 0
             || request.GameId <= 0 || request.FromDate > request.ToDate || !IsHash(request.ExpectedManifestHash))
-            throw new ArgumentException("Geçerli pilot sezonu, tarih aralığı, manifest ve istek anahtarı gerekir.", nameof(request));
+            throw new ArgumentException("Geçerli geliştirme veya doğrulama sezonu, tarih aralığı, manifest ve istek anahtarı gerekir.", nameof(request));
+        if (request.SeasonEndYear == 2025 && (request.DatasetId != SecondHalfMinutesReferenceSeason.Validation.DatasetId
+            || request.ExpectedManifestHash != SecondHalfMinutesReferenceSeason.Validation.ManifestHash))
+            throw Conflict("historical_manifest_mismatch", "Doğrulama için sabit 2024–25 kart seti gerekir.");
         if (request.Mode != Mode)
             throw Conflict("historical_replay_mode_unavailable", "Pilot koşuları arşivden yeniden kurma modunda çalışır.");
         var settings = SecondHalfMinutesBaselines.Settings(request.B2FirstHalfWeight);

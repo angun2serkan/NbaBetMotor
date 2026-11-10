@@ -13,10 +13,11 @@ public sealed class SecondHalfMinutesRunsController(ISecondHalfMinutesRuns runs)
     [ProducesResponseType(typeof(SecondHalfMinutesRunSummary), StatusCodes.Status202Accepted)]
     public async Task<IActionResult> Create(CreateSecondHalfMinutesRunRequest request, CancellationToken cancellationToken)
     {
-        if (request.SeasonEndYear != SecondHalfMinutesPilot.SeasonEndYear || request.DatasetId != SecondHalfMinutesPilot.DatasetId)
-            throw new ArgumentException("Süre modeli koşuları yalnız sabit 2023–24 pilot veri setini kullanabilir.", nameof(request));
-        if (request.ExpectedManifestHash != SecondHalfMinutesPilot.ManifestHash)
-            throw new HistoricalReadConflictException("historical_manifest_mismatch", "İstenen manifest pilot veri setiyle eşleşmiyor.");
+        var season = SecondHalfMinutesReferenceSeason.ForYear(request.SeasonEndYear);
+        if (request.DatasetId != season.DatasetId)
+            throw new ArgumentException("Seçilen sezonun sabit kart veri setini kullanın.", nameof(request));
+        if (request.ExpectedManifestHash != season.ManifestHash)
+            throw new HistoricalReadConflictException("historical_manifest_mismatch", "İstenen manifest seçilen sezonun sabit kart setiyle eşleşmiyor.");
 
         var result = await runs.CreateAsync(request, cancellationToken);
         return AcceptedAtAction(nameof(Run), new { runId = result.RunId }, result);

@@ -119,6 +119,12 @@ if (args.SequenceEqual(new[] { "--historical-model-read-only" }))
     return;
 }
 
+if (args.SequenceEqual(new[] { "--second-half-reference-metrics-only" }))
+{
+    SecondHalfMinutesReferenceMetricsVerification.Run();
+    return;
+}
+
 if (args.SequenceEqual(new[] { "--historical-read-api-only" }))
 {
     await HistoricalReadApiVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
@@ -135,6 +141,7 @@ if (args.SequenceEqual(new[] { "--historical-production-api-only" }))
 
 ScheduleParserVerification.Run();
 PlayerCardsVerification.Run();
+SecondHalfMinutesReferenceMetricsVerification.Run();
 HistoricalTimelineVerification.Run();
 await SeasonCardGenerationVerification.RunAsync();
 await DailyStateGenerationVerification.RunAsync();

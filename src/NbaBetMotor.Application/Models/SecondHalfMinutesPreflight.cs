@@ -18,4 +18,5 @@ public sealed record SecondHalfMinutesPreflightPeriod(string Side, int Quarter, 
 public interface ISecondHalfMinutesPreflight
 {
     Task<SecondHalfMinutesPreflightReport> ReadAsync(CancellationToken cancellationToken);
+    Task<SecondHalfMinutesPreflightReport> ReadAsync(int seasonEndYear, CancellationToken cancellationToken);
 }
