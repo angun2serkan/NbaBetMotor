@@ -19,7 +19,7 @@ using NbaBetMotor.Infrastructure;
 using NbaBetMotor.Infrastructure.DataAccess;
 using Npgsql;
 
-internal static class H2MinutesStudiesVerification
+internal static partial class H2MinutesStudiesVerification
 {
     private const string Prefix = "nba_scrape_workflow_test_";
     private const string Definitions = "/api/models/h2-minutes/test-definitions";
@@ -161,6 +161,7 @@ internal static class H2MinutesStudiesVerification
             await db.SaveChangesAsync();
             await Error(client, HttpMethod.Get, "/api/reports/" + report.Id, HttpStatusCode.Conflict);
         }
+        await VerifyInventory(client, connection);
     }
 
     private static async Task<H2MinutesReport> SeedReport(IServiceProvider services, string connection)

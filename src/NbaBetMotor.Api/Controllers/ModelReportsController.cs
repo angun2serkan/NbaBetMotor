@@ -6,12 +6,16 @@ namespace NbaBetMotor.Api.Controllers;
 [ApiController]
 [Route("api/reports")]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class ModelReportsController(IH2MinutesStudyService studies) : ControllerBase
+public sealed class ModelReportsController(IH2MinutesStudyService studies, IH2DataInventoryService inventory) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] int page = 1, [FromQuery] int pageSize = 25, CancellationToken token = default) =>
         Ok(await studies.ListReportsAsync(page, pageSize, token));
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> Get(Guid id, CancellationToken token) => Ok(await studies.GetReportAsync(id, token));
+    public async Task<IActionResult> Get(Guid id, CancellationToken token)
+    {
+        var sourceReport = await inventory.FindAsync(id, token);
+        return sourceReport is not null ? Ok(sourceReport) : Ok(await studies.GetReportAsync(id, token));
+    }
 }

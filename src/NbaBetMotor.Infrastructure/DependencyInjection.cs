@@ -83,6 +83,7 @@ public static class DependencyInjection
         services.AddScoped<ITeamGameQueryService, TeamGameQueryService>();
         services.AddScoped<IPlayerQueryService, PlayerQueryService>();
         services.AddScoped<NbaBetMotor.Application.Models.IH2MinutesStudyService, NbaBetMotor.Infrastructure.Models.H2MinutesStudyService>();
+        services.AddScoped<NbaBetMotor.Application.Models.IH2DataInventoryService, NbaBetMotor.Infrastructure.Models.H2DataInventoryService>();
         services.AddScoped<ICardInputReader, CardInputReader>();
         services.AddScoped<ICardPersistenceStore, CardPersistenceStore>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalCardSourceService, HistoricalCardSourceService>();

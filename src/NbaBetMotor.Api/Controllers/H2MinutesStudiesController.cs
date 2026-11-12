@@ -6,8 +6,18 @@ namespace NbaBetMotor.Api.Controllers;
 [ApiController]
 [Route("api/models/h2-minutes")]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class H2MinutesStudiesController(IH2MinutesStudyService studies) : ControllerBase
+public sealed class H2MinutesStudiesController(IH2MinutesStudyService studies, IH2DataInventoryService inventory) : ControllerBase
 {
+    [HttpGet("data-inventory")]
+    public async Task<IActionResult> LatestInventory(CancellationToken token) => Ok(await inventory.LatestAsync(token));
+
+    [HttpPost("data-inventory")]
+    public async Task<IActionResult> CreateInventory(H2DataInventoryRequest request, CancellationToken token)
+    {
+        var report = await inventory.CreateAsync(request, token);
+        return Created($"/api/reports/{report.Id}", report);
+    }
+
     [HttpGet("options")]
     public IActionResult Options() => Ok(studies.Options());
 

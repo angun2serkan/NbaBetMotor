@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Tarih: 11 Kasım 2026. Durum: R00 kararları UI’da kayıtlı; R01 test tanımı ve raporlama altyapısı tamamlandı. Sıradaki adım R02. Öğrenen modeller ve gerçek test yürütücüsü sonraki adımlardadır.
+Son güncelleme: 12 Kasım 2026. Durum: R00 kararları UI’da kayıtlı; R01 test tanımı/raporlama altyapısı ve R02 veri envanteri tamamlandı. Sıradaki adım R03. Öğrenen modeller ve gerçek test yürütücüsü sonraki adımlardadır.
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -117,11 +117,13 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 
 - **Amaç:** Altı soru için mevcut box-score/kart alanlarını, kapsamlarını ve zaman kanıtlarını eşleştirmek.
 - **Nihai önem:** Bulunmayan nedeni uydurmayı ve mevcut bilgiyi tekrar toplamayı önler.
-- **DB/backend:** Q1/Q2 temel statları; kart H1/H2 özetleri, pencere tabanları, takım dönemleri ve geçerli gözlem sayıları. Depth chart/olay verisinde `created_at` tek başına geçmişte bilinirlik kanıtı sayılmaz.
-- **UI:** Soru başına alan/kapsam/eksiklik tablosu; arşiv rekonstrüksiyonu ve zaman kanıtı ayrı sütunlar.
-- **Çıktı:** Alan sözlüğü ve kaynak eşleme raporu; sakatlık nedeni verisi yoksa `unknown`, “kadro eksikliği” özelliği ayrı.
-- **Kabul:** Her aday özellik için kullanılabilir kaynak veya açık eksik gerekçesi vardır. Mevcut kartların son N oynanmış maç ve son N kadro gözlemi pencerelerinin farklı tabanları belgelenir.
+- **DB/backend:** Dört sezonun normal sezon kataloğu ve 01.01.2023 sonrası review dışı maçları; Q1/Q2 süre/temel statları, Q3/Q4 hedef kapsamı, günlük kartların H1/H2 özetleri, dört pencere, örnek sayıları, aynı gün oyuncu eşleşmeleri ve tarih/review kontrolleri. Depth chart kaynak türü/pozisyonları ve manuel düzenler sayılır; `created_at` geçmiş maçtaki öncelik kanıtı sayılmaz. Kaynaklar salt okunur tutarlı bir görünümde incelenir; yalnız ayrı envanter raporu kalıcı yazılır.
+- **UI:** Yalnız butonla açılan R02 bölümü; son kaydedilmiş envanter, yeni rapor oluşturma, kısa sezon tablosu ve açılabilir ayrıntılar. Altı sorunun kaynak sözlüğü, arşiv mevcudiyeti ve tarihsel kullanılabilirlik ayrı açıklanır. Reports başlık listesi ve modalı envanter raporunu model sonuçlarından ayırır.
+- **Çıktı:** Sürümlü alan/kaynak sözlüğü ve sayısal envanter raporu. Sakatlık nedeni araştırması ve maç içi sakatlık kapsam dışıdır. Yeni kart üretimi, oyuncu-maç snapshot’ı, özellik ağırlığı veya model eğitimi yapılmaz.
+- **Kabul:** Her aday özellik için kaynak veya açık gerekçe vardır. Son N oynanmış maç ve son N kadro gözlemi farklı tabanları belgelenir. Geniş kadro arşivi ile ham çeyrek gözlemi aynı payda sayılmaz; eksik satır sıfır olmaz, H1=0 elenmez. Aynı istek anahtarı aynı raporu döndürür; kaynak tabloları değişmez. Gerçek envanter Reports’ta kalıcı açılır, MAE uydurulmaz.
 - **Bağımlılık:** R00–R01.
+- **Uygulama raporu:** [R02 veri envanteri, kaynak anlamları ve doğrulama](../architecture/h2-sure-modeli-r02-veri-envanteri.md).
+- **Tamamlanma:** 12 Kasım 2026. Dört sezon için 59’ar ölçüm, altı sorunun kaynak sözlüğü ve gerçek Reports kaydı üretildi. 4.358 review dışı maçın kapsamı çıkarıldı; ilk sezon günlük seti, yeni oyuncu ilk görünümü, eksik örnek ve tarihsel depth chart sınırları raporlandı. İki maçtaki 12 çeyrek süre sınırı ihlali görünür. 190 izole API/DB, 208 UI testi ve gerçek masaüstü/mobil akışı geçti; 65 kaynak tablosunun sayıları değişmedi. Bu tamamlanma, tüm kaynakların modele hazır olduğu anlamına gelmez; kaynak uyarlamaları R03’te açık.
 
 ### R03 — Ortak oyuncu-maç veri seti ve sürümlü snapshot
 
@@ -129,7 +131,7 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 - **Nihai önem:** Farklı deneylerde değişen adaylar ve kalite dışlamaları nedeniyle oluşan sahte kazancı engeller.
 - **DB/backend:** Özellik/aday snapshot'ı ile hedefi ayrı üret; kaynak hash'leri ve hariç tutma gerekçeleri. Ortak üreticiden tek maç ve toplu veri üretimi.
 - **UI:** Maç/oyuncu kapsam tablosu; eksik, sıfır ve aday dışı durumların açıklaması.
-- **Çıktı:** Tek maç, 51 maçlık hafta ve tam pilot için yeni veri manifestleri.
+- **Çıktı:** Tek maçlık teknik kontrol ve onaylanan dört sezonun tamamı için sürümlü veri manifestleri; aylık/haftalık örnek seçimi test kapsamının yerine geçmez. R02’de görülen ilk sezon günlük kart erişimi, ilk sezon görünümü ve depth chart tarihsel geçerliliği için kaynak uyarlamaları burada uygulanır.
 - **Kabul:** Q3/Q4, final katılımı veya sonraki maç değiştirildiğinde aynı maçın girdisi/tahmini değişmez. H1=0 aday korunur. Aynı snapshot tekrarında hash aynıdır. Etiket okunmadan tahmin kalıcıdır.
 - **Bağımlılık:** R02.
 
@@ -334,7 +336,7 @@ Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden ür
 
 - [ ] R00 Hedef ve kapsam sözleşmesi.
 - [x] R01 Günlük sezon içi test protokolü, test tanımları ve Reports.
-- [ ] R02 Kaynak ve zaman kanıtı envanteri.
+- [x] R02 Kaynak ve zaman kanıtı envanteri.
 - [ ] R03 Sürümlü ortak oyuncu-maç snapshot'ı.
 - [ ] R04 H01 geçmiş H1/H2 ve güvenilirlik.
 - [ ] R05 H02 trend, rol ve kadro fırsatı.

@@ -1,0 +1,489 @@
+{
+  "date": "2026-11-12",
+  "scope": "R02 actual four-season source inventory; no model trained",
+  "reportId": "896bdfee-f684-4e9d-9469-3ec43f45f549",
+  "reportArtifact": "h2-r02-data-inventory-2026-11-12.json",
+  "artifactSha256": "96e231b1822c8a78dd02d53605dbc292f3196c79c6e6be92450d82ce15abe62e",
+  "tests": {
+    "isolatedHttpDatabase": 190,
+    "offlineNumberedChecks": 3935,
+    "uiTests": 208,
+    "uiBuild": "passed",
+    "backendBuild": "passed"
+  },
+  "browser": {
+    "passed": true,
+    "reportId": "896bdfee-f684-4e9d-9469-3ec43f45f549",
+    "checks": [
+      "Real read-only audit saved; close/reopen during POST avoids stale GET; lost response remains visible after latest refresh",
+      "Same key survives reload and retry; one durable report, exact four-season match counts, missing first-season daily set clearly recorded",
+      "All six research questions have accessible source mapping",
+      "Title-only Reports list opens typed inventory modal; deep link reload, no fabricated MAE, visible keyboard focus",
+      "390px mobile inventory and report modal fit page; internal tables scroll; Escape closes"
+    ],
+    "apiCalls": [
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/options",
+        "status": 200,
+        "milliseconds": 2
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/options",
+        "status": 200,
+        "milliseconds": 4
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/test-definitions",
+        "status": 200,
+        "milliseconds": 4
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/test-definitions",
+        "status": 200,
+        "milliseconds": 4
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/data-inventory",
+        "status": 200,
+        "milliseconds": 9
+      },
+      {
+        "method": "POST",
+        "path": "/api/models/h2-minutes/data-inventory",
+        "status": 201,
+        "milliseconds": 27859
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/data-inventory",
+        "status": 200,
+        "milliseconds": 7
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/options",
+        "status": 200,
+        "milliseconds": 4
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/options",
+        "status": 200,
+        "milliseconds": 3
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/test-definitions",
+        "status": 200,
+        "milliseconds": 12
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/test-definitions",
+        "status": 200,
+        "milliseconds": 12
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/data-inventory",
+        "status": 200,
+        "milliseconds": 4
+      },
+      {
+        "method": "POST",
+        "path": "/api/models/h2-minutes/data-inventory",
+        "status": 201,
+        "milliseconds": 4
+      },
+      {
+        "method": "GET",
+        "path": "/api/reports",
+        "status": 200,
+        "milliseconds": 14
+      },
+      {
+        "method": "GET",
+        "path": "/api/reports",
+        "status": 200,
+        "milliseconds": 8
+      },
+      {
+        "method": "GET",
+        "path": "/api/reports/896bdfee-f684-4e9d-9469-3ec43f45f549",
+        "status": 200,
+        "milliseconds": 23
+      },
+      {
+        "method": "GET",
+        "path": "/api/reports/896bdfee-f684-4e9d-9469-3ec43f45f549",
+        "status": 200,
+        "milliseconds": 19
+      },
+      {
+        "method": "GET",
+        "path": "/api/reports",
+        "status": 200,
+        "milliseconds": 13
+      },
+      {
+        "method": "GET",
+        "path": "/api/reports/896bdfee-f684-4e9d-9469-3ec43f45f549",
+        "status": 200,
+        "milliseconds": 7
+      },
+      {
+        "method": "GET",
+        "path": "/api/reports/896bdfee-f684-4e9d-9469-3ec43f45f549",
+        "status": 200,
+        "milliseconds": 23
+      },
+      {
+        "method": "GET",
+        "path": "/api/reports",
+        "status": 200,
+        "milliseconds": 24
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/options",
+        "status": 200,
+        "milliseconds": 5
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/options",
+        "status": 200,
+        "milliseconds": 4
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/test-definitions",
+        "status": 200,
+        "milliseconds": 7
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/test-definitions",
+        "status": 200,
+        "milliseconds": 9
+      },
+      {
+        "method": "GET",
+        "path": "/api/models/h2-minutes/data-inventory",
+        "status": 200,
+        "milliseconds": 7
+      }
+    ],
+    "consoleErrors": []
+  },
+  "sourceTables": {
+    "passed": true,
+    "existingTablesChecked": 68,
+    "unchangedSourceTables": 65,
+    "changes": [
+      {
+        "table": "ml.h2_data_inventory_reports",
+        "before": null,
+        "after": 2
+      },
+      {
+        "table": "nba.__EFMigrationsHistory",
+        "before": 28,
+        "after": 29
+      }
+    ],
+    "sourceChanges": [],
+    "afterCounts": [
+      {
+        "name": "nba.seasons",
+        "rows": 5
+      },
+      {
+        "name": "nba.bilyoner_automation_state",
+        "rows": 1
+      },
+      {
+        "name": "ml.historical_dataset_jobs",
+        "rows": 3
+      },
+      {
+        "name": "nba.bilyoner_browser_jobs",
+        "rows": 28
+      },
+      {
+        "name": "nba.halftime_tracking",
+        "rows": 31
+      },
+      {
+        "name": "nba.scrape_runs",
+        "rows": 34
+      },
+      {
+        "name": "nba.team_season_external_ids",
+        "rows": 180
+      },
+      {
+        "name": "nba.team_depth_charts",
+        "rows": 150
+      },
+      {
+        "name": "nba.team_seasons",
+        "rows": 150
+      },
+      {
+        "name": "ml.card_generation_runs",
+        "rows": 9
+      },
+      {
+        "name": "nba.team_depth_chart_versions",
+        "rows": 180
+      },
+      {
+        "name": "nba.halftime_tracking_events",
+        "rows": 159
+      },
+      {
+        "name": "nba.scrape_run_team_seasons",
+        "rows": 241
+      },
+      {
+        "name": "ml.historical_cleanup_jobs",
+        "rows": 1
+      },
+      {
+        "name": "nba.bilyoner_browser_captures",
+        "rows": 0
+      },
+      {
+        "name": "ml.historical_dataset_days",
+        "rows": 487
+      },
+      {
+        "name": "nba.halftime_observations",
+        "rows": 18
+      },
+      {
+        "name": "nba.halftime_games",
+        "rows": 44
+      },
+      {
+        "name": "ml.card_input_snapshots",
+        "rows": 7
+      },
+      {
+        "name": "nba.data_review_cases",
+        "rows": 20
+      },
+      {
+        "name": "nba.__EFMigrationsHistory",
+        "rows": 29
+      },
+      {
+        "name": "ml.player_profile_curve_points",
+        "rows": 0
+      },
+      {
+        "name": "nba.box_score_source_imports",
+        "rows": 1
+      },
+      {
+        "name": "ml.annual_card_jobs",
+        "rows": 4
+      },
+      {
+        "name": "nba.manual_halftime_odds_lines",
+        "rows": 10
+      },
+      {
+        "name": "ml.h2_minutes_test_definitions",
+        "rows": 0
+      },
+      {
+        "name": "ml.historical_player_datasets",
+        "rows": 3
+      },
+      {
+        "name": "nba.scrape_run_seasons",
+        "rows": 9
+      },
+      {
+        "name": "ml.historical_cleanup_receipts",
+        "rows": 1
+      },
+      {
+        "name": "ml.card_publications",
+        "rows": 4
+      },
+      {
+        "name": "ml.card_calculation_profiles",
+        "rows": 4
+      },
+      {
+        "name": "nba.box_score_warnings",
+        "rows": 35
+      },
+      {
+        "name": "ml.player_season_daily_states",
+        "rows": 0
+      },
+      {
+        "name": "ml.h2_minutes_reports",
+        "rows": 0
+      },
+      {
+        "name": "nba.data_review_changes",
+        "rows": 2
+      },
+      {
+        "name": "ml.h2_data_inventory_reports",
+        "rows": 2
+      },
+      {
+        "name": "ml.daily_card_job_days",
+        "rows": 0
+      },
+      {
+        "name": "ml.historical_card_sources",
+        "rows": 3
+      },
+      {
+        "name": "ml.card_publication_heads",
+        "rows": 4
+      },
+      {
+        "name": "ml.daily_card_jobs",
+        "rows": 0
+      },
+      {
+        "name": "nba.venues",
+        "rows": 44
+      },
+      {
+        "name": "nba.team_depth_chart_layout_revisions",
+        "rows": 32
+      },
+      {
+        "name": "nba.manual_halftime_odds_observations",
+        "rows": 1
+      },
+      {
+        "name": "nba.team_depth_chart_layout_entries",
+        "rows": 33
+      },
+      {
+        "name": "nba.franchises",
+        "rows": 30
+      },
+      {
+        "name": "nba.player_external_ids",
+        "rows": 1430
+      },
+      {
+        "name": "nba.players",
+        "rows": 976
+      },
+      {
+        "name": "ml.card_publication_items",
+        "rows": 2340
+      },
+      {
+        "name": "nba.team_depth_chart_entries",
+        "rows": 3377
+      },
+      {
+        "name": "ml.player_season_cards",
+        "rows": 2892
+      },
+      {
+        "name": "nba.game_external_ids",
+        "rows": 5059
+      },
+      {
+        "name": "ml.historical_card_source_games",
+        "rows": 3690
+      },
+      {
+        "name": "ml.card_run_items",
+        "rows": 5234
+      },
+      {
+        "name": "nba.games",
+        "rows": 5059
+      },
+      {
+        "name": "nba.source_snapshots",
+        "rows": 5487
+      },
+      {
+        "name": "nba.game_teams",
+        "rows": 10118
+      },
+      {
+        "name": "nba.team_box_score_advanced",
+        "rows": 10078
+      },
+      {
+        "name": "nba.scrape_run_games",
+        "rows": 6786
+      },
+      {
+        "name": "nba.game_scopes",
+        "rows": 25585
+      },
+      {
+        "name": "nba.line_scores",
+        "rows": 41052
+      },
+      {
+        "name": "nba.team_box_scores",
+        "rows": 50990
+      },
+      {
+        "name": "nba.player_box_score_advanced",
+        "rows": 107921
+      },
+      {
+        "name": "nba.game_players",
+        "rows": 175220
+      },
+      {
+        "name": "nba.box_score_coverage",
+        "rows": 244868
+      },
+      {
+        "name": "ml.card_input_rows",
+        "rows": 299875
+      },
+      {
+        "name": "ml.historical_player_days",
+        "rows": 330166
+      },
+      {
+        "name": "ml.historical_player_windows",
+        "rows": 1320664
+      },
+      {
+        "name": "nba.player_box_scores",
+        "rows": 545534
+      },
+      {
+        "name": "ml.historical_player_window_halves",
+        "rows": 2641328
+      }
+    ]
+  },
+  "actualInventoryPostMilliseconds": [
+    27859,
+    4
+  ],
+  "notes": [
+    "Two genuine audit snapshots are preserved; the latest explicitly counts out-of-range quarter durations. Each response-loss retry returned the same report ID.",
+    "The first actual full-history query was too expensive for available temporary disk space. Final code streams indexed day batches within one read-only repeatable-read snapshot.",
+    "Known invalid source durations were reported without editing games, cards, reviews or depth charts."
+  ]
+}

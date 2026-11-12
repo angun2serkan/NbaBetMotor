@@ -1,0 +1,2298 @@
+{
+  "id": "896bdfee-f684-4e9d-9469-3ec43f45f549",
+  "title": "R02 · Veri envanteri · 2022–2026 · 2026-11-12 12:08 UTC",
+  "purpose": "H1/H2 süre, faul, tüm temel istatistikler, günlük oyuncu kartları, kadro ve depth chart kaynaklarının dört sezondaki kapsamını ve kronolojik kullanıma hazırlığını denetler. Altı araştırma sorusunun alan sözlüğünü çıkarır.",
+  "createdAt": "2026-11-12T12:08:44.446086+00:00",
+  "status": "completed",
+  "reportType": "data_inventory",
+  "version": "h2-data-inventory-v1",
+  "protocol": {
+    "version": "h2-daily-current-season-v1",
+    "scoredFromDate": "2023-01-01",
+    "seasonEndYears": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "trainingHistory": "current_season_before_game_day",
+    "refitFrequency": "daily_after_game_day",
+    "historyCutoff": "game_date_exclusive",
+    "sourceGameDay": "source_game_date",
+    "reviewPolicy": "exclude_review_games",
+    "previousSeasonAnnualCardAllowed": true,
+    "firstGameDayPolicy": "reference_only_when_no_current_season_training",
+    "target": "q3_seconds_plus_q4_seconds",
+    "evaluationType": "chronological_development_comparison"
+  },
+  "seasons": [
+    {
+      "seasonEndYear": 2023,
+      "metrics": [
+        {
+          "key": "scored_games",
+          "label": "Review dışlandıktan sonra test kapsamındaki maç",
+          "value": 684,
+          "unit": "maç",
+          "note": "01.01.2023 ve sonrası; final ve normal sezon. Model testi henüz çalıştırılmadı."
+        },
+        {
+          "key": "game_days",
+          "label": "Test kapsamındaki maç günü",
+          "value": 92,
+          "unit": "gün",
+          "note": "Kaynağın game_date alanındaki ayrı gün sayısı."
+        },
+        {
+          "key": "h1_listed_player_games",
+          "label": "Q1/Q2 ham satırı bulunan oyuncu-maç",
+          "value": 14268,
+          "unit": "oyuncu-maç",
+          "note": "En az bir ilk yarı çeyrek satırı mevcut. Geniş kadro arşivi ile ayrı payda."
+        },
+        {
+          "key": "h1_complete_player_games",
+          "label": "H1 süresi 0–720 sn/çeyrek sınırına uygun gözlem",
+          "value": 14268,
+          "unit": "oyuncu-maç",
+          "note": "Her iki ilk yarı çeyreğinin süresi 0–720 saniye aralığında biliniyor veya çelişkisiz oynamadı bilgisi açıkça false. Eksik satır 0 sayılmaz; aralık dışı süre geçerli kapsamdan çıkarılır, kaynak değiştirilmez."
+        },
+        {
+          "key": "h2_complete_player_games",
+          "label": "H2 süresi 0–720 sn/çeyrek sınırına uygun gözlem",
+          "value": 14268,
+          "unit": "oyuncu-maç",
+          "note": "Q3 ve Q4 için ayrı ayrı 0–720 saniye sınırı ve çelişkisiz açık oynamadı kuralı geçerlidir. Yalnız hedef kapsamı denetimidir, girdi değildir. Aralık dışı kaynak süreleri düzeltilmez."
+        },
+        {
+          "key": "h1_zero_player_games",
+          "label": "Bilinen H1=0 gözlemi",
+          "value": 1215,
+          "unit": "oyuncu-maç",
+          "note": "İki çeyrek de biliniyor ve toplam 0; bu oyuncular otomatik elenmez. Çeyrek satırı olmayan DNP bu sayıya eklenmedi."
+        },
+        {
+          "key": "matched_h1_card_player_games",
+          "label": "H1 çeyrek gözlemiyle aynı gün kart eşleşmesi",
+          "value": 0,
+          "unit": "oyuncu-maç",
+          "note": "İlk yarı ham gözlemi olan oyuncu, aynı sezon ve maç günü kesitindeki yayınlanmış günlük kartla eşleşir. Bu sayı kartın tüm kalite kontrollerinden geçtiği anlamına gelmez."
+        },
+        {
+          "key": "review_excluded_games",
+          "label": "Review nedeniyle dışlanan maç",
+          "value": 0,
+          "unit": "maç",
+          "note": "Güncel review durumu approved olmayan tüm maçlar; KeepsApprovedData istisnası uygulanmaz."
+        },
+        {
+          "key": "catalogue_games",
+          "label": "Normal sezon kataloğundaki maç",
+          "value": 1230,
+          "unit": "maç",
+          "note": "Kaynak sezon üyeliği ve counts_toward_regular_season esas alınır."
+        },
+        {
+          "key": "final_games",
+          "label": "Tamamlanan normal sezon maçı",
+          "value": 1230,
+          "unit": "maç",
+          "note": "Review dahil arşiv sayısı; tarihe göre başlangıç filtresinden önce."
+        },
+        {
+          "key": "warmup_games",
+          "label": "Puanlama öncesi aynı sezon ısınma maçı",
+          "value": 545,
+          "unit": "maç",
+          "note": "01.01.2023 öncesi final, review dışı; ileride aynı sezon eğitim geçmişinde kullanılabilir."
+        },
+        {
+          "key": "roster_player_games",
+          "label": "Geniş maç kadrosu arşiv gözlemi",
+          "value": 22728,
+          "unit": "oyuncu-maç",
+          "note": "game_players tüm katılım durumları: played/dnp/dnd/inactive/unknown. Bu kayıtların tümü devre adayı kabul edilmedi; R03 kaynak kadroyu normalize eder."
+        },
+        {
+          "key": "roster_players",
+          "label": "Geniş kadro arşivindeki farklı oyuncu",
+          "value": 544,
+          "unit": "oyuncu",
+          "note": "Test kapsamındaki maçlarda distinct player_id."
+        },
+        {
+          "key": "roster_unknown_status",
+          "label": "Arşiv katılım durumu unknown",
+          "value": 0,
+          "unit": "oyuncu-maç",
+          "note": "Bilinmeyen durum 0 dakika veya kadro dışı olarak yorumlanmaz."
+        },
+        {
+          "key": "h1_paired_player_games",
+          "label": "Her iki H1 ham çeyrek satırı bulunan",
+          "value": 14268,
+          "unit": "oyuncu-maç",
+          "note": "Süre veya istatistik null olabilir; H1 bilinen süre sayısı ayrıca gösterilir."
+        },
+        {
+          "key": "h2_listed_player_games",
+          "label": "Q3/Q4 ham satırı bulunan oyuncu-maç",
+          "value": 14268,
+          "unit": "oyuncu-maç",
+          "note": "Yalnız hedef arşiv kapsamı; devre adayını belirlemek için kullanılmaz."
+        },
+        {
+          "key": "h1_unlisted_inactive_dnd",
+          "label": "H1 ham satırı olmayan inactive/dnd arşiv gözlemi",
+          "value": 5384,
+          "unit": "oyuncu-maç",
+          "note": "Maç sonu arşiv durumudur; devrede bilinmiş oyuncu uygunluğu olarak kullanılmaz."
+        },
+        {
+          "key": "h1_unlisted_other",
+          "label": "H1 ham satırı olmayan diğer arşiv gözlemi",
+          "value": 3076,
+          "unit": "oyuncu-maç",
+          "note": "DNP dahil; çeyrek UI gösterimi ile ham depolama ayrı olabilir. R03 mevcut katılım/sunum sözleşmesini kullanır."
+        },
+        {
+          "key": "h1_complete_stats",
+          "label": "H1 temel istatistikleri tam çeyrek gözlemi",
+          "value": 14268,
+          "unit": "oyuncu-maç",
+          "note": "FGM/FGA/3PM/3PA/FTM/FTA/ORB/DRB/TRB/AST/STL/BLK/TOV/PF/PTS; açık oynamadı false sıfır sayılabilir."
+        },
+        {
+          "key": "h1_complete_participation",
+          "label": "Q1 ve Q2 katılım bilgisi bilinen",
+          "value": 14268,
+          "unit": "oyuncu-maç",
+          "note": "Her iki ham çeyrekte participated_in_scope null değil."
+        },
+        {
+          "key": "quarter_nonappearance_conflicts",
+          "label": "Oynamadı bilgisiyle pozitif istatistik çelişkisi",
+          "value": 0,
+          "unit": "çeyrek satırı",
+          "note": "participated_in_scope=false iken süre veya temel istatistik pozitif; bu satır bilinen süre/sıfır kapsamına alınmaz, beklenen 0."
+        },
+        {
+          "key": "quarter_invalid_seconds",
+          "label": "0–720 saniye sınırı dışındaki çeyrek süresi",
+          "value": 0,
+          "unit": "çeyrek satırı",
+          "note": "Q1–Q4 ham oyuncu kaydında nonnull SecondsPlayed < 0 veya > 720. Bu satırlar H1/H2 geçerli süre kapsamına girmez; arşivde korunur ve R03 öncesi incelenir. Beklenen 0; null ölçümler bu sayıya dahil değildir."
+        },
+        {
+          "key": "h1_complete_games",
+          "label": "Listelenen H1 oyuncu süreleri tam maç",
+          "value": 684,
+          "unit": "maç",
+          "note": "En az bir ilk yarı çeyrek gözlemi vardır ve ilk yarıda ham satırı bulunan tüm oyuncuların iki çeyrek süresi bilinir. Geniş kadrodaki satırsız DNP için sıfır varsayılmaz."
+        },
+        {
+          "key": "h2_complete_games",
+          "label": "Listelenen H2 hedef süreleri tam maç",
+          "value": 684,
+          "unit": "maç",
+          "note": "Q3/Q4 ham satırı bulunan tüm oyuncu hedefleri bilinir. Aday eşleştirme ve takım toplamı kabulü R03'tedir."
+        },
+        {
+          "key": "h1_team_score_games",
+          "label": "İki takımın H1 skor satırları tam maç",
+          "value": 684,
+          "unit": "maç",
+          "note": "İki takım × Q1/Q2 = dört nonnull PTS satırı; devre farkı buradan türetilebilir."
+        },
+        {
+          "key": "published_datasets",
+          "label": "Yayınlanmış tarihsel günlük kart veri seti",
+          "value": 0,
+          "unit": "veri seti",
+          "note": "Tüm sürümler sayılır. Özellik satırı sayımları yalnız en son published_at/dataset_id veri setine aittir."
+        },
+        {
+          "key": "selected_dataset_id",
+          "label": "Envanterde seçilen kart veri seti kimliği",
+          "value": 0,
+          "unit": "kimlik",
+          "note": "0 yayınlanmış veri seti olmadığını gösterir; bir performans ölçümü değildir."
+        },
+        {
+          "key": "card_player_days",
+          "label": "Seçili veri setinde oyuncu-gün kartı",
+          "value": 0,
+          "unit": "oyuncu-gün",
+          "note": "Oyuncu-maç değildir; o gün maçı olmayan oyuncular da günlük evrende bulunabilir."
+        },
+        {
+          "key": "card_game_days",
+          "label": "Kart kaydı bulunan farklı kesit günü",
+          "value": 0,
+          "unit": "gün",
+          "note": "as_of_date_exclusive; yalnız test kapsamı değil yayınlanan veri setinin tamamı."
+        },
+        {
+          "key": "card_ready_days",
+          "label": "Ready günlük kart kontrol noktası",
+          "value": 0,
+          "unit": "gün",
+          "note": "Seçili veri setinin tamamında status=ready olan gün."
+        },
+        {
+          "key": "card_expected_player_days",
+          "label": "Yayın manifestinde beklenen oyuncu-gün",
+          "value": 0,
+          "unit": "oyuncu-gün",
+          "note": "Seçili veri setinin kayıtlı ExpectedPlayerDayCount değeri."
+        },
+        {
+          "key": "card_window_0",
+          "label": "Sezon içi kart pencere satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_5",
+          "label": "Son 5 kart pencere satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_10",
+          "label": "Son 10 kart pencere satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_20",
+          "label": "Son 20 kart pencere satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_half_rows",
+          "label": "Kart H1/H2 alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için dört pencere × iki yarı = sekiz beklenen satır."
+        },
+        {
+          "key": "card_supported_half_rows",
+          "label": "En az bir geçerli süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "SecondsPlayed.ValidGames > 0. Örnek sayısı tam ve eşit varsayılmaz."
+        },
+        {
+          "key": "card_zero_history_days",
+          "label": "Sezon içi kullanılabilir geçmişi sıfır kart günü",
+          "value": 0,
+          "unit": "oyuncu-gün",
+          "note": "IncludedPlayerGames=0. Sezon başı/yeni oyuncu kaydı olabilir; eksik ham sezon verisi anlamına gelmez."
+        },
+        {
+          "key": "card_missing_time_half_rows",
+          "label": "En az bir eksik süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "SecondsPlayed.MissingGames > 0; null ölçüm 0'a çevrilmez."
+        },
+        {
+          "key": "card_missing_h1_time_half_rows",
+          "label": "Eksik H1 süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Scope=H1 ve SecondsPlayed.MissingGames > 0; dört pencere içinde aynı eski maç birden fazla kart gününü etkileyebilir."
+        },
+        {
+          "key": "card_missing_h2_time_half_rows",
+          "label": "Eksik H2 süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Scope=H2 ve SecondsPlayed.MissingGames > 0; oyuncu veya ham maç adedi değildir."
+        },
+        {
+          "key": "card_cutoff_violations",
+          "label": "Kart pencere tarih kesiti ihlali",
+          "value": 0,
+          "unit": "pencere",
+          "note": "İlk/son gözlem veya son oynama tarihi kart gününe eşit/sonra; beklenen 0."
+        },
+        {
+          "key": "card_member_violations",
+          "label": "Kart pencere üye maç tarihi/sezon ihlali",
+          "value": 0,
+          "unit": "pencere",
+          "note": "5/10/20 üye maç kimliği yok, başka sezon veya kart günü ve sonrası; beklenen 0. Sezon içi üye kimlikleri kaynak kataloğundan türetilir."
+        },
+        {
+          "key": "card_source_review_games",
+          "label": "Kart kaynağında dışlanmamış güncel review maçı",
+          "value": 0,
+          "unit": "kaynak-maç",
+          "note": "Seçili dondurulmuş kaynağın bugün review isteyen maçı kullanması; beklenen 0. Eski kaynağın güncel review ile yeniden eşleştirilmesi gerekir."
+        },
+        {
+          "key": "card_full_review_policy_datasets",
+          "label": "Tam review dışlama sözleşmeli seçili veri seti",
+          "value": 0,
+          "unit": "veri seti",
+          "note": "exclude_review_games_v2 + historical-player-day-v2; seçili set varsa beklenen 1."
+        },
+        {
+          "key": "matched_card_player_games",
+          "label": "Geniş kadro arşiviyle aynı gün kart eşleşmesi",
+          "value": 0,
+          "unit": "oyuncu-maç",
+          "note": "Geniş game_players evreni ile exact gün/sezon/player_id eşleşmesi; nihai model adayı kapsamı değildir."
+        },
+        {
+          "key": "unmatched_card_no_prior",
+          "label": "Kartı eşleşmeyen, aynı sezonda önceki gözlemi olmayan",
+          "value": 41,
+          "unit": "oyuncu-maç",
+          "note": "Geniş kadro evreninde aynı gün kartı yok ve daha eski aynı sezon nonreview kadro gözlemi yok. İlk sezon görünümü olabilir; eksik maç arşivi anlamına gelmez. İlk görünümde annual/günlük kart seçimi R03'tedir."
+        },
+        {
+          "key": "card_invalid_annual_links",
+          "label": "Önceki sezon yıllık kart bağı ihlali",
+          "value": 0,
+          "unit": "oyuncu-gün",
+          "note": "Bağlı annual kart farklı oyuncuya veya önceki sezon dışına ait; beklenen 0."
+        },
+        {
+          "key": "annual_card_versions",
+          "label": "Yıllık kart kayıt/sürüm sayısı",
+          "value": 1106,
+          "unit": "kayıt",
+          "note": "Aynı oyuncunun birden fazla sürümü olabilir. Sezon sonu kartı o sezonun geçmiş günlerinde kullanılamaz."
+        },
+        {
+          "key": "annual_card_players",
+          "label": "Yıllık kartı bulunan farklı oyuncu",
+          "value": 554,
+          "unit": "oyuncu",
+          "note": "Distinct player_id; günlük geçmiş kartı kapsamasıyla aynı kavram değildir."
+        },
+        {
+          "key": "legacy_daily_states",
+          "label": "Alternatif günlük durum tablosu kaydı",
+          "value": 0,
+          "unit": "kayıt",
+          "note": "player_season_daily_states; bu tablo boş olsa da historical_player_days yayınları bulunabilir."
+        },
+        {
+          "key": "team_seasons",
+          "label": "Takım-sezon kimliği",
+          "value": 30,
+          "unit": "takım",
+          "note": "Kanonik team_seasons; oyuncu kimlikleri ve maçtaki takım bağı FK ile bağlıdır."
+        },
+        {
+          "key": "depth_teams",
+          "label": "Güncel depth chart bulunan takım",
+          "value": 30,
+          "unit": "takım",
+          "note": "Arşiv mevcudiyeti; geçmiş maç öncesi geçerli öncelik kanıtı değildir."
+        },
+        {
+          "key": "depth_versions",
+          "label": "Depth chart içerik sürümü",
+          "value": 30,
+          "unit": "sürüm",
+          "note": "Sezondaki tüm kayıtlı içerik sürümleri."
+        },
+        {
+          "key": "depth_season_summary_teams",
+          "label": "Tam sezon özeti türündeki chart",
+          "value": 30,
+          "unit": "takım",
+          "note": "season_summary, tarihsel maç öncesi rol/sıralama yerine otomatik kullanılamaz."
+        },
+        {
+          "key": "depth_current_snapshot_teams",
+          "label": "Güncel kesit türündeki chart",
+          "value": 0,
+          "unit": "takım",
+          "note": "current_snapshot; geçmiş etkinlik tarihi ayrıca doğrulanmalıdır."
+        },
+        {
+          "key": "depth_position_entries",
+          "label": "Güncel chart pozisyon satırı",
+          "value": 609,
+          "unit": "satır",
+          "note": "Bir oyuncu birden fazla pozisyonda olabilir; benzersiz oyuncu sayısı değildir."
+        },
+        {
+          "key": "depth_distinct_team_players",
+          "label": "Chart takım-oyuncu bağı",
+          "value": 609,
+          "unit": "takım-oyuncu",
+          "note": "Takım içinde distinct player_id; sezonda takımlar arasında tekrar olabilir."
+        },
+        {
+          "key": "depth_layout_entries",
+          "label": "Güncel manuel düzen pozisyon satırı",
+          "value": 22,
+          "unit": "satır",
+          "note": "DisplayOrder; geçmiş maç öncesi etkinliğini ispatlayan tarih yoksa doğrudan girdi olamaz."
+        }
+      ],
+      "checks": [
+        {
+          "id": "h1_raw",
+          "title": "H1 çeyrek süresi ve tüm temel istatistikler",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=1,2",
+          "detail": "Payda en az bir H1 ham satırı bulunan oyuncu-maçtır. Her çeyrek 0–720 saniye sınırında olmalı; aralık dışı süre geçerli kapsamdan çıkarılır ve ayrı bulguda sayılır. Satırsız geniş kadro kayıtları otomatik eksik veri veya sıfır süre değildir; R03 devre girdisi normalizasyonunu yapar.",
+          "observedCount": 14268,
+          "expectedCount": 14268
+        },
+        {
+          "id": "h2_target",
+          "title": "Q3+Q4 hedef arşivi",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=3,4",
+          "detail": "Yalnız H2 ham gözlem paydası. Q3 ve Q4 ayrı ayrı 0–720 saniye sınırına uymalı; aralık dışı süreler geçerli kapsamdan çıkarılıp ayrı bulguda sayılır. Tahmin anı girdisine alınmayacak; gerçekleşen hedef sonradan karşılaştırılır.",
+          "observedCount": 14268,
+          "expectedCount": 14268
+        },
+        {
+          "id": "quarter_time_range",
+          "title": "Çeyrek süresi 0–720 saniye aralığı denetimi",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=1,2,3,4 / seconds_played",
+          "detail": "Non-null oyuncu çeyrek süresi 0–720 saniye aralığında olmalıdır. Aralık dışı kayıtlar H1/H2 geçerli süre sayımına alınmaz. Ham veri otomatik onarılmaz; ilgili maç/kaynak R03 öncesinde incelenmelidir. Sayılan çeyrek satırları oyuncu-maç sayısı değildir.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "halftime_score",
+          "title": "Devre skor farkını türetme kaynağı",
+          "status": "ready",
+          "source": "nba.team_box_scores scope_no=1,2",
+          "detail": "İki takımın Q1/Q2 PTS satırları; fark R03/R09'da hesaplanabilir.",
+          "observedCount": 684,
+          "expectedCount": 684
+        },
+        {
+          "id": "card_match",
+          "title": "H1 ham gözlemlerinin günlük kart eşleşmesi",
+          "status": "attention",
+          "source": "ml.historical_player_days + nba.games.game_date",
+          "detail": "Aynı player_id/sezon/kesit günü; veri seti yoksa yıllık sezon sonu kartı yerine konmaz. Geniş kadro evrenindeki 41 kart eşleşmeyen gözlem, oyuncunun aynı sezondaki ilk görünümüdür; bu durum eksik maç arşivi demek değildir. R03 ilk görünüm kart seçimini kurar.",
+          "observedCount": 0,
+          "expectedCount": 14268
+        },
+        {
+          "id": "card_structure",
+          "title": "Dört kart penceresi ve H1/H2 alt satırları",
+          "status": "unavailable",
+          "source": "ml.historical_player_windows / historical_player_window_halves",
+          "detail": "Sezon içi + 5 + 10 + 20 birlikte depolanmıştır. Örnek/eksik örnek sayıları korunur; hangi pencerelerin modelde kullanılacağı sonraki deney konusudur.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "card_metric_support",
+          "title": "Kart süre metriğinin geçerli/eksik örnek kapsamı",
+          "status": "unavailable",
+          "source": "ml.historical_player_window_halves.SecondsPlayed.ValidGames/MissingGames",
+          "detail": "H1 0, H2 0 alt satırda en az bir geçmiş süre örneği eksik. Bu tüm arşivin kullanılamaz olduğu anlamına gelmez; geçerli/eksik örnek paydası korunmalı, null sıfıra çevrilmemeli. Satır sayısı oyuncu/maç adedi değildir.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "card_chronology",
+          "title": "Kart kesit tarihi, üye maç ve review denetimi",
+          "status": "unavailable",
+          "source": "Kart tarih alanları, pencere üye maç kimlikleri, source katalog ve annual bağı",
+          "detail": "İhlal sayısı sıfır olmalı; kart günü ve sonraki maçlar geçmişe giremez. Bu kontrol arşiv manifestinin tamamını yeniden hesaplamaz; R03 typed reader payload denetimini uygular.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "depth_history",
+          "title": "Pozisyon/hiyerarşi arşivi ve tarihsel kullanım",
+          "status": "attention",
+          "source": "nba.team_depth_charts / versions / entries / layout_entries",
+          "detail": "Chart mevcudiyeti sayıldı. Tam sezon SourceOrder ve güncel DisplayOrder geçmişteki koç önceliği olarak kabul edilmedi. Maç öncesi geçerli sıralama kaynağını R03/R05'te bağlamak gerekir.",
+          "observedCount": 30,
+          "expectedCount": 30
+        },
+        {
+          "id": "roster_normalization",
+          "title": "Devre aday kadrosunun kaynak eşleştirmesi",
+          "status": "derivable",
+          "source": "nba.game_players + Q1/Q2 katılım/oyuncu satırları",
+          "detail": "Geniş arşiv ve çeyrek sunumu ayrıdır. Maç sonu oynadı/oynamadı durumu devre uygunluğu yerine kullanılmaz. H1=0 oyuncuları korunarak R03'te aday kimliği kurulacak.",
+          "observedCount": 22728,
+          "expectedCount": null
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2024,
+      "metrics": [
+        {
+          "key": "scored_games",
+          "label": "Review dışlandıktan sonra test kapsamındaki maç",
+          "value": 1224,
+          "unit": "maç",
+          "note": "01.01.2023 ve sonrası; final ve normal sezon. Model testi henüz çalıştırılmadı."
+        },
+        {
+          "key": "game_days",
+          "label": "Test kapsamındaki maç günü",
+          "value": 160,
+          "unit": "gün",
+          "note": "Kaynağın game_date alanındaki ayrı gün sayısı."
+        },
+        {
+          "key": "h1_listed_player_games",
+          "label": "Q1/Q2 ham satırı bulunan oyuncu-maç",
+          "value": 26264,
+          "unit": "oyuncu-maç",
+          "note": "En az bir ilk yarı çeyrek satırı mevcut. Geniş kadro arşivi ile ayrı payda."
+        },
+        {
+          "key": "h1_complete_player_games",
+          "label": "H1 süresi 0–720 sn/çeyrek sınırına uygun gözlem",
+          "value": 26264,
+          "unit": "oyuncu-maç",
+          "note": "Her iki ilk yarı çeyreğinin süresi 0–720 saniye aralığında biliniyor veya çelişkisiz oynamadı bilgisi açıkça false. Eksik satır 0 sayılmaz; aralık dışı süre geçerli kapsamdan çıkarılır, kaynak değiştirilmez."
+        },
+        {
+          "key": "h2_complete_player_games",
+          "label": "H2 süresi 0–720 sn/çeyrek sınırına uygun gözlem",
+          "value": 26264,
+          "unit": "oyuncu-maç",
+          "note": "Q3 ve Q4 için ayrı ayrı 0–720 saniye sınırı ve çelişkisiz açık oynamadı kuralı geçerlidir. Yalnız hedef kapsamı denetimidir, girdi değildir. Aralık dışı kaynak süreleri düzeltilmez."
+        },
+        {
+          "key": "h1_zero_player_games",
+          "label": "Bilinen H1=0 gözlemi",
+          "value": 2988,
+          "unit": "oyuncu-maç",
+          "note": "İki çeyrek de biliniyor ve toplam 0; bu oyuncular otomatik elenmez. Çeyrek satırı olmayan DNP bu sayıya eklenmedi."
+        },
+        {
+          "key": "matched_h1_card_player_games",
+          "label": "H1 çeyrek gözlemiyle aynı gün kart eşleşmesi",
+          "value": 26213,
+          "unit": "oyuncu-maç",
+          "note": "İlk yarı ham gözlemi olan oyuncu, aynı sezon ve maç günü kesitindeki yayınlanmış günlük kartla eşleşir. Bu sayı kartın tüm kalite kontrollerinden geçtiği anlamına gelmez."
+        },
+        {
+          "key": "review_excluded_games",
+          "label": "Review nedeniyle dışlanan maç",
+          "value": 6,
+          "unit": "maç",
+          "note": "Güncel review durumu approved olmayan tüm maçlar; KeepsApprovedData istisnası uygulanmaz."
+        },
+        {
+          "key": "catalogue_games",
+          "label": "Normal sezon kataloğundaki maç",
+          "value": 1230,
+          "unit": "maç",
+          "note": "Kaynak sezon üyeliği ve counts_toward_regular_season esas alınır."
+        },
+        {
+          "key": "final_games",
+          "label": "Tamamlanan normal sezon maçı",
+          "value": 1230,
+          "unit": "maç",
+          "note": "Review dahil arşiv sayısı; tarihe göre başlangıç filtresinden önce."
+        },
+        {
+          "key": "warmup_games",
+          "label": "Puanlama öncesi aynı sezon ısınma maçı",
+          "value": 0,
+          "unit": "maç",
+          "note": "01.01.2023 öncesi final, review dışı; ileride aynı sezon eğitim geçmişinde kullanılabilir."
+        },
+        {
+          "key": "roster_player_games",
+          "label": "Geniş maç kadrosu arşiv gözlemi",
+          "value": 43189,
+          "unit": "oyuncu-maç",
+          "note": "game_players tüm katılım durumları: played/dnp/dnd/inactive/unknown. Bu kayıtların tümü devre adayı kabul edilmedi; R03 kaynak kadroyu normalize eder."
+        },
+        {
+          "key": "roster_players",
+          "label": "Geniş kadro arşivindeki farklı oyuncu",
+          "value": 595,
+          "unit": "oyuncu",
+          "note": "Test kapsamındaki maçlarda distinct player_id."
+        },
+        {
+          "key": "roster_unknown_status",
+          "label": "Arşiv katılım durumu unknown",
+          "value": 0,
+          "unit": "oyuncu-maç",
+          "note": "Bilinmeyen durum 0 dakika veya kadro dışı olarak yorumlanmaz."
+        },
+        {
+          "key": "h1_paired_player_games",
+          "label": "Her iki H1 ham çeyrek satırı bulunan",
+          "value": 26264,
+          "unit": "oyuncu-maç",
+          "note": "Süre veya istatistik null olabilir; H1 bilinen süre sayısı ayrıca gösterilir."
+        },
+        {
+          "key": "h2_listed_player_games",
+          "label": "Q3/Q4 ham satırı bulunan oyuncu-maç",
+          "value": 26264,
+          "unit": "oyuncu-maç",
+          "note": "Yalnız hedef arşiv kapsamı; devre adayını belirlemek için kullanılmaz."
+        },
+        {
+          "key": "h1_unlisted_inactive_dnd",
+          "label": "H1 ham satırı olmayan inactive/dnd arşiv gözlemi",
+          "value": 11632,
+          "unit": "oyuncu-maç",
+          "note": "Maç sonu arşiv durumudur; devrede bilinmiş oyuncu uygunluğu olarak kullanılmaz."
+        },
+        {
+          "key": "h1_unlisted_other",
+          "label": "H1 ham satırı olmayan diğer arşiv gözlemi",
+          "value": 5293,
+          "unit": "oyuncu-maç",
+          "note": "DNP dahil; çeyrek UI gösterimi ile ham depolama ayrı olabilir. R03 mevcut katılım/sunum sözleşmesini kullanır."
+        },
+        {
+          "key": "h1_complete_stats",
+          "label": "H1 temel istatistikleri tam çeyrek gözlemi",
+          "value": 26264,
+          "unit": "oyuncu-maç",
+          "note": "FGM/FGA/3PM/3PA/FTM/FTA/ORB/DRB/TRB/AST/STL/BLK/TOV/PF/PTS; açık oynamadı false sıfır sayılabilir."
+        },
+        {
+          "key": "h1_complete_participation",
+          "label": "Q1 ve Q2 katılım bilgisi bilinen",
+          "value": 26264,
+          "unit": "oyuncu-maç",
+          "note": "Her iki ham çeyrekte participated_in_scope null değil."
+        },
+        {
+          "key": "quarter_nonappearance_conflicts",
+          "label": "Oynamadı bilgisiyle pozitif istatistik çelişkisi",
+          "value": 0,
+          "unit": "çeyrek satırı",
+          "note": "participated_in_scope=false iken süre veya temel istatistik pozitif; bu satır bilinen süre/sıfır kapsamına alınmaz, beklenen 0."
+        },
+        {
+          "key": "quarter_invalid_seconds",
+          "label": "0–720 saniye sınırı dışındaki çeyrek süresi",
+          "value": 0,
+          "unit": "çeyrek satırı",
+          "note": "Q1–Q4 ham oyuncu kaydında nonnull SecondsPlayed < 0 veya > 720. Bu satırlar H1/H2 geçerli süre kapsamına girmez; arşivde korunur ve R03 öncesi incelenir. Beklenen 0; null ölçümler bu sayıya dahil değildir."
+        },
+        {
+          "key": "h1_complete_games",
+          "label": "Listelenen H1 oyuncu süreleri tam maç",
+          "value": 1224,
+          "unit": "maç",
+          "note": "En az bir ilk yarı çeyrek gözlemi vardır ve ilk yarıda ham satırı bulunan tüm oyuncuların iki çeyrek süresi bilinir. Geniş kadrodaki satırsız DNP için sıfır varsayılmaz."
+        },
+        {
+          "key": "h2_complete_games",
+          "label": "Listelenen H2 hedef süreleri tam maç",
+          "value": 1224,
+          "unit": "maç",
+          "note": "Q3/Q4 ham satırı bulunan tüm oyuncu hedefleri bilinir. Aday eşleştirme ve takım toplamı kabulü R03'tedir."
+        },
+        {
+          "key": "h1_team_score_games",
+          "label": "İki takımın H1 skor satırları tam maç",
+          "value": 1224,
+          "unit": "maç",
+          "note": "İki takım × Q1/Q2 = dört nonnull PTS satırı; devre farkı buradan türetilebilir."
+        },
+        {
+          "key": "published_datasets",
+          "label": "Yayınlanmış tarihsel günlük kart veri seti",
+          "value": 1,
+          "unit": "veri seti",
+          "note": "Tüm sürümler sayılır. Özellik satırı sayımları yalnız en son published_at/dataset_id veri setine aittir."
+        },
+        {
+          "key": "selected_dataset_id",
+          "label": "Envanterde seçilen kart veri seti kimliği",
+          "value": 1,
+          "unit": "kimlik",
+          "note": "0 yayınlanmış veri seti olmadığını gösterir; bir performans ölçümü değildir."
+        },
+        {
+          "key": "card_player_days",
+          "label": "Seçili veri setinde oyuncu-gün kartı",
+          "value": 104743,
+          "unit": "oyuncu-gün",
+          "note": "Oyuncu-maç değildir; o gün maçı olmayan oyuncular da günlük evrende bulunabilir."
+        },
+        {
+          "key": "card_game_days",
+          "label": "Kart kaydı bulunan farklı kesit günü",
+          "value": 160,
+          "unit": "gün",
+          "note": "as_of_date_exclusive; yalnız test kapsamı değil yayınlanan veri setinin tamamı."
+        },
+        {
+          "key": "card_ready_days",
+          "label": "Ready günlük kart kontrol noktası",
+          "value": 160,
+          "unit": "gün",
+          "note": "Seçili veri setinin tamamında status=ready olan gün."
+        },
+        {
+          "key": "card_expected_player_days",
+          "label": "Yayın manifestinde beklenen oyuncu-gün",
+          "value": 104743,
+          "unit": "oyuncu-gün",
+          "note": "Seçili veri setinin kayıtlı ExpectedPlayerDayCount değeri."
+        },
+        {
+          "key": "card_window_0",
+          "label": "Sezon içi kart pencere satırı",
+          "value": 104743,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_5",
+          "label": "Son 5 kart pencere satırı",
+          "value": 104743,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_10",
+          "label": "Son 10 kart pencere satırı",
+          "value": 104743,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_20",
+          "label": "Son 20 kart pencere satırı",
+          "value": 104743,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_half_rows",
+          "label": "Kart H1/H2 alt satırı",
+          "value": 837944,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için dört pencere × iki yarı = sekiz beklenen satır."
+        },
+        {
+          "key": "card_supported_half_rows",
+          "label": "En az bir geçerli süre örneği olan kart alt satırı",
+          "value": 651448,
+          "unit": "satır",
+          "note": "SecondsPlayed.ValidGames > 0. Örnek sayısı tam ve eşit varsayılmaz."
+        },
+        {
+          "key": "card_zero_history_days",
+          "label": "Sezon içi kullanılabilir geçmişi sıfır kart günü",
+          "value": 16614,
+          "unit": "oyuncu-gün",
+          "note": "IncludedPlayerGames=0. Sezon başı/yeni oyuncu kaydı olabilir; eksik ham sezon verisi anlamına gelmez."
+        },
+        {
+          "key": "card_missing_time_half_rows",
+          "label": "En az bir eksik süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "SecondsPlayed.MissingGames > 0; null ölçüm 0'a çevrilmez."
+        },
+        {
+          "key": "card_missing_h1_time_half_rows",
+          "label": "Eksik H1 süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Scope=H1 ve SecondsPlayed.MissingGames > 0; dört pencere içinde aynı eski maç birden fazla kart gününü etkileyebilir."
+        },
+        {
+          "key": "card_missing_h2_time_half_rows",
+          "label": "Eksik H2 süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Scope=H2 ve SecondsPlayed.MissingGames > 0; oyuncu veya ham maç adedi değildir."
+        },
+        {
+          "key": "card_cutoff_violations",
+          "label": "Kart pencere tarih kesiti ihlali",
+          "value": 0,
+          "unit": "pencere",
+          "note": "İlk/son gözlem veya son oynama tarihi kart gününe eşit/sonra; beklenen 0."
+        },
+        {
+          "key": "card_member_violations",
+          "label": "Kart pencere üye maç tarihi/sezon ihlali",
+          "value": 0,
+          "unit": "pencere",
+          "note": "5/10/20 üye maç kimliği yok, başka sezon veya kart günü ve sonrası; beklenen 0. Sezon içi üye kimlikleri kaynak kataloğundan türetilir."
+        },
+        {
+          "key": "card_source_review_games",
+          "label": "Kart kaynağında dışlanmamış güncel review maçı",
+          "value": 0,
+          "unit": "kaynak-maç",
+          "note": "Seçili dondurulmuş kaynağın bugün review isteyen maçı kullanması; beklenen 0. Eski kaynağın güncel review ile yeniden eşleştirilmesi gerekir."
+        },
+        {
+          "key": "card_full_review_policy_datasets",
+          "label": "Tam review dışlama sözleşmeli seçili veri seti",
+          "value": 1,
+          "unit": "veri seti",
+          "note": "exclude_review_games_v2 + historical-player-day-v2; seçili set varsa beklenen 1."
+        },
+        {
+          "key": "matched_card_player_games",
+          "label": "Geniş kadro arşiviyle aynı gün kart eşleşmesi",
+          "value": 43066,
+          "unit": "oyuncu-maç",
+          "note": "Geniş game_players evreni ile exact gün/sezon/player_id eşleşmesi; nihai model adayı kapsamı değildir."
+        },
+        {
+          "key": "unmatched_card_no_prior",
+          "label": "Kartı eşleşmeyen, aynı sezonda önceki gözlemi olmayan",
+          "value": 123,
+          "unit": "oyuncu-maç",
+          "note": "Geniş kadro evreninde aynı gün kartı yok ve daha eski aynı sezon nonreview kadro gözlemi yok. İlk sezon görünümü olabilir; eksik maç arşivi anlamına gelmez. İlk görünümde annual/günlük kart seçimi R03'tedir."
+        },
+        {
+          "key": "card_invalid_annual_links",
+          "label": "Önceki sezon yıllık kart bağı ihlali",
+          "value": 0,
+          "unit": "oyuncu-gün",
+          "note": "Bağlı annual kart farklı oyuncuya veya önceki sezon dışına ait; beklenen 0."
+        },
+        {
+          "key": "annual_card_versions",
+          "label": "Yıllık kart kayıt/sürüm sayısı",
+          "value": 595,
+          "unit": "kayıt",
+          "note": "Aynı oyuncunun birden fazla sürümü olabilir. Sezon sonu kartı o sezonun geçmiş günlerinde kullanılamaz."
+        },
+        {
+          "key": "annual_card_players",
+          "label": "Yıllık kartı bulunan farklı oyuncu",
+          "value": 595,
+          "unit": "oyuncu",
+          "note": "Distinct player_id; günlük geçmiş kartı kapsamasıyla aynı kavram değildir."
+        },
+        {
+          "key": "legacy_daily_states",
+          "label": "Alternatif günlük durum tablosu kaydı",
+          "value": 0,
+          "unit": "kayıt",
+          "note": "player_season_daily_states; bu tablo boş olsa da historical_player_days yayınları bulunabilir."
+        },
+        {
+          "key": "team_seasons",
+          "label": "Takım-sezon kimliği",
+          "value": 30,
+          "unit": "takım",
+          "note": "Kanonik team_seasons; oyuncu kimlikleri ve maçtaki takım bağı FK ile bağlıdır."
+        },
+        {
+          "key": "depth_teams",
+          "label": "Güncel depth chart bulunan takım",
+          "value": 30,
+          "unit": "takım",
+          "note": "Arşiv mevcudiyeti; geçmiş maç öncesi geçerli öncelik kanıtı değildir."
+        },
+        {
+          "key": "depth_versions",
+          "label": "Depth chart içerik sürümü",
+          "value": 30,
+          "unit": "sürüm",
+          "note": "Sezondaki tüm kayıtlı içerik sürümleri."
+        },
+        {
+          "key": "depth_season_summary_teams",
+          "label": "Tam sezon özeti türündeki chart",
+          "value": 30,
+          "unit": "takım",
+          "note": "season_summary, tarihsel maç öncesi rol/sıralama yerine otomatik kullanılamaz."
+        },
+        {
+          "key": "depth_current_snapshot_teams",
+          "label": "Güncel kesit türündeki chart",
+          "value": 0,
+          "unit": "takım",
+          "note": "current_snapshot; geçmiş etkinlik tarihi ayrıca doğrulanmalıdır."
+        },
+        {
+          "key": "depth_position_entries",
+          "label": "Güncel chart pozisyon satırı",
+          "value": 657,
+          "unit": "satır",
+          "note": "Bir oyuncu birden fazla pozisyonda olabilir; benzersiz oyuncu sayısı değildir."
+        },
+        {
+          "key": "depth_distinct_team_players",
+          "label": "Chart takım-oyuncu bağı",
+          "value": 657,
+          "unit": "takım-oyuncu",
+          "note": "Takım içinde distinct player_id; sezonda takımlar arasında tekrar olabilir."
+        },
+        {
+          "key": "depth_layout_entries",
+          "label": "Güncel manuel düzen pozisyon satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "DisplayOrder; geçmiş maç öncesi etkinliğini ispatlayan tarih yoksa doğrudan girdi olamaz."
+        }
+      ],
+      "checks": [
+        {
+          "id": "h1_raw",
+          "title": "H1 çeyrek süresi ve tüm temel istatistikler",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=1,2",
+          "detail": "Payda en az bir H1 ham satırı bulunan oyuncu-maçtır. Her çeyrek 0–720 saniye sınırında olmalı; aralık dışı süre geçerli kapsamdan çıkarılır ve ayrı bulguda sayılır. Satırsız geniş kadro kayıtları otomatik eksik veri veya sıfır süre değildir; R03 devre girdisi normalizasyonunu yapar.",
+          "observedCount": 26264,
+          "expectedCount": 26264
+        },
+        {
+          "id": "h2_target",
+          "title": "Q3+Q4 hedef arşivi",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=3,4",
+          "detail": "Yalnız H2 ham gözlem paydası. Q3 ve Q4 ayrı ayrı 0–720 saniye sınırına uymalı; aralık dışı süreler geçerli kapsamdan çıkarılıp ayrı bulguda sayılır. Tahmin anı girdisine alınmayacak; gerçekleşen hedef sonradan karşılaştırılır.",
+          "observedCount": 26264,
+          "expectedCount": 26264
+        },
+        {
+          "id": "quarter_time_range",
+          "title": "Çeyrek süresi 0–720 saniye aralığı denetimi",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=1,2,3,4 / seconds_played",
+          "detail": "Non-null oyuncu çeyrek süresi 0–720 saniye aralığında olmalıdır. Aralık dışı kayıtlar H1/H2 geçerli süre sayımına alınmaz. Ham veri otomatik onarılmaz; ilgili maç/kaynak R03 öncesinde incelenmelidir. Sayılan çeyrek satırları oyuncu-maç sayısı değildir.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "halftime_score",
+          "title": "Devre skor farkını türetme kaynağı",
+          "status": "ready",
+          "source": "nba.team_box_scores scope_no=1,2",
+          "detail": "İki takımın Q1/Q2 PTS satırları; fark R03/R09'da hesaplanabilir.",
+          "observedCount": 1224,
+          "expectedCount": 1224
+        },
+        {
+          "id": "card_match",
+          "title": "H1 ham gözlemlerinin günlük kart eşleşmesi",
+          "status": "attention",
+          "source": "ml.historical_player_days + nba.games.game_date",
+          "detail": "Aynı player_id/sezon/kesit günü; veri seti yoksa yıllık sezon sonu kartı yerine konmaz. Geniş kadro evrenindeki 123 kart eşleşmeyen gözlem, oyuncunun aynı sezondaki ilk görünümüdür; bu durum eksik maç arşivi demek değildir. R03 ilk görünüm kart seçimini kurar.",
+          "observedCount": 26213,
+          "expectedCount": 26264
+        },
+        {
+          "id": "card_structure",
+          "title": "Dört kart penceresi ve H1/H2 alt satırları",
+          "status": "ready",
+          "source": "ml.historical_player_windows / historical_player_window_halves",
+          "detail": "Sezon içi + 5 + 10 + 20 birlikte depolanmıştır. Örnek/eksik örnek sayıları korunur; hangi pencerelerin modelde kullanılacağı sonraki deney konusudur.",
+          "observedCount": 837944,
+          "expectedCount": 837944
+        },
+        {
+          "id": "card_metric_support",
+          "title": "Kart süre metriğinin geçerli/eksik örnek kapsamı",
+          "status": "ready",
+          "source": "ml.historical_player_window_halves.SecondsPlayed.ValidGames/MissingGames",
+          "detail": "H1 0, H2 0 alt satırda en az bir geçmiş süre örneği eksik. Bu tüm arşivin kullanılamaz olduğu anlamına gelmez; geçerli/eksik örnek paydası korunmalı, null sıfıra çevrilmemeli. Satır sayısı oyuncu/maç adedi değildir.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "card_chronology",
+          "title": "Kart kesit tarihi, üye maç ve review denetimi",
+          "status": "ready",
+          "source": "Kart tarih alanları, pencere üye maç kimlikleri, source katalog ve annual bağı",
+          "detail": "İhlal sayısı sıfır olmalı; kart günü ve sonraki maçlar geçmişe giremez. Bu kontrol arşiv manifestinin tamamını yeniden hesaplamaz; R03 typed reader payload denetimini uygular.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "depth_history",
+          "title": "Pozisyon/hiyerarşi arşivi ve tarihsel kullanım",
+          "status": "attention",
+          "source": "nba.team_depth_charts / versions / entries / layout_entries",
+          "detail": "Chart mevcudiyeti sayıldı. Tam sezon SourceOrder ve güncel DisplayOrder geçmişteki koç önceliği olarak kabul edilmedi. Maç öncesi geçerli sıralama kaynağını R03/R05'te bağlamak gerekir.",
+          "observedCount": 30,
+          "expectedCount": 30
+        },
+        {
+          "id": "roster_normalization",
+          "title": "Devre aday kadrosunun kaynak eşleştirmesi",
+          "status": "derivable",
+          "source": "nba.game_players + Q1/Q2 katılım/oyuncu satırları",
+          "detail": "Geniş arşiv ve çeyrek sunumu ayrıdır. Maç sonu oynadı/oynamadı durumu devre uygunluğu yerine kullanılmaz. H1=0 oyuncuları korunarak R03'te aday kimliği kurulacak.",
+          "observedCount": 43189,
+          "expectedCount": null
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2025,
+      "metrics": [
+        {
+          "key": "scored_games",
+          "label": "Review dışlandıktan sonra test kapsamındaki maç",
+          "value": 1227,
+          "unit": "maç",
+          "note": "01.01.2023 ve sonrası; final ve normal sezon. Model testi henüz çalıştırılmadı."
+        },
+        {
+          "key": "game_days",
+          "label": "Test kapsamındaki maç günü",
+          "value": 163,
+          "unit": "gün",
+          "note": "Kaynağın game_date alanındaki ayrı gün sayısı."
+        },
+        {
+          "key": "h1_listed_player_games",
+          "label": "Q1/Q2 ham satırı bulunan oyuncu-maç",
+          "value": 26233,
+          "unit": "oyuncu-maç",
+          "note": "En az bir ilk yarı çeyrek satırı mevcut. Geniş kadro arşivi ile ayrı payda."
+        },
+        {
+          "key": "h1_complete_player_games",
+          "label": "H1 süresi 0–720 sn/çeyrek sınırına uygun gözlem",
+          "value": 26233,
+          "unit": "oyuncu-maç",
+          "note": "Her iki ilk yarı çeyreğinin süresi 0–720 saniye aralığında biliniyor veya çelişkisiz oynamadı bilgisi açıkça false. Eksik satır 0 sayılmaz; aralık dışı süre geçerli kapsamdan çıkarılır, kaynak değiştirilmez."
+        },
+        {
+          "key": "h2_complete_player_games",
+          "label": "H2 süresi 0–720 sn/çeyrek sınırına uygun gözlem",
+          "value": 26233,
+          "unit": "oyuncu-maç",
+          "note": "Q3 ve Q4 için ayrı ayrı 0–720 saniye sınırı ve çelişkisiz açık oynamadı kuralı geçerlidir. Yalnız hedef kapsamı denetimidir, girdi değildir. Aralık dışı kaynak süreleri düzeltilmez."
+        },
+        {
+          "key": "h1_zero_player_games",
+          "label": "Bilinen H1=0 gözlemi",
+          "value": 2767,
+          "unit": "oyuncu-maç",
+          "note": "İki çeyrek de biliniyor ve toplam 0; bu oyuncular otomatik elenmez. Çeyrek satırı olmayan DNP bu sayıya eklenmedi."
+        },
+        {
+          "key": "matched_h1_card_player_games",
+          "label": "H1 çeyrek gözlemiyle aynı gün kart eşleşmesi",
+          "value": 26180,
+          "unit": "oyuncu-maç",
+          "note": "İlk yarı ham gözlemi olan oyuncu, aynı sezon ve maç günü kesitindeki yayınlanmış günlük kartla eşleşir. Bu sayı kartın tüm kalite kontrollerinden geçtiği anlamına gelmez."
+        },
+        {
+          "key": "review_excluded_games",
+          "label": "Review nedeniyle dışlanan maç",
+          "value": 3,
+          "unit": "maç",
+          "note": "Güncel review durumu approved olmayan tüm maçlar; KeepsApprovedData istisnası uygulanmaz."
+        },
+        {
+          "key": "catalogue_games",
+          "label": "Normal sezon kataloğundaki maç",
+          "value": 1230,
+          "unit": "maç",
+          "note": "Kaynak sezon üyeliği ve counts_toward_regular_season esas alınır."
+        },
+        {
+          "key": "final_games",
+          "label": "Tamamlanan normal sezon maçı",
+          "value": 1230,
+          "unit": "maç",
+          "note": "Review dahil arşiv sayısı; tarihe göre başlangıç filtresinden önce."
+        },
+        {
+          "key": "warmup_games",
+          "label": "Puanlama öncesi aynı sezon ısınma maçı",
+          "value": 0,
+          "unit": "maç",
+          "note": "01.01.2023 öncesi final, review dışı; ileride aynı sezon eğitim geçmişinde kullanılabilir."
+        },
+        {
+          "key": "roster_player_games",
+          "label": "Geniş maç kadrosu arşiv gözlemi",
+          "value": 43282,
+          "unit": "oyuncu-maç",
+          "note": "game_players tüm katılım durumları: played/dnp/dnd/inactive/unknown. Bu kayıtların tümü devre adayı kabul edilmedi; R03 kaynak kadroyu normalize eder."
+        },
+        {
+          "key": "roster_players",
+          "label": "Geniş kadro arşivindeki farklı oyuncu",
+          "value": 589,
+          "unit": "oyuncu",
+          "note": "Test kapsamındaki maçlarda distinct player_id."
+        },
+        {
+          "key": "roster_unknown_status",
+          "label": "Arşiv katılım durumu unknown",
+          "value": 0,
+          "unit": "oyuncu-maç",
+          "note": "Bilinmeyen durum 0 dakika veya kadro dışı olarak yorumlanmaz."
+        },
+        {
+          "key": "h1_paired_player_games",
+          "label": "Her iki H1 ham çeyrek satırı bulunan",
+          "value": 26233,
+          "unit": "oyuncu-maç",
+          "note": "Süre veya istatistik null olabilir; H1 bilinen süre sayısı ayrıca gösterilir."
+        },
+        {
+          "key": "h2_listed_player_games",
+          "label": "Q3/Q4 ham satırı bulunan oyuncu-maç",
+          "value": 26233,
+          "unit": "oyuncu-maç",
+          "note": "Yalnız hedef arşiv kapsamı; devre adayını belirlemek için kullanılmaz."
+        },
+        {
+          "key": "h1_unlisted_inactive_dnd",
+          "label": "H1 ham satırı olmayan inactive/dnd arşiv gözlemi",
+          "value": 12075,
+          "unit": "oyuncu-maç",
+          "note": "Maç sonu arşiv durumudur; devrede bilinmiş oyuncu uygunluğu olarak kullanılmaz."
+        },
+        {
+          "key": "h1_unlisted_other",
+          "label": "H1 ham satırı olmayan diğer arşiv gözlemi",
+          "value": 4974,
+          "unit": "oyuncu-maç",
+          "note": "DNP dahil; çeyrek UI gösterimi ile ham depolama ayrı olabilir. R03 mevcut katılım/sunum sözleşmesini kullanır."
+        },
+        {
+          "key": "h1_complete_stats",
+          "label": "H1 temel istatistikleri tam çeyrek gözlemi",
+          "value": 26233,
+          "unit": "oyuncu-maç",
+          "note": "FGM/FGA/3PM/3PA/FTM/FTA/ORB/DRB/TRB/AST/STL/BLK/TOV/PF/PTS; açık oynamadı false sıfır sayılabilir."
+        },
+        {
+          "key": "h1_complete_participation",
+          "label": "Q1 ve Q2 katılım bilgisi bilinen",
+          "value": 26233,
+          "unit": "oyuncu-maç",
+          "note": "Her iki ham çeyrekte participated_in_scope null değil."
+        },
+        {
+          "key": "quarter_nonappearance_conflicts",
+          "label": "Oynamadı bilgisiyle pozitif istatistik çelişkisi",
+          "value": 0,
+          "unit": "çeyrek satırı",
+          "note": "participated_in_scope=false iken süre veya temel istatistik pozitif; bu satır bilinen süre/sıfır kapsamına alınmaz, beklenen 0."
+        },
+        {
+          "key": "quarter_invalid_seconds",
+          "label": "0–720 saniye sınırı dışındaki çeyrek süresi",
+          "value": 0,
+          "unit": "çeyrek satırı",
+          "note": "Q1–Q4 ham oyuncu kaydında nonnull SecondsPlayed < 0 veya > 720. Bu satırlar H1/H2 geçerli süre kapsamına girmez; arşivde korunur ve R03 öncesi incelenir. Beklenen 0; null ölçümler bu sayıya dahil değildir."
+        },
+        {
+          "key": "h1_complete_games",
+          "label": "Listelenen H1 oyuncu süreleri tam maç",
+          "value": 1227,
+          "unit": "maç",
+          "note": "En az bir ilk yarı çeyrek gözlemi vardır ve ilk yarıda ham satırı bulunan tüm oyuncuların iki çeyrek süresi bilinir. Geniş kadrodaki satırsız DNP için sıfır varsayılmaz."
+        },
+        {
+          "key": "h2_complete_games",
+          "label": "Listelenen H2 hedef süreleri tam maç",
+          "value": 1227,
+          "unit": "maç",
+          "note": "Q3/Q4 ham satırı bulunan tüm oyuncu hedefleri bilinir. Aday eşleştirme ve takım toplamı kabulü R03'tedir."
+        },
+        {
+          "key": "h1_team_score_games",
+          "label": "İki takımın H1 skor satırları tam maç",
+          "value": 1227,
+          "unit": "maç",
+          "note": "İki takım × Q1/Q2 = dört nonnull PTS satırı; devre farkı buradan türetilebilir."
+        },
+        {
+          "key": "published_datasets",
+          "label": "Yayınlanmış tarihsel günlük kart veri seti",
+          "value": 1,
+          "unit": "veri seti",
+          "note": "Tüm sürümler sayılır. Özellik satırı sayımları yalnız en son published_at/dataset_id veri setine aittir."
+        },
+        {
+          "key": "selected_dataset_id",
+          "label": "Envanterde seçilen kart veri seti kimliği",
+          "value": 3,
+          "unit": "kimlik",
+          "note": "0 yayınlanmış veri seti olmadığını gösterir; bir performans ölçümü değildir."
+        },
+        {
+          "key": "card_player_days",
+          "label": "Seçili veri setinde oyuncu-gün kartı",
+          "value": 113751,
+          "unit": "oyuncu-gün",
+          "note": "Oyuncu-maç değildir; o gün maçı olmayan oyuncular da günlük evrende bulunabilir."
+        },
+        {
+          "key": "card_game_days",
+          "label": "Kart kaydı bulunan farklı kesit günü",
+          "value": 163,
+          "unit": "gün",
+          "note": "as_of_date_exclusive; yalnız test kapsamı değil yayınlanan veri setinin tamamı."
+        },
+        {
+          "key": "card_ready_days",
+          "label": "Ready günlük kart kontrol noktası",
+          "value": 163,
+          "unit": "gün",
+          "note": "Seçili veri setinin tamamında status=ready olan gün."
+        },
+        {
+          "key": "card_expected_player_days",
+          "label": "Yayın manifestinde beklenen oyuncu-gün",
+          "value": 113751,
+          "unit": "oyuncu-gün",
+          "note": "Seçili veri setinin kayıtlı ExpectedPlayerDayCount değeri."
+        },
+        {
+          "key": "card_window_0",
+          "label": "Sezon içi kart pencere satırı",
+          "value": 113751,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_5",
+          "label": "Son 5 kart pencere satırı",
+          "value": 113751,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_10",
+          "label": "Son 10 kart pencere satırı",
+          "value": 113751,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_20",
+          "label": "Son 20 kart pencere satırı",
+          "value": 113751,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_half_rows",
+          "label": "Kart H1/H2 alt satırı",
+          "value": 910008,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için dört pencere × iki yarı = sekiz beklenen satır."
+        },
+        {
+          "key": "card_supported_half_rows",
+          "label": "En az bir geçerli süre örneği olan kart alt satırı",
+          "value": 657648,
+          "unit": "satır",
+          "note": "SecondsPlayed.ValidGames > 0. Örnek sayısı tam ve eşit varsayılmaz."
+        },
+        {
+          "key": "card_zero_history_days",
+          "label": "Sezon içi kullanılabilir geçmişi sıfır kart günü",
+          "value": 24493,
+          "unit": "oyuncu-gün",
+          "note": "IncludedPlayerGames=0. Sezon başı/yeni oyuncu kaydı olabilir; eksik ham sezon verisi anlamına gelmez."
+        },
+        {
+          "key": "card_missing_time_half_rows",
+          "label": "En az bir eksik süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "SecondsPlayed.MissingGames > 0; null ölçüm 0'a çevrilmez."
+        },
+        {
+          "key": "card_missing_h1_time_half_rows",
+          "label": "Eksik H1 süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Scope=H1 ve SecondsPlayed.MissingGames > 0; dört pencere içinde aynı eski maç birden fazla kart gününü etkileyebilir."
+        },
+        {
+          "key": "card_missing_h2_time_half_rows",
+          "label": "Eksik H2 süre örneği olan kart alt satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "Scope=H2 ve SecondsPlayed.MissingGames > 0; oyuncu veya ham maç adedi değildir."
+        },
+        {
+          "key": "card_cutoff_violations",
+          "label": "Kart pencere tarih kesiti ihlali",
+          "value": 0,
+          "unit": "pencere",
+          "note": "İlk/son gözlem veya son oynama tarihi kart gününe eşit/sonra; beklenen 0."
+        },
+        {
+          "key": "card_member_violations",
+          "label": "Kart pencere üye maç tarihi/sezon ihlali",
+          "value": 0,
+          "unit": "pencere",
+          "note": "5/10/20 üye maç kimliği yok, başka sezon veya kart günü ve sonrası; beklenen 0. Sezon içi üye kimlikleri kaynak kataloğundan türetilir."
+        },
+        {
+          "key": "card_source_review_games",
+          "label": "Kart kaynağında dışlanmamış güncel review maçı",
+          "value": 0,
+          "unit": "kaynak-maç",
+          "note": "Seçili dondurulmuş kaynağın bugün review isteyen maçı kullanması; beklenen 0. Eski kaynağın güncel review ile yeniden eşleştirilmesi gerekir."
+        },
+        {
+          "key": "card_full_review_policy_datasets",
+          "label": "Tam review dışlama sözleşmeli seçili veri seti",
+          "value": 1,
+          "unit": "veri seti",
+          "note": "exclude_review_games_v2 + historical-player-day-v2; seçili set varsa beklenen 1."
+        },
+        {
+          "key": "matched_card_player_games",
+          "label": "Geniş kadro arşiviyle aynı gün kart eşleşmesi",
+          "value": 43160,
+          "unit": "oyuncu-maç",
+          "note": "Geniş game_players evreni ile exact gün/sezon/player_id eşleşmesi; nihai model adayı kapsamı değildir."
+        },
+        {
+          "key": "unmatched_card_no_prior",
+          "label": "Kartı eşleşmeyen, aynı sezonda önceki gözlemi olmayan",
+          "value": 122,
+          "unit": "oyuncu-maç",
+          "note": "Geniş kadro evreninde aynı gün kartı yok ve daha eski aynı sezon nonreview kadro gözlemi yok. İlk sezon görünümü olabilir; eksik maç arşivi anlamına gelmez. İlk görünümde annual/günlük kart seçimi R03'tedir."
+        },
+        {
+          "key": "card_invalid_annual_links",
+          "label": "Önceki sezon yıllık kart bağı ihlali",
+          "value": 0,
+          "unit": "oyuncu-gün",
+          "note": "Bağlı annual kart farklı oyuncuya veya önceki sezon dışına ait; beklenen 0."
+        },
+        {
+          "key": "annual_card_versions",
+          "label": "Yıllık kart kayıt/sürüm sayısı",
+          "value": 589,
+          "unit": "kayıt",
+          "note": "Aynı oyuncunun birden fazla sürümü olabilir. Sezon sonu kartı o sezonun geçmiş günlerinde kullanılamaz."
+        },
+        {
+          "key": "annual_card_players",
+          "label": "Yıllık kartı bulunan farklı oyuncu",
+          "value": 589,
+          "unit": "oyuncu",
+          "note": "Distinct player_id; günlük geçmiş kartı kapsamasıyla aynı kavram değildir."
+        },
+        {
+          "key": "legacy_daily_states",
+          "label": "Alternatif günlük durum tablosu kaydı",
+          "value": 0,
+          "unit": "kayıt",
+          "note": "player_season_daily_states; bu tablo boş olsa da historical_player_days yayınları bulunabilir."
+        },
+        {
+          "key": "team_seasons",
+          "label": "Takım-sezon kimliği",
+          "value": 30,
+          "unit": "takım",
+          "note": "Kanonik team_seasons; oyuncu kimlikleri ve maçtaki takım bağı FK ile bağlıdır."
+        },
+        {
+          "key": "depth_teams",
+          "label": "Güncel depth chart bulunan takım",
+          "value": 30,
+          "unit": "takım",
+          "note": "Arşiv mevcudiyeti; geçmiş maç öncesi geçerli öncelik kanıtı değildir."
+        },
+        {
+          "key": "depth_versions",
+          "label": "Depth chart içerik sürümü",
+          "value": 30,
+          "unit": "sürüm",
+          "note": "Sezondaki tüm kayıtlı içerik sürümleri."
+        },
+        {
+          "key": "depth_season_summary_teams",
+          "label": "Tam sezon özeti türündeki chart",
+          "value": 30,
+          "unit": "takım",
+          "note": "season_summary, tarihsel maç öncesi rol/sıralama yerine otomatik kullanılamaz."
+        },
+        {
+          "key": "depth_current_snapshot_teams",
+          "label": "Güncel kesit türündeki chart",
+          "value": 0,
+          "unit": "takım",
+          "note": "current_snapshot; geçmiş etkinlik tarihi ayrıca doğrulanmalıdır."
+        },
+        {
+          "key": "depth_position_entries",
+          "label": "Güncel chart pozisyon satırı",
+          "value": 654,
+          "unit": "satır",
+          "note": "Bir oyuncu birden fazla pozisyonda olabilir; benzersiz oyuncu sayısı değildir."
+        },
+        {
+          "key": "depth_distinct_team_players",
+          "label": "Chart takım-oyuncu bağı",
+          "value": 654,
+          "unit": "takım-oyuncu",
+          "note": "Takım içinde distinct player_id; sezonda takımlar arasında tekrar olabilir."
+        },
+        {
+          "key": "depth_layout_entries",
+          "label": "Güncel manuel düzen pozisyon satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "DisplayOrder; geçmiş maç öncesi etkinliğini ispatlayan tarih yoksa doğrudan girdi olamaz."
+        }
+      ],
+      "checks": [
+        {
+          "id": "h1_raw",
+          "title": "H1 çeyrek süresi ve tüm temel istatistikler",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=1,2",
+          "detail": "Payda en az bir H1 ham satırı bulunan oyuncu-maçtır. Her çeyrek 0–720 saniye sınırında olmalı; aralık dışı süre geçerli kapsamdan çıkarılır ve ayrı bulguda sayılır. Satırsız geniş kadro kayıtları otomatik eksik veri veya sıfır süre değildir; R03 devre girdisi normalizasyonunu yapar.",
+          "observedCount": 26233,
+          "expectedCount": 26233
+        },
+        {
+          "id": "h2_target",
+          "title": "Q3+Q4 hedef arşivi",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=3,4",
+          "detail": "Yalnız H2 ham gözlem paydası. Q3 ve Q4 ayrı ayrı 0–720 saniye sınırına uymalı; aralık dışı süreler geçerli kapsamdan çıkarılıp ayrı bulguda sayılır. Tahmin anı girdisine alınmayacak; gerçekleşen hedef sonradan karşılaştırılır.",
+          "observedCount": 26233,
+          "expectedCount": 26233
+        },
+        {
+          "id": "quarter_time_range",
+          "title": "Çeyrek süresi 0–720 saniye aralığı denetimi",
+          "status": "ready",
+          "source": "nba.player_box_scores scope_no=1,2,3,4 / seconds_played",
+          "detail": "Non-null oyuncu çeyrek süresi 0–720 saniye aralığında olmalıdır. Aralık dışı kayıtlar H1/H2 geçerli süre sayımına alınmaz. Ham veri otomatik onarılmaz; ilgili maç/kaynak R03 öncesinde incelenmelidir. Sayılan çeyrek satırları oyuncu-maç sayısı değildir.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "halftime_score",
+          "title": "Devre skor farkını türetme kaynağı",
+          "status": "ready",
+          "source": "nba.team_box_scores scope_no=1,2",
+          "detail": "İki takımın Q1/Q2 PTS satırları; fark R03/R09'da hesaplanabilir.",
+          "observedCount": 1227,
+          "expectedCount": 1227
+        },
+        {
+          "id": "card_match",
+          "title": "H1 ham gözlemlerinin günlük kart eşleşmesi",
+          "status": "attention",
+          "source": "ml.historical_player_days + nba.games.game_date",
+          "detail": "Aynı player_id/sezon/kesit günü; veri seti yoksa yıllık sezon sonu kartı yerine konmaz. Geniş kadro evrenindeki 122 kart eşleşmeyen gözlem, oyuncunun aynı sezondaki ilk görünümüdür; bu durum eksik maç arşivi demek değildir. R03 ilk görünüm kart seçimini kurar.",
+          "observedCount": 26180,
+          "expectedCount": 26233
+        },
+        {
+          "id": "card_structure",
+          "title": "Dört kart penceresi ve H1/H2 alt satırları",
+          "status": "ready",
+          "source": "ml.historical_player_windows / historical_player_window_halves",
+          "detail": "Sezon içi + 5 + 10 + 20 birlikte depolanmıştır. Örnek/eksik örnek sayıları korunur; hangi pencerelerin modelde kullanılacağı sonraki deney konusudur.",
+          "observedCount": 910008,
+          "expectedCount": 910008
+        },
+        {
+          "id": "card_metric_support",
+          "title": "Kart süre metriğinin geçerli/eksik örnek kapsamı",
+          "status": "ready",
+          "source": "ml.historical_player_window_halves.SecondsPlayed.ValidGames/MissingGames",
+          "detail": "H1 0, H2 0 alt satırda en az bir geçmiş süre örneği eksik. Bu tüm arşivin kullanılamaz olduğu anlamına gelmez; geçerli/eksik örnek paydası korunmalı, null sıfıra çevrilmemeli. Satır sayısı oyuncu/maç adedi değildir.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "card_chronology",
+          "title": "Kart kesit tarihi, üye maç ve review denetimi",
+          "status": "ready",
+          "source": "Kart tarih alanları, pencere üye maç kimlikleri, source katalog ve annual bağı",
+          "detail": "İhlal sayısı sıfır olmalı; kart günü ve sonraki maçlar geçmişe giremez. Bu kontrol arşiv manifestinin tamamını yeniden hesaplamaz; R03 typed reader payload denetimini uygular.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "depth_history",
+          "title": "Pozisyon/hiyerarşi arşivi ve tarihsel kullanım",
+          "status": "attention",
+          "source": "nba.team_depth_charts / versions / entries / layout_entries",
+          "detail": "Chart mevcudiyeti sayıldı. Tam sezon SourceOrder ve güncel DisplayOrder geçmişteki koç önceliği olarak kabul edilmedi. Maç öncesi geçerli sıralama kaynağını R03/R05'te bağlamak gerekir.",
+          "observedCount": 30,
+          "expectedCount": 30
+        },
+        {
+          "id": "roster_normalization",
+          "title": "Devre aday kadrosunun kaynak eşleştirmesi",
+          "status": "derivable",
+          "source": "nba.game_players + Q1/Q2 katılım/oyuncu satırları",
+          "detail": "Geniş arşiv ve çeyrek sunumu ayrıdır. Maç sonu oynadı/oynamadı durumu devre uygunluğu yerine kullanılmaz. H1=0 oyuncuları korunarak R03'te aday kimliği kurulacak.",
+          "observedCount": 43282,
+          "expectedCount": null
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2026,
+      "metrics": [
+        {
+          "key": "scored_games",
+          "label": "Review dışlandıktan sonra test kapsamındaki maç",
+          "value": 1223,
+          "unit": "maç",
+          "note": "01.01.2023 ve sonrası; final ve normal sezon. Model testi henüz çalıştırılmadı."
+        },
+        {
+          "key": "game_days",
+          "label": "Test kapsamındaki maç günü",
+          "value": 164,
+          "unit": "gün",
+          "note": "Kaynağın game_date alanındaki ayrı gün sayısı."
+        },
+        {
+          "key": "h1_listed_player_games",
+          "label": "Q1/Q2 ham satırı bulunan oyuncu-maç",
+          "value": 26495,
+          "unit": "oyuncu-maç",
+          "note": "En az bir ilk yarı çeyrek satırı mevcut. Geniş kadro arşivi ile ayrı payda."
+        },
+        {
+          "key": "h1_complete_player_games",
+          "label": "H1 süresi 0–720 sn/çeyrek sınırına uygun gözlem",
+          "value": 26488,
+          "unit": "oyuncu-maç",
+          "note": "Her iki ilk yarı çeyreğinin süresi 0–720 saniye aralığında biliniyor veya çelişkisiz oynamadı bilgisi açıkça false. Eksik satır 0 sayılmaz; aralık dışı süre geçerli kapsamdan çıkarılır, kaynak değiştirilmez."
+        },
+        {
+          "key": "h2_complete_player_games",
+          "label": "H2 süresi 0–720 sn/çeyrek sınırına uygun gözlem",
+          "value": 26490,
+          "unit": "oyuncu-maç",
+          "note": "Q3 ve Q4 için ayrı ayrı 0–720 saniye sınırı ve çelişkisiz açık oynamadı kuralı geçerlidir. Yalnız hedef kapsamı denetimidir, girdi değildir. Aralık dışı kaynak süreleri düzeltilmez."
+        },
+        {
+          "key": "h1_zero_player_games",
+          "label": "Bilinen H1=0 gözlemi",
+          "value": 2559,
+          "unit": "oyuncu-maç",
+          "note": "İki çeyrek de biliniyor ve toplam 0; bu oyuncular otomatik elenmez. Çeyrek satırı olmayan DNP bu sayıya eklenmedi."
+        },
+        {
+          "key": "matched_h1_card_player_games",
+          "label": "H1 çeyrek gözlemiyle aynı gün kart eşleşmesi",
+          "value": 26442,
+          "unit": "oyuncu-maç",
+          "note": "İlk yarı ham gözlemi olan oyuncu, aynı sezon ve maç günü kesitindeki yayınlanmış günlük kartla eşleşir. Bu sayı kartın tüm kalite kontrollerinden geçtiği anlamına gelmez."
+        },
+        {
+          "key": "review_excluded_games",
+          "label": "Review nedeniyle dışlanan maç",
+          "value": 7,
+          "unit": "maç",
+          "note": "Güncel review durumu approved olmayan tüm maçlar; KeepsApprovedData istisnası uygulanmaz."
+        },
+        {
+          "key": "catalogue_games",
+          "label": "Normal sezon kataloğundaki maç",
+          "value": 1230,
+          "unit": "maç",
+          "note": "Kaynak sezon üyeliği ve counts_toward_regular_season esas alınır."
+        },
+        {
+          "key": "final_games",
+          "label": "Tamamlanan normal sezon maçı",
+          "value": 1230,
+          "unit": "maç",
+          "note": "Review dahil arşiv sayısı; tarihe göre başlangıç filtresinden önce."
+        },
+        {
+          "key": "warmup_games",
+          "label": "Puanlama öncesi aynı sezon ısınma maçı",
+          "value": 0,
+          "unit": "maç",
+          "note": "01.01.2023 öncesi final, review dışı; ileride aynı sezon eğitim geçmişinde kullanılabilir."
+        },
+        {
+          "key": "roster_player_games",
+          "label": "Geniş maç kadrosu arşiv gözlemi",
+          "value": 43022,
+          "unit": "oyuncu-maç",
+          "note": "game_players tüm katılım durumları: played/dnp/dnd/inactive/unknown. Bu kayıtların tümü devre adayı kabul edilmedi; R03 kaynak kadroyu normalize eder."
+        },
+        {
+          "key": "roster_players",
+          "label": "Geniş kadro arşivindeki farklı oyuncu",
+          "value": 602,
+          "unit": "oyuncu",
+          "note": "Test kapsamındaki maçlarda distinct player_id."
+        },
+        {
+          "key": "roster_unknown_status",
+          "label": "Arşiv katılım durumu unknown",
+          "value": 0,
+          "unit": "oyuncu-maç",
+          "note": "Bilinmeyen durum 0 dakika veya kadro dışı olarak yorumlanmaz."
+        },
+        {
+          "key": "h1_paired_player_games",
+          "label": "Her iki H1 ham çeyrek satırı bulunan",
+          "value": 26495,
+          "unit": "oyuncu-maç",
+          "note": "Süre veya istatistik null olabilir; H1 bilinen süre sayısı ayrıca gösterilir."
+        },
+        {
+          "key": "h2_listed_player_games",
+          "label": "Q3/Q4 ham satırı bulunan oyuncu-maç",
+          "value": 26495,
+          "unit": "oyuncu-maç",
+          "note": "Yalnız hedef arşiv kapsamı; devre adayını belirlemek için kullanılmaz."
+        },
+        {
+          "key": "h1_unlisted_inactive_dnd",
+          "label": "H1 ham satırı olmayan inactive/dnd arşiv gözlemi",
+          "value": 12143,
+          "unit": "oyuncu-maç",
+          "note": "Maç sonu arşiv durumudur; devrede bilinmiş oyuncu uygunluğu olarak kullanılmaz."
+        },
+        {
+          "key": "h1_unlisted_other",
+          "label": "H1 ham satırı olmayan diğer arşiv gözlemi",
+          "value": 4384,
+          "unit": "oyuncu-maç",
+          "note": "DNP dahil; çeyrek UI gösterimi ile ham depolama ayrı olabilir. R03 mevcut katılım/sunum sözleşmesini kullanır."
+        },
+        {
+          "key": "h1_complete_stats",
+          "label": "H1 temel istatistikleri tam çeyrek gözlemi",
+          "value": 26495,
+          "unit": "oyuncu-maç",
+          "note": "FGM/FGA/3PM/3PA/FTM/FTA/ORB/DRB/TRB/AST/STL/BLK/TOV/PF/PTS; açık oynamadı false sıfır sayılabilir."
+        },
+        {
+          "key": "h1_complete_participation",
+          "label": "Q1 ve Q2 katılım bilgisi bilinen",
+          "value": 26495,
+          "unit": "oyuncu-maç",
+          "note": "Her iki ham çeyrekte participated_in_scope null değil."
+        },
+        {
+          "key": "quarter_nonappearance_conflicts",
+          "label": "Oynamadı bilgisiyle pozitif istatistik çelişkisi",
+          "value": 0,
+          "unit": "çeyrek satırı",
+          "note": "participated_in_scope=false iken süre veya temel istatistik pozitif; bu satır bilinen süre/sıfır kapsamına alınmaz, beklenen 0."
+        },
+        {
+          "key": "quarter_invalid_seconds",
+          "label": "0–720 saniye sınırı dışındaki çeyrek süresi",
+          "value": 12,
+          "unit": "çeyrek satırı",
+          "note": "Q1–Q4 ham oyuncu kaydında nonnull SecondsPlayed < 0 veya > 720. Bu satırlar H1/H2 geçerli süre kapsamına girmez; arşivde korunur ve R03 öncesi incelenir. Beklenen 0; null ölçümler bu sayıya dahil değildir."
+        },
+        {
+          "key": "h1_complete_games",
+          "label": "Listelenen H1 oyuncu süreleri tam maç",
+          "value": 1222,
+          "unit": "maç",
+          "note": "En az bir ilk yarı çeyrek gözlemi vardır ve ilk yarıda ham satırı bulunan tüm oyuncuların iki çeyrek süresi bilinir. Geniş kadrodaki satırsız DNP için sıfır varsayılmaz."
+        },
+        {
+          "key": "h2_complete_games",
+          "label": "Listelenen H2 hedef süreleri tam maç",
+          "value": 1222,
+          "unit": "maç",
+          "note": "Q3/Q4 ham satırı bulunan tüm oyuncu hedefleri bilinir. Aday eşleştirme ve takım toplamı kabulü R03'tedir."
+        },
+        {
+          "key": "h1_team_score_games",
+          "label": "İki takımın H1 skor satırları tam maç",
+          "value": 1223,
+          "unit": "maç",
+          "note": "İki takım × Q1/Q2 = dört nonnull PTS satırı; devre farkı buradan türetilebilir."
+        },
+        {
+          "key": "published_datasets",
+          "label": "Yayınlanmış tarihsel günlük kart veri seti",
+          "value": 1,
+          "unit": "veri seti",
+          "note": "Tüm sürümler sayılır. Özellik satırı sayımları yalnız en son published_at/dataset_id veri setine aittir."
+        },
+        {
+          "key": "selected_dataset_id",
+          "label": "Envanterde seçilen kart veri seti kimliği",
+          "value": 4,
+          "unit": "kimlik",
+          "note": "0 yayınlanmış veri seti olmadığını gösterir; bir performans ölçümü değildir."
+        },
+        {
+          "key": "card_player_days",
+          "label": "Seçili veri setinde oyuncu-gün kartı",
+          "value": 111672,
+          "unit": "oyuncu-gün",
+          "note": "Oyuncu-maç değildir; o gün maçı olmayan oyuncular da günlük evrende bulunabilir."
+        },
+        {
+          "key": "card_game_days",
+          "label": "Kart kaydı bulunan farklı kesit günü",
+          "value": 164,
+          "unit": "gün",
+          "note": "as_of_date_exclusive; yalnız test kapsamı değil yayınlanan veri setinin tamamı."
+        },
+        {
+          "key": "card_ready_days",
+          "label": "Ready günlük kart kontrol noktası",
+          "value": 164,
+          "unit": "gün",
+          "note": "Seçili veri setinin tamamında status=ready olan gün."
+        },
+        {
+          "key": "card_expected_player_days",
+          "label": "Yayın manifestinde beklenen oyuncu-gün",
+          "value": 111672,
+          "unit": "oyuncu-gün",
+          "note": "Seçili veri setinin kayıtlı ExpectedPlayerDayCount değeri."
+        },
+        {
+          "key": "card_window_0",
+          "label": "Sezon içi kart pencere satırı",
+          "value": 111672,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_5",
+          "label": "Son 5 kart pencere satırı",
+          "value": 111672,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_10",
+          "label": "Son 10 kart pencere satırı",
+          "value": 111672,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_window_20",
+          "label": "Son 20 kart pencere satırı",
+          "value": 111672,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için bir pencere; H1/H2 ayrı alt satırlardadır."
+        },
+        {
+          "key": "card_half_rows",
+          "label": "Kart H1/H2 alt satırı",
+          "value": 893376,
+          "unit": "satır",
+          "note": "Her oyuncu-gün için dört pencere × iki yarı = sekiz beklenen satır."
+        },
+        {
+          "key": "card_supported_half_rows",
+          "label": "En az bir geçerli süre örneği olan kart alt satırı",
+          "value": 659696,
+          "unit": "satır",
+          "note": "SecondsPlayed.ValidGames > 0. Örnek sayısı tam ve eşit varsayılmaz."
+        },
+        {
+          "key": "card_zero_history_days",
+          "label": "Sezon içi kullanılabilir geçmişi sıfır kart günü",
+          "value": 21448,
+          "unit": "oyuncu-gün",
+          "note": "IncludedPlayerGames=0. Sezon başı/yeni oyuncu kaydı olabilir; eksik ham sezon verisi anlamına gelmez."
+        },
+        {
+          "key": "card_missing_time_half_rows",
+          "label": "En az bir eksik süre örneği olan kart alt satırı",
+          "value": 2045,
+          "unit": "satır",
+          "note": "SecondsPlayed.MissingGames > 0; null ölçüm 0'a çevrilmez."
+        },
+        {
+          "key": "card_missing_h1_time_half_rows",
+          "label": "Eksik H1 süre örneği olan kart alt satırı",
+          "value": 1231,
+          "unit": "satır",
+          "note": "Scope=H1 ve SecondsPlayed.MissingGames > 0; dört pencere içinde aynı eski maç birden fazla kart gününü etkileyebilir."
+        },
+        {
+          "key": "card_missing_h2_time_half_rows",
+          "label": "Eksik H2 süre örneği olan kart alt satırı",
+          "value": 814,
+          "unit": "satır",
+          "note": "Scope=H2 ve SecondsPlayed.MissingGames > 0; oyuncu veya ham maç adedi değildir."
+        },
+        {
+          "key": "card_cutoff_violations",
+          "label": "Kart pencere tarih kesiti ihlali",
+          "value": 0,
+          "unit": "pencere",
+          "note": "İlk/son gözlem veya son oynama tarihi kart gününe eşit/sonra; beklenen 0."
+        },
+        {
+          "key": "card_member_violations",
+          "label": "Kart pencere üye maç tarihi/sezon ihlali",
+          "value": 0,
+          "unit": "pencere",
+          "note": "5/10/20 üye maç kimliği yok, başka sezon veya kart günü ve sonrası; beklenen 0. Sezon içi üye kimlikleri kaynak kataloğundan türetilir."
+        },
+        {
+          "key": "card_source_review_games",
+          "label": "Kart kaynağında dışlanmamış güncel review maçı",
+          "value": 0,
+          "unit": "kaynak-maç",
+          "note": "Seçili dondurulmuş kaynağın bugün review isteyen maçı kullanması; beklenen 0. Eski kaynağın güncel review ile yeniden eşleştirilmesi gerekir."
+        },
+        {
+          "key": "card_full_review_policy_datasets",
+          "label": "Tam review dışlama sözleşmeli seçili veri seti",
+          "value": 1,
+          "unit": "veri seti",
+          "note": "exclude_review_games_v2 + historical-player-day-v2; seçili set varsa beklenen 1."
+        },
+        {
+          "key": "matched_card_player_games",
+          "label": "Geniş kadro arşiviyle aynı gün kart eşleşmesi",
+          "value": 42899,
+          "unit": "oyuncu-maç",
+          "note": "Geniş game_players evreni ile exact gün/sezon/player_id eşleşmesi; nihai model adayı kapsamı değildir."
+        },
+        {
+          "key": "unmatched_card_no_prior",
+          "label": "Kartı eşleşmeyen, aynı sezonda önceki gözlemi olmayan",
+          "value": 123,
+          "unit": "oyuncu-maç",
+          "note": "Geniş kadro evreninde aynı gün kartı yok ve daha eski aynı sezon nonreview kadro gözlemi yok. İlk sezon görünümü olabilir; eksik maç arşivi anlamına gelmez. İlk görünümde annual/günlük kart seçimi R03'tedir."
+        },
+        {
+          "key": "card_invalid_annual_links",
+          "label": "Önceki sezon yıllık kart bağı ihlali",
+          "value": 0,
+          "unit": "oyuncu-gün",
+          "note": "Bağlı annual kart farklı oyuncuya veya önceki sezon dışına ait; beklenen 0."
+        },
+        {
+          "key": "annual_card_versions",
+          "label": "Yıllık kart kayıt/sürüm sayısı",
+          "value": 602,
+          "unit": "kayıt",
+          "note": "Aynı oyuncunun birden fazla sürümü olabilir. Sezon sonu kartı o sezonun geçmiş günlerinde kullanılamaz."
+        },
+        {
+          "key": "annual_card_players",
+          "label": "Yıllık kartı bulunan farklı oyuncu",
+          "value": 602,
+          "unit": "oyuncu",
+          "note": "Distinct player_id; günlük geçmiş kartı kapsamasıyla aynı kavram değildir."
+        },
+        {
+          "key": "legacy_daily_states",
+          "label": "Alternatif günlük durum tablosu kaydı",
+          "value": 0,
+          "unit": "kayıt",
+          "note": "player_season_daily_states; bu tablo boş olsa da historical_player_days yayınları bulunabilir."
+        },
+        {
+          "key": "team_seasons",
+          "label": "Takım-sezon kimliği",
+          "value": 30,
+          "unit": "takım",
+          "note": "Kanonik team_seasons; oyuncu kimlikleri ve maçtaki takım bağı FK ile bağlıdır."
+        },
+        {
+          "key": "depth_teams",
+          "label": "Güncel depth chart bulunan takım",
+          "value": 30,
+          "unit": "takım",
+          "note": "Arşiv mevcudiyeti; geçmiş maç öncesi geçerli öncelik kanıtı değildir."
+        },
+        {
+          "key": "depth_versions",
+          "label": "Depth chart içerik sürümü",
+          "value": 30,
+          "unit": "sürüm",
+          "note": "Sezondaki tüm kayıtlı içerik sürümleri."
+        },
+        {
+          "key": "depth_season_summary_teams",
+          "label": "Tam sezon özeti türündeki chart",
+          "value": 30,
+          "unit": "takım",
+          "note": "season_summary, tarihsel maç öncesi rol/sıralama yerine otomatik kullanılamaz."
+        },
+        {
+          "key": "depth_current_snapshot_teams",
+          "label": "Güncel kesit türündeki chart",
+          "value": 0,
+          "unit": "takım",
+          "note": "current_snapshot; geçmiş etkinlik tarihi ayrıca doğrulanmalıdır."
+        },
+        {
+          "key": "depth_position_entries",
+          "label": "Güncel chart pozisyon satırı",
+          "value": 661,
+          "unit": "satır",
+          "note": "Bir oyuncu birden fazla pozisyonda olabilir; benzersiz oyuncu sayısı değildir."
+        },
+        {
+          "key": "depth_distinct_team_players",
+          "label": "Chart takım-oyuncu bağı",
+          "value": 661,
+          "unit": "takım-oyuncu",
+          "note": "Takım içinde distinct player_id; sezonda takımlar arasında tekrar olabilir."
+        },
+        {
+          "key": "depth_layout_entries",
+          "label": "Güncel manuel düzen pozisyon satırı",
+          "value": 0,
+          "unit": "satır",
+          "note": "DisplayOrder; geçmiş maç öncesi etkinliğini ispatlayan tarih yoksa doğrudan girdi olamaz."
+        }
+      ],
+      "checks": [
+        {
+          "id": "h1_raw",
+          "title": "H1 çeyrek süresi ve tüm temel istatistikler",
+          "status": "attention",
+          "source": "nba.player_box_scores scope_no=1,2",
+          "detail": "Payda en az bir H1 ham satırı bulunan oyuncu-maçtır. Her çeyrek 0–720 saniye sınırında olmalı; aralık dışı süre geçerli kapsamdan çıkarılır ve ayrı bulguda sayılır. Satırsız geniş kadro kayıtları otomatik eksik veri veya sıfır süre değildir; R03 devre girdisi normalizasyonunu yapar.",
+          "observedCount": 26488,
+          "expectedCount": 26495
+        },
+        {
+          "id": "h2_target",
+          "title": "Q3+Q4 hedef arşivi",
+          "status": "attention",
+          "source": "nba.player_box_scores scope_no=3,4",
+          "detail": "Yalnız H2 ham gözlem paydası. Q3 ve Q4 ayrı ayrı 0–720 saniye sınırına uymalı; aralık dışı süreler geçerli kapsamdan çıkarılıp ayrı bulguda sayılır. Tahmin anı girdisine alınmayacak; gerçekleşen hedef sonradan karşılaştırılır.",
+          "observedCount": 26490,
+          "expectedCount": 26495
+        },
+        {
+          "id": "quarter_time_range",
+          "title": "Çeyrek süresi 0–720 saniye aralığı denetimi",
+          "status": "attention",
+          "source": "nba.player_box_scores scope_no=1,2,3,4 / seconds_played",
+          "detail": "Non-null oyuncu çeyrek süresi 0–720 saniye aralığında olmalıdır. Aralık dışı kayıtlar H1/H2 geçerli süre sayımına alınmaz. Ham veri otomatik onarılmaz; ilgili maç/kaynak R03 öncesinde incelenmelidir. Sayılan çeyrek satırları oyuncu-maç sayısı değildir.",
+          "observedCount": 12,
+          "expectedCount": 0
+        },
+        {
+          "id": "halftime_score",
+          "title": "Devre skor farkını türetme kaynağı",
+          "status": "ready",
+          "source": "nba.team_box_scores scope_no=1,2",
+          "detail": "İki takımın Q1/Q2 PTS satırları; fark R03/R09'da hesaplanabilir.",
+          "observedCount": 1223,
+          "expectedCount": 1223
+        },
+        {
+          "id": "card_match",
+          "title": "H1 ham gözlemlerinin günlük kart eşleşmesi",
+          "status": "attention",
+          "source": "ml.historical_player_days + nba.games.game_date",
+          "detail": "Aynı player_id/sezon/kesit günü; veri seti yoksa yıllık sezon sonu kartı yerine konmaz. Geniş kadro evrenindeki 123 kart eşleşmeyen gözlem, oyuncunun aynı sezondaki ilk görünümüdür; bu durum eksik maç arşivi demek değildir. R03 ilk görünüm kart seçimini kurar.",
+          "observedCount": 26442,
+          "expectedCount": 26495
+        },
+        {
+          "id": "card_structure",
+          "title": "Dört kart penceresi ve H1/H2 alt satırları",
+          "status": "ready",
+          "source": "ml.historical_player_windows / historical_player_window_halves",
+          "detail": "Sezon içi + 5 + 10 + 20 birlikte depolanmıştır. Örnek/eksik örnek sayıları korunur; hangi pencerelerin modelde kullanılacağı sonraki deney konusudur.",
+          "observedCount": 893376,
+          "expectedCount": 893376
+        },
+        {
+          "id": "card_metric_support",
+          "title": "Kart süre metriğinin geçerli/eksik örnek kapsamı",
+          "status": "attention",
+          "source": "ml.historical_player_window_halves.SecondsPlayed.ValidGames/MissingGames",
+          "detail": "H1 1231, H2 814 alt satırda en az bir geçmiş süre örneği eksik. Bu tüm arşivin kullanılamaz olduğu anlamına gelmez; geçerli/eksik örnek paydası korunmalı, null sıfıra çevrilmemeli. Satır sayısı oyuncu/maç adedi değildir.",
+          "observedCount": 2045,
+          "expectedCount": 0
+        },
+        {
+          "id": "card_chronology",
+          "title": "Kart kesit tarihi, üye maç ve review denetimi",
+          "status": "ready",
+          "source": "Kart tarih alanları, pencere üye maç kimlikleri, source katalog ve annual bağı",
+          "detail": "İhlal sayısı sıfır olmalı; kart günü ve sonraki maçlar geçmişe giremez. Bu kontrol arşiv manifestinin tamamını yeniden hesaplamaz; R03 typed reader payload denetimini uygular.",
+          "observedCount": 0,
+          "expectedCount": 0
+        },
+        {
+          "id": "depth_history",
+          "title": "Pozisyon/hiyerarşi arşivi ve tarihsel kullanım",
+          "status": "attention",
+          "source": "nba.team_depth_charts / versions / entries / layout_entries",
+          "detail": "Chart mevcudiyeti sayıldı. Tam sezon SourceOrder ve güncel DisplayOrder geçmişteki koç önceliği olarak kabul edilmedi. Maç öncesi geçerli sıralama kaynağını R03/R05'te bağlamak gerekir.",
+          "observedCount": 30,
+          "expectedCount": 30
+        },
+        {
+          "id": "roster_normalization",
+          "title": "Devre aday kadrosunun kaynak eşleştirmesi",
+          "status": "derivable",
+          "source": "nba.game_players + Q1/Q2 katılım/oyuncu satırları",
+          "detail": "Geniş arşiv ve çeyrek sunumu ayrıdır. Maç sonu oynadı/oynamadı durumu devre uygunluğu yerine kullanılmaz. H1=0 oyuncuları korunarak R03'te aday kimliği kurulacak.",
+          "observedCount": 43022,
+          "expectedCount": null
+        }
+      ]
+    }
+  ],
+  "fields": [
+    {
+      "id": "identity",
+      "question": "H01",
+      "title": "Oyuncu, takım-sezon, maç günü ve çeyrek katılım kimliği",
+      "status": "ready",
+      "source": "nba.game_players; games.game_date; player_box_scores.player_id/team_season_id/scope_no/participated_in_scope",
+      "detail": "Kimlik FK'leri mevcut. Geniş kadro ile çeyrek gözlem ayrı; R03 tahmin adayı kurar. Sıfır süre oynama olasılığını sıfırlamaz."
+    },
+    {
+      "id": "past_halves",
+      "question": "H01",
+      "title": "Geçmiş H1/H2 ortalamaları, ağırlıklar ve örnek sayıları",
+      "status": "ready",
+      "source": "ml.historical_player_windows (0/5/10/20); historical_player_window_halves Scope=H1/H2, SecondsPlayed/MinutesPlayed",
+      "detail": "Total, PerGame, WeightedPerGame, ValidGames, MissingGames, WeightSum, EffectiveGames depolanır. Varlık/kapsam sezon tablosundadır; H1-H2 ilişki araştırması R04'tedir."
+    },
+    {
+      "id": "trend",
+      "question": "H02",
+      "title": "Yakın dönem değişimi, takım stinti ve rol",
+      "status": "derivable",
+      "source": "Dört kart penceresi; TeamStintsJson; LatestObserved/PlayedDate; StarterFrequency; Participation; H2TimeShare",
+      "detail": "Pencere farkı/eğim ve H1/H2 trendi hesaplanabilir; eğim henüz ölçülmedi. Oynamama sebebi araştırılmaz. Kaynak kadro yokluğu ile rol değişimi R05'te ele alınacak."
+    },
+    {
+      "id": "hierarchy",
+      "question": "H02",
+      "title": "Pozisyon sırası ve eksik oyuncu fırsatı",
+      "status": "attention",
+      "source": "nba.team_depth_chart_entries.PositionCode/SourceOrder; layout_entries.PositionCode/DisplayOrder; game_players",
+      "detail": "Mevcut hiyerarşi kaynakları envanterlendi. season_summary ve güncel düzenin maç öncesi geçerliliği otomatik varsayılmadı; boşalan sürenin ağırlıklı dağılımı bu adımda yapılmaz."
+    },
+    {
+      "id": "h1_anomaly",
+      "question": "H03",
+      "title": "Bu maçın H1 süresinin kendi geçmişinden farkı",
+      "status": "derivable",
+      "source": "Q1+Q2 SecondsPlayed; günlük kart Scope=H1 SecondsPlayed.PerGame/WeightedPerGame",
+      "detail": "H1 farkı ve oranı türetilebilir. Kart günlük kesiti maç gününe eşit, içerdiği geçmiş maçlar daha eski olmalı. Anomali ve H2 ilişkisi R06'dadır."
+    },
+    {
+      "id": "fouls",
+      "question": "H04",
+      "title": "İlk yarı faulleri ve oyuncunun normal faul profili",
+      "status": "derivable",
+      "source": "Q1/Q2 player_box_scores.Pf; kart H1/H2 Pf ve SecondsPlayed",
+      "detail": "Q1+Q2 PF ile geçmiş faul/süre karşılaştırılır; faul × rol × H1 etkileşimleri R07'de ölçülecek. Sabit ceza uydurulmadı."
+    },
+    {
+      "id": "all_stats",
+      "question": "H05",
+      "title": "Tüm H1 temel istatistikler ve oyuncunun kendi normali",
+      "status": "derivable",
+      "source": "FGM/FGA/3PM/3PA/FTM/FTA/ORB/DRB/TRB/AST/STL/BLK/TOV/PF/PTS; kart H1 aynı metrikler ve örnek sayıları",
+      "detail": "Q1+Q2 toplamları ve dakikaya/şuta göre fırsat düzeltmesi üretilebilir. Oyuncu katkı skoru, korelasyon ve ağırlıklar R08'de veriden araştırılacak; sadece sayı katkısına indirgenmez."
+    },
+    {
+      "id": "margin_role",
+      "question": "H06",
+      "title": "Devre skor farkı × rol",
+      "status": "derivable",
+      "source": "team_box_scores Q1/Q2 Pts; game_players.TeamSeasonId; kart StarterFrequency/H2TimeShare ve tarihsel geçerli hiyerarşi",
+      "detail": "Takım açısından işaretli devre farkı ve rol etkileşimi R09'da kurulacak. Maç sonu farkı, Q3/Q4 ve sezon sonu rol özeti girdiye sızamaz."
+    }
+  ],
+  "findings": [
+    {
+      "id": "2023_card_match",
+      "title": "2022–2023: H1 ham gözlemlerinin günlük kart eşleşmesi",
+      "status": "attention",
+      "source": "ml.historical_player_days + nba.games.game_date",
+      "detail": "Aynı player_id/sezon/kesit günü; veri seti yoksa yıllık sezon sonu kartı yerine konmaz. Geniş kadro evrenindeki 41 kart eşleşmeyen gözlem, oyuncunun aynı sezondaki ilk görünümüdür; bu durum eksik maç arşivi demek değildir. R03 ilk görünüm kart seçimini kurar.",
+      "observedCount": 0,
+      "expectedCount": 14268
+    },
+    {
+      "id": "2023_card_structure",
+      "title": "2022–2023: Dört kart penceresi ve H1/H2 alt satırları",
+      "status": "unavailable",
+      "source": "ml.historical_player_windows / historical_player_window_halves",
+      "detail": "Sezon içi + 5 + 10 + 20 birlikte depolanmıştır. Örnek/eksik örnek sayıları korunur; hangi pencerelerin modelde kullanılacağı sonraki deney konusudur.",
+      "observedCount": 0,
+      "expectedCount": 0
+    },
+    {
+      "id": "2023_card_metric_support",
+      "title": "2022–2023: Kart süre metriğinin geçerli/eksik örnek kapsamı",
+      "status": "unavailable",
+      "source": "ml.historical_player_window_halves.SecondsPlayed.ValidGames/MissingGames",
+      "detail": "H1 0, H2 0 alt satırda en az bir geçmiş süre örneği eksik. Bu tüm arşivin kullanılamaz olduğu anlamına gelmez; geçerli/eksik örnek paydası korunmalı, null sıfıra çevrilmemeli. Satır sayısı oyuncu/maç adedi değildir.",
+      "observedCount": 0,
+      "expectedCount": 0
+    },
+    {
+      "id": "2023_card_chronology",
+      "title": "2022–2023: Kart kesit tarihi, üye maç ve review denetimi",
+      "status": "unavailable",
+      "source": "Kart tarih alanları, pencere üye maç kimlikleri, source katalog ve annual bağı",
+      "detail": "İhlal sayısı sıfır olmalı; kart günü ve sonraki maçlar geçmişe giremez. Bu kontrol arşiv manifestinin tamamını yeniden hesaplamaz; R03 typed reader payload denetimini uygular.",
+      "observedCount": 0,
+      "expectedCount": 0
+    },
+    {
+      "id": "2023_depth_history",
+      "title": "2022–2023: Pozisyon/hiyerarşi arşivi ve tarihsel kullanım",
+      "status": "attention",
+      "source": "nba.team_depth_charts / versions / entries / layout_entries",
+      "detail": "Chart mevcudiyeti sayıldı. Tam sezon SourceOrder ve güncel DisplayOrder geçmişteki koç önceliği olarak kabul edilmedi. Maç öncesi geçerli sıralama kaynağını R03/R05'te bağlamak gerekir.",
+      "observedCount": 30,
+      "expectedCount": 30
+    },
+    {
+      "id": "2024_card_match",
+      "title": "2023–2024: H1 ham gözlemlerinin günlük kart eşleşmesi",
+      "status": "attention",
+      "source": "ml.historical_player_days + nba.games.game_date",
+      "detail": "Aynı player_id/sezon/kesit günü; veri seti yoksa yıllık sezon sonu kartı yerine konmaz. Geniş kadro evrenindeki 123 kart eşleşmeyen gözlem, oyuncunun aynı sezondaki ilk görünümüdür; bu durum eksik maç arşivi demek değildir. R03 ilk görünüm kart seçimini kurar.",
+      "observedCount": 26213,
+      "expectedCount": 26264
+    },
+    {
+      "id": "2024_depth_history",
+      "title": "2023–2024: Pozisyon/hiyerarşi arşivi ve tarihsel kullanım",
+      "status": "attention",
+      "source": "nba.team_depth_charts / versions / entries / layout_entries",
+      "detail": "Chart mevcudiyeti sayıldı. Tam sezon SourceOrder ve güncel DisplayOrder geçmişteki koç önceliği olarak kabul edilmedi. Maç öncesi geçerli sıralama kaynağını R03/R05'te bağlamak gerekir.",
+      "observedCount": 30,
+      "expectedCount": 30
+    },
+    {
+      "id": "2025_card_match",
+      "title": "2024–2025: H1 ham gözlemlerinin günlük kart eşleşmesi",
+      "status": "attention",
+      "source": "ml.historical_player_days + nba.games.game_date",
+      "detail": "Aynı player_id/sezon/kesit günü; veri seti yoksa yıllık sezon sonu kartı yerine konmaz. Geniş kadro evrenindeki 122 kart eşleşmeyen gözlem, oyuncunun aynı sezondaki ilk görünümüdür; bu durum eksik maç arşivi demek değildir. R03 ilk görünüm kart seçimini kurar.",
+      "observedCount": 26180,
+      "expectedCount": 26233
+    },
+    {
+      "id": "2025_depth_history",
+      "title": "2024–2025: Pozisyon/hiyerarşi arşivi ve tarihsel kullanım",
+      "status": "attention",
+      "source": "nba.team_depth_charts / versions / entries / layout_entries",
+      "detail": "Chart mevcudiyeti sayıldı. Tam sezon SourceOrder ve güncel DisplayOrder geçmişteki koç önceliği olarak kabul edilmedi. Maç öncesi geçerli sıralama kaynağını R03/R05'te bağlamak gerekir.",
+      "observedCount": 30,
+      "expectedCount": 30
+    },
+    {
+      "id": "2026_h1_raw",
+      "title": "2025–2026: H1 çeyrek süresi ve tüm temel istatistikler",
+      "status": "attention",
+      "source": "nba.player_box_scores scope_no=1,2",
+      "detail": "Payda en az bir H1 ham satırı bulunan oyuncu-maçtır. Her çeyrek 0–720 saniye sınırında olmalı; aralık dışı süre geçerli kapsamdan çıkarılır ve ayrı bulguda sayılır. Satırsız geniş kadro kayıtları otomatik eksik veri veya sıfır süre değildir; R03 devre girdisi normalizasyonunu yapar.",
+      "observedCount": 26488,
+      "expectedCount": 26495
+    },
+    {
+      "id": "2026_h2_target",
+      "title": "2025–2026: Q3+Q4 hedef arşivi",
+      "status": "attention",
+      "source": "nba.player_box_scores scope_no=3,4",
+      "detail": "Yalnız H2 ham gözlem paydası. Q3 ve Q4 ayrı ayrı 0–720 saniye sınırına uymalı; aralık dışı süreler geçerli kapsamdan çıkarılıp ayrı bulguda sayılır. Tahmin anı girdisine alınmayacak; gerçekleşen hedef sonradan karşılaştırılır.",
+      "observedCount": 26490,
+      "expectedCount": 26495
+    },
+    {
+      "id": "2026_quarter_time_range",
+      "title": "2025–2026: Çeyrek süresi 0–720 saniye aralığı denetimi",
+      "status": "attention",
+      "source": "nba.player_box_scores scope_no=1,2,3,4 / seconds_played",
+      "detail": "Non-null oyuncu çeyrek süresi 0–720 saniye aralığında olmalıdır. Aralık dışı kayıtlar H1/H2 geçerli süre sayımına alınmaz. Ham veri otomatik onarılmaz; ilgili maç/kaynak R03 öncesinde incelenmelidir. Sayılan çeyrek satırları oyuncu-maç sayısı değildir.",
+      "observedCount": 12,
+      "expectedCount": 0
+    },
+    {
+      "id": "2026_card_match",
+      "title": "2025–2026: H1 ham gözlemlerinin günlük kart eşleşmesi",
+      "status": "attention",
+      "source": "ml.historical_player_days + nba.games.game_date",
+      "detail": "Aynı player_id/sezon/kesit günü; veri seti yoksa yıllık sezon sonu kartı yerine konmaz. Geniş kadro evrenindeki 123 kart eşleşmeyen gözlem, oyuncunun aynı sezondaki ilk görünümüdür; bu durum eksik maç arşivi demek değildir. R03 ilk görünüm kart seçimini kurar.",
+      "observedCount": 26442,
+      "expectedCount": 26495
+    },
+    {
+      "id": "2026_card_metric_support",
+      "title": "2025–2026: Kart süre metriğinin geçerli/eksik örnek kapsamı",
+      "status": "attention",
+      "source": "ml.historical_player_window_halves.SecondsPlayed.ValidGames/MissingGames",
+      "detail": "H1 1231, H2 814 alt satırda en az bir geçmiş süre örneği eksik. Bu tüm arşivin kullanılamaz olduğu anlamına gelmez; geçerli/eksik örnek paydası korunmalı, null sıfıra çevrilmemeli. Satır sayısı oyuncu/maç adedi değildir.",
+      "observedCount": 2045,
+      "expectedCount": 0
+    },
+    {
+      "id": "2026_depth_history",
+      "title": "2025–2026: Pozisyon/hiyerarşi arşivi ve tarihsel kullanım",
+      "status": "attention",
+      "source": "nba.team_depth_charts / versions / entries / layout_entries",
+      "detail": "Chart mevcudiyeti sayıldı. Tam sezon SourceOrder ve güncel DisplayOrder geçmişteki koç önceliği olarak kabul edilmedi. Maç öncesi geçerli sıralama kaynağını R03/R05'te bağlamak gerekir.",
+      "observedCount": 30,
+      "expectedCount": 30
+    },
+    {
+      "id": "next_r03",
+      "title": "Sonraki adım: devre girdisi ve aday kadroyu oluşturma",
+      "status": "derivable",
+      "source": "R03",
+      "detail": "Bu rapor alan ve kaynak kapsamını sabitler. Eksik günlük yayınlar, normalize kadro/çeyrek eşleştirmesi ve tarihsel depth geçerliliği R03 girişinde ele alınmalı; yeni test tanımı kaydetmek model eğitimini başlatmaz.",
+      "observedCount": null,
+      "expectedCount": null
+    }
+  ],
+  "notes": [
+    "R02 veri envanteridir; model eğitimi, tahmin veya MAE ölçümü yapılmadı. Tamamlandı durumu envanter çalışmasının tamamlandığını belirtir; tüm verilerin modele hazır olduğunu belirtmez.",
+    "Kapsam: dört sezonun normal sezon kataloğu; puanlanacak maçlar 01.01.2023 ve sonrası tamamlanan, güncel ve onaylanmamış review kaydı bulunmayan maçlardır. Önceki aynı sezon maçları eğitim ısınma geçmişi olabilir.",
+    "Sayım paydaları ayrıdır: game_players geniş maç kadrosu arşividir; Q1/Q2 listelenen oyuncu-maç sayısı ilk yarı çeyrek gözlem kapsamıdır. Geniş kadroda çeyrek satırı olmayan oyuncu için süre 0 kabul edilmez. R03 devre adaylarını bu kaynaklardan kuracaktır.",
+    "nba.v_player_period_boxscore görünümü geniş kadroyu çeyreklerle eşler; ham çeyrek satırı yoksa değerler null kalır. Ekrandaki maç geneli DNP/oynamadı etiketi bağımsız bir çeyrek sıfır ölçümü değildir. Maç sonunda hiç oynamayan oyuncu da devrede aday olabilir; final played filtresi kullanılmadı.",
+    "Çeyrekte participated_in_scope=false açık oynamama bilgisidir ve süre/toplam sayımda sıfır olarak ele alınabilir; null katılım veya eksik çeyrek satırı sıfıra dönüştürülmez. Bilinen H1=0 kayıtları korunur.",
+    "Kart sayımları sezonun en son yayınlanmış veri setine aittir; diğer sürümler sayıları şişirmez. Eşleşme player_id + aynı sezon + as_of_date_exclusive=game_date üzerinden yapılır; final sezon kartı sezon ortasında geçmiş kartı yerine kullanılamaz.",
+    "Pencere 0 sezon içi; 5/10/20 yakın dönem özetidir. Son N oynanan maç ve son N kadro gözlemi ayrı örneklemlerdir; null istatistik 0 değildir, geçerli/eksik örnek sayıları ve ağırlıklar saklanır. Pencereler yeniden hesaplanmadı.",
+    "Kart tarih denetimi pencere ilk/son gözlem ve son oynama gününü, 5/10/20 üye maç kimliklerini, önceki sezon yıllık kart bağını ve kaynağın güncel review üyeliğini inceler. Yayın manifesti/hash/profil kimlikleri aşağıda kaydedilir; her kart payload hash'ini yeniden hesaplayan tam okuyucu denetimi R03 okuma aşamasındadır.",
+    "Arşivin bugün mevcut olması, verinin geçmişte canlı devrede yayınlandığının kanıtı değildir. Model girdisi oluştururken kronolojik maç günü kesiti ayrıca uygulanır. Q3/Q4 bu envanterde yalnız hedefin kapsamını denetlemek için okunur.",
+    "Depth chart konum ve sıralama satırları mevcudiyeti ile tarihsel maç öncesi kullanılabilirlik ayrıdır. season_summary tam sezon özetidir; SourceOrder otomatik koç önceliği değildir. Toplanma tarihi ve manuel güncel düzen geçmişteki etkinlik tarihi sayılmaz.",
+    "Sakatlık sebebi ve maç içi sakatlık modellemesi kapsam dışıdır. Bu rapor ham maç/kart/depth kayıtlarını değiştirmez; yalnız envanter raporunu saklar.",
+    "Yayın kanıtı: sezon=2024, dataset=1, source=1, profile=3, referencePublication=1, contract=historical-player-day-v2, manifest=89ffa6eb083fa2fed7b31edc5d9fdd76777aa0f2e7653e7ebdc96807c58fbd26.",
+    "Yayın kanıtı: sezon=2025, dataset=3, source=2, profile=4, referencePublication=2, contract=historical-player-day-v2, manifest=e3de208411f3047929b1d03bb331dac798faddcf228caee496783fdec8b5d1fa.",
+    "Yayın kanıtı: sezon=2026, dataset=4, source=3, profile=4, referencePublication=3, contract=historical-player-day-v2, manifest=394732f8b9c0e01b61ce9440df30c3df80763f706f0e7875a913d72136f2abfd."
+  ]
+}

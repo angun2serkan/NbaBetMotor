@@ -1214,6 +1214,54 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2DataInventoryReportRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payload_hash");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payload_json");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("h2_data_inventory_reports_pkey");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("h2_data_inventory_reports_key_uq");
+
+                    b.HasIndex("CreatedAt", "Id")
+                        .HasDatabaseName("h2_data_inventory_reports_created_idx");
+
+                    b.ToTable("h2_data_inventory_reports", "ml", t =>
+                        {
+                            t.HasCheckConstraint("h2_data_inventory_reports_hash_check", "payload_hash ~ '^[a-f0-9]{64}$'");
+
+                            t.HasCheckConstraint("h2_data_inventory_reports_text_check", "length(btrim(title)) BETWEEN 1 AND 160 AND length(btrim(idempotency_key)) BETWEEN 1 AND 160");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2MinutesReportRecord", b =>
                 {
                     b.Property<Guid>("Id")

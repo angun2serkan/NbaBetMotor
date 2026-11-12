@@ -2,6 +2,8 @@
 
 Tarih: 11 Kasım 2026. Kapsam: kalıcı test tanımları, günlük kronoloji sözleşmesi, Reports liste/detay ve model açıklamaları. Dört öğrenici, kaynak snapshot üretimi ve gerçek test yürütme sonraki adımlarda uygulanacaktır.
 
+12 Kasım güncellemesi: [R02 veri envanteri](h2-sure-modeli-r02-veri-envanteri.md) tamamlandı. Reports artık gerçek envanter raporlarını da listeler; bunlar model eğitimi veya başarı ölçümü değildir. Aşağıdaki boş Reports açıklamaları R01’in ilk kabul tarihini anlatır.
+
 ## 1. Onaylanan çalışma kuralları
 
 Bir testin kapsamı 1 Ocak 2023’ten itibaren 2022–2023, 2023–2024, 2024–2025 ve 2025–2026 normal sezonlarıdır. İlk sezon yalnız Ocak ve sonrasında skorlanır; önceki maçları aynı sezonun ilk eğitim/kart geçmişini oluşturur. 2025–2026 ayrı kilitli test değildir.

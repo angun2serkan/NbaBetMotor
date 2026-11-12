@@ -11,6 +11,7 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
 {
     public DbSet<H2MinutesTestDefinitionRecord> H2MinutesTestDefinitions => Set<H2MinutesTestDefinitionRecord>();
     public DbSet<H2MinutesReportRecord> H2MinutesReports => Set<H2MinutesReportRecord>();
+    public DbSet<H2DataInventoryReportRecord> H2DataInventoryReports => Set<H2DataInventoryReportRecord>();
     public DbSet<DataReviewCase> DataReviewCases => Set<DataReviewCase>();
     public DbSet<DataReviewChange> DataReviewChanges => Set<DataReviewChange>();
     public DbSet<BoxScoreWarning> BoxScoreWarnings => Set<BoxScoreWarning>();
