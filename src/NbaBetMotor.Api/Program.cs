@@ -26,8 +26,6 @@ if (!halftimePilotOnly)
     builder.Services.Configure<NbaBetMotor.Application.PlayerCards.Historical.HistoricalCleanupWorkerOptions>(
         builder.Configuration.GetSection("HistoricalCleanup"));
     builder.Services.AddHostedService<HistoricalCleanupWorker>();
-    if (builder.Configuration.GetValue("SecondHalfMinutes:WorkerEnabled", true))
-        builder.Services.AddHostedService<SecondHalfMinutesRunWorker>();
 }
 if (halftimePilotOnly || managedBilyoner || builder.Configuration.GetValue<bool>("Halftime:Enabled"))
 {

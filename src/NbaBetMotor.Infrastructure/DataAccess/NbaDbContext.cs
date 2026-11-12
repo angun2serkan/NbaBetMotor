@@ -1,14 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using NbaBetMotor.Domain.Entities;
-using NbaBetMotor.Domain.Entities.Models;
 using NbaBetMotor.Domain.Entities.PlayerCards;
+using NbaBetMotor.Domain.Entities.Models;
 using NbaBetMotor.Infrastructure.DataAccess.Views;
 
 namespace NbaBetMotor.Infrastructure.DataAccess;
 
 public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbContext(options)
 {
+    public DbSet<H2MinutesTestDefinitionRecord> H2MinutesTestDefinitions => Set<H2MinutesTestDefinitionRecord>();
+    public DbSet<H2MinutesReportRecord> H2MinutesReports => Set<H2MinutesReportRecord>();
     public DbSet<DataReviewCase> DataReviewCases => Set<DataReviewCase>();
     public DbSet<DataReviewChange> DataReviewChanges => Set<DataReviewChange>();
     public DbSet<BoxScoreWarning> BoxScoreWarnings => Set<BoxScoreWarning>();
@@ -75,9 +77,6 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<HistoricalCleanupJobRecord> HistoricalCleanupJobs => Set<HistoricalCleanupJobRecord>();
     public DbSet<HistoricalPlayerWindowRecord> HistoricalPlayerWindows => Set<HistoricalPlayerWindowRecord>();
     public DbSet<HistoricalPlayerWindowHalfRecord> HistoricalPlayerWindowHalves => Set<HistoricalPlayerWindowHalfRecord>();
-    public DbSet<SecondHalfMinutesRunRecord> SecondHalfMinutesRuns => Set<SecondHalfMinutesRunRecord>();
-    public DbSet<SecondHalfMinutesRunGameRecord> SecondHalfMinutesRunGames => Set<SecondHalfMinutesRunGameRecord>();
-    public DbSet<SecondHalfMinutesRunScoreRecord> SecondHalfMinutesRunScores => Set<SecondHalfMinutesRunScoreRecord>();
 
     public DbSet<BoxscoreValidationView> BoxscoreValidation => Set<BoxscoreValidationView>();
     public DbSet<GameSummaryView> GameSummary => Set<GameSummaryView>();

@@ -1,61 +1,34 @@
-# İkinci yarı oyuncu süre tahmini geliştirme checklist’i
+# İkinci yarı süre araştırması v2 — geliştirme checklist'i
 
-**Sıradaki görev → 11. İlk modeli kronolojik eğit.** Her turda bir görev al. Kutuyu işaretlemeden önce altındaki kabul ölçütünü doğrula. İlerleme tablosuna kanıtı ve sonraki görevi yaz. Tasarım kararları ve veri kaynakları [Model 1 geliştirme planında](ikinci-yari-oyuncu-sure-tahmini-plani.md).
+**Sıradaki yeni geliştirme: R02 — Kaynak ve erişilebilirlik envanteri.** R00 kararları kullanıcıyla kaydedildi; R01’in test tanımı ve raporlama altyapısı tamamlandı. UI checklist tikleri kullanıcı tarafından elle yönetilir.
 
-## A. Veri ve tek maç replay’i
+Amaç, nihai önem, DB/backend/UI kapsamı, bağımlılık ve kabul koşulları: [ayrıntılı geliştirme planı](ikinci-yari-sure-arastirmasi-v2-gelistirme-plani.md).
 
-- [x] **01 — Pilot kapsamını sabitle.** Pilot, **2023–24 normal sezonunun tamamını** kapsar (24 Ekim 2023 – 14 Nisan 2024). Yayımlanmış tarihsel kart seti `#1`, 2022–23 referans yayını `#1` ve set manifesti `89ffa6eb083fa2fed7b31edc5d9fdd76777aa0f2e7653e7ebdc96807c58fbd26` kullanılır. İlk pilot modu tarihsel rekonstrüksiyon.
-  - **İlk kontrol maçı.** 24 Ekim 2023, Los Angeles Lakers – Denver Nuggets (ev sahibi Denver, `GameId=1231`, `202310240DEN`). Açık inceleme kaydı yok. İki takımın Q1–Q4 oyuncu box-score kayıtları mevcut ve her takım-çeyrek toplamı 3.600 saniye. Sezonun ilk günü olduğu için sezon içi maç geçmişinin boş olduğu durum da kontrol edilebilir.
-  - **İlk kontrol haftası.** 24–30 Ekim 2023, iki gün de dahil. 51 tamamlanmış normal sezon maçının tamamı ilk Q1–Q4 kapsam ve süre kontrollerinden geçti. Bu ilk kontrol, devredeki aday kadronun kapsamını ayrıca doğrulamayı gerektirir.
-  - **Sezonların rolleri.** 2022–23 ısınma, 2023–24 pilot ve geliştirme, 2024–25 doğrulama. Kullanıcı **2025–26’yı bağımsız son test** olarak ayırdı. Son test sonuçları ayar ve model seçimi tamamlandıktan sonra açılır.
-- [x] **02 — Veri ön kontrolünü hazırla.** 2023–24’ün 1.230 maçının tamamı UI’da ve [maç bazında CSV’de](../verification/second-half-minutes-preflight-2023-24.csv) listeleniyor. Her maç için Q1–Q4 oyuncu kapsamı, inceleme durumu, Q3/Q4 süre farkları ve kart, kadro, depth chart zaman kanıtı görünür. Basketball Reference için geçici eşik takım-çeyrek başına ±10 saniye.
-  - **Kabul.** 1.221 maç arşiv ön kontrolüne uygun. Altı açık inceleme ile üç süre sapması ayrı nedenlerle gösteriliyor. Zamanı doğrulanmış replay’e uygun maç sayısı 0. Açılış haftasında 51/51 maç arşiv ön kontrolüne uygun. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md).
-- [x] **03 — Maç öncesi kartı bağla.** Maç detayında oyuncu kimliğiyle hazır kartlar okunuyor. `IHistoricalModelReader`, pilotun sabit setinde kaynak maç günü `D` için yalnız `GameDate < D` geçmişini getiriyor. İlk gün mevcut 2022–23 referansı ve o gün kartı bulunmayan oyuncu ayrı durumlarda gösteriliyor.
-  - **Kabul.** `1231` ve `1232` aynı kaynak gününde aynı kartları döndürdü. Ertesi günün kartında önceki maç günü göründü. Yanlış manifest ve katalogdan sapmış maç tarihi reddedildi. `daily-state-v2` ve `v3` ortak süre ve pencere alanları doğrulandı. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#maç-öncesi-oyuncu-kartını-bağlama).
-- [x] **04 — Devre girdisini ve aday kadroyu oluştur.** Maç detayındaki panel Q1+Q2 süre, skor, sayı, faul ve doğrulanmış ilk beşi gösteriyor. Arşiv kadrosundan veya arşiv eşleşmesi kurulamadığında önceki kadro ve gerçek H1 katılımından adaylar belirleniyor. Hazır maç öncesi kartları adaylara bağlanıyor. Pilot zaman damgalı aktif liste bulunmadığından arşiv kaynağıyla çalışıyor.
-  - **Kabul.** Kontrol maçı `1231` için devre 54–63, aday sayısı 27, arşivde müsait olmadığı belirtilen oyuncu sayısı 8. H1’de oynamayan sekiz aday listede kaldı. İzole testte Q3/Q4, final skoru, final `played`/DNP, yapay H1 yokluk satırları ve sonradan eklenen depth chart değişiklikleri devre girdisini değiştirmedi. Eksik Q2 ve doğrulanamayan ilk beş bilinmiyor olarak kaldı. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#devre-girdisi-ve-aday-kadro).
-- [x] **05 — Q3+Q4 gerçekleşen süreyi ayrı okuyucudan üret.** Salt okunur API mevcut tablolardan oyuncu başına Q3+Q4 süresini saniye olarak döndürüyor. Maç ayrıntısında çeyrekler ve toplam dakika:saniye biçiminde gösteriliyor. Doğrulanmış sıfır, `0:00` katılımı, eksik hedef ve inceleme dışlaması ayrı. Aday dışı katılımlar ve süreleri ayrıca gösteriliyor.
-  - **Kabul.** Q4 eksikse ilgili toplam `null` ve geçerli Q3 görünür. Uzatmalı `1249` maçında hedef yalnız Q3+Q4. `1231` maçında Jordan’ın oynamadığı doğrulandı, `2396` maçında Love’ın `0:00` katılımı korundu. `1390` maçında −33 saniye sapma gösteriliyor ve etkilenen hedefler boş. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#gerçekleşen-ikinci-yarı-süreleri).
-- [x] **06 — Tek maç replay’ini doğrula.** Kaynak maç günü, başlangıç zaman kanıtı ve Q2 sınırı ayrı. Özellikler, adaylar, girdi hash’i ve H1 süresini kopyalayan sabit tahmin, etiket okunmadan önce dışa aktarılabilir bir kayıtta sabitleniyor. Gerçekleşen süreler aynı aday listesine göre değerlendiriliyor.
-  - **Kabul.** `1231` aynı girdi ve sonuçları tekrar döndürdü. İzole testte Q3/Q4, final katılımı ve sonraki maç değiştiğinde girdi hash’i ve tahmin aynı kaldı. Gerçekleşen süre ve hata değişti. Eksik Q4’te ilgili hata boş kaldı. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#tek-maç-replayi).
-
-## B. Referans tahmini ve UI
-
-- [x] **07 — Takım dakika dağıtımını ve referansları ekle.** B0, B1 ve B2 aynı devre girdisi ve adaylarla API’de hesaplanıyor. B1 önceki maçların H2 sürelerini ve doğrulanmış DNP sıfırlarını kullanıyor. Yetersiz geçmişte B0’a dönüş gerekçesi görünüyor. B2’nin ayarlanabilir başlangıç ağırlığı %50 H1. Ağırlık 10. adımda kronolojik doğrulamayla seçilecek.
-  - **Kabul.** `1231` ve `1403` maçlarında üç referansın da oyuncu süreleri 0–1.440 saniye aralığında ve her takım toplamı 7.200 saniye. İzole testte beş adaya 1.440’ar saniye ayrıldı, dört adayda `insufficient_candidates` döndü. Gerçekleşen süreler üç tahminden sonra okundu. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#takım-dakika-dağıtımı-ve-referans-tahminleri).
-- [x] **08 — Model koşusu ve iş takibini ekle.** Pilot kapsamı, kaynak, kart, özellik, etiket ve ayarlar koşu kimliğine bağlı. Worker maç ilerlemesini ve gerçekleşen süreleri okumadan önce tahminleri saklıyor. API koşu açma, listeleme, maç ayrıntısı, iptal, yeniden deneme ve skor sürümlerini destekliyor.
-  - **Kabul.** Aynı isteğin eşzamanlı tekrarı bir koşu oluşturdu. İş sahipliği sona erdiğinde worker kayıtlı tahminden devam etti. İptal sonrası aynı koşu yeniden denendi. Ayar değişikliği ayrı koşu açtı. Etiket değişikliği yeni skor sürümü ekledi ve tahmin sabit kaldı. [Uygulama ve denetim](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#model-koşusu-ve-iş-takibi).
-- [x] **09 — İlk UI akışını tamamla.** **Modeller → İkinci yarı süreleri → Referans koşuları** panelinden tek maç, açılış haftası veya özel aralık için koşu başlatılıyor. Koşu ilerlemesi ve maç sonuçları izleniyor. B0/B1/B2 tahmini, gerçekleşen Q3+Q4 süresi ve mutlak hata aynı tabloda gösteriliyor.
-  - **Kabul.** Tarayıcı testinde ön kontrolden maç seçimi, tek maç ve haftalık koşu, yenileme sonrası aynı koşu ve maç, atlanan maçın gerekçesi, ayrı tahmin ve etiket durumu ile başarısız koşuda yeniden deneme doğrulandı. Zamanı doğrulanmış mod eksik kanıtı gösterip arşiv seçeneğini sunuyor. [UI akışı ve doğrulama](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#referans-koşularının-ui-akışı).
-- [x] **10 — Referans raporunu çıkar ve kabul eşiklerini kaydet.** Açılış haftasının 51/51 maçıyla başlandı. Pilot sezonda 1.221/1.230 maç ortak skora girdi. 2024–25’in ilk 597 maçlık bölümünde B2 için %75 H1 ağırlığı seçildi ve sonraki 633 maçlık bölümden önce sabitlendi. Sonraki bölümün 630 ortak maçında en güçlü referans B2 oldu. Oyuncu MAE’si 174,04 saniye. [Rapor ve koşu kanıtları](../verification/second-half-minutes-reference-v1.json).
-  - **Kabul.** B2’ye göre en az %5 MAE iyileşmesi, maç günü bloklarında %95 güven, en az %98 skor kapsamı ve %99 aday süre kapsamı sabit. En az 100 oyuncu-maç içeren kritik gruplarda izin verilen MAE artışı 15 saniye. P10–P90 kapsama hedefi %80 ±5 yüzde puanı. 2025–26 kilitli kaldı. [Uygulama ve eşik tanımları](../architecture/ikinci-yari-sure-veri-on-kontrolu.md#referans-karşılaştırması-ve-kabul-eşikleri).
-
-## C. Model, ayar ve bağımsız test
-
-- [ ] **11 — İlk modeli kronolojik eğit.** Düzenlileştirilmiş regresyonla başla. Geliştirme bloklarında H1 → kartlar → kadro ve rol sırasıyla özellik ekle. Zamanı doğrulanmış depth chart varsa katkısını ayrı dene. Önişlem ve eğitim parametrelerini her bloğun geçmiş kısmında öğren.
-  - **Kabul.** Aynı maçın iki takımı ve oyuncuları aynı bölmede. Her eğitim yalnız kendi kesiminden önce tamamlanmış ve kullanılabilir etiketleri alıyor. Özellik gruplarının referansa göre katkısı aynı maçlarda ölçülebiliyor.
-- [ ] **12 — UI’dan ayar ve karşılaştırma döngüsünü aç.** Deney kopyalama, aday kadro ve geri dönüş politikası, özellik grupları, 5/10/20/sezon pencereleri, asgari geçmiş, eğitim penceresi ve yeniden eğitim sıklığı seçimini ekle. Model parametreleri, arama bütçesi ve tohum kaydedilsin. H1’de görünmeyen yedeklerde yüksek hata varsa aday kapsamı ve yakın maç penceresini ayrı dene.
-  - **Kabul.** Aynı geliştirme maçlarında iki koşu yan yana karşılaştırılıyor. Takım, ilk beş/yedek ve az geçmiş filtreleri kullanılabiliyor. Arama ve karşılaştırma kilitli test etiketlerine erişemiyor.
-- [ ] **13 — Süre belirsizliğini üret.** Ortak takım senaryoları, sıfır süre olasılığı ve P10/P50/P90 aralıklarını ekle. Sıfır dakika önemli hata kaynağıysa pozitif süre olasılığı ile pozitif süre tahminini ayrı dene. Kalibrasyonu daha erken doğrulama tahminlerinden öğren ve kalibrasyon ayarını UI’dan seçilebilir kıl.
-  - **Kabul.** Her senaryo takım bütçesine ve oyuncu sınırına uyuyor. UI’da sıfır süre kalibrasyonu, aralık kapsaması ve aralık genişliği görülebiliyor.
-- [ ] **14 — Bir haftadan bir sezona ölçekle.** Tek maçın ardından bir hafta, bir ay ve bir tam geliştirme sezonu çalıştır. Süreyi, bellek kullanımını ve maç sayısını kaydet. Backend’de izole PostgreSQL ile devam/iptal/tekrar akışını doğrula. UI’da `npm test` ve `npm run build` çalıştır.
-  - **Kabul.** Toplu ve tekil maç replay’i aynı girdiyi ve tahmini üretiyor. Maç tablosu sayfalanıyor. CSV sonuç ve JSON koşu manifesti dışa aktarılabiliyor.
-- [ ] **15 — Kilitli sezonu maç maç test et.** 2025–26’yı açmadan önce seçilen model, özellikler, kalibrasyon, referans, metrikler ve yeniden eğitim protokolünü sabitle. İlk protokolde model ve kalibrasyon sezon boyunca sabit kalır, kartlar gün gün ilerler. Kapsamı ve MAE farkını maç günü bloklarına göre değerlendir.
-  - **Kabul.** Her maç için tahmin veya neden kaydı var. Referansa göre iyileşme, kapsam ve kritik grup eşikleri değerlendirildi. Başarısızsa referans etkin kalıyor. Bu sezonun sonuçlarından yeni ayar çıkarılırsa sonraki bağımsız değerlendirme için yeni bir dönem ayrılıyor.
-- [ ] **16 — Geçmiş sezon raporunu kapat.** Seçili geçmiş sezonların tamamını, ısınma ve yetersiz geçmiş maçları dahil, UI’dan erişilebilir hale getir. Rekonstrüksiyon ve zamanı doğrulanmış sonuçları ayrı göster. Doğrulanmış mod için kaynak eksiği varsa kapsamı ve nedeni kaydet.
-  - **Kabul.** Sezon, takım ve maç filtresiyle tahminler, hatalar, aday dışında kalan süre ve kapsam gerekçeleri incelenebiliyor. Hangi koşunun referans veya model olarak kabul edildiği kayıtlı. Canlı kullanım kararı için zaman kanıtı olan devre gözlemleriyle ayrı pilot gerekir.
+- [ ] **R00** — Hedef ve kapsam sözleşmesi.
+- [x] **R01** — Günlük sezon içi test protokolü, kalıcı test tanımları, Reports ve model açıklamaları.
+- [ ] **R02** — Kaynak ve erişilebilirlik envanteri.
+- [ ] **R03** — Sürümlü ortak oyuncu-maç snapshotı.
+- [ ] **R04** — H01: geçmiş H1/H2 ve güvenilirlik.
+- [ ] **R05** — H02: trend, rol ve kadro fırsatı.
+- [ ] **R06** — H03: güncel H1 sapması.
+- [ ] **R07** — H04: faul yükü.
+- [ ] **R08** — H05: bütün H1 performansı.
+- [ ] **R09** — H06: skor farkı × rol.
+- [ ] **R10** — Altı araştırma raporu ve inceleme UIı.
+- [ ] **R11** — Referanslar ve ortak dakika tahsisi.
+- [ ] **R12** — Kontrollü özellik katkısı deneyleri.
+- [ ] **R13** — Ridge, Random Forest, CatBoost ve EBM'yi ayrı deney ve raporlarla karşılaştır.
+- [ ] **R14** — Oynama olasılığı ve ortak belirsizlik.
+- [ ] **R15** — Deney yönetimi ve UI akışı.
+- [ ] **R16** — Tam sezon doğrulaması ve seçim kararı.
+- [ ] **R17** — Dört sezonun model karşılaştırma raporlarını tamamla.
+- [ ] **R18** — Skor modeline kronolojik çıktı sözleşmesi.
 
 ## İlerleme kaydı
 
-| Tarih | Görev | Durum | Kanıt veya açık engel | Sonraki görev |
-| --- | --- | --- | --- | --- |
-| 9 Kasım 2026 | 01 | Tamamlandı | Tam pilot 2023–24. Kontrol maçı `1231` ve 24–30 Ekim haftası yerel veride salt okunur doğrulandı. Kullanıcı 2025–26’yı son test için ayırdı. | 02 |
-| 9 Kasım 2026 | 02 | Tamamlandı | Yerel salt okunur API, 1.230 maç ve 9.840 takım-çeyrek için CSV ile karşılaştırıldı. UI kapsam, sayfalama ve ayrıntı kontrolleri geçti. | 03 |
-| 9 Kasım 2026 | 03 | Tamamlandı | Yerel salt okunur API’de ilk gün, aynı gün, sonraki gün ve yanlış manifest doğrulandı. İzole PostgreSQL ve UI kontrolleri geçti. | 04 |
-| 9 Kasım 2026 | 04 | Tamamlandı | İlk kontrol maçının devre girdisi salt okunur API’de doğrulandı. Sızıntı, bilinmeyen veri ve kadro çıkarımı kontrolleri ile UI testleri geçti. | 05 |
-| 10 Kasım 2026 | 05 | Tamamlandı | Salt okunur API’de 1.230 maçın sonucu SQL kontrolüyle eşleşti. İzole PostgreSQL’de 1.959 kontrol, UI’da 202 test, Vite derlemesi ve tarayıcı kontrolü geçti. | 06 |
-| 10 Kasım 2026 | 06 | Tamamlandı | Salt okunur API’de `1231` için tahmin kaydı ve tam replay tekrarda birebir eşleşti. 27 adayın hatası SQL ile doğrulandı. İzole PostgreSQL’de 1.971 kontrol geçti. | 07 |
-| 10 Kasım 2026 | 07 | Tamamlandı | `1231` ve `1403` salt okunur API’de doğrulandı. İzole PostgreSQL’de 1.990 kontrol ve bağımsız dağıtımda 416 kontrol geçti. | 08 |
-| 10 Kasım 2026 | 08 | Tamamlandı | İzole PostgreSQL’de 2.007 kontrol ve ayrı HTTP denetiminde 37 kontrol geçti. Koşu tabloları için migration yerel geliştirme veritabanına uygulandı. | 09 |
-| 10 Kasım 2026 | 09 | Tamamlandı | 204 UI testi ve üretim derlemesi geçti. Koşu, yenileme, atlanan maç, eksik etiket ve yeniden deneme akışları sentetik API ile Chromium’da doğrulandı. | 10 |
-| 10 Kasım 2026 | 10 | Tamamlandı | Açılış, tam pilot ve iki doğrulama bölümü kalıcı koşularla işlendi. `reference-v1` raporu ve eşikler UI’da. İzole PostgreSQL’de 2.009 kontrol, 19 referans metriği kontrolü ve 206 UI testi geçti. | 11 |
+| Tarih | İş | Durum | Kanıt / sonraki adım |
+| --- | --- | --- | --- |
+| 11 Kasım 2026 | Yeni geliştirme planı | Hazır | 19 adım, altı hipotez, DB/backend/UI ve kabul koşulları tanımlandı; model uygulanmadı. |
+| 11 Kasım 2026 | Model karşılaştırma listesi | Onaylandı | Ridge, Random Forest, CatBoost ve EBM; her biri ayrı deney ve Reports raporu. Uygulama adımı R13 açık. |
+| 11 Kasım 2026 | R01 | Tamamlandı | Günlük sezon içi protokol, kalıcı tanımlar, Reports ve formüllü model sayfası eklendi. 110 izole API/DB kontrolü, 203 UI testi ve gerçek API’li tarayıcı akışı geçti. [Uygulama ve doğrulama](../architecture/h2-sure-modeli-r01-protokol-ve-raporlar.md). Sonraki adım R02. |
+| 11 Kasım 2026 | Eski modülün temizlenmesi | Tamamlandı | Kod/UI kaldırıldı; beş model tablosu ve 4.936 kayıt yedeklenip temizlendi. Build, 3.918 sayılı offline kontrol, 1.929 izole okuma kontrolü ve 196 UI testi geçti. [Temizlik kaydı](../verification/ikinci-yari-sure-v1-temizlik-2026-11-11.md). Yeni uygulama R00 ile başlayacak. |

@@ -1,0 +1,363 @@
+# İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
+
+Tarih: 11 Kasım 2026. Durum: R00 kararları UI’da kayıtlı; R01 test tanımı ve raporlama altyapısı tamamlandı. Sıradaki adım R02. Öğrenen modeller ve gerçek test yürütücüsü sonraki adımlardadır.
+
+Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
+
+## 1. Nihai amaç ve başarı tanımı
+
+Her maçın devre sonunda, maç kadrosunda bulunan ve oynama ihtimali olan her oyuncu için geçmiş maçlardan oluşturulan kartlar ve ilgili maçın ilk yarı verileriyle **normal süredeki Q3+Q4 oynama süresini** tahmin etmek. Ana çıktı oyuncu başına tahmini H2 süresidir; hesaplama birimi saniye, gösterim dakika:saniyedir. H2'de oynama olasılığı, P10/P50/P90 ve takım içinde tutarlı süre senaryoları R14'te eklenecek yardımcı çıktılardır. Uzatma bu hedefin dışındadır.
+
+Bu süre daha sonra skor tahminine girdi olacaktır. Dolayısıyla yalnız düşük mutlak hata yeterli değildir: beklenen süre, oynama olasılığı ve belirsizlik de kalibre olmalıdır. Modelin oyuncunun kendi sayı üretimine mi yoksa takım skoruna mı bağlanacağı sonraki modelin hedef sözleşmesinde ayrıca kararlaştırılır; dakika tahmini tek başına nedensel skor etkisi değildir.
+
+Başarı, altı sorudan elde edilen bilgilerin sonraki maçlarda ölçülebilir ek tahmin değeri sağlaması ve sistemin bunu denetlenebilir şekilde göstermesidir. Altı grubun tamamının yararlı çıkması şart değildir; faydasız veya güvenilmez bulunan grubu gerekçesiyle dışarıda bırakmak da başarılı araştırma sonucudur.
+
+## 2. Araştırma soruları
+
+| Kimlik | Soru | Aranacak cevap |
+| --- | --- | --- |
+| H01 | Oyuncunun normal H1 ve H2 süresi nedir? | Geçmiş süre, oynama sıklığı ve değişkenliğin sonraki H2 için değeri. |
+| H02 | Son maçlarda süre trendi var mı; kadro eksikliği veya rol değişimiyle ilişkili mi? | Yakın ortalamaya ek trend bilgisi ve kadro koşullarına göre değişim. |
+| H03 | Bu maçın H1 süresi oyuncunun normalinden sapıyor mu? | Aynı rol ve koşullarda H1 sapmasının H2'ye ek tahmin katkısı. |
+| H04 | H1 faulleri H2 süresiyle nasıl ilişkili? | H1 süresi ve rol hesaba katıldıktan sonra doğrusal olmayan faul ilişkisi. |
+| H05 | Tüm H1 box-score performansı, oyuncunun kendi normaline göre ne söylüyor? | Süre/fırsat farkından ayrıştırılmış üretimin ek tahmin değeri. |
+| H06 | Devre skor farkı farklı rollerdeki oyuncularla nasıl ilişkili? | Önde/geride olma, fark büyüklüğü ve geçmiş rolün birlikte tahmin değeri. |
+
+Her sorunun raporu üç ayrı sonuç verir: **gözlenen ilişki**, **diğer bilgiler varken ek tahmin faydası**, **hangi koşullarda/örnek sayısında geçerli olduğu**. Hiçbiri tek başına koçun karar nedenini veya sakatlığın nedensel etkisini kanıtlamaz.
+
+## 3. Sabit kapsam ve veri sınırları
+
+Bu bölüm, kullanıcının R01 görüşmesindeki yeni kararlarıdır; önceki aylık çalışma ve kilitli 2025–2026 protokolünün yerini alır.
+
+- **Skorlanacak başlangıç: 1 Ocak 2023.** 2022–2023 sezonunun bu tarihten önceki maçları ilk kart ve ilk model eğitimi için geçmiş oluşturur; test sonucuna dahil edilmez.
+- **2022–2023:** 1 Ocak 2023’ten sezon sonuna kadar bütün uygun normal sezon maçları test edilir.
+- **2023–2024, 2024–2025, 2025–2026:** Bütün uygun normal sezon maçları her model/ayar deneyi için değerlendirilir. 2025–2026 artık ayrı kilitli sezon değildir.
+- **Eğitim örnekleri:** Tahmin edilen maçın içinde bulunduğu sezonun başlangıcından önceki maç gününün sonuna kadar olan uygun maçlar. Sezon değiştiğinde eğitim havuzu sıfırlanır; önceki sezonun maçları eğitim satırı olarak taşınmaz.
+- **Önceki sezon kartı:** Oyuncunun bilinen geçmiş özelliği olarak kullanılabilir. Bu, önceki sezon maçlarını eğitim satırı olarak kullanmakla aynı şey değildir. Mevcut sezon kartları son 5/10/20 maç veya sezon içi pencerelerle yakın durumu temsil eder.
+- **Günlük yeniden eğitim:** Her maç gününün tamamlanmış uygun maçları sonraki maç gününün eğitim geçmişine ve kartlarına eklenir. Gün içindeki bütün maçlar aynı gün öncesi kesimi kullanır: `trainingSeason == targetSeason && trainingGameDate < targetGameDate`. Kaynak maç günü NBA/katalog günüdür; tarayıcının veya İstanbul saatinin takvim günüyle değiştirilmez.
+- **İlk fit öncesi:** Yeni sezonun ilk maç gününde henüz o sezondan eğitim satırı yoksa H1/mevcut kart referansı kullanılır; raporda kaynak `reference_before_first_fit` olarak açıkça ayrılır. Referansın formülü R11’de uygulanacak; R01’de model eğitimi veya bu tahmin yürütülmez.
+- **Güncel maç girdisi:** Maç öncesi kartlar ile o maçın Q1 ve Q2 verileri. Q3/Q4, final skor/katılımı ve sonraki kadro bilgisi girdi oluşturamaz.
+- **Review dışlaması:** Review gerektiren maçlar eğitimden, kart geçmişinden ve değerlendirmeden aynı kaynak politikasıyla çıkarılır. Dışlama listesi/sürümü her gerçek koşuda sabitlenir; sayısı ve gerekçeleri raporda bulunur.
+- **Her test sabit bir tanımdır:** Başlık, amaç, algoritma ve kart penceresi kaydedilir. Öğrenilen katsayı/ağaçlar günlük değişebilir; model/ayar tanımı değişirse yeni test oluşturulur. Her model ve ayar kombinasyonu ayrı rapor üretir.
+- **Tahmin önce saklanır:** Günün H2 tahminleri etiket erişiminden önce dondurulur; ardından gerçekleşen Q3+Q4 ve hatalar kaydedilir. Model ve referanslar aynı maçlar ve oyuncular üzerinde değerlendirilir.
+- **Veri anlamı:** H1=0 oyuncu aday kalır. Gerçek sıfır, eksik istatistik, bilinmeyen katılım ve kesin uygunsuzluk ayrı tutulur. 1 Ocak başlangıcı için ek bekleme süresi yoktur; gerçek gözlem/kalite bilgisi kayıtlı kalır.
+- **Değerlendirme türü:** Dört sezonu tekrar kullanarak ayar karşılaştırması yapıldığı için raporlar kronolojik geliştirme/karşılaştırma raporlarıdır. Görülmemiş bağımsız son test sonucu diye adlandırılmaz.
+
+## 4. Mimari sınırlar
+
+Mevcut ham maç/çeyrek box-score, tarihsel veri seti, kaynak snapshot'ı, oyuncu kartı ve depth chart altyapıları kaynak olarak korunur. Eski süre modülünün modelleri, koşu tabloları ve ekranları yeni sürümün çalışıyor olduğu izlenimi yaratacak biçimde tutulmaz. B0/B1/B2 yöntemleri v2'de açık sözleşme ve testlerle tekrar uygulanacak referanslardır.
+
+### 4.1 DB'de mantıksal kayıtlar
+
+Fiziksel tablo adları ilgili adımda kararlaştırılır; her özellik için ayrı tablo veya bütün kaynakları kopyalayan ikinci veri deposu kurulmaz.
+
+| Kayıt | İçerik | Koruduğu ilke |
+| --- | --- | --- |
+| Özellik tanımı/sürümü | Ad, birim, formül, pencere tabanı, kaynak, eksik davranışı, hipotez grubu, hesaplayıcı sürümü. | Aynı isim altında değişen hesap engellenir. |
+| Oyuncu-maç özellik snapshot'ı | Maç/takım/oyuncu, kesim zamanı, kaynak manifesti, kart bağlantıları, değerler, geçerli/eksik gözlemler, güvenilirlik, hash. | Aynı tarihsel girdinin tekrar üretimi ve toplu kullanım. |
+| Hedef ve kalite kaydı | Ayrı Q3/Q4 ve toplam süre, kapsam, kaynak/revizyon, dışlama nedeni. | Özellik üreticisinin hedefe erişmemesi. |
+| Deney ve blok kaydı | Hipotez, özellikler, algoritma/ayarlar, aday/yedek politikası, tarih blokları, tohum, kod/veri sürümü, durum. | Yeniden üretim ve adil karşılaştırma. |
+| Dondurulmuş tahmin/sonuç | Oyuncu tahmini, model/yedek kaynağı, tahsis öncesi/sonrası, tahmin hash'i, ayrı skor sürümü. | Etiket görüldükten sonra tahmin değiştirilmemesi. |
+| Harici olay, gerekirse | Oyuncu/takım, olay, geçerlilik zamanı, o bilginin bilindiği zaman, kaynak ve kanıt. | Kadro eksikliğini doğrulanmamış sakatlık nedeni diye etiketlememek. |
+
+Snapshot'larda nullable değerler ve kalite gerekçeleri tutulur; eksikler eğitimde öğrenilen yöntemle doldurulur. Değişmez büyük çıktılar bir kez saklanır, liste API'leri büyük JSON'ları taşımaz. Özellik sürümü değişince yeni snapshot/deney oluşur. Kaynak kartların mevcut sürümleri geriye dönük değiştirilmez.
+
+### 4.2 Backend akışı
+
+`kaynak okuma → tarih kesimi/aday kontrolü → ortak özellik üreticisi → dondurulmuş girdi → eğitim/tahmin → takım tahsisi → tahmini saklama → ayrı hedef okuma/skorlama → rapor`
+
+Geçmiş test ve gelecek maç aynı özellik üreticisini kullanır. Araştırma, eğitim, tahmin ve skorlama ayrı sorumluluklardır. Kart sorgusu ve aktif maç girdisi ortak öğreniciden bağımsız test edilebilir. İşler kalıcı kuyrukta, idempotent, iptal edilebilir ve restart sonrasında kayıtlı aşamadan devam edebilir olmalıdır.
+
+### 4.3 UI düzeni
+
+- **Araştırmalar:** H01–H06 durum tablosu; bir araştırma seçildiğinde tanım, kapsam, grafik ve kanıt ayrı detayda.
+- **Deneyler:** Sayfalı geçmiş; yeni deney, kopyalama, ilerleme ve aynı maç kümesinde karşılaştırma.
+- **Maç/oyuncu:** Geçmiş H1/H2 çizgisi, normalden sapmalar, kullanılan kaynaklar, tahmin ve gerçekleşen değerlerin açık ayrımı.
+- **Raporlar:** Yayımlanmış karar ve çalışma arşivi; tamamlanmış her deneyi otomatik yayınlamaz.
+- Formüller, ileri ayarlar ve ham tablolar açılıp kapanır. Geçmiş deneyler sayfada alt alta tam açılmaz. Telefon ekranında temel karar bilgileri okunabilir kalır.
+
+## 5. Adım adım geliştirme
+
+Her adımın tamamlanması için belirtilen kabul kanıtı ve repo raporu gerekir. “Kod yazıldı” tek başına tamamlandı sayılmaz. Adımların başında veri/model varsayımları kaydedilir; sonuçtan sonra başarı eşiği değiştirilmez.
+
+### R00 — Hedef, kapsam ve karar sözleşmesi
+
+- **Amaç:** H2 saniyesi, aday evreni, uzatma dışlaması, bilinmeyen/sıfır davranışı ve downstream hedefi açıklaştırmak.
+- **Nihai önem:** Yanlış veya farklı hedefler üzerinde iyi görünen modellerin seçilmesini engeller.
+- **DB/backend:** Birim ve kimlik sözleşmesi; aday, hedef geçerliliği ve dışlama nedenlerinin sürümlü tanımı.
+- **UI:** Hedefin sade açıklaması, veri dönemi, aday/etiket kapsamı; tahmin ve gerçekleşen etiketleri.
+- **Çıktı:** Hedef sözlüğü, örnek oyuncu-maç kayıtları, kabul metriklerinin ilk kaydı.
+- **Kabul:** H1=0, H2=0, eksik Q4, uzatmalı maç ve aday dışı katılım örnekleri üzerinde beklenen davranış yazılıdır. Oyuncunun kendi skoru ile takım skoruna etki ayrımı kaydedilir.
+- **Bağımlılık:** Yok; yeni geliştirmenin başlangıcı.
+
+#### Kullanıcıyla kesinleştirilen R00 kararları — 11 Kasım 2026
+
+| Konu | Karar |
+| --- | --- |
+| Hedef | Her oyuncu için `H2Seconds = Q3Seconds + Q4Seconds`. |
+| Oyuncu evreni | İlk yarı bittiğinde maç kadrosunda bulunan ve ikinci yarıda oynama ihtimali olan oyuncular. Kaynak maç kadrosu esas alınır; NBA.com kadro satırları kullanıcı tarafından bu kapsamda tanımlanmıştır. |
+| H1'de 0:00 | İlk yarıda sıfır süre almak ikinci yarıda oynamayacağı anlamına gelmez. Kadroda ve oynama ihtimali olan bu oyuncular tahmin evreninde kalır. |
+| Girdiler | Geçmiş maçlardan oluşturulan oyuncu kartları ve tahmin yapılan maçın ilk yarısından elde edilen veriler. |
+| Ana çıktı | Her oyuncunun ikinci yarıda maçta alacağı tahmini süre. |
+
+Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görünür. Bölüm varsayılan kapalıdır; yalnız ayrı aç/kapat butonu çalışır. Başlık veya bölümün diğer alanlarına tıklamak açık/kapalı durumunu değiştirmez. Checklist işaretlemesi elle yapılır; kararların sayfaya eklenmesi tek başına R00 kabul kontrollerinin tamamlandığı anlamına gelmez.
+
+### R01 — Kronolojik test protokolü, test tanımları ve Reports
+
+- **Amaç:** Günlük, sezon içi eğitim sınırlarını ve dört sezon test kapsamını kalıcı test/rapor sözleşmesine bağlamak.
+- **Nihai önem:** Her model ve ayarın aynı kurallarla karşılaştırılmasını, neyin test edildiğinin anlaşılmasını ve sonuçların kaybolmamasını sağlar.
+- **DB/backend:** Sürümlü sabit protokol; yalnız Ridge/Random Forest/CatBoost/EBM ve 5/10/20/sezon penceresini kabul eden değişmez test tanımları; istek anahtarıyla idempotent kayıt; sayfalı liste/detay. Gerçek tamamlanmış test sonuçları için ayrı Reports deposu ve salt okunur liste/detay uçları. Aynı sezon ve `< maç günü` kuralını denetleyen ortak saf yardımcılar.
+- **UI:** H2 süre modeli sayfasında yalnız butonla açılan R01 bölümü; başlık/amaç/model/kart penceresi alanlı **Test tanımını kaydet** formu ve kaydedilmiş tanımlar. Ayrı Reports sayfasında yalnız başlık + detay butonu; modalda amaç, ayarlar, toplam/sezon metrikleri. Ayrı model açıklamaları sayfasında dört modelin formülleri ve çalışma mantığı.
+- **Çıktı:** Kalıcı test tanımı API/DB/UI, gerçek sonuçlara hazır Reports liste/modalı ve matematik açıklamaları. Kaydedilen tanım bir eğitim işi veya tamamlanmış sonuç değildir; yalnız tanım kaydı oluşturmak rapor üretmez. İlk gerçek test çalışınca sayısal raporu yazılır.
+- **Kabul:** Aynı isteğin tekrarı aynı tanımı döndürür, aynı anahtar/farklı içerik reddedilir; geçersiz model/pencere kabul edilmez. Güncel, gelecek ve önceki sezon eğitim satırları sınır testlerinden geçer; Ekim–Aralık 2022 geçmişi Ocak 2023 için uygundur. R01/R00 başlık ve boş alan tıklaması paneli değiştirmez. Reports modalı yalnız gerçek kayıtları gösterir; üretim DB’sine örnek sonuç eklenmez. UI ve API/veritabanı kontrolleri geçer.
+- **Bağımlılık:** R00 kararları. Gerçek kaynak okuma/snapshot R02–R03, özellikler R04–R09, referans R11 ve öğrenici çalıştırma R13’te uygulanacak; bu aşamada sahte yürütücü veya eğitim sonucu yoktur.
+- **Uygulama raporu:** [R01 protokol, test tanımı ve raporlama altyapısı](../architecture/h2-sure-modeli-r01-protokol-ve-raporlar.md).
+
+### R02 — Kaynak ve erişilebilirlik envanteri
+
+- **Amaç:** Altı soru için mevcut box-score/kart alanlarını, kapsamlarını ve zaman kanıtlarını eşleştirmek.
+- **Nihai önem:** Bulunmayan nedeni uydurmayı ve mevcut bilgiyi tekrar toplamayı önler.
+- **DB/backend:** Q1/Q2 temel statları; kart H1/H2 özetleri, pencere tabanları, takım dönemleri ve geçerli gözlem sayıları. Depth chart/olay verisinde `created_at` tek başına geçmişte bilinirlik kanıtı sayılmaz.
+- **UI:** Soru başına alan/kapsam/eksiklik tablosu; arşiv rekonstrüksiyonu ve zaman kanıtı ayrı sütunlar.
+- **Çıktı:** Alan sözlüğü ve kaynak eşleme raporu; sakatlık nedeni verisi yoksa `unknown`, “kadro eksikliği” özelliği ayrı.
+- **Kabul:** Her aday özellik için kullanılabilir kaynak veya açık eksik gerekçesi vardır. Mevcut kartların son N oynanmış maç ve son N kadro gözlemi pencerelerinin farklı tabanları belgelenir.
+- **Bağımlılık:** R00–R01.
+
+### R03 — Ortak oyuncu-maç veri seti ve sürümlü snapshot
+
+- **Amaç:** Bütün araştırmaları aynı, devre anında dondurulmuş oyuncu evreni üzerinde çalıştırmak.
+- **Nihai önem:** Farklı deneylerde değişen adaylar ve kalite dışlamaları nedeniyle oluşan sahte kazancı engeller.
+- **DB/backend:** Özellik/aday snapshot'ı ile hedefi ayrı üret; kaynak hash'leri ve hariç tutma gerekçeleri. Ortak üreticiden tek maç ve toplu veri üretimi.
+- **UI:** Maç/oyuncu kapsam tablosu; eksik, sıfır ve aday dışı durumların açıklaması.
+- **Çıktı:** Tek maç, 51 maçlık hafta ve tam pilot için yeni veri manifestleri.
+- **Kabul:** Q3/Q4, final katılımı veya sonraki maç değiştirildiğinde aynı maçın girdisi/tahmini değişmez. H1=0 aday korunur. Aynı snapshot tekrarında hash aynıdır. Etiket okunmadan tahmin kalıcıdır.
+- **Bağımlılık:** R02.
+
+### R04 — H01: geçmiş H1/H2 rolü ve güvenilirliği
+
+- **Amaç:** Oyuncunun normal süresini ve bu bilginin güvenilirliğini temsil etmek.
+- **Nihai önem:** Sonraki tüm değişim/performans değerlendirmeleri oyuncunun kendi başlangıç düzeyine dayanır.
+- **DB/backend:** Sezon, 5/10/20 maç ve ağırlıklı özetler; H1/H2 ortalama/medyan/yayılım; H2 oynama sıklığı ve pozitif H2 koşullu süre; örnek ve eksik sayıları. Mevcut kart ortalamalarını mümkün olduğunca kullan, yeni istatistikleri sürümle.
+- **UI:** Oyuncu zaman çizgisi ve “hangi maçlar üzerinden?” ayrıntısı; az geçmiş göstergesi.
+- **Çıktı:** Geçmiş rol özellik grubu ve pencere/güvenilirlik araştırması.
+- **Kabul:** DNP sıfırı, eksik süre ve pozitif H2 koşullu ortalama karışmaz. Sezon başında önceki sezon bilgisi kullanılabilirliği sınanır; az örnekte geçmiş/rol önbilgisine yaklaşma ağırlığı yalnız geliştirmede seçilir.
+- **Bağımlılık:** R03.
+
+### R05 — H02: trend, takım dönemi ve kadro fırsatı
+
+- **Amaç:** Yakın ortalamaya ek olarak süre yönünü ve hangi kadro koşullarıyla birlikte değiştiğini ölçmek.
+- **Nihai önem:** Geçici eksiklikle gelen süreyi kalıcı rol artışı sanıp geleceğe taşımayı azaltır.
+- **DB/backend:** Ayrı H1/H2 trend eğimi, kısa/uzun farkı, ilk beş sıklığı, mevcut takımda geçen maçlar; geçmiş rolü yüksek eksik takım arkadaşları ve güvenilir pozisyon/rol örtüşmesi. Belirsiz eksiklik nedeni ayrı kalır.
+- **UI:** Süre eğrisi üzerine yalnız doğrulanmış olay işaretleri; eksik varken/yokken karşılaştırma.
+- **Çıktı:** Trend/rol/kadro özellik grubu; geçici fırsat yorumunun kanıt düzeyi.
+- **Kabul:** Rol ve “as oyuncu” tanımı maçtan önceki veriden türetilir. Oyuncunun gelecekte geri dönmesi bugünkü özelliğe giremez. Sadece yakın ortalama üzerine ek fayda ölçülür; sakatlık kanıtı yokken nedensel sakatlık etiketi üretilmez.
+- **Bağımlılık:** R04; olay kaynağı edinmek bu aşamanın tamamını bloke etmez, ilgili alt özellik kapsamı raporlanır.
+
+### R06 — H03: bu maçın H1 sapması ve Q1/Q2 düzeni
+
+- **Amaç:** Güncel H1'in oyuncunun alışılmış kullanımından ne kadar farklı olduğunu ölçmek.
+- **Nihai önem:** Aynı 12 dakikanın farklı oyuncu/rol koşullarında farklı anlamını temsil eder.
+- **DB/backend:** `deltaH1 = currentH1 - pastExpectedH1`; yeterli geçmişte yayılıma göre standart sapma; ayrı Q1/Q2 süreleri ve farkları. Çok küçük yayılım/örnekte bölme güvenli ve açık kurallıdır.
+- **UI:** Normal aralık, güncel süre ve sapma; benzer geçmiş koşullardaki H2 dağılımı.
+- **Çıktı:** H1 sapma grubu ve rol/kadro koşullu ilişki raporu.
+- **Kabul:** Ham H1 ve geçmiş rol biliniyorken ek fayda ölçülür. “Fazla H1 mutlaka fazla H2” kuralı dayatılmaz. H1=0 için oran taşması yoktur; güncel maç geçmiş ortalamaya dahil değildir.
+- **Bağımlılık:** R04–R05.
+
+### R07 — H04: faul yükü ve etkileşimler
+
+- **Amaç:** Faulün süre/rol ile karışan ilişkisini ve eşik etkilerini incelemek.
+- **Nihai önem:** Az sayıdaki yüksek faullü maçın veya çok oynayan oyuncuların ham korelasyonu yanıltmasını sınırlar.
+- **DB/backend:** H1 faulü, Q1/Q2 ayrımı; kategori/eğri adayları; H1 süre, geçmiş rol, kadro alternatifleri ve skor farkı ile sınırlı etkileşimler.
+- **UI:** Faul düzeyi × rol görünümü; her hücrede örnek sayısı ve belirsizlik; az örnekte kesin sonuç yerine yetersiz kanıt.
+- **Çıktı:** Faul grubu ve düz çizgi/eşik temsilinin karşılaştırması.
+- **Kabul:** Aynı rol ve H1 süresi bağlamında ileri dönem fayda ölçülür; her ek faul aynı dakika kaybı yaratır varsayımı zorlanmaz. Alt grup yorumları yeterli örnek ve dönem tutarlılığıyla sınırlıdır.
+- **Bağımlılık:** R04–R06; skor etkileşiminin tam testi R09 ile birlikte.
+
+### R08 — H05: bütün H1 performansını fırsata göre temsil et
+
+- **Amaç:** Sayı dışındaki üretimi oyuncunun normalinden ve oynama fırsatından ayrıştırmak.
+- **Nihai önem:** Daha çok oynadığı için daha fazla istatistik üreten oyuncuyu otomatik olarak “daha iyi oynadı” saymayı önler.
+- **DB/backend:** PTS, FGM/FGA, 3PM/3PA, FTM/FTA, ORB/DRB, AST, STL, BLK, TOV; ham ve normalden sapma temsilleri. Örnek başlangıç: `expectedRebounds = H1Minutes * pastReboundsPerMinute`, `reboundResidual = observed - expected`. Geçmiş oranlar az örnekte düzenlenir. Şut yüzdelerinde deneme, varsa ribaundda fırsat ve takım temposu dikkate alınır.
+- **UI:** İstatistik başına normal/beklenen/gerçek/sapma; kullanılan süre ve fırsat tabanı; ham sayı ile normalden sapmanın ayrı gösterimi.
+- **Çıktı:** Hücum, top kullanımı, ribaund ve savunma box-score alt grupları; ham/sapma/birlikte temsil deneyleri.
+- **Kabul:** Sıfır dakikaya bölme yoktur; iki dakikadaki tek olay aşırı oran yaratmaz. Bileşik “performans puanı” zorunlu değildir; kullanılacaksa ağırlıkları sadece geçmiş eğitimde öğrenilir ve ayrı test edilir. Aynı bilgiyi tekrarlayan toplam/alt kalemler kontrol edilir. H1 performansı koçun gerçek gerekçesi diye açıklanmaz.
+- **Bağımlılık:** R04 ve R06.
+
+### R09 — H06: skor farkı × geçmiş rol
+
+- **Amaç:** Maçın devre durumunun farklı rollerdeki oyuncular için farklı karşılıklarını öğrenmek.
+- **Nihai önem:** Büyük farkın her oyuncunun süresini aynı yönde değiştirdiği varsayımını kaldırır.
+- **DB/backend:** Takım yönünden işaretli fark, mutlak fark, geçmiş süre/ilk beş/rotasyon göstergeleri ve etkileşimler. Rol için sürekli özellikler ve açıklayıcı grafik grupları ayrı olabilir.
+- **UI:** Önde/geride ayrımıyla fark × rol grafiği ve gözlem kapsamı; rol tanımına erişim.
+- **Çıktı:** Bağımsız fark+rol ile etkileşimli temsil karşılaştırması.
+- **Kabul:** Rol güncel sezonun tamamından veya hedef H2'den hesaplanmaz. Final farkı ve sonradan oluşan garbage-time etiketi girdide yoktur. Aynı maçın takım arkadaşları bağımsız gözlemler gibi yorumlanmaz.
+- **Bağımlılık:** R04–R05.
+
+### R10 — Altı araştırma raporu ve inceleme UI'ı
+
+- **Amaç:** Özellikleri eğitime sokmadan önce veri kapsamı, ilişki şekli ve hipotezleri görünür yapmak.
+- **Nihai önem:** Sadece genel bir korelasyon tablosuyla karar vermeyi engeller; soruya dayalı araştırmayı arşivler.
+- **DB/backend:** Soru kimliği, veri/özellik sürümü, örnek/eksik sayıları, gruplar, ilişki özetleri ve belirsizlikleri rapor artifact'ı olarak sakla. Oyuncunun kendi normalinden değişim ile oyuncular arası farkı ayrı hesapla.
+- **UI:** Altı raporun sayfalı listesi; ilişki grafikleri, rol filtreleri, dönemler, minimum örnek açıklaması, formüller. Grafikler hedefi araştırma için okuyabilir; özellik üretim hattına bu veriler geri dönmez.
+- **Çıktı:** H01–H06 ilk araştırma raporları ve önceden tanımlanmış sınırlı aday özellik listesi.
+- **Kabul:** Her soruda “kaç gözlem?”, “hangi koşul?”, “ne kadar belirsiz?”, “gelecek tahminde test edilecek hipotez?” cevaplanır. Rapor seçilen testin dört sezon kapsamını ve başlangıç kesimini gösterir; gerçek tahmin girdisine gelecek hedef bilgisi eklemez. Uygulama aşamasında katkı henüz ölçülmediyse açıkça belirtilir.
+- **Bağımlılık:** R04–R09.
+
+### R11 — Referanslar ve ortak takım dakika dağıtımı
+
+- **Amaç:** Öğrenen modellerin aşması gereken basit, aynı koşullarda çalışan referansları kurmak.
+- **Nihai önem:** Karmaşık modelin yalnız basit H1/geçmiş karışımını tekrar etmesini başarı saymayı önler.
+- **DB/backend:** B0=H1 başlangıcı; B1=yalnız geçmiş H2 rolü ve açık az-geçmiş davranışı; B2=`alpha*B0+(1-alpha)*B1`. Alpha koşu başında kaydedilen ayrı deney ayarıdır; eski .75 otomatik doğru kabul edilmez. Aynı aday ve ortak tahsis algoritması bütün adaylarda uygulanır.
+- **UI:** Referans denklemleri, parametreler, kaynak/yedek durumu, ham ve tahsis sonrası süreler.
+- **Çıktı:** Yeni referans manifesti ve pilot/ileri dönem referans raporu.
+- **Kabul:** Saniye cinsinden `0 <= m_i <= 1440`, takım toplamı `7200`. Kesin uygunsuz/senaryoda oynamayan oyuncu zorla pozitif yapılmaz. Uygun oyuncu sayısı beşten azsa açık başarısızlık/önceden tanımlı geri dönüş. Yuvarlamada toplam korunur. Tahsis öncesi ve sonrası hata ayrı ölçülür.
+- **Bağımlılık:** R03–R04, R01.
+
+### R12 — Özelliklerin kontrollü ekleme/çıkarma deneyleri
+
+- **Amaç:** Hangi bilgi grubunun diğerleri varken sonraki maçlarda faydalı olduğunu belirlemek.
+- **Nihai önem:** Korelasyonu model değerinden ayırır; gereksiz özellikleri ve veri toplama maliyetini sınırlar.
+- **DB/backend:** Geçmiş rol + mevcut H1 temelinden ayrı grup ekleme; tam modelden tek grup çıkarma; aynı eğitim/test evreni, yedek politikası ve öğrenici kapasitesi. Sabit ekleme sırasının katkı dağılımını etkilemesini çıkarmayla kontrol et.
+- **UI:** Grup, denenen temsil, ileri MAE/RMSE farkı, güven aralığı, dönem tutarlılığı ve model/yedek kullanım oranı tablosu.
+- **Çıktı:** Tutulan/elenen/kararsız özellik grupları ve gerekçeleri.
+- **Kabul:** Kart grubu için az-geçmiş oyuncularını dışlayıp H1 modelinde tutarak sahte özellik karşılaştırması yapılmaz. Ortak evrende kontrollü araştırma ile tüm adayları kapsayan gerçek kullanım sonucu ayrı gösterilir. Korelasyon/katsayı/tek önem grafiği tek başına seçim kuralı değildir. İlk doğrusal öğrenicide faydasız görünen grup kalıcı olarak elenmeden sınırlı etkileşim/doğrusal olmayan kontrol yapılır; belirsiz gruplar R13'e taşınır.
+- **Bağımlılık:** R10–R11.
+
+### R13 — Sınırlı model ailesi karşılaştırması
+
+- **Amaç:** Faydalı bilgilerin doğrusal olmayan ilişkilerini gereksiz karmaşıklık olmadan yakalamak.
+- **Nihai önem:** Özellik başarısı ile algoritma başarısını ayrıştırır; az veride oyuncu başına aşırı öğrenmeyi azaltır.
+- **DB/backend:** Kullanıcı onaylı dört aday ayrı ayrı çalıştırılır: Ridge, Random Forest, CatBoost ve EBM. Ortak girdi/çıktı sözleşmesi kullanılır; her modelin ayarları, sürümü, tahminleri ve sonuçları kendi deneyine bağlanır. Oyuncuya özgü geçmiş özellikleri olan ortak model başlangıçtır; oyuncu başına ayrı model zorunlu değildir.
+- **UI:** Dört modelin açık adları, izin verilen parametreleri ve arama bütçesi gösterilir. Her deneyin açıklaması ve sayısal sonuçları Reports sayfasındaki kendi raporunda bulunur.
+- **Çıktı:** Dört model için ayrı deney/raporlar, aynı özellik/veri/tahsis koşullarında karşılaştırma ve seçilen modelin gerekçesi.
+- **Kabul:** Daha karmaşık model yalnız dönemler arası ek kazançla seçilir. Model ve ayar seçimi koşu başında kaydedilir; her değişiklik ayrı test ve rapor oluşturur. Tam ve seçilmiş özellik kümeleri geleceğe kapalı aynı seçim protokolünde karşılaştırılarak doğrusal modelde görünmeyen etkileşim faydası kontrol edilir. Sıfır/az geçmiş/yeni takım durumları ve B2 yedeğine düşen oranlar ayrı raporlanır.
+- **Bağımlılık:** R12.
+
+#### Onaylanan ilk model karşılaştırma listesi
+
+| Model | Karşılaştırmadaki rolü |
+| --- | --- |
+| **Ridge** | Açıklanabilir doğrusal regresyon karşılaştırması. |
+| **Random Forest** | Birçok ağacın ortak tahminiyle koşullara göre değişen ilişkileri öğrenen aday. |
+| **CatBoost** | Öncelikli ağaç tabanlı aday; nihai seçim sonuçlarla yapılır. |
+| **EBM — Explainable Boosting Machine** | Esnek ilişkileri daha okunabilir özellik etkileri ve seçilmiş etkileşimlerle inceleyen aday. |
+
+Bu dört model, aynı özellik kümesi, maçlar, oyuncular, review dışlama kuralları ve takım dakika tahsisiyle ayrı deneyler olarak karşılaştırılır. Algoritma karşılaştırması sırasında özellik seçimi değiştirilmez; farklı özellik deneyleri ayrı kaydedilir. Her model ve ayar kombinasyonu kendi raporunu üretir. Onay, karşılaştırma kapsamını kesinleştirir; modellerin uygulanmış veya R13'ün tamamlanmış olduğu anlamına gelmez.
+
+### R14 — Oynama olasılığı, beklenen süre ve ortak belirsizlik
+
+- **Amaç:** Dakikayı downstream skor tahminine uygun olasılıksal çıktı haline getirmek.
+- **Nihai önem:** Sıfır süre olasılığı yüksek oyuncularda medyan ile beklenen süreyi karıştırmayı ve bağımsız oyuncu senaryolarında takım bütçesini aşmayı önler.
+- **DB/backend:** Gerekirse iki aşama: `E[M|X]=P(M>0|X)*E[M|M>0,X]`. Takım içinde ortak senaryolar; yalnız ilgili sezonun önceki günlerinde üretilen dış örneklem tahminlerinden kalibrasyon. Beklenen süre son geçerli senaryoların ortalaması olarak da üretilebilir.
+- **UI:** Oynama olasılığı, beklenen süre, medyan ve P10/P90 ayrı; aralık kapsaması/genişliği ve olasılık kalibrasyonu.
+- **Çıktı:** Sürümü belli belirsizlik/kalibrasyon raporu ve senaryo sözleşmesi.
+- **Kabul:** Her ortak senaryo 120 takım oyuncu-dakikasına uyar. Marjinal P10/P50/P90 toplamlarının ayrı ayrı 120 olması istenmez. Tahsis sonrasında kalibrasyon tekrar ölçülür. P10–P90 için başlangıç hedefi %80 ±5 yüzde puanı; yalnız geniş aralıkla kapsam elde etmek yeterli değildir.
+- **Bağımlılık:** R13 ve R11.
+
+### R15 — Deney yönetimi ve anlaşılır UI
+
+- **Amaç:** Kullanıcının kontrollü ayar değiştirerek öğrenme/karşılaştırma döngüsünü uçtan uca yürütebilmesi.
+- **Nihai önem:** Deneyleri tekrarlanabilir karar kayıtlarına dönüştürür ve yanlış dönem/evren karşılaştırmasını önler.
+- **DB/backend:** Değişmez deney ayarı, idempotency, kalıcı iş, iptal/tekrar/restart, sahiplik ve eşzamanlılık; sayfalı özet/detay/karşılaştırma/export. Aynı veri/etiket/oyuncu evreni kontrolü olmayan karşılaştırma açıkça reddedilir veya ortak kesim ayrı deney olarak tanımlanır.
+- **UI:** Yeni/kopyala/çalıştır/iptal/tekrar; geçmiş pencere, özellik grupları, yeniden eğitim, aday/yedek, algoritma ve sınırlı arama ayarları. Tarihsel sızıntıya izin veren ayar yoktur. Özellik formülü değişikliği yeni sürüm gerektirir.
+- **Çıktı:** Araştırma → deney → karşılaştırma → karar → yayımlanmış rapor akışı; Markdown/JSON dışa aktarımı.
+- **Kabul:** Yenileme/restart ilerlemeyi kaybettirmez. Bütün model ayarları UI'dan anlaşılır açıklamayla yönetilir. Ayrıntılar ayrı sayfa veya açılır bölümde; masaüstü/mobil akış test edilir. “Yeniden eğitim” her maç gününün ardından aynı sezon geçmişinden ağırlık/ağaçların yeniden öğrenilmesi olarak açıklanır. R01’deki kayıt ve Reports ekranları bu aşamada gerçek yürütme, iptal, tekrar ve model karşılaştırmasına bağlanır.
+- **Bağımlılık:** Temel liste/iş akışı R01'den itibaren artımlı; son kabul R12–R14 sonrası.
+
+### R16 — Tam sezon, dayanıklılık ve seçim kararı
+
+- **Amaç:** Küçük kontrol örneklerindeki sonucu tam geliştirme kapsamına ve işletim koşullarına taşımak.
+- **Nihai önem:** Bir haftada iyi görünen veya çoğunlukla B2 yedeği kullanan deneyi güçlü model sanmayı önler.
+- **DB/backend:** Tek maç → kısa kontrol aralığı → tam sezon → dört sezon; bellek, çalışma süresi, sorgu ve çıktı hacmi ölçümü. Maç/gün bloklarıyla eşleştirilmiş hata farkı güven aralıkları; haftalık bloklarla duyarlılık.
+- **UI:** Kapsam, atlama nedeni, model/yedek oranı, kritik grup ve dönem sonuçları; karşılaştırılabilir deneyler listesi.
+- **Çıktı:** Seçim/ret raporu, hata örnekleri, kod/veri/model sürümleri ve koşunun sabit protokolü.
+- **Kabul:** Bölüm 6'daki eşikler önceden kayıtlıdır. Kaynaklar değişmeden aynı koşu tekrar üretilir. Kuyruk/iptal/kurtarma testleri ve API/UI testleri geçer. Performans hedefleri ilk ölçek ölçümünde kaynak bütçesiyle belirlenir, sonuç sonrasında başarıyı kolaylaştırmak için değiştirilmez.
+- **Bağımlılık:** R15.
+
+### R17 — Dört sezon karşılaştırma raporlarını kapat
+
+- **Amaç:** Her model ve ayar kombinasyonunu 1 Ocak 2023’ten itibaren dört sezonun bütün uygun maçlarında değerlendirmek.
+- **Nihai önem:** Bir sezon veya oyuncu grubundaki kazancın başka dönemlerdeki bozulmayı gizlememesini sağlar.
+- **DB/backend:** Günlük yeniden eğitim ve aynı sezon geçmişi bütün koşularda korunur. Kaynak/özellik sürümleri, ortak oyuncu/maç evreni, referans kaynakları ve dışlamalar denetlenir. Her testin toplam ve sezon bazındaki gerçek sonuçları kendi raporuna bağlanır.
+- **UI:** Reports listesinde başlık + detay butonu; modalda test amacı, ayarlar, genel ve sezon bazlı sonuçlar. Karşılaştırma ortak kapsamda yapılır.
+- **Çıktı:** Dört modelin ayrı raporları ve gerekçeli karşılaştırma/karar kaydı.
+- **Kabul:** Hiçbir sezon sessizce atlanmaz; 2022–2023 için Ocak öncesinin yalnız hazırlık olduğu açıkça gösterilir. Günlük öğrenici ve ilk-fit-öncesi referans sonuçları ayrılır. Bu dönemler üzerinde ayar seçilmiş raporlar bağımsız görülmemiş test diye sunulmaz.
+- **Bağımlılık:** R16. 2025–2026 için ayrı kilit/açma işlemi yoktur.
+
+### R18 — Sonraki skor modeline aktarım sözleşmesi
+
+- **Amaç:** Dakika modelinin gerçek kullanım koşullarındaki çıktısını skor modeline taşımak.
+- **Nihai önem:** Skor modelinin eğitimde gerçek H2 dakikasını görüp kullanımda hatalı tahminle karşılaşmasından doğan iyimserliği engeller.
+- **DB/backend:** Maç/oyuncu, geçmiş kesimi, model/özellik sürümü, oynama olasılığı, beklenen süre, aralık ve ortak senaryo bağlantılı export. Her tarihsel dakika tahmini o tarihten önceki eğitim VE özellik/ayar seçiminden türetilir; sonradan seçilmiş modeli geçmişe uygulamak ayrı betimleyici çıktı olarak işaretlenir.
+- **UI:** Aktarım kapsamı ve sürüm; dakika girdisi yok/B2/adayı kullanan skor deneylerinin karşılaştırılması sonraki model ekranına bağlanır.
+- **Çıktı:** Kronolojik dış örneklem dakika veri seti ve skor modeli entegrasyon sözleşmesi. Skor modelinin kendisini geliştirmek ayrı kapsamdır.
+- **Kabul:** Gerçek H2 dakikası yalnız değerlendirme/oracle tanı amacıyla ayrı tutulur. Dakika × üretim oranı bağımsızlığı varsayılmaz; gerekirse ortak senaryolar tüketilir. Skor hedefi ve fayda ölçütü sonraki model başlamadan netleşir.
+- **Bağımlılık:** R14–R16 ile sözleşme/üretim hazırlığı; kabul edilen nihai model aktarımı R17 sonrası.
+
+## 6. Test planı ve karar ölçütleri
+
+| Test grubu | Kontrol | Beklenen kanıt |
+| --- | --- | --- |
+| Zaman sızıntısı | Q3/Q4, final durum, gelecek maç ve sonradan girilen olay değişiklikleri. | Geçmiş girdi/tahmin hash'i değişmez; yalnız hedef/skor değişebilir. |
+| Özellik doğruluğu | Elle doğrulanan H1/H2, trend, sapma, oran ve pencere tabanı örnekleri. | Geçerli/eksik sayısı ve birimler eşleşir; güncel maç geçmişe girmez. |
+| Sınır durumları | Sezon başı, yeni oyuncu/takım, sıfır dakika, az örnek, eksik çeyrek, uzatma. | Tanımlı davranış; NaN/sonsuz veya yanlış sıfır yok. |
+| Adil karşılaştırma | Aynı aday/etiket evreni, tarih, tahsis ve yedek. | Özellik faydası ile kapsam değişimi ayrılır. |
+| Hipotez katkısı | Her grubu ekleme ve tam modelden çıkarma. | İleri bloklarda eşleştirilmiş hata farkı ve tutarlılık. |
+| Model/yedek ayrımı | Öğrenilmiş model, B0/B2 yedeği ve tüm adaylar. | Kullanım oranı ve her kümenin hatası açık. |
+| Bağımlı gözlemler | Aynı maçın oyuncuları ve ardışık günler. | Maç/gün bloklu güven aralığı; gerektiğinde hafta duyarlılığı. |
+| Takım tahsisi | Ham/son tahmin ve ortak senaryolar. | 0–24 oyuncu, 120 takım dakikası; toplam yuvarlamada korunur. |
+| Olasılık/kalibrasyon | Oynama olasılığı, beklenen süre, aralık genişliği ve kapsaması. | Gerçekleşen frekanslarla uyum; sadece MAE'ye göre karar yok. |
+| Kalıcılık/API | İdempotency, iptal, retry, restart, veri/ayar sürümü, büyük detay. | Değişmez tahminler ve küçük/sayfalı liste yanıtları. |
+| UI | Yeni deney, kopyalama, karşılaştırma, formüller, durumlar, mobil. | Kullanıcı eğitim dönemi ile test dönemini ve tahmin ile gerçekleşeni ayırabilir. |
+| Tekrar üretim | Aynı kaynak, kod, ayar, tohum ve bloklar. | Aynı çıktı veya kaydedilmiş tolerans; arşiv raporuna geri ulaşılır. |
+
+Başlangıç kabul kuralları: B2'ye göre en az %5 MAE iyileşmesi; iyileşmenin %95 güven aralığı alt sınırı sıfırın üzerinde; en az %98 maç skor kapsamı ve %99 gerçekleşen aday süre kapsamı. En az 100 oyuncu-maç içeren önceden tanımlı kritik gruplarda B2'ye göre MAE artışı 15 saniyeyi aşmaz. Az örnekli gruplar “başarılı” diye gizlenmez; belirsiz olarak raporlanır.
+
+Bu eşikler eski deneyin kazanımını devralmaz; yeni kaynak/aday sözleşmesiyle yeniden ölçülür. RMSE, ortalama imzalı hata, H1=0, az geçmiş, ilk beş/rotasyon, yüksek faul ve büyük skor farkı sonuçları ayrıca raporlanır. Beklenen süre/kalibrasyon için sayısal kabul sınırları R14 geliştirme verisiyle gerekçelendirilip her tam kapsamlı koşudan önce kaydedilir. Tek küçük p-değeri veya tek haftalık kazanç kabul için yeterli değildir.
+
+## 7. Mevcut modülün temizleme kapsamı ve sırası
+
+Bu plan dosyası tamamlandıktan sonra uygulanacak temizlik, kullanıcının mevcut model kodu ve üretilmiş verilerini kaldırma talebidir. Yeni model bu işlem sırasında uygulanmaz.
+
+1. **Envanter:** İki repodaki mevcut değişiklikler, model dosyaları, DB tabloları/FK'leri ve çalışan model işleri kaydedilir. İlgisiz kullanıcı değişiklikleri korunur.
+2. **Geri dönüş kopyası:** Commit edilmemiş model kodu/üretilmiş dosyalar ve yalnız model tablolarının verisi yerel bir kurtarma paketine alınır. Paket kaynak kod deposunun aktif çalışma akışı değildir; gizli bağlantı ayarları içermez. Yedeğin okunabilirliği doğrulanmadan DB temizliği uygulanmaz.
+3. **Kod/UI kaldırma:** Eski `SecondHalfMinutes` uygulama katmanları, endpoint'ler, worker, CLI, model testleri ve üretilmiş rapor kaynakları kaldırılır. Menü/route/API bağlantıları temizlenir. Ortak testlerde yalnız modele ait bölümler çıkarılır.
+4. **DB kaldırma:** Uygulanmış EF migration geçmişi yeniden yazılmaz. Yalnız eski modele ait tabloları kaldıran yeni migration hazırlanır. Bağımlılıklar incelenmeden `CASCADE` veya tüm `ml` şemasını silme kullanılmaz. Aktif iş varsa temizliği yarışa sokmadan durdurma/kapatma düzenlenir.
+5. **Doküman geçişi:** Eski aktif model planı/checklist'i bu yeni planı gösterir. Eski üretilmiş tahmin/deney raporları aktif repodan kaldırılır; temizleme raporu kesin kapsamı ve geri dönüş paketini kaydeder.
+6. **Doğrulama:** Backend derleme, kalan ilgili doğrulamalar ve UI test/build çalıştırılır. Model tablolarının kaldırılması ve korunacak tabloların değişmemesi kontrol edilir. Eski API/worker derlemede kayıtlı kalmaz.
+
+**Korunacaklar:** Ham maçlar, Q1–Q4 box-score, oyuncular/takımlar, kaynak snapshot'ları, manuel incelemeler, oyuncu kartları/yayınları, tarihsel oyuncu veri setleri ve bunların işler/manifestleri, depth chart ve devre oran toplama sistemi. Bunların geçmiş H1/H2 alanları eski modelin tahmini değildir ve temizleme hedefi değildir.
+
+Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden üretmez; veri geri dönüşü doğrulanmış model yedeğiyle yapılır. Eski derlenmiş API süreci kullanıcıya aitse habersiz sonlandırılmaz; yeni derlemeyi yüklemek için gereken yeniden başlatma açıkça raporlanır.
+
+## 8. İlerleme checklist'i
+
+- [ ] R00 Hedef ve kapsam sözleşmesi.
+- [x] R01 Günlük sezon içi test protokolü, test tanımları ve Reports.
+- [ ] R02 Kaynak ve zaman kanıtı envanteri.
+- [ ] R03 Sürümlü ortak oyuncu-maç snapshot'ı.
+- [ ] R04 H01 geçmiş H1/H2 ve güvenilirlik.
+- [ ] R05 H02 trend, rol ve kadro fırsatı.
+- [ ] R06 H03 güncel H1 sapması.
+- [ ] R07 H04 faul yükü.
+- [ ] R08 H05 bütün H1 performansı.
+- [ ] R09 H06 skor farkı × rol.
+- [ ] R10 Altı araştırma raporu ve inceleme UI'ı.
+- [ ] R11 Referanslar ve ortak dakika tahsisi.
+- [ ] R12 Kontrollü özellik katkısı deneyleri.
+- [ ] R13 Ridge, Random Forest, CatBoost ve EBM karşılaştırması.
+- [ ] R14 Oynama olasılığı ve ortak belirsizlik.
+- [ ] R15 Deney yönetimi ve UI akışı.
+- [ ] R16 Tam sezon/işletim doğrulaması ve seçim kararı.
+- [ ] R17 Dört sezon model karşılaştırma raporlarını kapat.
+- [ ] R18 Skor modeline kronolojik çıktı sözleşmesi.
+
+Her tamamlanma kaydı: tarih, adım, kod/veri sürümü, test/rapor bağlantısı, kabul sonucu, açık sınırlama ve sonraki adım içerir. R00 kararları kullanıcıyla kaydedildi. R01’in tamamlanma kaydı kendi kapsamına aittir; gerçek eğitim/özellik/karşılaştırma adımları ayrıca açık kalır. UI checklist tikleri kullanıcı tarafından elle yönetilir.
+
+## 9. Yöntem referansları
+
+- Katsayıların koşullu ilişkiyi ifade etmesi ve nedensellik sınırları: [scikit-learn doğrusal model yorumlama](https://scikit-learn.org/stable/auto_examples/inspection/plot_linear_model_coefficient_interpretation.html).
+- İleri zaman değerlendirmesi ve rastgele bölmenin iyimserliği: [scikit-learn zaman serisi örneği](https://scikit-learn.org/stable/auto_examples/applications/plot_time_series_lagged_features.html).
+- Birbiriyle ilişkili özelliklerde önem ölçüsünün sınırları: [scikit-learn permutation importance](https://scikit-learn.org/stable/modules/permutation_importance.html).
+
+Bu kaynaklar yöntem desteğidir; altı basketbol hipotezinin doğruluğu kendi geçmiş verimizde yukarıdaki deneylerle ölçülecektir.

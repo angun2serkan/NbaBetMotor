@@ -119,9 +119,10 @@ if (args.SequenceEqual(new[] { "--historical-model-read-only" }))
     return;
 }
 
-if (args.SequenceEqual(new[] { "--second-half-reference-metrics-only" }))
+if (args.SequenceEqual(new[] { "--h2-studies-only" }) || args.SequenceEqual(new[] { "--h2-studies-http-only" }))
 {
-    SecondHalfMinutesReferenceMetricsVerification.Run();
+    await H2MinutesStudiesVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."), args[0] == "--h2-studies-http-only");
     return;
 }
 
@@ -140,8 +141,8 @@ if (args.SequenceEqual(new[] { "--historical-production-api-only" }))
 }
 
 ScheduleParserVerification.Run();
+H2MinutesStudiesVerification.RunProtocol();
 PlayerCardsVerification.Run();
-SecondHalfMinutesReferenceMetricsVerification.Run();
 HistoricalTimelineVerification.Run();
 await SeasonCardGenerationVerification.RunAsync();
 await DailyStateGenerationVerification.RunAsync();

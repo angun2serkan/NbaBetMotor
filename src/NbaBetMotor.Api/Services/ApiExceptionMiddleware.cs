@@ -21,6 +21,8 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
         {
             var (status, title, detail) = exception switch
             {
+                NbaBetMotor.Application.Models.H2MinutesStudyValidationException validation => (400, "Invalid H2 test definition", validation.Message),
+                NbaBetMotor.Application.Models.H2MinutesStudyConflictException conflict => (409, "H2 test definition or report conflict", conflict.Message),
                 NbaBetMotor.Application.PlayerCards.Historical.HistoricalCleanupConflictException conflict => (409, "Historical cleanup changed", conflict.Message),
                 NbaBetMotor.Application.PlayerCards.Historical.HistoricalReadConflictException conflict => (409, "Historical dataset is not ready for this read", conflict.Message),
                 NbaBetMotor.Application.PlayerCards.Generation.DailyCardJobConflictException conflict => (409, "Player card job changed", conflict.Message),

@@ -1,0 +1,17 @@
+using Microsoft.AspNetCore.Mvc;
+using NbaBetMotor.Application.Models;
+
+namespace NbaBetMotor.Api.Controllers;
+
+[ApiController]
+[Route("api/reports")]
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+public sealed class ModelReportsController(IH2MinutesStudyService studies) : ControllerBase
+{
+    [HttpGet]
+    public async Task<IActionResult> List([FromQuery] int page = 1, [FromQuery] int pageSize = 25, CancellationToken token = default) =>
+        Ok(await studies.ListReportsAsync(page, pageSize, token));
+
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> Get(Guid id, CancellationToken token) => Ok(await studies.GetReportAsync(id, token));
+}

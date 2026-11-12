@@ -27,8 +27,6 @@ using NbaBetMotor.Application.Players;
 using NbaBetMotor.Infrastructure.Players;
 using NbaBetMotor.Application.PlayerCards.Persistence;
 using NbaBetMotor.Infrastructure.PlayerCards;
-using NbaBetMotor.Application.Models;
-using NbaBetMotor.Infrastructure.Models;
 
 namespace NbaBetMotor.Infrastructure;
 
@@ -81,22 +79,10 @@ public static class DependencyInjection
         services.AddScoped<IBilyonerAutomationStore, BilyonerAutomationStore>();
         services.AddSingleton<INbaHalftimeLiveSource, NbaHalftimeLiveSource>();
         services.AddScoped<IBoxScoreListQueryService, BoxScoreListQueryService>();
-        services.AddScoped<ISecondHalfMinutesPreflight, SecondHalfMinutesPreflightQuery>();
-        services.AddScoped<ISecondHalfMinutesCardReader, SecondHalfMinutesCardReader>();
-        services.AddScoped<SecondHalfMinutesHalftimeReader>();
-        services.AddScoped<ISecondHalfMinutesHalftimeReader>(sp => sp.GetRequiredService<SecondHalfMinutesHalftimeReader>());
-        services.AddScoped<ISecondHalfMinutesActualsReader, SecondHalfMinutesActualsReader>();
-        services.AddScoped<ISecondHalfMinutesReplay, SecondHalfMinutesReplay>();
-        services.AddScoped<SecondHalfMinutesBaselineHistory>();
-        services.AddSingleton<SecondHalfMinutesHistoryCache>();
-        services.AddScoped<ISecondHalfMinutesBaselines, SecondHalfMinutesBaselines>();
-        services.AddScoped<SecondHalfMinutesRuns>();
-        services.AddScoped<ISecondHalfMinutesRuns>(sp => sp.GetRequiredService<SecondHalfMinutesRuns>());
-        services.AddScoped<ISecondHalfMinutesRunProcessor>(sp => sp.GetRequiredService<SecondHalfMinutesRuns>());
-        services.AddScoped<ISecondHalfMinutesReferenceReports, SecondHalfMinutesReferenceReports>();
         services.AddScoped<ITeamQueryService, TeamQueryService>();
         services.AddScoped<ITeamGameQueryService, TeamGameQueryService>();
         services.AddScoped<IPlayerQueryService, PlayerQueryService>();
+        services.AddScoped<NbaBetMotor.Application.Models.IH2MinutesStudyService, NbaBetMotor.Infrastructure.Models.H2MinutesStudyService>();
         services.AddScoped<ICardInputReader, CardInputReader>();
         services.AddScoped<ICardPersistenceStore, CardPersistenceStore>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalCardSourceService, HistoricalCardSourceService>();

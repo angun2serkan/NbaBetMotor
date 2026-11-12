@@ -614,8 +614,7 @@ internal static class PlayerCardPersistenceVerification
             "card_publication_items", "card_publication_heads", "player_profile_curve_points", "daily_card_jobs", "daily_card_job_days", "annual_card_jobs",
             "historical_card_sources", "historical_card_source_games", "historical_player_datasets", "historical_dataset_days",
             "historical_player_days", "historical_player_windows", "historical_player_window_halves", "historical_dataset_jobs",
-            "historical_cleanup_receipts", "historical_cleanup_jobs",
-            "second_half_minutes_runs", "second_half_minutes_run_games", "second_half_minutes_run_scores"
+            "historical_cleanup_receipts", "historical_cleanup_jobs", "h2_minutes_test_definitions", "h2_minutes_reports"
         };
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
