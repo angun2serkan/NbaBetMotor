@@ -178,6 +178,7 @@ internal static class DailyCardManagementVerification
             "Daily batch player browsing accepted an annual publication.");
         await ThrowsAsync<KeyNotFoundException>(() => Manage(provider, service => service.GetStateAsync(long.MaxValue)),
             "An unknown or unpublished daily state was exposed by the published-state endpoint.");
+        await PlayerCardArchiveVerification.RunAsync(provider, batches[0].PublicationId);
         var before = await CountsAsync(provider);
         var replay = await Manage(provider, service => service.StartAsync(request));
         Check(replay.JobId == completed.JobId && replay.Status == "succeeded" && await CountsAsync(provider) == before

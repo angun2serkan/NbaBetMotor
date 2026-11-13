@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Son güncelleme: 12 Kasım 2026. Durum: R00 kararları UI’da kayıtlı; R01 test tanımı/raporlama altyapısı ve R02 veri envanteri tamamlandı. Sıradaki adım R03. Öğrenen modeller ve gerçek test yürütücüsü sonraki adımlardadır.
+Son güncelleme: 12 Kasım 2026. Durum: R00 kararları UI’da kayıtlı; R01 test tanımı/raporlama altyapısı ve R02 veri envanteri tamamlandı. R03 öncesi depth chart kontrol alanı, oyuncu kartları üretim/arşiv ayrımı ve okuma performansı ara geliştirmeleri tamamlandı. Sıradaki model geliştirmesi R03; henüz uygulanmadı. Öğrenen modeller ve gerçek test yürütücüsü sonraki adımlardadır.
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -124,6 +124,22 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 - **Bağımlılık:** R00–R01.
 - **Uygulama raporu:** [R02 veri envanteri, kaynak anlamları ve doğrulama](../architecture/h2-sure-modeli-r02-veri-envanteri.md).
 - **Tamamlanma:** 12 Kasım 2026. Dört sezon için 59’ar ölçüm, altı sorunun kaynak sözlüğü ve gerçek Reports kaydı üretildi. 4.358 review dışı maçın kapsamı çıkarıldı; ilk sezon günlük seti, yeni oyuncu ilk görünümü, eksik örnek ve tarihsel depth chart sınırları raporlandı. İki maçtaki 12 çeyrek süre sınırı ihlali görünür. 190 izole API/DB, 208 UI testi ve gerçek masaüstü/mobil akışı geçti; 65 kaynak tablosunun sayıları değişmedi. Bu tamamlanma, tüm kaynakların modele hazır olduğu anlamına gelmez; kaynak uyarlamaları R03’te açık.
+
+### R03 öncesi ara geliştirme — Depth chart kontrol çalışma alanı
+
+- **Amaç:** Kullanıcının dört sezondaki 120 takım düzenini anlaşılır, hızlı ve sürümü belli bir akışta inceleyebilmesi.
+- **Tamamlanan:** Veri çekme / takım kontrol menüleri ayrıldı; geçmiş işler özet tablo + detay modalına taşındı. Takım düzenleme, ayrı kontrol durumu/notu, sezon ilerlemesi, sonraki kontrol edilmemiş takım ve sürüm değişiminde yeniden kontrol eklendi. Pahalı sorgular toplulaştırıldı; takım maçları chart'tan bağımsız yüklenir.
+- **Kullanıcı işi:** Sezon sezon takımları incelemek, gerekli yerleşimleri düzeltip kaydetmek ve ayrıca kontrol durumunu işaretlemek. Bu geliştirme hiçbir takımı otomatik onaylamaz.
+- **Sınır:** Sezonluk insan kontrolü, geçmiş maç anında bilinen depth chart kanıtı değildir; R03 kronoloji kuralı korunur.
+- **Kanıt:** [Uygulama, API, ölçüm ve test raporu](../architecture/depth-chart-calisma-alani-ve-performans.md).
+
+### R03 öncesi ara geliştirme — Oyuncu kartları üretim/arşiv ayrımı
+
+- **Amaç:** Kart üretimiyle hazır hesaplamaları incelemeyi ayrı, anlaşılır ve ihtiyaç kadar veri yükleyen akışlar yapmak.
+- **Tamamlanan:** Veri yönetiminde kart üretimi; Oyuncu kartlarında ayrı sabit sezon/günlük/tarihsel arşivler. Çalışma detayları modalda, yayın/oyuncu listeleri sayfalı, tarihsel set/gün/oyuncu görünümü aşamalı açılır. İş sayaçları toplu sorgulanır; oyuncu sayfası bütün manifesti indirmez.
+- **Nihai önem:** Araştırmada kullanılacak mevcut kart sürümleri doğru yayın, sezon ve kesim günüyle incelenebilir. Yanlış yayın bağlantısı reddedilir; önceki sezon referansı kendi yayınından açılır.
+- **Sınır:** Kart hesaplamaları, pencereler, kaynak veri ve yayınlar korunur; yeni üretim yapılmaz. Bu arayüz çalışması R03 snapshot veya kronolojik kaynak uyarlamasını tamamlamaz.
+- **Kanıt:** [Uygulama, API, ölçüm ve test raporu](../architecture/oyuncu-kartlari-uretim-arsiv-ayrimi.md).
 
 ### R03 — Ortak oyuncu-maç veri seti ve sürümlü snapshot
 

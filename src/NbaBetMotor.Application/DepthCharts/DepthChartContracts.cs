@@ -40,6 +40,11 @@ public sealed record DepthChartRunResponse(long RunId, string JobType, string St
     bool ForceRefresh, long? ParentRunId, DateTimeOffset StartedAt, DateTimeOffset? FinishedAt,
     string? ErrorText, DepthChartProgress Progress, IReadOnlyList<DepthChartDiscoveryResponse> Seasons,
     IReadOnlyList<DepthChartSourceResponse> Sources, string Provider = "basketball_reference");
+/// <summary>List/polling payload: source evidence is loaded only through the full run detail.</summary>
+public sealed record DepthChartRunSummaryResponse(long RunId, string JobType, string Status, string ParserVersion,
+    bool ForceRefresh, long? ParentRunId, DateTimeOffset StartedAt, DateTimeOffset? FinishedAt,
+    string? ErrorText, DepthChartProgress Progress, IReadOnlyList<DepthChartDiscoveryResponse> Seasons,
+    string Provider = "basketball_reference");
 public sealed record DepthChartRunTeamResponse(DepthChartTeamResponse Team, DepthChartAttemptResponse Attempt,
     string? SourceUrl);
 
@@ -55,6 +60,8 @@ public interface IDepthChartService
     Task<DepthChartDetailResponse?> GetChartAsync(long teamSeasonId, long? versionId = null, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<DepthChartVersionResponse>?> GetVersionsAsync(long teamSeasonId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<DepthChartRunResponse>> GetRunsAsync(int limit, CancellationToken cancellationToken = default);
+    Task<DepthChartPage<DepthChartRunSummaryResponse>> GetRunSummariesAsync(int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<DepthChartRunSummaryResponse?> GetRunStatusAsync(long runId, CancellationToken cancellationToken = default);
     Task<DepthChartRunResponse?> GetRunAsync(long runId, CancellationToken cancellationToken = default);
     Task<DepthChartPage<DepthChartRunTeamResponse>?> GetRunTeamsAsync(long runId, string group,
         int page, int pageSize, CancellationToken cancellationToken = default);

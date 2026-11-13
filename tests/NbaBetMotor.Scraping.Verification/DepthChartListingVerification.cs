@@ -28,9 +28,10 @@ internal static class DepthChartListingVerification
         try
         {
             var probe = new ListingProbe();
+            var readProbe = new DepthChartReadPerformanceVerification.Probe();
             var options = new DbContextOptionsBuilder<NbaDbContext>().UseNpgsql(settings.ConnectionString,
                 postgres => postgres.MigrationsHistoryTable("__EFMigrationsHistory", "nba"))
-                .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking).AddInterceptors(probe);
+                .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking).AddInterceptors(probe, readProbe);
             NbaDbContextOptions.AddDomainMappings(options);
             await using var db = new NbaDbContext(options.Options);
             await db.Database.MigrateAsync();
@@ -94,6 +95,7 @@ internal static class DepthChartListingVerification
             await RejectAsync(() => service.GetTeamsAsync(null, null, null, 0, 25));
             await RejectAsync(() => service.GetTeamsAsync(null, null, null, 1, 101));
             await RejectAsync(() => service.GetTeamsAsync(null, null, "unknown", 1, 25));
+            await DepthChartReadPerformanceVerification.RunAsync(db, service, readProbe);
         }
         finally
         {

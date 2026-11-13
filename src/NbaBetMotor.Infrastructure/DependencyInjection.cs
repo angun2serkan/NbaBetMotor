@@ -86,6 +86,7 @@ public static class DependencyInjection
         services.AddScoped<NbaBetMotor.Application.Models.IH2DataInventoryService, NbaBetMotor.Infrastructure.Models.H2DataInventoryService>();
         services.AddScoped<ICardInputReader, CardInputReader>();
         services.AddScoped<ICardPersistenceStore, CardPersistenceStore>();
+        services.AddScoped<NbaBetMotor.Application.PlayerCards.Generation.IPlayerCardArchiveService, PlayerCardArchiveService>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalCardSourceService, HistoricalCardSourceService>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalCalculationInputReader, HistoricalCalculationInputReader>();
         services.AddScoped<NbaBetMotor.Application.PlayerCards.Historical.IHistoricalPlayerDatasetStore, HistoricalPlayerDatasetStore>();
@@ -116,6 +117,7 @@ public static class DependencyInjection
         services.AddScoped<IScrapeRunRepository, ScrapeRunRepository>();
         services.AddScoped<IDepthChartService, DepthChartService>();
         services.AddScoped<IDepthChartLayoutService, DepthChartLayoutService>();
+        services.AddScoped<IDepthChartReviewService, DepthChartReviewService>();
         services.AddScoped<IEspnIdentityService, EspnIdentityService>();
         services.AddScoped<IEspnDepthIdentityReviewService, EspnDepthIdentityReviewService>();
         services.AddScoped<IScrapeRunGameRepository, ScrapeRunGameRepository>();

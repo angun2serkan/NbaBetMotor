@@ -10,36 +10,50 @@ public sealed partial class DepthChartService
 {
     public async Task<IReadOnlyList<DepthChartCoverageResponse>> GetCoverageAsync(CancellationToken cancellationToken = default)
     {
-        var eligibleSeasonIds = EligibleSeasonIds();
-        var seasons = await db.Seasons.AsNoTracking().Where(s => eligibleSeasonIds.Contains(s.SeasonId))
+        // Compute season coverage in batches. No per-season scans of the box-score archive.
+        var boxCounts = await (from score in db.TeamBoxScores.IgnoreQueryFilters()
+            join game in db.Games on score.GameId equals game.GameId
+            where game.CountsTowardRegularSeason && score.ScopeNo == 0
+            group score by game.SeasonId into season
+            select new { SeasonId = season.Key, Count = season.Select(score => score.TeamSeasonId).Distinct().Count() })
+            .ToDictionaryAsync(row => row.SeasonId, row => row.Count, cancellationToken);
+        var seasonIds = boxCounts.Keys.ToArray();
+        var seasons = await db.Seasons.AsNoTracking().Where(s => seasonIds.Contains(s.SeasonId))
             .OrderByDescending(s => s.EndYear).ToArrayAsync(cancellationToken);
-        var result = new List<DepthChartCoverageResponse>();
-        foreach (var season in seasons)
+        if (seasons.Length == 0) return [];
+        var knownCounts = await db.TeamSeasons.Where(team => seasonIds.Contains(team.SeasonId))
+            .GroupBy(team => team.SeasonId).Select(group => new { SeasonId = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(row => row.SeasonId, row => row.Count, cancellationToken);
+        var discoveries = await (from discovery in db.ScrapeRunSeasons.AsNoTracking()
+            join run in db.ScrapeRuns on discovery.RunId equals run.RunId
+            where seasonIds.Contains(discovery.SeasonId)
+            orderby discovery.RunId descending
+            select new { Row = discovery, run.Provider }).ToArrayAsync(cancellationToken);
+        var complete = discoveries.Where(item => item.Row.DiscoveryStatus == SeasonDiscoveryStatuses.Succeeded)
+            .GroupBy(item => item.Row.SeasonId).ToDictionary(group => group.Key, group => group.First());
+        var latest = discoveries.GroupBy(item => item.Row.SeasonId).ToDictionary(group => group.Key, group => group.First().Row);
+        var charts = await (from chart in db.TeamDepthCharts.AsNoTracking()
+            join team in db.TeamSeasons on chart.TeamSeasonId equals team.TeamSeasonId
+            join source in db.SourceSnapshots on chart.LastSuccessfulSnapshotId equals source.SnapshotId
+            where seasonIds.Contains(team.SeasonId)
+            select new { team.SeasonId, team.TeamSeasonId, source.Provider }).ToArrayAsync(cancellationToken);
+        var catalogIds = complete.Values.Select(item => item.Row.RunId).Distinct().ToArray();
+        var memberships = await db.ScrapeRunTeamSeasons.Where(item => catalogIds.Contains(item.RunId))
+            .Select(item => new { item.RunId, item.TeamSeasonId }).ToArrayAsync(cancellationToken);
+        var members = memberships.Select(item => (item.RunId, item.TeamSeasonId)).ToHashSet();
+        return seasons.Select(season =>
         {
-            var boxTeams = await (from score in db.TeamBoxScores.IgnoreQueryFilters()
-                join game in db.Games on score.GameId equals game.GameId
-                where game.SeasonId == season.SeasonId && game.CountsTowardRegularSeason && score.ScopeNo == 0
-                select score.TeamSeasonId).Distinct().CountAsync(cancellationToken);
-            var knownCount = await db.TeamSeasons.CountAsync(t => t.SeasonId == season.SeasonId, cancellationToken);
-            var discoveries = await db.ScrapeRunSeasons.AsNoTracking().Where(s => s.SeasonId == season.SeasonId)
-                .OrderByDescending(s => s.RunId).ToArrayAsync(cancellationToken);
-            var complete = discoveries.FirstOrDefault(s => s.DiscoveryStatus == SeasonDiscoveryStatuses.Succeeded);
-            var latest = discoveries.FirstOrDefault();
-            var provider = complete is null ? SourceProviders.BasketballReference
-                : await db.ScrapeRuns.Where(r => r.RunId == complete.RunId).Select(r => r.Provider).SingleAsync(cancellationToken);
-            var chartIds = db.TeamDepthCharts.Where(c => db.SourceSnapshots.Any(s => s.SnapshotId == c.LastSuccessfulSnapshotId
-                && s.Provider == provider)).Select(c => c.TeamSeasonId);
-            var chartCount = complete is null
-                ? await db.TeamSeasons.CountAsync(t => t.SeasonId == season.SeasonId && chartIds.Contains(t.TeamSeasonId), cancellationToken)
-                : await db.ScrapeRunTeamSeasons.CountAsync(t => t.RunId == complete.RunId
-                    && db.TeamSeasons.Any(team => team.TeamSeasonId == t.TeamSeasonId && team.SeasonId == season.SeasonId)
-                    && chartIds.Contains(t.TeamSeasonId), cancellationToken);
-            result.Add(new(season.SeasonId, season.EndYear, season.Label, boxTeams, knownCount,
-                complete is null ? "unknown" : "complete", complete?.DiscoverySnapshotId,
-                complete?.FinishedAt, complete?.ValidatedTeamCount, chartCount,
-                latest is null ? null : Discovery(latest, season.EndYear), provider));
-        }
-        return result;
+            complete.TryGetValue(season.SeasonId, out var catalog);
+            latest.TryGetValue(season.SeasonId, out var last);
+            var provider = catalog?.Provider ?? SourceProviders.BasketballReference;
+            var count = charts.Count(chart => chart.SeasonId == season.SeasonId && chart.Provider == provider
+                && (catalog is null || members.Contains((catalog.Row.RunId, chart.TeamSeasonId))));
+            return new DepthChartCoverageResponse(season.SeasonId, season.EndYear, season.Label,
+                boxCounts[season.SeasonId], knownCounts.GetValueOrDefault(season.SeasonId),
+                catalog is null ? "unknown" : "complete", catalog?.Row.DiscoverySnapshotId,
+                catalog?.Row.FinishedAt, catalog?.Row.ValidatedTeamCount, count,
+                last is null ? null : Discovery(last, season.EndYear), provider);
+        }).ToArray();
     }
 
     public async Task<DepthChartPage<DepthChartTeamResponse>> GetTeamsAsync(short? seasonEndYear, string? team,
@@ -142,25 +156,89 @@ public sealed partial class DepthChartService
     public async Task<IReadOnlyList<DepthChartRunResponse>> GetRunsAsync(int limit, CancellationToken cancellationToken = default)
     {
         if (limit is < 1 or > 100) throw new ArgumentException("Limit must be between 1 and 100.");
-        var ids = await db.ScrapeRuns.Where(r => r.JobType == ScrapeJobTypes.DepthCharts).OrderByDescending(r => r.RunId)
-            .Take(limit).Select(r => r.RunId).ToArrayAsync(cancellationToken);
-        var rows = new List<DepthChartRunResponse>();
-        foreach (var id in ids) if (await GetRunAsync(id, cancellationToken) is { } row) rows.Add(row);
-        return rows;
+        var runs = await db.ScrapeRuns.AsNoTracking().Where(r => r.JobType == ScrapeJobTypes.DepthCharts)
+            .OrderByDescending(r => r.RunId).Take(limit).ToArrayAsync(cancellationToken);
+        var summaries = await SummariesAsync(runs, cancellationToken);
+        var ids = runs.Select(run => run.RunId).ToArray();
+        var sources = await db.SourceSnapshots.AsNoTracking().Where(source => ids.Contains(source.RunId))
+            .OrderBy(source => source.SnapshotId)
+            .Select(source => new { source.RunId, Item = new DepthChartSourceResponse(source.SnapshotId, source.Url,
+                source.FetchedAt, source.HttpStatus, source.ErrorText, source.Provider) }).ToArrayAsync(cancellationToken);
+        var grouped = sources.ToLookup(source => source.RunId, source => source.Item);
+        return summaries.Select(summary => FullRun(summary, grouped[summary.RunId].ToArray())).ToArray();
+    }
+
+    public async Task<DepthChartPage<DepthChartRunSummaryResponse>> GetRunSummariesAsync(int page, int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        ValidatePage(page, pageSize);
+        var query = db.ScrapeRuns.AsNoTracking().Where(run => run.JobType == ScrapeJobTypes.DepthCharts);
+        var total = await query.CountAsync(cancellationToken);
+        var runs = await query.OrderByDescending(run => run.RunId).Skip((page - 1) * pageSize).Take(pageSize)
+            .ToArrayAsync(cancellationToken);
+        return new(await SummariesAsync(runs, cancellationToken), page, pageSize, total);
+    }
+
+    public async Task<DepthChartRunSummaryResponse?> GetRunStatusAsync(long runId, CancellationToken cancellationToken = default)
+    {
+        var run = await db.ScrapeRuns.AsNoTracking().SingleOrDefaultAsync(r => r.RunId == runId
+            && r.JobType == ScrapeJobTypes.DepthCharts, cancellationToken);
+        return run is null ? null : (await SummariesAsync([run], cancellationToken)).Single();
     }
 
     public async Task<DepthChartRunResponse?> GetRunAsync(long runId, CancellationToken cancellationToken = default)
     {
-        var run = await db.ScrapeRuns.AsNoTracking().SingleOrDefaultAsync(r => r.RunId == runId && r.JobType == ScrapeJobTypes.DepthCharts, cancellationToken);
-        if (run is null) return null;
-        var seasons = await (from row in db.ScrapeRunSeasons.AsNoTracking()
+        var summary = await GetRunStatusAsync(runId, cancellationToken);
+        if (summary is null) return null;
+        var sources = await db.SourceSnapshots.AsNoTracking().Where(source => source.RunId == runId)
+            .OrderBy(source => source.SnapshotId)
+            .Select(source => new DepthChartSourceResponse(source.SnapshotId, source.Url,
+                source.FetchedAt, source.HttpStatus, source.ErrorText, source.Provider)).ToArrayAsync(cancellationToken);
+        return FullRun(summary, sources);
+    }
+
+    private static DepthChartRunResponse FullRun(DepthChartRunSummaryResponse summary, IReadOnlyList<DepthChartSourceResponse> sources) =>
+        new(summary.RunId, summary.JobType, summary.Status, summary.ParserVersion, summary.ForceRefresh,
+            summary.ParentRunId, summary.StartedAt, summary.FinishedAt, summary.ErrorText, summary.Progress,
+            summary.Seasons, sources, summary.Provider);
+
+    private async Task<IReadOnlyList<DepthChartRunSummaryResponse>> SummariesAsync(IReadOnlyList<ScrapeRun> runs, CancellationToken ct)
+    {
+        if (runs.Count == 0) return [];
+        var ids = runs.Select(run => run.RunId).ToArray();
+        var seasonRows = await (from row in db.ScrapeRunSeasons.AsNoTracking()
             join season in db.Seasons on row.SeasonId equals season.SeasonId
-            where row.RunId == runId orderby season.EndYear select new { Row = row, Year = season.EndYear }).ToArrayAsync(cancellationToken);
-        var snapshots = await db.SourceSnapshots.AsNoTracking().Where(s => s.RunId == runId)
-            .OrderBy(s => s.SnapshotId).ToArrayAsync(cancellationToken);
-        return new(run.RunId, run.JobType, run.Status, run.ParserVersion, run.ForceRefresh, run.ParentRunId,
-            run.StartedAt, run.FinishedAt, run.ErrorText, await BuildProgressAsync(runId, cancellationToken),
-            seasons.Select(s => Discovery(s.Row, s.Year)).ToArray(), snapshots.Select(Source).ToArray(), run.Provider);
+            where ids.Contains(row.RunId) orderby season.EndYear
+            select new { row.RunId, Item = new DepthChartDiscoveryResponse(season.EndYear, row.DiscoveryStatus,
+                row.DiscoverySnapshotId, row.ValidatedTeamCount, row.CatalogSourceRunId, row.ErrorCode,
+                row.ErrorText, row.StartedAt, row.FinishedAt) }).ToArrayAsync(ct);
+        // Group in PostgreSQL; polling must not materialize every target row.
+        var targetCounts = await db.ScrapeRunTeamSeasons.Where(target => ids.Contains(target.RunId))
+            .GroupBy(target => new { target.RunId, target.Status })
+            .Select(group => new { group.Key.RunId, group.Key.Status, Count = group.Count(),
+                FirstTeamSeasonId = group.Min(target => target.TeamSeasonId) }).ToArrayAsync(ct);
+        var seasons = seasonRows.ToLookup(row => row.RunId, row => row.Item);
+        var targets = targetCounts.ToLookup(row => row.RunId);
+        return runs.Select(run =>
+        {
+            var items = seasons[run.RunId].ToArray();
+            var counts = targets[run.RunId].ToArray();
+            var discovering = items.Any(item => item.DiscoveryStatus is SeasonDiscoveryStatuses.Pending or SeasonDiscoveryStatuses.Processing);
+            var running = run.Status == ScrapeRunStatuses.Running;
+            var total = counts.Sum(item => item.Count);
+            int Count(string status) => counts.Where(item => item.Status == status).Sum(item => item.Count);
+            var progress = new DepthChartProgress(items.Length, items.Count(item => DiscoverySaved(item.DiscoveryStatus)),
+                items.Count(item => item.DiscoveryStatus is SeasonDiscoveryStatuses.Failed or SeasonDiscoveryStatuses.Interrupted or SeasonDiscoveryStatuses.Cancelled),
+                items.FirstOrDefault(item => item.DiscoveryStatus == SeasonDiscoveryStatuses.Processing)?.SeasonEndYear,
+                total, discovering ? null : total, Count(DepthChartTargetStatuses.Succeeded),
+                Count(DepthChartTargetStatuses.Unchanged), Count(DepthChartTargetStatuses.AlreadySaved),
+                counts.Where(item => !SavedStatuses.Contains(item.Status)
+                    && item.Status is not (DepthChartTargetStatuses.Pending or DepthChartTargetStatuses.Processing)).Sum(item => item.Count),
+                counts.FirstOrDefault(item => item.Status == DepthChartTargetStatuses.Processing)?.FirstTeamSeasonId,
+                running ? discovering ? "discovery" : "charts" : "finished", running, running ? "running" : "finished");
+            return new DepthChartRunSummaryResponse(run.RunId, run.JobType, run.Status, run.ParserVersion,
+                run.ForceRefresh, run.ParentRunId, run.StartedAt, run.FinishedAt, run.ErrorText, progress, items, run.Provider);
+        }).ToArray();
     }
 
     public async Task<DepthChartPage<DepthChartRunTeamResponse>?> GetRunTeamsAsync(long runId, string group,
@@ -179,36 +257,41 @@ public sealed partial class DepthChartService
             select new { Target = target, Team = team, Year = season.EndYear };
         var total = await query.CountAsync(cancellationToken);
         var selected = await query.Skip((page - 1) * pageSize).Take(pageSize).ToArrayAsync(cancellationToken);
+        if (selected.Length == 0) return new([], page, pageSize, total);
+        var teamIds = selected.Select(row => row.Team.TeamSeasonId).ToArray();
+        var charts = await (from chart in db.TeamDepthCharts.AsNoTracking()
+            join source in db.SourceSnapshots on chart.LastSuccessfulSnapshotId equals source.SnapshotId
+            where teamIds.Contains(chart.TeamSeasonId)
+            select new
+            {
+                chart.TeamSeasonId, chart.CurrentVersionId, source.FetchedAt, source.Provider, source.Url,
+                PlayerCount = db.TeamDepthChartEntries.Where(entry => entry.VersionId == chart.CurrentVersionId)
+                    .Select(entry => entry.PlayerId).Distinct().Count()
+            }).ToDictionaryAsync(row => row.TeamSeasonId, cancellationToken);
+        var attempts = await db.ScrapeRunTeamSeasons.AsNoTracking().Where(attempt => teamIds.Contains(attempt.TeamSeasonId)
+            && !db.ScrapeRunTeamSeasons.Any(newer => newer.TeamSeasonId == attempt.TeamSeasonId && newer.RunId > attempt.RunId))
+            .ToDictionaryAsync(attempt => attempt.TeamSeasonId, cancellationToken);
         var rows = new List<DepthChartRunTeamResponse>();
         foreach (var row in selected)
         {
+            charts.TryGetValue(row.Team.TeamSeasonId, out var chart);
+            attempts.TryGetValue(row.Team.TeamSeasonId, out var attempt);
+            var team = new DepthChartTeamResponse(row.Team.TeamSeasonId, row.Year, row.Team.Name, row.Team.BrefCode,
+                chart is not null, chart?.CurrentVersionId, chart?.PlayerCount ?? 0, chart?.FetchedAt,
+                attempt is null ? null : Attempt(attempt), chart?.Provider ?? SourceProviders.BasketballReference, chart?.Url);
+            // ESPN's catalog is parsed once and cached by EspnTeamAsync for all selected teams.
             string? sourceUrl = run.Provider == SourceProviders.Espn
                 ? (await EspnTeamAsync(runId, row.Team.TeamSeasonId, cancellationToken)).SourceUrl
                 : row.Team.BrefCode is null ? null : ChartUrl(row.Team.BrefCode, row.Year).AbsoluteUri;
-            rows.Add(new(await TeamResponseAsync(row.Team, row.Year, cancellationToken), Attempt(row.Target), sourceUrl));
+            rows.Add(new(team, Attempt(row.Target), sourceUrl));
         }
         return new(rows, page, pageSize, total);
     }
 
     private async Task<DepthChartProgress> BuildProgressAsync(long runId, CancellationToken ct)
     {
-        var run = await db.ScrapeRuns.AsNoTracking().SingleAsync(r => r.RunId == runId, ct);
-        var seasons = await (from row in db.ScrapeRunSeasons.AsNoTracking()
-            join season in db.Seasons on row.SeasonId equals season.SeasonId
-            where row.RunId == runId select new { Row = row, Year = season.EndYear }).ToArrayAsync(ct);
-        var targets = await db.ScrapeRunTeamSeasons.AsNoTracking().Where(t => t.RunId == runId).ToArrayAsync(ct);
-        var discovering = seasons.Any(s => s.Row.DiscoveryStatus is SeasonDiscoveryStatuses.Pending or SeasonDiscoveryStatuses.Processing);
-        var running = run.Status == ScrapeRunStatuses.Running;
-        return new(seasons.Length, seasons.Count(s => DiscoverySaved(s.Row.DiscoveryStatus)),
-            seasons.Count(s => s.Row.DiscoveryStatus is SeasonDiscoveryStatuses.Failed or SeasonDiscoveryStatuses.Interrupted or SeasonDiscoveryStatuses.Cancelled),
-            seasons.FirstOrDefault(s => s.Row.DiscoveryStatus == SeasonDiscoveryStatuses.Processing)?.Year,
-            targets.Length, discovering ? null : targets.Length,
-            targets.Count(t => t.Status == DepthChartTargetStatuses.Succeeded),
-            targets.Count(t => t.Status == DepthChartTargetStatuses.Unchanged),
-            targets.Count(t => t.Status == DepthChartTargetStatuses.AlreadySaved),
-            targets.Count(t => !SavedStatuses.Contains(t.Status) && t.Status is not (DepthChartTargetStatuses.Pending or DepthChartTargetStatuses.Processing)),
-            targets.FirstOrDefault(t => t.Status == DepthChartTargetStatuses.Processing)?.TeamSeasonId,
-            running ? discovering ? "discovery" : "charts" : "finished", running, running ? "running" : "finished");
+        var run = await db.ScrapeRuns.AsNoTracking().SingleAsync(row => row.RunId == runId, ct);
+        return (await SummariesAsync([run], ct)).Single().Progress;
     }
 
     private async Task<DepthChartTeamResponse> TeamResponseAsync(TeamSeason team, short year, CancellationToken ct)

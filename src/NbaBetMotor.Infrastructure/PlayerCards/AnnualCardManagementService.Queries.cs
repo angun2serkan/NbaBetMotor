@@ -76,9 +76,13 @@ public sealed partial class AnnualCardManagementService(NbaDbContext db, ICardPe
     {
         if (limit is < 1 or > 100) throw new ArgumentException("Limit must be between 1 and 100.");
         var jobs = await db.AnnualCardJobs.AsNoTracking().OrderByDescending(job => job.JobId).Take(limit).ToArrayAsync(token);
-        var result = new List<AnnualCardJobInfo>(jobs.Length);
-        foreach (var job in jobs) result.Add(await DescribeAsync(job, token));
-        return result;
+        if (jobs.Length == 0) return [];
+        var ids = jobs.Where(job => job.RunId.HasValue).Select(job => job.RunId!.Value).Distinct().ToArray();
+        var counts = await db.CardRunItems.AsNoTracking().Where(item => ids.Contains(item.RunId)).GroupBy(item => item.RunId)
+            .Select(items => new { RunId = items.Key, Succeeded = items.Count(item => item.Status == "succeeded"),
+                Failed = items.Count(item => item.Status == "failed") }).ToDictionaryAsync(item => item.RunId, token);
+        return jobs.Select(job => Describe(job, job.RunId.HasValue ? counts.GetValueOrDefault(job.RunId.Value)?.Succeeded ?? 0 : 0,
+            job.RunId.HasValue ? counts.GetValueOrDefault(job.RunId.Value)?.Failed ?? 0 : 0)).ToArray();
     }
 
     public async Task<AnnualCardJobInfo> GetJobAsync(long jobId, CancellationToken token = default)
@@ -94,16 +98,36 @@ public sealed partial class AnnualCardManagementService(NbaDbContext db, ICardPe
             ? await db.CardRunItems.AsNoTracking().Where(item => item.RunId == job.RunId.Value).GroupBy(_ => 1)
                 .Select(items => new { Succeeded = items.Count(item => item.Status == "succeeded"), Failed = items.Count(item => item.Status == "failed") })
                 .SingleOrDefaultAsync(token) : null;
-        return new(job.JobId, job.SeasonEndYear, job.ParentJobId, job.Status, job.ReadinessStatus,
-            job.SnapshotId, job.RunId, job.PublicationId, job.GameCount, job.PlayerCount, job.ExcludedGameCount,
-            counts?.Succeeded ?? 0, counts?.Failed ?? 0, job.CreatedAt, job.StartedAt, job.CompletedAt,
-            job.ErrorCode, job.Message, job.Status is "queued" or "capturing" or "running", !IsActive(job.Status) && job.Status != "succeeded");
+        return Describe(job, counts?.Succeeded ?? 0, counts?.Failed ?? 0);
     }
+
+    private static AnnualCardJobInfo Describe(AnnualCardJobRecord job, int succeeded, int failed) =>
+        new(job.JobId, job.SeasonEndYear, job.ParentJobId, job.Status, job.ReadinessStatus,
+            job.SnapshotId, job.RunId, job.PublicationId, job.GameCount, job.PlayerCount, job.ExcludedGameCount,
+            succeeded, failed, job.CreatedAt, job.StartedAt, job.CompletedAt,
+            job.ErrorCode, job.Message, job.Status is "queued" or "capturing" or "running", !IsActive(job.Status) && job.Status != "succeeded");
 
     public async Task<IReadOnlyList<AnnualCardBatchInfo>> GetBatchesAsync(int seasonEndYear, int limit = 50,
         CancellationToken token = default)
     {
         if (seasonEndYear is < 1947 or > 9998 || limit is < 1 or > 100) throw new ArgumentException("Invalid season or limit.");
+        return await ReadBatchesAsync(seasonEndYear, 0, limit, token);
+    }
+
+    public async Task<PlayerCardArchivePage<AnnualCardBatchInfo>> GetPublicationsAsync(int seasonEndYear,
+        int page = 1, int pageSize = 25, CancellationToken token = default)
+    {
+        if (seasonEndYear is < 1947 or > 9998 || page is < 1 or > 1000000 || pageSize is < 1 or > 100)
+            throw new ArgumentException("Invalid season or page.");
+        var total = await db.CardPublications.CountAsync(p => p.Kind == "annual" && p.Status == "published"
+            && p.PublicationScope == "full" && p.SeasonEndYear == seasonEndYear, token);
+        var items = await ReadBatchesAsync(seasonEndYear, checked((page - 1) * pageSize), pageSize, token);
+        return new(items, page, pageSize, total);
+    }
+
+    private async Task<IReadOnlyList<AnnualCardBatchInfo>> ReadBatchesAsync(int seasonEndYear, int offset,
+        int limit, CancellationToken token)
+    {
         var rows = await (from publication in db.CardPublications.AsNoTracking()
                           join snapshot in db.CardInputSnapshots.AsNoTracking() on publication.SnapshotId equals snapshot.SnapshotId
                           join profile in db.CardProfiles.AsNoTracking() on publication.ProfileId equals profile.ProfileId
@@ -111,7 +135,7 @@ public sealed partial class AnnualCardManagementService(NbaDbContext db, ICardPe
                               && publication.SeasonEndYear == seasonEndYear
                           orderby publication.PublicationId descending
                           select new { publication.PublicationId, publication.SeasonEndYear, Count = publication.ExpectedPlayerIds.Length,
-                              snapshot.ExcludedGamesJson, profile.Version, publication.PublishedAt }).Take(limit).ToArrayAsync(token);
+                              snapshot.ExcludedGamesJson, profile.Version, publication.PublishedAt }).Skip(offset).Take(limit).ToArrayAsync(token);
         var ids = rows.Select(row => row.PublicationId).ToArray();
         var heads = await db.CardPublicationHeads.AsNoTracking().Where(head => !head.IsCurrent && ids.Contains(head.PublicationId))
             .Select(head => head.PublicationId).ToArrayAsync(token);
@@ -124,8 +148,11 @@ public sealed partial class AnnualCardManagementService(NbaDbContext db, ICardPe
         CancellationToken token = default)
     {
         if (page is < 1 or > 1000000 || pageSize is < 1 or > 100) throw new ArgumentException("Invalid page.");
-        var publication = await store.GetPublicationAsync(publicationId, token);
+        var publication = await db.CardPublications.AsNoTracking().Where(p => p.PublicationId == publicationId && p.Status == "published")
+            .Select(p => new { p.Kind, p.PublicationScope, p.SeasonEndYear }).SingleOrDefaultAsync(token)
+            ?? throw new KeyNotFoundException("Published card manifest was not found.");
         if (publication.Kind != "annual" || publication.PublicationScope != "full") throw new ArgumentException("Select a published full annual batch.");
+        var total = await db.CardPublicationItems.CountAsync(item => item.PublicationId == publicationId, token);
         var query = from item in db.CardPublicationItems.AsNoTracking()
                     join card in db.PlayerSeasonCards.AsNoTracking() on item.AnnualCardId equals card.CardId
                     join player in db.Players.AsNoTracking() on item.PlayerId equals player.PlayerId
@@ -139,14 +166,17 @@ public sealed partial class AnnualCardManagementService(NbaDbContext db, ICardPe
             return new AnnualCardPlayerRow(row.PlayerId, row.FullName, row.CardId, value.Status,
                 value.Summary.GamesObserved, value.Summary.GamesPlayed, value.Issues.Count);
         }).ToArray();
-        return new(publicationId, publication.SeasonEndYear, page, pageSize, publication.Items.Count, items);
+        return new(publicationId, publication.SeasonEndYear, page, pageSize, total, items);
     }
 
-    public async Task<AnnualCardView> GetCardAsync(long cardId, CancellationToken token = default)
+    public async Task<AnnualCardView> GetCardAsync(long cardId, CancellationToken token = default, long? publicationId = null)
     {
+        if (publicationId is <= 0) throw new ArgumentException("Invalid publication id.");
         if (!await (from item in db.CardPublicationItems.AsNoTracking()
                     join publication in db.CardPublications.AsNoTracking() on item.PublicationId equals publication.PublicationId
                     where item.AnnualCardId == cardId && publication.Kind == "annual" && publication.Status == "published"
+                        && (!publicationId.HasValue || publication.PublicationId == publicationId
+                            && publication.PublicationScope == "full")
                     select item).AnyAsync(token)) throw new KeyNotFoundException("Published annual card was not found.");
         var card = await store.GetSeasonAsync(cardId, token);
         var name = await db.Players.AsNoTracking().Where(player => player.PlayerId == card.Value.PlayerId)

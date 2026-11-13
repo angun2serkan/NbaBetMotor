@@ -22,11 +22,17 @@ public sealed record TeamGameListPage(IReadOnlyList<TeamGameListItem> Items, int
 /// <summary>A single team-season read keeps the chart and games on the same selected season.</summary>
 public sealed record TeamSeasonResponse(TeamListItem Team, short DefaultSeasonEndYear, short SelectedSeasonEndYear,
     IReadOnlyList<TeamSeasonOption> AvailableSeasons, DepthChartLayoutResponse? DepthChart, TeamGameListPage Games);
+public sealed record TeamSeasonSummaryResponse(TeamListItem Team, short DefaultSeasonEndYear, short SelectedSeasonEndYear,
+    IReadOnlyList<TeamSeasonOption> AvailableSeasons);
 
 public interface ITeamQueryService
 {
     Task<TeamListResponse> ListAsync(CancellationToken cancellationToken = default);
     Task<TeamSeasonResponse> GetSeasonAsync(long franchiseId, int seasonEndYear, TeamGamePageFilter filter,
+        CancellationToken cancellationToken = default);
+    Task<TeamSeasonSummaryResponse> GetSeasonSummaryAsync(long franchiseId, int seasonEndYear,
+        CancellationToken cancellationToken = default);
+    Task<TeamGameListPage> GetSeasonGamesAsync(long franchiseId, int seasonEndYear, TeamGamePageFilter filter,
         CancellationToken cancellationToken = default);
 }
 

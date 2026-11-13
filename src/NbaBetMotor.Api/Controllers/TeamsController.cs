@@ -26,4 +26,15 @@ public sealed class TeamsController(ITeamQueryService teams) : ControllerBase
                 detail: "Geçerli takım, sezon, sayfa ve sayfa büyüklüğü değerleri gönderin.");
         return Ok(await teams.GetSeasonAsync(franchiseId, seasonEndYear, new(page, pageSize), cancellationToken));
     }
+
+    [HttpGet("{franchiseId:long}/seasons/{seasonEndYear:int}/summary")]
+    [ProducesResponseType(typeof(TeamSeasonSummaryResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetSeasonSummary(long franchiseId, int seasonEndYear, CancellationToken cancellationToken) =>
+        Ok(await teams.GetSeasonSummaryAsync(franchiseId, seasonEndYear, cancellationToken));
+
+    [HttpGet("{franchiseId:long}/seasons/{seasonEndYear:int}/games")]
+    [ProducesResponseType(typeof(TeamGameListPage), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetSeasonGames(long franchiseId, int seasonEndYear,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 5, CancellationToken cancellationToken = default) =>
+        Ok(await teams.GetSeasonGamesAsync(franchiseId, seasonEndYear, new(page, pageSize), cancellationToken));
 }

@@ -33,9 +33,11 @@ public interface IAnnualCardManagementService
     Task<AnnualCardJobInfo> RetryAsync(long jobId, RetryAnnualCardJobRequest request, CancellationToken token = default);
     Task<IReadOnlyList<AnnualCardBatchInfo>> GetBatchesAsync(int seasonEndYear, int limit = 50,
         CancellationToken token = default);
+    Task<PlayerCardArchivePage<AnnualCardBatchInfo>> GetPublicationsAsync(int seasonEndYear, int page = 1,
+        int pageSize = 25, CancellationToken token = default);
     Task<AnnualCardBatchPlayers> GetBatchPlayersAsync(long publicationId, int page = 1, int pageSize = 25,
         CancellationToken token = default);
-    Task<AnnualCardView> GetCardAsync(long cardId, CancellationToken token = default);
+    Task<AnnualCardView> GetCardAsync(long cardId, CancellationToken token = default, long? publicationId = null);
 }
 
 public interface IAnnualCardJobProcessor

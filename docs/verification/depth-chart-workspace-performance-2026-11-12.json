@@ -1,0 +1,316 @@
+{
+  "recorded_at_utc": "2026-11-12T14:04:59.018571+00:00",
+  "purpose": "Read-only HTTP measurements of depth-chart workspace reads against the existing local database.",
+  "audit_host": "http://127.0.0.1:5294",
+  "method": {
+    "repetitions": 3,
+    "execution": "sequential GET requests; response fully read",
+    "timer": "time.perf_counter",
+    "body_bytes": "uncompressed JSON response bytes",
+    "process": "fresh task-owned Debug audit host, no hosted services, PostgreSQL default_transaction_read_only=on, HTTP write methods disabled",
+    "order": "measurements array order; no reset of PostgreSQL/OS caches",
+    "first_request_caveat": "First request may include JIT/EF compilation and connection initialization. Neither first nor later requests are a controlled cold-cache benchmark."
+  },
+  "baseline": {
+    "source": "Prior read-only measurements of user-owned API on localhost:5080 before this change. Process, background load and cache state differ from this audit host. No controlled speed-up percentage is inferred.",
+    "coverage": {
+      "duration_ms": [
+        2784.4,
+        3889.4,
+        2518.5
+      ],
+      "response_bytes": 2783,
+      "season_count": 5
+    },
+    "full_run_history_limit25": {
+      "duration_ms": [
+        6828.9,
+        6278.6,
+        6297.9
+      ],
+      "response_bytes": 54766,
+      "run_count": 7,
+      "source_metadata_count": 248
+    }
+  },
+  "isolated_query_regressions": {
+    "summary_history_max_queries": 4,
+    "single_status_max_queries": 3,
+    "full_history_max_queries": 4,
+    "coverage_max_queries": 7,
+    "run_team_page_max_queries": 5,
+    "team_summary_queries": 2,
+    "independent_team_games_queries": 3,
+    "scope": "Validated on dedicated PostgreSQL fixtures by --depth-reads-only. These are regression assertions; live HTTP SQL tracing was not enabled."
+  },
+  "measurements": [
+    {
+      "label": "coverage",
+      "path": "/api/depth-charts/coverage",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 1041.83,
+          "status": 200,
+          "response_bytes": 2783
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 31.06,
+          "status": 200,
+          "response_bytes": 2783
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 16.63,
+          "status": 200,
+          "response_bytes": 2783
+        }
+      ],
+      "median_ms": 31.06,
+      "result_shape": {
+        "item_count": 5
+      }
+    },
+    {
+      "label": "run_summary_history",
+      "path": "/api/depth-charts/runs/summaries?page=1&pageSize=25",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 35.25,
+          "status": 200,
+          "response_bytes": 6559
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 3.45,
+          "status": 200,
+          "response_bytes": 6559
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 2.79,
+          "status": 200,
+          "response_bytes": 6559
+        }
+      ],
+      "median_ms": 3.45,
+      "result_shape": {
+        "item_count": 7,
+        "total": 7,
+        "page": 1,
+        "pageSize": 25
+      }
+    },
+    {
+      "label": "compatible_full_run_history",
+      "path": "/api/depth-charts/runs?limit=25",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 36.91,
+          "status": 200,
+          "response_bytes": 54766
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 6.6,
+          "status": 200,
+          "response_bytes": 54766
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 5.66,
+          "status": 200,
+          "response_bytes": 54766
+        }
+      ],
+      "median_ms": 6.6,
+      "result_shape": {
+        "item_count": 7
+      }
+    },
+    {
+      "label": "latest_run_status",
+      "path": "/api/depth-charts/runs/28/status",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 8.4,
+          "status": 200,
+          "response_bytes": 847
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 2.5,
+          "status": 200,
+          "response_bytes": 847
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 1.99,
+          "status": 200,
+          "response_bytes": 847
+        }
+      ],
+      "median_ms": 2.5,
+      "result_shape": {
+        "runId": 28,
+        "status": "succeeded",
+        "seasons_count": 1
+      }
+    },
+    {
+      "label": "season_review_list",
+      "path": "/api/depth-charts/reviews?seasonEndYear=2024",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 160.13,
+          "status": 200,
+          "response_bytes": 23033
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 50.83,
+          "status": 200,
+          "response_bytes": 23033
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 40.98,
+          "status": 200,
+          "response_bytes": 23033
+        }
+      ],
+      "median_ms": 50.83,
+      "result_shape": {
+        "item_count": 30,
+        "seasonEndYear": 2024,
+        "summary": {
+          "total": 30,
+          "withChart": 30,
+          "reviewed": 0,
+          "needsChanges": 0,
+          "pending": 30
+        },
+        "seasons_count": 5
+      }
+    },
+    {
+      "label": "lakers_2023_2024_summary",
+      "path": "/api/teams/3/seasons/2024/summary",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 20.3,
+          "status": 200,
+          "response_bytes": 828
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 3.7,
+          "status": 200,
+          "response_bytes": 828
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 2.25,
+          "status": 200,
+          "response_bytes": 828
+        }
+      ],
+      "median_ms": 3.7,
+      "result_shape": {
+        "availableSeasons_count": 5
+      }
+    },
+    {
+      "label": "lakers_2023_2024_games_first_page",
+      "path": "/api/teams/3/seasons/2024/games?page=1&pageSize=5",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 138.31,
+          "status": 200,
+          "response_bytes": 1780
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 61.71,
+          "status": 200,
+          "response_bytes": 1780
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 53.48,
+          "status": 200,
+          "response_bytes": 1780
+        }
+      ],
+      "median_ms": 61.71,
+      "result_shape": {
+        "item_count": 5,
+        "total": 82,
+        "page": 1,
+        "pageSize": 5
+      }
+    },
+    {
+      "label": "lakers_2023_2024_layout",
+      "path": "/api/depth-charts/teams/31/layout",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 35.24,
+          "status": 200,
+          "response_bytes": 5620
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 2.98,
+          "status": 200,
+          "response_bytes": 5620
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 1.96,
+          "status": 200,
+          "response_bytes": 5620
+        }
+      ],
+      "median_ms": 2.98,
+      "result_shape": {
+        "cards_count": 21,
+        "sourceCards_count": 21
+      }
+    }
+  ],
+  "discovery_reads": [
+    {
+      "path": "/api/teams",
+      "status": 200,
+      "response_bytes": 3092
+    }
+  ],
+  "limitations": [
+    "Localhost only; no browser paint/render measurement.",
+    "One short sequential sample, no concurrent load test or percentile/SLA claim.",
+    "Current audit coordinator has no active workers, so canCancel/executionState describe this read-only host, not an independently running user worker.",
+    "Existing data remained unchanged; review statuses may be pending because no review was saved during measurement.",
+    "For read-only browser QA, the audit host exposes the genuine PostgreSQL/schema health check. Its active-run route reads persisted running jobs and returns run:null only when none exist, since this separate host intentionally has no worker. Production active-run behavior is unchanged. Timing samples were collected before this additional audit-only health routing was enabled."
+  ],
+  "audit_ui_health_checks": [
+    {
+      "path": "/health/database",
+      "status": 200,
+      "body": "Healthy"
+    },
+    {
+      "path": "/api/scraping/active-run",
+      "status": 200,
+      "body": "{\"run\":null}"
+    }
+  ]
+}

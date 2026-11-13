@@ -5992,6 +5992,57 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartReview", b =>
+                {
+                    b.Property<long>("ReviewId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("review_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("ReviewId"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<long?>("LayoutRevisionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("layout_revision_id");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<long>("SourceVersionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("source_version_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<long>("TeamSeasonId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_season_id");
+
+                    b.HasKey("ReviewId")
+                        .HasName("team_depth_chart_reviews_pkey");
+
+                    b.HasIndex("TeamSeasonId", "ReviewId")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("team_depth_chart_reviews_team_latest_idx");
+
+                    b.ToTable("team_depth_chart_reviews", "nba", t =>
+                        {
+                            t.HasCheckConstraint("team_depth_chart_reviews_notes_check", "notes IS NULL OR length(notes) <= 2000");
+
+                            t.HasCheckConstraint("team_depth_chart_reviews_status_check", "status IN ('pending','needs_changes','reviewed')");
+                        });
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", b =>
                 {
                     b.Property<long>("VersionId")
@@ -9774,6 +9825,31 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .HasPrincipalKey("TeamSeasonId", "RevisionId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .HasConstraintName("team_depth_chart_layout_revisions_parent_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartReview", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamSeason", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_reviews_team_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartLayoutRevision", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId", "LayoutRevisionId")
+                        .HasPrincipalKey("TeamSeasonId", "RevisionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("team_depth_chart_reviews_layout_fkey");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", null)
+                        .WithMany()
+                        .HasForeignKey("TeamSeasonId", "SourceVersionId")
+                        .HasPrincipalKey("TeamSeasonId", "VersionId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("team_depth_chart_reviews_source_fkey");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.TeamDepthChartVersion", b =>

@@ -40,9 +40,11 @@ public interface IDailyCardManagementService
     Task<DailyCardJobInfo> RetryAsync(long jobId, RetryDailyCardJobRequest request, CancellationToken token = default);
     Task<IReadOnlyList<DailyCardBatchInfo>> GetBatchesAsync(int targetSeasonEndYear, DateOnly? asOfDateExclusive = null,
         int limit = 50, CancellationToken token = default);
+    Task<PlayerCardArchivePage<DailyCardBatchInfo>> GetPublicationsAsync(int targetSeasonEndYear,
+        DateOnly? asOfDateExclusive = null, int page = 1, int pageSize = 25, CancellationToken token = default);
     Task<DailyCardBatchPlayers> GetBatchPlayersAsync(long publicationId, int page = 1, int pageSize = 25,
         CancellationToken token = default);
-    Task<DailyCardStateView> GetStateAsync(long stateId, CancellationToken token = default);
+    Task<DailyCardStateView> GetStateAsync(long stateId, CancellationToken token = default, long? publicationId = null);
 }
 
 /// <summary>Only the separately elected worker claims/recover jobs explicitly queued by a user.</summary>

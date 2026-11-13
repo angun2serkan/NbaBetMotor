@@ -1,0 +1,251 @@
+{
+  "recorded_at_utc": "2026-11-12T14:33:12.945135+00:00",
+  "purpose": "Read-only player-card archive measurements on existing local data",
+  "audit_host": "http://127.0.0.1:5295",
+  "method": {
+    "repetitions": 3,
+    "execution": "sequential GET requests, response fully read",
+    "timer": "time.perf_counter",
+    "body_bytes": "uncompressed JSON response bytes",
+    "process": "fresh task-owned Debug host, no HostedServices; PostgreSQL default_transaction_read_only=on; HTTP writes disabled",
+    "cold_cache_caveat": "No PostgreSQL/OS cache reset. First request can include JIT/EF preparation. No controlled cold-cache or speed-up percentage claim."
+  },
+  "isolated_query_regressions": {
+    "archive_options_queries": 3,
+    "annual_job_list_queries": 2,
+    "daily_job_list_queries": 2,
+    "daily_options_queries": 3,
+    "annual_publication_page_queries": 3,
+    "daily_publication_page_queries": 3,
+    "annual_player_page_queries": 3,
+    "daily_player_page_queries": 3,
+    "scope": "Validated in rollback-only additional fixture data within disposable PostgreSQL databases by --player-card-archive-only. No live SQL trace used."
+  },
+  "measurements": [
+    {
+      "label": "archive_options",
+      "path": "/api/player-cards/archive-options",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 1069.6,
+          "status": 200,
+          "response_bytes": 618
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 19.66,
+          "status": 200,
+          "response_bytes": 618
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 6.02,
+          "status": 200,
+          "response_bytes": 618
+        }
+      ],
+      "median_ms": 19.66,
+      "result_shape": {
+        "seasons": [
+          {
+            "seasonEndYear": 2027,
+            "label": "2026-27",
+            "annualPublicationCount": 0,
+            "dailyPublicationCount": 0,
+            "historicalDatasetCount": 0
+          },
+          {
+            "seasonEndYear": 2026,
+            "label": "2025-26",
+            "annualPublicationCount": 1,
+            "dailyPublicationCount": 0,
+            "historicalDatasetCount": 1
+          },
+          {
+            "seasonEndYear": 2025,
+            "label": "2024-25",
+            "annualPublicationCount": 1,
+            "dailyPublicationCount": 0,
+            "historicalDatasetCount": 1
+          },
+          {
+            "seasonEndYear": 2024,
+            "label": "2023-24",
+            "annualPublicationCount": 1,
+            "dailyPublicationCount": 0,
+            "historicalDatasetCount": 1
+          },
+          {
+            "seasonEndYear": 2023,
+            "label": "2022-23",
+            "annualPublicationCount": 1,
+            "dailyPublicationCount": 0,
+            "historicalDatasetCount": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "annual_publications",
+      "path": "/api/player-cards/annual-publications?seasonEndYear=2026&page=1&pageSize=25",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 93.22,
+          "status": 200,
+          "response_bytes": 227
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 3.18,
+          "status": 200,
+          "response_bytes": 227
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 3.3,
+          "status": 200,
+          "response_bytes": 227
+        }
+      ],
+      "median_ms": 3.3,
+      "result_shape": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 1,
+        "item_count": 1
+      }
+    },
+    {
+      "label": "annual_players_first_page",
+      "path": "/api/player-cards/annual-batches/4/players?page=1&pageSize=25",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 166.88,
+          "status": 200,
+          "response_bytes": 3323
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 104.34,
+          "status": 200,
+          "response_bytes": 3323
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 119.64,
+          "status": 200,
+          "response_bytes": 3323
+        }
+      ],
+      "median_ms": 119.64,
+      "result_shape": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 602,
+        "publicationId": 4,
+        "seasonEndYear": 2026,
+        "item_count": 25
+      }
+    },
+    {
+      "label": "daily_publications",
+      "path": "/api/player-cards/daily-publications?targetSeasonEndYear=2027&page=1&pageSize=25",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 21.46,
+          "status": 200,
+          "response_bytes": 45
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 3.03,
+          "status": 200,
+          "response_bytes": 45
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 4.06,
+          "status": 200,
+          "response_bytes": 45
+        }
+      ],
+      "median_ms": 4.06,
+      "result_shape": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 0,
+        "item_count": 0
+      }
+    },
+    {
+      "label": "historical_published_datasets",
+      "path": "/api/player-cards/historical-datasets?seasonEndYear=2026&status=published&page=1&pageSize=25",
+      "requests": [
+        {
+          "attempt": 1,
+          "duration_ms": 58.43,
+          "status": 200,
+          "response_bytes": 1047
+        },
+        {
+          "attempt": 2,
+          "duration_ms": 6.2,
+          "status": 200,
+          "response_bytes": 1047
+        },
+        {
+          "attempt": 3,
+          "duration_ms": 8.79,
+          "status": 200,
+          "response_bytes": 1047
+        }
+      ],
+      "median_ms": 8.79,
+      "result_shape": {
+        "page": 1,
+        "pageSize": 25,
+        "total": 1,
+        "item_count": 1
+      }
+    }
+  ],
+  "limitations": [
+    "Short localhost sequential sample; no concurrent load or browser rendering benchmark.",
+    "Empty daily output is reported as empty and is not replaced by historical dataset output.",
+    "Archive contains published calculations only; no source scraping, calculation, publication, deletion or card edit was performed.",
+    "Audit active-run route confirms no persisted running scrape jobs but does not start a worker."
+  ],
+  "isolated_regression_verification": {
+    "command": "NBA_SCRAPE_TEST_CONNECTION_STRING=<disposable isolated database> dotnet run --project tests/NbaBetMotor.Scraping.Verification --no-build -- --player-card-archive-only",
+    "annual_management_checks": 49,
+    "daily_management_checks": 64,
+    "annual_archive_checks": 17,
+    "daily_archive_checks": 19,
+    "archive_http_checks": 9,
+    "total_checks": 158,
+    "result": "passed",
+    "scope": "All fixture databases disposable; synthetic manifest/snapshot fixtures additionally rollback. Includes >50-publication paging, query counts, exact selected publication membership for different snapshot revisions in the same season, draft/subset exclusion, and valid off-page details."
+  },
+  "scoped_detail_live_checks": {
+    "sampling": "One read-only GET per condition after audit host rebuild; not a timing benchmark.",
+    "annual_correct_off_page": {
+      "path": "/api/player-cards/annual-cards/2450?publicationId=4",
+      "status": 200,
+      "discovered_on_player_page": 2,
+      "page_size": 25
+    },
+    "annual_other_publication": {
+      "path": "/api/player-cards/annual-cards/2450?publicationId=3",
+      "status": 404
+    },
+    "annual_nonpositive_scope": {
+      "path": "/api/player-cards/annual-cards/2450?publicationId=0",
+      "status": 400
+    },
+    "daily": "No published daily results exist in real data; scoped daily membership verified only in the isolated fixture suite."
+  }
+}

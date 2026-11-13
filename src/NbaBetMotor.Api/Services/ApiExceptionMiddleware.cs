@@ -32,6 +32,8 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
                 NbaBetMotor.Application.Scraping.Nba.SourceImportConflictException conflict => (409, "Source import changed", conflict.Message),
                 NbaBetMotor.Application.Scraping.Nba.SourceImportValidationException validation => (400, "Invalid source import", validation.Message),
                 NbaBetMotor.Application.DepthCharts.DepthChartLayoutConflictException conflict => (409, "Depth chart layout changed", conflict.Message),
+                NbaBetMotor.Application.DepthCharts.DepthChartReviewConflictException conflict => (409, "Depth chart review changed", conflict.Message),
+                NbaBetMotor.Application.DepthCharts.DepthChartReviewValidationException validation => (400, "Invalid depth chart review", validation.Message),
                 NbaBetMotor.Application.DepthCharts.DepthChartLayoutValidationException validation => (400, "Invalid depth chart layout", validation.Message),
                 NbaBetMotor.Application.Reviews.ReviewConflictException conflict => (409, "Review changed", conflict.Message),
                 NbaBetMotor.Application.Reviews.ReviewValidationException validation => (400, "Invalid correction", validation.Message),

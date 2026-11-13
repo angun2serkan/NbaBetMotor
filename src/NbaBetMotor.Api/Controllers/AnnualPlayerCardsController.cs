@@ -50,6 +50,12 @@ public sealed class AnnualPlayerCardsController(IAnnualCardManagementService car
     public async Task<IActionResult> Players(long publicationId, [FromQuery] int page = 1, [FromQuery] int pageSize = 25,
         CancellationToken token = default) => Ok(await cards.GetBatchPlayersAsync(publicationId, page, pageSize, token));
 
+    [HttpGet("annual-publications")]
+    public async Task<IActionResult> Publications([FromQuery] int seasonEndYear, [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 25, CancellationToken token = default) =>
+        Ok(await cards.GetPublicationsAsync(seasonEndYear, page, pageSize, token));
+
     [HttpGet("annual-cards/{cardId:long}")]
-    public async Task<IActionResult> Card(long cardId, CancellationToken token) => Ok(await cards.GetCardAsync(cardId, token));
+    public async Task<IActionResult> Card(long cardId, CancellationToken token, [FromQuery] long? publicationId = null)
+        => Ok(await cards.GetCardAsync(cardId, token, publicationId));
 }

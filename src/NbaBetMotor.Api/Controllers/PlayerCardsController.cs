@@ -52,6 +52,13 @@ public sealed class PlayerCardsController(IDailyCardManagementService cards, Dai
     public async Task<IActionResult> Players(long publicationId, [FromQuery] int page = 1, [FromQuery] int pageSize = 25,
         CancellationToken token = default) => Ok(await cards.GetBatchPlayersAsync(publicationId, page, pageSize, token));
 
+    [HttpGet("daily-publications")]
+    public async Task<IActionResult> Publications([FromQuery] int targetSeasonEndYear,
+        [FromQuery] DateOnly? asOfDateExclusive = null, [FromQuery] int page = 1, [FromQuery] int pageSize = 25,
+        CancellationToken token = default) =>
+        Ok(await cards.GetPublicationsAsync(targetSeasonEndYear, asOfDateExclusive, page, pageSize, token));
+
     [HttpGet("daily-states/{stateId:long}")]
-    public async Task<IActionResult> State(long stateId, CancellationToken token) => Ok(await cards.GetStateAsync(stateId, token));
+    public async Task<IActionResult> State(long stateId, CancellationToken token, [FromQuery] long? publicationId = null)
+        => Ok(await cards.GetStateAsync(stateId, token, publicationId));
 }

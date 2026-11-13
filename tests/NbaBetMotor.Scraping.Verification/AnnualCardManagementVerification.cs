@@ -170,6 +170,8 @@ internal static class AnnualCardManagementVerification
         await Throws<ArgumentException>(() => Annual(provider, service => service.GetBatchPlayersAsync(publication.PublicationId, 0, 25)), "Annual pagination accepted page zero.");
         await Throws<ArgumentException>(() => Annual(provider, service => service.GetBatchPlayersAsync(publication.PublicationId, 1, 101)), "Annual pagination accepted oversized pages.");
         await Throws<KeyNotFoundException>(() => Annual(provider, service => service.GetCardAsync(long.MaxValue)), "Unknown annual card was exposed as published.");
+        await PlayerCardArchiveVerification.RunAsync(provider, publication.PublicationId);
+        await PlayerCardArchiveVerification.HttpAsync(client);
     }
 
     private static async Task VerifyAnnualCancellationAndFrozenRetryAsync(IServiceProvider provider, AnnualSource source, Control control,

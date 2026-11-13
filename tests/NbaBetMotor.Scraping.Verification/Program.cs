@@ -6,6 +6,13 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Playwright;
 using NbaBetMotor.Infrastructure.Scraping;
 
+if (args.SequenceEqual(new[] { "--depth-reviews-only" }))
+{
+    await DepthChartReviewVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
+    return;
+}
+
 if (args.SequenceEqual(new[] { "--install-halftime-chromium" }))
 {
     Environment.ExitCode = Microsoft.Playwright.Program.Main(new[] { "install", "chromium" });
@@ -119,6 +126,15 @@ if (args.SequenceEqual(new[] { "--historical-model-read-only" }))
     return;
 }
 
+if (args.SequenceEqual(new[] { "--depth-reads-only" }))
+{
+    var connection = Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required.");
+    await DepthChartListingVerification.RunAsync(connection);
+    await TeamsVerification.RunAsync(connection);
+    return;
+}
+
 if (args.SequenceEqual(new[] { "--h2-studies-only" }) || args.SequenceEqual(new[] { "--h2-studies-http-only" }))
 {
     await H2MinutesStudiesVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
@@ -137,6 +153,15 @@ if (args.SequenceEqual(new[] { "--historical-production-api-only" }))
 {
     await HistoricalProductionApiVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
         ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required."));
+    return;
+}
+
+if (args.SequenceEqual(new[] { "--player-card-archive-only" }))
+{
+    var connection = Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("An isolated PostgreSQL test connection is required.");
+    await AnnualCardManagementVerification.RunAsync(connection);
+    await DailyCardManagementVerification.RunAsync(connection);
     return;
 }
 
@@ -183,6 +208,7 @@ if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("NBA_SCRAPE_TE
     await DepthChartPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartLayoutPersistenceVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartLayoutVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
+    await DepthChartReviewVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartWorkflowVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await DepthChartListingVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);
     await BoxScoreListingVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")!);

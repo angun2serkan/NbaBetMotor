@@ -1,0 +1,152 @@
+{
+  "date": "2026-11-12",
+  "scope": "Player-card production/archive separation before R03",
+  "source_data_mutated": false,
+  "new_schema_migration": false,
+  "model_R03_implemented": false,
+  "backend": {
+    "build": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "isolated_postgresql_http_checks": 158,
+    "breakdown": {
+      "annual_management": 49,
+      "daily_management": 64,
+      "annual_archive": 17,
+      "daily_archive": 19,
+      "archive_http": 9
+    },
+    "command": "dotnet run --project tests/NbaBetMotor.Scraping.Verification --no-build -- --player-card-archive-only",
+    "database_scope": "Disposable PostgreSQL databases; rollback-only extra fixtures; no source DB writes"
+  },
+  "ui": {
+    "node_tests": 228,
+    "failed": 0,
+    "production_build": "passed",
+    "main_chunk_bytes_approx": 420100,
+    "new_dependencies": false
+  },
+  "browser": [
+    {
+      "scope": "Synthetic annual/daily API fixtures; no real writes",
+      "passed": 33,
+      "checks": [
+        "Annual production does not load archive cards or publications",
+        "Annual completed job stays closed until selected",
+        "Entering production never starts a job",
+        "Explicit annual history selection opens one modal",
+        "Annual result navigates to separate archive",
+        "Annual archive has no production reads",
+        "Selecting publication loads players without preloading cards",
+        "Player list replaces the publication table",
+        "Annual H1/H2 values remain distinct without new requests",
+        "Player pagination preserves selected publication",
+        "Publication history remains accessible beyond first 50",
+        "Same-season card from another publication is rejected by scoped detail read",
+        "Valid off-page publication card deep link remains supported",
+        "Standalone legacy published card link remains supported",
+        "Daily archive does not read production options or jobs",
+        "Daily card displays all windows together",
+        "Daily H1/H2 metrics retain original calculation values",
+        "Real zero and missing daily values stay separate",
+        "Mobile card modal stays inside viewport",
+        "Mobile document does not overflow horizontally",
+        "Daily publication with wrong cutoff blocks numeric card read",
+        "Daily numeric payload cutoff must match publication day",
+        "Legacy management card link issues no archive reads",
+        "Daily completed history stays closed",
+        "Legacy link can explicitly move to archive preserving card identity",
+        "Valid preview enables explicit daily production",
+        "Daily start, cancel and retry remain explicit and idempotency keyed",
+        "Production commands do not load archive data",
+        "Annual start, cancel and retry remain explicit and idempotency keyed",
+        "Closed job continues summary progress through completion without reopening details",
+        "Completing production does not automatically load archive or cards",
+        "No page runtime errors",
+        "All API calls were expected synthetic fixture requests"
+      ],
+      "request_count": 112,
+      "errors": [],
+      "unexpected_requests": [],
+      "failed_responses": []
+    },
+    {
+      "scope": "Synthetic historical API fixtures; no real writes",
+      "passed": 29,
+      "checks": [
+        "Management mounts no dataset archive reads",
+        "Completed historical jobs are not auto-opened",
+        "Explicit job selection opens detail modal",
+        "Escape closes the job detail selection",
+        "Archive initially loads only season options and published dataset list",
+        "Archive list is server-filtered to published datasets",
+        "Dataset selection replaces the dataset list with days",
+        "Day selection replaces the day list with players",
+        "Player selection shows one numeric card without stacked parent tables",
+        "Numeric card request preserves immutable manifest pin",
+        "H1/H2 view switch uses the stored card without another request",
+        "Back button preserves selected dataset and day",
+        "Archive navigation issues no production or cleanup requests",
+        "Explicit archive refresh refreshes the cached season options too",
+        "Unpublished deep link offers management without reading days or numeric cards",
+        "Mismatched immutable manifest blocks day and numeric reads",
+        "Cross-season deep link blocks day and numeric reads",
+        "Cleanup keeps its explicit preview and typed-confirmation guard",
+        "Incorrect cleanup confirmation cannot enable deletion",
+        "Only the matching confirmation enables the existing cleanup action",
+        "Cleanup jobs start as table rows, with details closed",
+        "Explicit cleanup modal retains permitted controls",
+        "Cleanup dialog receives keyboard focus",
+        "Keyboard navigation wraps inside the modal in both directions",
+        "Mobile cleanup modal does not overflow the page",
+        "Closing cleanup details restores focus to its row button",
+        "Mobile historical archive retains contained horizontal tables",
+        "UI verification issued no data mutations",
+        "No unexpected requests or JavaScript errors"
+      ],
+      "request_count": 47,
+      "errors": [],
+      "unexpected_requests": [],
+      "failed_responses": []
+    },
+    {
+      "scope": "Actual existing local data through read-only host5295; GET only",
+      "passed": 16,
+      "checks": [
+        "Annual archive list requests no production or player details",
+        "Annual archive loads exactly one page of 25 players",
+        "Selecting a publication hides the parent publication table",
+        "Real card detail is pinned to the selected publication",
+        "Stored H1/H2 views switch locally",
+        "Player pagination requests only the selected player page",
+        "Historical archive opens without production calls",
+        "Historical dataset selection hides the parent list",
+        "Historical player detail hides day and player lists",
+        "Historical numeric read includes immutable manifest",
+        "Historical archive stays within mobile viewport",
+        "Historical prior-season card opens through its pinned annual publication",
+        "Annual card modal stays within mobile viewport",
+        "Empty standalone daily archive is represented honestly",
+        "Real-data verification used only GET requests",
+        "No browser or API errors"
+      ],
+      "request_count": 21,
+      "errors": [],
+      "unexpected_requests": [],
+      "failed_responses": []
+    }
+  ],
+  "git_diff_check": "Both repositories passed",
+  "runtime": {
+    "normal_backend_port": 5080,
+    "archive_options_status": 404,
+    "action": "Restart the existing backend in Rider to load the new endpoints; debugger session was not stopped"
+  },
+  "limits": [
+    "Local sequential GET sample only, not concurrent load testing.",
+    "No standalone daily publications exist in the current DB; populated daily archive checked with synthetic and isolated DB fixtures.",
+    "Annual/daily production job table retains existing latest-25 limit; publication archives use server pagination."
+  ],
+  "performance_evidence": "player-card-workspace-performance-2026-11-12.json"
+}

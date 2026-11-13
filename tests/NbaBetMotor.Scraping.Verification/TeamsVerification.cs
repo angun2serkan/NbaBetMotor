@@ -262,10 +262,24 @@ internal static class TeamsVerification
             && probe.Commands.Any(sql => sql.Contains("LIMIT", StringComparison.OrdinalIgnoreCase) && sql.Contains("OFFSET", StringComparison.OrdinalIgnoreCase)),
             "Team games loaded all rows in memory or performed per-game queries instead of bounded SQL pagination.");
         probe.Stop();
+        probe.Start();
+        var summary = await query.GetSeasonSummaryAsync(seed.FranchiseId, 2027);
+        Check(summary.Team.TeamSeasonId == seed.CurrentTeamId && summary.SelectedSeasonEndYear == 2027
+            && summary.AvailableSeasons.Any(item => item.SeasonEndYear == 2025 && item.HasDepthChart)
+            && probe.Commands.Count == 2
+            && probe.Commands.All(sql => !sql.Contains("team_depth_chart_entries") && !sql.Contains("team_depth_chart_layout_entries")),
+            "Team summary materialized a layout or lost seasonal navigation.");
+        probe.Start();
+        var independentGames = await query.GetSeasonGamesAsync(seed.FranchiseId, 2027, new(Page: 2, PageSize: 5));
+        Check(independentGames.Total == 12 && independentGames.Items.Select(game => game.GameId).SequenceEqual(seed.CurrentGameIds.Skip(5).Take(5))
+            && probe.Commands.Count == 3 && probe.Commands.All(sql => !sql.Contains("team_depth_chart")),
+            "Independent game pagination reloads a layout or changes the selected season.");
+        probe.Stop();
         foreach (var filter in new[] { new TeamGamePageFilter(Page: 0), new(Page: 1000001), new(PageSize: 0), new(PageSize: 101) })
         {
             await RejectAsync<ArgumentException>(() => query.GetSeasonAsync(seed.FranchiseId, 2027, filter));
             await RejectAsync<ArgumentException>(() => games.ListAsync(seed.CurrentTeamId, filter));
+            await RejectAsync<ArgumentException>(() => query.GetSeasonGamesAsync(seed.FranchiseId, 2027, filter));
         }
         await RejectAsync<ArgumentException>(() => query.GetSeasonAsync(0, 2027, new()));
         await RejectAsync<ArgumentException>(() => query.GetSeasonAsync(seed.FranchiseId, 1946, new()));
@@ -287,9 +301,17 @@ internal static class TeamsVerification
         var old = await client.GetFromJsonAsync<TeamSeasonResponse>($"/api/teams/{seed.FranchiseId}/seasons/2025");
         Check(old?.DepthChart?.Cards.Single().PlayerId == seed.SharedPlayerId && old.Games.Items.Single().GameId == seed.OldGameId,
             "Historical HTTP response mixed seasons or discarded a future player-page identity.");
-        foreach (var url in new[] { path + "?page=0", path + "?pageSize=101", $"/api/teams/{seed.FranchiseId}/seasons/1946", "/api/teams/0/seasons/2027" })
+        var summary = await client.GetFromJsonAsync<TeamSeasonSummaryResponse>(path + "/summary");
+        var games = await client.GetFromJsonAsync<TeamGameListPage>(path + "/games?page=2&pageSize=5");
+        Check(summary?.Team.TeamSeasonId == first!.Team.TeamSeasonId && summary.AvailableSeasons.SequenceEqual(first.AvailableSeasons)
+            && games is { Total: 12, Page: 2, PageSize: 5 }
+            && games.Items.Select(item => item.GameId).SequenceEqual(second!.Games.Items.Select(item => item.GameId)),
+            "Independent summary and game HTTP contracts diverge from the compatible combined endpoint.");
+        foreach (var url in new[] { path + "?page=0", path + "?pageSize=101", path + "/games?page=0", path + "/games?pageSize=101",
+            $"/api/teams/{seed.FranchiseId}/seasons/1946", "/api/teams/0/seasons/2027", "/api/teams/0/seasons/2027/summary" })
         { using var response = await client.GetAsync(url); Check(response.StatusCode == HttpStatusCode.BadRequest, "Invalid team pagination or identity was not HTTP 400."); }
-        foreach (var url in new[] { "/api/teams/9223372036854775807/seasons/2027", $"/api/teams/{seed.EmptyFranchiseId}/seasons/2025" })
+        foreach (var url in new[] { "/api/teams/9223372036854775807/seasons/2027", $"/api/teams/{seed.EmptyFranchiseId}/seasons/2025",
+            "/api/teams/9223372036854775807/seasons/2027/summary", "/api/teams/9223372036854775807/seasons/2027/games" })
         { using var response = await client.GetAsync(url); Check(response.StatusCode == HttpStatusCode.NotFound, "An unknown franchise/season was not HTTP 404."); }
     }
 

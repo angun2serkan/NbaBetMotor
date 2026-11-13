@@ -1,0 +1,833 @@
+{
+  "date": "2026-11-12",
+  "scope": "Depth chart workspace / import separation / bounded reads; R03 not implemented",
+  "migration": {
+    "id": "20261112135742_AddDepthChartReviews",
+    "applied_to_local_database": true,
+    "changes": "New review history table, foreign keys, constraints, latest-review index only"
+  },
+  "backend": {
+    "build": "passed; 0 warnings and errors",
+    "review_http_postgres_checks": 41,
+    "isolated_reads_and_team_http": "passed --depth-reads-only",
+    "offline_numbered_checks": 3935,
+    "ef_snapshot": "consistent"
+  },
+  "ui": {
+    "node_tests": 219,
+    "build": "passed; no oversized chunk warning"
+  },
+  "browser": {
+    "import_browser": {
+      "checks": [
+        "History does not auto-open completed work",
+        "History loads paged summary endpoint",
+        "Initial render does not request details, targets, identities, or status",
+        "Opening modal requests only summary status",
+        "Section heading click does not expand content",
+        "Team results load on explicit button",
+        "Full source response fetched only on source disclosure",
+        "Escape restores detail trigger focus",
+        "Opening completed details does not reload coverage",
+        "ESPN identities are not eagerly fetched",
+        "Unsaved identity draft survives disclosure toggle",
+        "Mobile modal stays inside viewport",
+        "Active run uses lightweight status and stops after completion",
+        "Completion refreshes coverage exactly once",
+        "Active tracking never fetches full source histories or closed results",
+        "Cancellation is labelled as stopped, not failed",
+        "Cancel targets only active synthetic run",
+        "No browser JavaScript errors"
+      ],
+      "errors": [],
+      "scenarios": {
+        "history": [
+          {
+            "method": "GET",
+            "path": "/health/database",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/health/database",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/coverage",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/summaries",
+            "query": {
+              "page": "1",
+              "pageSize": "10"
+            },
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/status",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/status",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/teams",
+            "query": {
+              "group": "all",
+              "page": "1",
+              "pageSize": "50"
+            },
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/teams",
+            "query": {
+              "group": "all",
+              "page": "1",
+              "pageSize": "50"
+            },
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100",
+            "query": {},
+            "body": null
+          }
+        ],
+        "identities": [
+          {
+            "method": "GET",
+            "path": "/health/database",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/health/database",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/coverage",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/summaries",
+            "query": {
+              "page": "1",
+              "pageSize": "10"
+            },
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/status",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/status",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/identities",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/identities",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/identities",
+            "query": {},
+            "body": null
+          }
+        ],
+        "completion": [
+          {
+            "method": "GET",
+            "path": "/health/database",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/health/database",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/coverage",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/summaries",
+            "query": {
+              "page": "1",
+              "pageSize": "10"
+            },
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/status",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/status",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/coverage",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/summaries",
+            "query": {
+              "page": "1",
+              "pageSize": "10"
+            },
+            "body": null
+          }
+        ],
+        "cancel": [
+          {
+            "method": "GET",
+            "path": "/health/database",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/health/database",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/coverage",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/summaries",
+            "query": {
+              "page": "1",
+              "pageSize": "10"
+            },
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/status",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "POST",
+            "path": "/api/depth-charts/runs/100/cancel",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/100/status",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/coverage",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/scraping/active-run",
+            "query": {},
+            "body": null
+          },
+          {
+            "method": "GET",
+            "path": "/api/depth-charts/runs/summaries",
+            "query": {
+              "page": "1",
+              "pageSize": "10"
+            },
+            "body": null
+          }
+        ]
+      },
+      "success": true
+    },
+    "workspace_browser": {
+      "checks": [
+        "Direct Depth Charts navigation is visible",
+        "Selected season progress is clear",
+        "Review filter shows matching team only",
+        "Local team search does not fetch another season payload",
+        "Chart opens in viewing mode",
+        "Source history is not eagerly loaded",
+        "Source history loads after its button",
+        "Dirty layout cannot be approved",
+        "Unsaved layout survives team navigation",
+        "Saving layout does not approve review",
+        "Separate approval persists exact layout revision and note",
+        "Next unreviewed skips approved team",
+        "Stale approval conflict is shown without overwriting other review",
+        "Source changes make earlier review stale",
+        "Navigating while review save is pending does not block new team",
+        "Late old-team response does not replace new team review notes",
+        "Fresh stale detail invalidates previously approved season summary",
+        "Match pagination fetches only games",
+        "Mobile workspace has no page-level horizontal overflow",
+        "No JavaScript errors"
+      ],
+      "errors": [],
+      "calls": [
+        {
+          "path": "/api/depth-charts/reviews",
+          "query": {
+            "seasonEndYear": "2024"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/scraping/active-run",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/versions",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20242/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20242/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20242/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "PUT",
+          "body": {
+            "expectedRevisionId": null,
+            "expectedSourceVersionId": 2,
+            "baseSourceVersionId": 2,
+            "placements": [
+              {
+                "cardId": "00004f11-0002-4000-8000-000000000002",
+                "playerId": 202411,
+                "positionCode": "PG",
+                "order": 1
+              },
+              {
+                "cardId": "00004f11-0002-4000-8000-000000000001",
+                "playerId": 202410,
+                "positionCode": "SG",
+                "order": 1
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/depth-charts/reviews",
+          "query": {
+            "seasonEndYear": "2024"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "PUT",
+          "body": {
+            "expectedSourceVersionId": 2,
+            "expectedRevisionId": 1,
+            "expectedReviewId": null,
+            "status": "reviewed",
+            "notes": "PG sırası ve çoklu pozisyon kontrol edildi."
+          }
+        },
+        {
+          "path": "/api/depth-charts/reviews",
+          "query": {
+            "seasonEndYear": "2024"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20243/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20243/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20243/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "PUT",
+          "body": {
+            "expectedSourceVersionId": 2,
+            "expectedRevisionId": 1,
+            "expectedReviewId": 14,
+            "status": "needs_changes",
+            "notes": "PG sırası ve çoklu pozisyon kontrol edildi."
+          }
+        },
+        {
+          "path": "/api/depth-charts/reviews",
+          "query": {
+            "seasonEndYear": "2024"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/reviews",
+          "query": {
+            "seasonEndYear": "2024"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "PUT",
+          "body": {
+            "expectedSourceVersionId": 3,
+            "expectedRevisionId": 1,
+            "expectedReviewId": 15,
+            "status": "reviewed",
+            "notes": "Geciken eski takım notu"
+          }
+        },
+        {
+          "path": "/api/depth-charts/teams/20243/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20243/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20243/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/reviews",
+          "query": {
+            "seasonEndYear": "2024"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/reviews",
+          "query": {
+            "seasonEndYear": "2024"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/reviews",
+          "query": {
+            "seasonEndYear": "2024"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/teams/1/seasons/2024/summary",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/teams/1/seasons/2024/summary",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/teams/1/seasons/2024/games",
+          "query": {
+            "page": "1",
+            "pageSize": "5"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/teams/1/seasons/2024/games",
+          "query": {
+            "page": "1",
+            "pageSize": "5"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/teams/1/seasons/2024/games",
+          "query": {
+            "page": "2",
+            "pageSize": "5"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/review",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/api/depth-charts/teams/20241/layout",
+          "query": {},
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "success": true
+    },
+    "real_read_only_browser": {
+      "checks": [
+        "Real selected season contains 30 team summaries",
+        "New review table starts with no automatic approvals",
+        "Review list has no coverage or player-layout reads",
+        "Real chart opens in read mode",
+        "Source history remains unloaded",
+        "Source versions load only on explicit history button",
+        "Opening editor without changes cannot save",
+        "Real mobile detail has no page-level horizontal overflow",
+        "Real verification performed only GET requests",
+        "No browser JS or API errors"
+      ],
+      "errors": [],
+      "calls": [
+        {
+          "path": "/api/depth-charts/reviews",
+          "method": "GET"
+        },
+        {
+          "path": "/api/scraping/active-run",
+          "method": "GET"
+        },
+        {
+          "path": "/api/depth-charts/teams/31/layout",
+          "method": "GET"
+        },
+        {
+          "path": "/api/depth-charts/teams/31/layout",
+          "method": "GET"
+        },
+        {
+          "path": "/api/depth-charts/teams/31/review",
+          "method": "GET"
+        },
+        {
+          "path": "/api/depth-charts/teams/31/review",
+          "method": "GET"
+        },
+        {
+          "path": "/api/depth-charts/teams/31/versions",
+          "method": "GET"
+        }
+      ],
+      "screenshots": [
+        "depth-real-list-desktop.png",
+        "depth-real-detail-desktop.png",
+        "depth-real-detail-mobile.png"
+      ]
+    }
+  },
+  "runtime": {
+    "user_api": "localhost:5080, old binary under Rider debugger; restart required",
+    "audit_api": "localhost:5294, task-owned read-only no-worker host; not a production process",
+    "main_source_data_mutations": false,
+    "user_reviews_created": 0
+  },
+  "performance_evidence": "depth-chart-workspace-performance-2026-11-12.json",
+  "limitations": [
+    "Synthetic browser writes use fixtures, not user data. Real browser verification is GET-only.",
+    "Short local sequential timings do not establish p95 or a controlled speed-up percentage.",
+    "Human seasonal review does not establish historical as-of availability for R03."
+  ]
+}

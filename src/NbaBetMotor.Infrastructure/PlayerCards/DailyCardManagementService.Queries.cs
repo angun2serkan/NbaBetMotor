@@ -28,6 +28,12 @@ public sealed partial class DailyCardManagementService(NbaDbContext db, ICardPer
                                   orderby p.PublicationId descending
                                   select new DailyCardReferenceOption(p.PublicationId, p.SeasonEndYear,
                                       p.ExpectedPlayerIds.Length, profile.Version, p.PublishedAt)).ToArrayAsync(token);
+        var firstGames = await (from game in db.Games.AsNoTracking()
+                                join season in db.Seasons on game.SeasonId equals season.SeasonId
+                                where game.GameType == "regular_season" && game.CountsTowardRegularSeason
+                                group game by season.EndYear into games
+                                select new { Year = games.Key, First = games.Min(game => game.GameDate) })
+            .ToDictionaryAsync(row => row.Year, row => row.First, token);
         var result = new List<DailyCardSeasonOption>();
         foreach (var year in years.Where(y => y >= 1947 && y <= 9998))
         {
@@ -35,10 +41,7 @@ public sealed partial class DailyCardManagementService(NbaDbContext db, ICardPer
             if (min > today) continue;
             var max = new DateOnly(year, 10, 1);
             if (max > today) max = today;
-            var firstGame = await (from game in db.Games.AsNoTracking()
-                                   join season in db.Seasons.AsNoTracking() on game.SeasonId equals season.SeasonId
-                                   where season.EndYear == year && game.GameType == "regular_season" && game.CountsTowardRegularSeason
-                                   select (DateOnly?)game.GameDate).MinAsync(token);
+            DateOnly? firstGame = firstGames.TryGetValue(year, out var first) ? first : null;
             result.Add(new(year, $"{year - 1}–{year % 100:00}", min, max,
                 firstGame.HasValue && firstGame.Value >= min && firstGame.Value <= max ? firstGame.Value : min,
                 publications.Where(p => p.SeasonEndYear == year - 1).ToArray()));
@@ -74,9 +77,17 @@ public sealed partial class DailyCardManagementService(NbaDbContext db, ICardPer
     {
         if (limit is < 1 or > 100) throw new ArgumentException("Limit must be between 1 and 100.");
         var jobs = await db.DailyCardJobs.AsNoTracking().OrderByDescending(j => j.JobId).Take(limit).ToArrayAsync(token);
-        var result = new List<DailyCardJobInfo>();
-        foreach (var job in jobs) result.Add(await DescribeAsync(job, false, token));
-        return result;
+        if (jobs.Length == 0) return [];
+        var ids = jobs.Select(job => job.JobId).ToArray();
+        var counts = await db.DailyCardJobDays.AsNoTracking().Where(day => ids.Contains(day.JobId)).GroupBy(day => day.JobId)
+            .Select(days => new { JobId = days.Key, Total = days.Count(), Succeeded = days.Count(day => day.Status == "succeeded"),
+                Failed = days.Count(day => day.Status != "queued" && day.Status != "capturing" && day.Status != "running" && day.Status != "succeeded") })
+            .ToDictionaryAsync(row => row.JobId, token);
+        return jobs.Select(job =>
+        {
+            var count = counts.GetValueOrDefault(job.JobId);
+            return Describe(job, count?.Total ?? 0, count?.Succeeded ?? 0, count?.Failed ?? 0, []);
+        }).ToArray();
     }
 
     public async Task<DailyCardJobInfo> GetJobAsync(long jobId, CancellationToken token = default)
@@ -107,16 +118,38 @@ public sealed partial class DailyCardManagementService(NbaDbContext db, ICardPer
                     day.ErrorCode, day.Message));
             }
         }
-        return new(job.JobId, job.SeasonEndYear, job.FromDate, job.ToDate, job.ReferencePublicationId, job.ParentJobId,
-            job.Status, job.CreatedAt, job.StartedAt, job.CompletedAt, days.Length,
-            days.Count(d => d.Status == "succeeded"), days.Count(d => d.Status is not ("queued" or "capturing" or "running" or "succeeded")),
-            job.Status is "queued" or "running", !IsActive(job.Status) && job.Status != "succeeded", details);
+        return Describe(job, days.Length, days.Count(d => d.Status == "succeeded"),
+            days.Count(d => d.Status is not ("queued" or "capturing" or "running" or "succeeded")), details);
     }
+
+    private static DailyCardJobInfo Describe(DailyCardJobRecord job, int total, int succeeded, int failed,
+        IReadOnlyList<DailyCardJobDayInfo> details) =>
+        new(job.JobId, job.SeasonEndYear, job.FromDate, job.ToDate, job.ReferencePublicationId, job.ParentJobId,
+            job.Status, job.CreatedAt, job.StartedAt, job.CompletedAt, total, succeeded, failed,
+            job.Status is "queued" or "running", !IsActive(job.Status) && job.Status != "succeeded", details);
 
     public async Task<IReadOnlyList<DailyCardBatchInfo>> GetBatchesAsync(int targetSeasonEndYear, DateOnly? asOfDateExclusive = null,
         int limit = 50, CancellationToken token = default)
     {
         if (targetSeasonEndYear is < 1947 or > 9998 || limit is < 1 or > 100) throw new ArgumentException("Invalid season or limit.");
+        return await ReadBatchesAsync(targetSeasonEndYear, asOfDateExclusive, 0, limit, token);
+    }
+
+    public async Task<PlayerCardArchivePage<DailyCardBatchInfo>> GetPublicationsAsync(int targetSeasonEndYear,
+        DateOnly? asOfDateExclusive = null, int page = 1, int pageSize = 25, CancellationToken token = default)
+    {
+        if (targetSeasonEndYear is < 1947 or > 9998 || page is < 1 or > 1000000 || pageSize is < 1 or > 100)
+            throw new ArgumentException("Invalid season or page.");
+        var total = await db.CardPublications.CountAsync(p => p.Kind == "daily" && p.Status == "published"
+            && p.PublicationScope == "full" && p.SeasonEndYear == targetSeasonEndYear
+            && (!asOfDateExclusive.HasValue || p.AsOfDateExclusive == asOfDateExclusive), token);
+        var items = await ReadBatchesAsync(targetSeasonEndYear, asOfDateExclusive, checked((page - 1) * pageSize), pageSize, token);
+        return new(items, page, pageSize, total);
+    }
+
+    private async Task<IReadOnlyList<DailyCardBatchInfo>> ReadBatchesAsync(int targetSeasonEndYear,
+        DateOnly? asOfDateExclusive, int offset, int limit, CancellationToken token)
+    {
         var rows = await (from p in db.CardPublications.AsNoTracking()
                           join snapshot in db.CardInputSnapshots.AsNoTracking() on p.SnapshotId equals snapshot.SnapshotId
                           join profile in db.CardProfiles.AsNoTracking() on p.ProfileId equals profile.ProfileId
@@ -125,7 +158,7 @@ public sealed partial class DailyCardManagementService(NbaDbContext db, ICardPer
                           orderby p.AsOfDateExclusive descending, p.PublicationId descending
                           select new { p.PublicationId, p.SeasonEndYear, p.AsOfDateExclusive, p.ReferencePublicationId,
                               PlayerCount = p.ExpectedPlayerIds.Length, snapshot.ExcludedGamesJson, p.PublishedAt, profile.Version })
-            .Take(limit).ToArrayAsync(token);
+            .Skip(offset).Take(limit).ToArrayAsync(token);
         var ids = rows.Select(r => r.PublicationId).ToArray();
         var heads = await db.CardPublicationHeads.AsNoTracking().Where(h => !h.IsCurrent && ids.Contains(h.PublicationId))
             .Select(h => h.PublicationId).ToArrayAsync(token);
@@ -138,8 +171,11 @@ public sealed partial class DailyCardManagementService(NbaDbContext db, ICardPer
         CancellationToken token = default)
     {
         if (page is < 1 or > 1000000 || pageSize is < 1 or > 100) throw new ArgumentException("Invalid page.");
-        var publication = await store.GetPublicationAsync(publicationId, token);
+        var publication = await db.CardPublications.AsNoTracking().Where(p => p.PublicationId == publicationId && p.Status == "published")
+            .Select(p => new { p.Kind, p.PublicationScope, p.SeasonEndYear, p.AsOfDateExclusive, p.ReferencePublicationId })
+            .SingleOrDefaultAsync(token) ?? throw new KeyNotFoundException("Published card manifest was not found.");
         if (publication.Kind != "daily" || publication.PublicationScope != "full") throw new ArgumentException("Select a published daily batch.");
+        var total = await db.CardPublicationItems.CountAsync(item => item.PublicationId == publicationId, token);
         var query = from item in db.CardPublicationItems.AsNoTracking()
                     join state in db.PlayerDailyStates.AsNoTracking() on item.DailyStateId equals state.StateId
                     join player in db.Players.AsNoTracking() on item.PlayerId equals player.PlayerId
@@ -154,14 +190,17 @@ public sealed partial class DailyCardManagementService(NbaDbContext db, ICardPer
                 value.SeasonToDate.GamesObserved, value.SeasonToDate.GamesPlayed, value.Issues.Count);
         }).ToArray();
         return new(publicationId, publication.SeasonEndYear, publication.AsOfDateExclusive!.Value,
-            publication.ReferencePublicationId, page, pageSize, publication.Items.Count, items);
+            publication.ReferencePublicationId, page, pageSize, total, items);
     }
 
-    public async Task<DailyCardStateView> GetStateAsync(long stateId, CancellationToken token = default)
+    public async Task<DailyCardStateView> GetStateAsync(long stateId, CancellationToken token = default, long? publicationId = null)
     {
+        if (publicationId is <= 0) throw new ArgumentException("Invalid publication id.");
         if (!await (from item in db.CardPublicationItems.AsNoTracking()
                     join publication in db.CardPublications.AsNoTracking() on item.PublicationId equals publication.PublicationId
                     where item.DailyStateId == stateId && publication.Status == "published"
+                        && (!publicationId.HasValue || publication.PublicationId == publicationId
+                            && publication.PublicationScope == "full" && publication.Kind == "daily")
                     select item).AnyAsync(token)) throw new KeyNotFoundException("Published daily state was not found.");
         var state = await store.GetDailyAsync(stateId, token);
         var name = await db.Players.AsNoTracking().Where(p => p.PlayerId == state.Value.PlayerId).Select(p => p.FullName).SingleAsync(token);

@@ -47,6 +47,7 @@ public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbCon
     public DbSet<TeamDepthChartEntry> TeamDepthChartEntries => Set<TeamDepthChartEntry>();
     public DbSet<TeamDepthChartLayoutRevision> TeamDepthChartLayoutRevisions => Set<TeamDepthChartLayoutRevision>();
     public DbSet<TeamDepthChartLayoutEntry> TeamDepthChartLayoutEntries => Set<TeamDepthChartLayoutEntry>();
+    public DbSet<TeamDepthChartReview> TeamDepthChartReviews => Set<TeamDepthChartReview>();
     public DbSet<TeamBoxScore> TeamBoxScores => Set<TeamBoxScore>();
     public DbSet<PlayerBoxScore> PlayerBoxScores => Set<PlayerBoxScore>();
     public DbSet<PlayerBoxScoreAdvanced> PlayerBoxScoreAdvanced => Set<PlayerBoxScoreAdvanced>();

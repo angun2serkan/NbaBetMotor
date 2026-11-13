@@ -58,6 +58,21 @@ public sealed class DepthChartsController(IDepthChartService charts, IDepthChart
         return result is null ? Problem(statusCode: 404, title: "Depth-chart run not found") : Ok(Describe(result));
     }
 
+    [HttpGet("runs/summaries")]
+    public async Task<IActionResult> RunSummaries([FromQuery] int page = 1, [FromQuery] int pageSize = 25,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await charts.GetRunSummariesAsync(page, pageSize, cancellationToken);
+        return Ok(result with { Items = result.Items.Select(Describe).ToArray() });
+    }
+
+    [HttpGet("runs/{runId:long}/status")]
+    public async Task<IActionResult> RunStatus(long runId, CancellationToken cancellationToken)
+    {
+        var result = await charts.GetRunStatusAsync(runId, cancellationToken);
+        return result is null ? Problem(statusCode: 404, title: "Depth-chart run not found") : Ok(Describe(result));
+    }
+
     [HttpGet("runs/{runId:long}/teams")]
     public async Task<IActionResult> RunTeams(long runId, [FromQuery] string group = "unsaved", [FromQuery] int page = 1,
         [FromQuery] int pageSize = 50, CancellationToken cancellationToken = default)
@@ -93,6 +108,10 @@ public sealed class DepthChartsController(IDepthChartService charts, IDepthChart
     }
 
     private DepthChartRunResponse Describe(DepthChartRunResponse run) => run with
+    {
+        Progress = run.Progress with { CanCancel = jobs.CanCancel(run.RunId), ExecutionState = jobs.GetExecutionState(run.RunId) }
+    };
+    private DepthChartRunSummaryResponse Describe(DepthChartRunSummaryResponse run) => run with
     {
         Progress = run.Progress with { CanCancel = jobs.CanCancel(run.RunId), ExecutionState = jobs.GetExecutionState(run.RunId) }
     };
