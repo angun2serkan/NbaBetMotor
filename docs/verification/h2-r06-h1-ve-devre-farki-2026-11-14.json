@@ -1,0 +1,2258 @@
+{
+  "run": {
+    "id": "4f572497-42e0-4f0c-a4df-4e79880fd424",
+    "title": "R06 · H1 sapması, Q1/Q2 ve hata yönü · 10 maç · en az 5 · 2026-11-14 20:18 UTC",
+    "sourceRunId": "ac13c237-6711-4989-8680-07f7115529c4",
+    "status": "completed",
+    "createdAt": "2026-11-14T20:18:15.017652+00:00",
+    "completedAt": "2026-11-14T20:18:32.312194+00:00",
+    "error": null,
+    "processedSeasons": 4,
+    "historyWindow": 10,
+    "minGames": 5,
+    "reportId": "4f572497-42e0-4f0c-a4df-4e79880fd424",
+    "marginReportId": "2b64f617-8946-4e6f-859f-a9b999df67af",
+    "totalSeasons": 4
+  },
+  "reports": [
+    {
+      "id": "4f572497-42e0-4f0c-a4df-4e79880fd424",
+      "title": "R06 · H1 sapması, Q1/Q2 ve hata yönü · 10 maç · en az 5 · 2026-11-14 20:18 UTC",
+      "reportType": "h1_deviation_analysis",
+      "purpose": "R05 hata yönünü oyuncu gruplarında inceler. Güncel H1’in alışılmış süreden farkını ve Q1/Q2 düzeninin tahmine katkısını ölçer.",
+      "createdAt": "2026-11-14T20:18:15.017652+00:00",
+      "sourceRunId": "ac13c237-6711-4989-8680-07f7115529c4",
+      "snapshotRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+      "sourceInputHash": "7c943b99d4beb5c1ad838221a20b8649a0bddf408ca6b6c089472b2b67bbeb0d",
+      "sourceTargetHash": "907c0a2de506d65c01b03b17561198d1b1184a901973b23da5cb449e27b06433",
+      "version": "h2-deviation-analysis-v1",
+      "historyWindow": 10,
+      "minGames": 5
+    },
+    {
+      "id": "2b64f617-8946-4e6f-859f-a9b999df67af",
+      "title": "R06 · Devre skor farkına göre R05 hata yönü · 10 maç · en az 5 · 2026-11-14 20:18 UTC",
+      "reportType": "halftime_margin_audit",
+      "purpose": "Devrede beraber, önde ve geride olan takımlarda skor farkının büyüklüğüne göre R05 tahmin hatasının yönünü ve miktarını ölçer.",
+      "createdAt": "2026-11-14T20:18:15.017652+00:00",
+      "sourceRunId": "ac13c237-6711-4989-8680-07f7115529c4",
+      "snapshotRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+      "sourceInputHash": "7c943b99d4beb5c1ad838221a20b8649a0bddf408ca6b6c089472b2b67bbeb0d",
+      "sourceTargetHash": "907c0a2de506d65c01b03b17561198d1b1184a901973b23da5cb449e27b06433",
+      "version": "h2-deviation-analysis-v1",
+      "historyWindow": 10,
+      "minGames": 5
+    }
+  ],
+  "coverage": {
+    "games": 4356,
+    "playerGames": 110942,
+    "measured": 79201
+  },
+  "seasons": [
+    {
+      "seasonEndYear": 2023,
+      "games": 684,
+      "historyOnlyGames": 545,
+      "playerGames": 17344,
+      "forecastHash": "4ee4cb0f1b79d9cd95ce35ded33a6112982a292226b8858167a1c2fa8776bedf",
+      "sourceForecastHash": "2c5c15cef284955d493ae4141f8a7904a0d7b99cb6eab569a41984f25c8db4e8",
+      "measured": 14592,
+      "commonComparisons": [
+        {
+          "reference": "raw",
+          "candidate": "deviation",
+          "gainSeconds": 0.4998876944673327,
+          "n": 16754
+        },
+        {
+          "reference": "deviation",
+          "candidate": "quarters",
+          "gainSeconds": 0.21790579188854053,
+          "n": 16754
+        },
+        {
+          "reference": "raw",
+          "candidate": "quarters",
+          "gainSeconds": 0.7177934863558733,
+          "n": 16754
+        },
+        {
+          "reference": "r05",
+          "candidate": "quarters",
+          "gainSeconds": -0.7364279189914953,
+          "n": 14118
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2024,
+      "games": 1224,
+      "historyOnlyGames": 0,
+      "playerGames": 31557,
+      "forecastHash": "4281cac977b6d107d281ebac09614cdc0c7ebe3f7d7f707537b17b3c3c917d23",
+      "sourceForecastHash": "3a8ae2fc048b8bb3432622a2c9689863bab4e1d397d864edae0403bd175c3435",
+      "measured": 22033,
+      "commonComparisons": [
+        {
+          "reference": "raw",
+          "candidate": "deviation",
+          "gainSeconds": 0.9279371374998959,
+          "n": 28246
+        },
+        {
+          "reference": "deviation",
+          "candidate": "quarters",
+          "gainSeconds": 0.035671373911327464,
+          "n": 28246
+        },
+        {
+          "reference": "raw",
+          "candidate": "quarters",
+          "gainSeconds": 0.9636085114112234,
+          "n": 28246
+        },
+        {
+          "reference": "r05",
+          "candidate": "quarters",
+          "gainSeconds": 0.8532083985659824,
+          "n": 21176
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2025,
+      "games": 1227,
+      "historyOnlyGames": 0,
+      "playerGames": 31207,
+      "forecastHash": "9f59aaef935db17444c9988ff5a4148e842211b9ea63cf161ef5681827623075",
+      "sourceForecastHash": "33ccbb74e28560b8703fe3d4a4884602a42cbd16c516613f8286f909daa52b69",
+      "measured": 21530,
+      "commonComparisons": [
+        {
+          "reference": "raw",
+          "candidate": "deviation",
+          "gainSeconds": 0.40761212867460017,
+          "n": 27822
+        },
+        {
+          "reference": "deviation",
+          "candidate": "quarters",
+          "gainSeconds": 0.1974419774955436,
+          "n": 27822
+        },
+        {
+          "reference": "raw",
+          "candidate": "quarters",
+          "gainSeconds": 0.6050541061701438,
+          "n": 27822
+        },
+        {
+          "reference": "r05",
+          "candidate": "quarters",
+          "gainSeconds": -0.04815209943305376,
+          "n": 20659
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2026,
+      "games": 1221,
+      "historyOnlyGames": 0,
+      "playerGames": 30834,
+      "forecastHash": "730ac0dd1df0d26c8fc26fe1284745232c5b7bed4ed3f3271cf1128f1c58ff3b",
+      "sourceForecastHash": "81fe22afc3f04324fed9ff0afb9c48abb9181974f0808c232a654224fbadd7c7",
+      "measured": 21046,
+      "commonComparisons": [
+        {
+          "reference": "raw",
+          "candidate": "deviation",
+          "gainSeconds": 0.6198256127760544,
+          "n": 27516
+        },
+        {
+          "reference": "deviation",
+          "candidate": "quarters",
+          "gainSeconds": 0.15182865489185815,
+          "n": 27516
+        },
+        {
+          "reference": "raw",
+          "candidate": "quarters",
+          "gainSeconds": 0.7716542676679126,
+          "n": 27516
+        },
+        {
+          "reference": "r05",
+          "candidate": "quarters",
+          "gainSeconds": -0.4318383329095923,
+          "n": 20211
+        }
+      ]
+    }
+  ],
+  "errorByGroup": [
+    {
+      "group": "all",
+      "method": "r05",
+      "metrics": {
+        "eligible": 110942,
+        "scored": 79201,
+        "games": 4141,
+        "meanForecastSeconds": 546.6997258369677,
+        "meanActualSeconds": 548.2320551508188,
+        "biasSeconds": -1.5323293138445504,
+        "medianErrorSeconds": 19.80000000000001,
+        "maeSeconds": 174.96023948581453,
+        "under": 36179,
+        "over": 42644,
+        "tied": 378
+      }
+    },
+    {
+      "group": "starter",
+      "method": "r05",
+      "metrics": {
+        "eligible": 43560,
+        "scored": 30685,
+        "games": 4111,
+        "meanForecastSeconds": 917.7524709613443,
+        "meanActualSeconds": 908.7652598989735,
+        "biasSeconds": 8.98721106237323,
+        "medianErrorSeconds": -32.8296112489661,
+        "maeSeconds": 191.7200430249983,
+        "under": 17058,
+        "over": 13626,
+        "tied": 1
+      }
+    },
+    {
+      "group": "bench_played",
+      "method": "r05",
+      "metrics": {
+        "eligible": 40131,
+        "scored": 24179,
+        "games": 3954,
+        "meanForecastSeconds": 531.9865108971721,
+        "meanActualSeconds": 541.452127879565,
+        "biasSeconds": -9.46561698239114,
+        "medianErrorSeconds": -0.4500000000000455,
+        "maeSeconds": 200.14309484832668,
+        "under": 12107,
+        "over": 12068,
+        "tied": 4
+      }
+    },
+    {
+      "group": "bench_zero",
+      "method": "r05",
+      "metrics": {
+        "eligible": 27251,
+        "scored": 24337,
+        "games": 4106,
+        "meanForecastSeconds": 93.48023863181268,
+        "meanActualSeconds": 100.3942145704072,
+        "biasSeconds": -6.913975938593326,
+        "medianErrorSeconds": 53.5,
+        "maeSeconds": 128.80948830819017,
+        "under": 7014,
+        "over": 16950,
+        "tied": 373
+      }
+    },
+    {
+      "group": "unknown",
+      "method": "r05",
+      "metrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      }
+    }
+  ],
+  "pairedExperiments": [
+    {
+      "group": "all",
+      "reference": "raw",
+      "candidate": "deviation",
+      "referenceMetrics": {
+        "eligible": 100338,
+        "scored": 100338,
+        "games": 4132,
+        "meanForecastSeconds": 573.9668174241172,
+        "meanActualSeconds": 575.6579461420399,
+        "biasSeconds": -1.6911287179221939,
+        "medianErrorSeconds": 19.066482783751212,
+        "maeSeconds": 184.47708934184482,
+        "under": 47419,
+        "over": 52912,
+        "tied": 7
+      },
+      "candidateMetrics": {
+        "eligible": 100338,
+        "scored": 100338,
+        "games": 4132,
+        "meanForecastSeconds": 574.6540664668655,
+        "meanActualSeconds": 575.6579461420399,
+        "biasSeconds": -1.003879675175985,
+        "medianErrorSeconds": 19.30685936243418,
+        "maeSeconds": 183.84939756980182,
+        "under": 47422,
+        "over": 52911,
+        "tied": 5
+      },
+      "gainSeconds": 0.6276917720429935
+    },
+    {
+      "group": "all",
+      "reference": "deviation",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 100338,
+        "scored": 100338,
+        "games": 4132,
+        "meanForecastSeconds": 574.6540664668655,
+        "meanActualSeconds": 575.6579461420399,
+        "biasSeconds": -1.003879675175985,
+        "medianErrorSeconds": 19.30685936243418,
+        "maeSeconds": 183.84939756980182,
+        "under": 47422,
+        "over": 52911,
+        "tied": 5
+      },
+      "candidateMetrics": {
+        "eligible": 100338,
+        "scored": 100338,
+        "games": 4132,
+        "meanForecastSeconds": 574.6494238871705,
+        "meanActualSeconds": 575.6579461420399,
+        "biasSeconds": -1.0085222548721036,
+        "medianErrorSeconds": 19.460614007723017,
+        "maeSeconds": 183.70658711682702,
+        "under": 47408,
+        "over": 52925,
+        "tied": 5
+      },
+      "gainSeconds": 0.14281045297479977
+    },
+    {
+      "group": "all",
+      "reference": "raw",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 100338,
+        "scored": 100338,
+        "games": 4132,
+        "meanForecastSeconds": 573.9668174241172,
+        "meanActualSeconds": 575.6579461420399,
+        "biasSeconds": -1.6911287179221939,
+        "medianErrorSeconds": 19.066482783751212,
+        "maeSeconds": 184.47708934184482,
+        "under": 47419,
+        "over": 52912,
+        "tied": 7
+      },
+      "candidateMetrics": {
+        "eligible": 100338,
+        "scored": 100338,
+        "games": 4132,
+        "meanForecastSeconds": 574.6494238871705,
+        "meanActualSeconds": 575.6579461420399,
+        "biasSeconds": -1.0085222548721036,
+        "medianErrorSeconds": 19.460614007723017,
+        "maeSeconds": 183.70658711682702,
+        "under": 47408,
+        "over": 52925,
+        "tied": 5
+      },
+      "gainSeconds": 0.7705022250177933
+    },
+    {
+      "group": "all",
+      "reference": "r05",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 76164,
+        "scored": 76164,
+        "games": 4128,
+        "meanForecastSeconds": 556.4499449060198,
+        "meanActualSeconds": 557.5337692348091,
+        "biasSeconds": -1.0838243287844933,
+        "medianErrorSeconds": 18.87481398809524,
+        "maeSeconds": 175.7129912933955,
+        "under": 34934,
+        "over": 40878,
+        "tied": 352
+      },
+      "candidateMetrics": {
+        "eligible": 76164,
+        "scored": 76164,
+        "games": 4128,
+        "meanForecastSeconds": 555.8152805545277,
+        "meanActualSeconds": 557.5337692348091,
+        "biasSeconds": -1.7184886802774215,
+        "medianErrorSeconds": 25.391369715096516,
+        "maeSeconds": 175.73993324866618,
+        "under": 35323,
+        "over": 40838,
+        "tied": 3
+      },
+      "gainSeconds": -0.026941955270672224
+    },
+    {
+      "group": "starter",
+      "reference": "raw",
+      "candidate": "deviation",
+      "referenceMetrics": {
+        "eligible": 40564,
+        "scored": 40564,
+        "games": 4132,
+        "meanForecastSeconds": 884.5310050608919,
+        "meanActualSeconds": 878.3581007790159,
+        "biasSeconds": 6.172904281868755,
+        "medianErrorSeconds": -33.59394833602602,
+        "maeSeconds": 199.72179295313373,
+        "under": 22579,
+        "over": 17985,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 40564,
+        "scored": 40564,
+        "games": 4132,
+        "meanForecastSeconds": 884.8891265128692,
+        "meanActualSeconds": 878.3581007790159,
+        "biasSeconds": 6.531025733849662,
+        "medianErrorSeconds": -34.03132558963904,
+        "maeSeconds": 198.4729946473935,
+        "under": 22609,
+        "over": 17955,
+        "tied": 0
+      },
+      "gainSeconds": 1.2487983057402232
+    },
+    {
+      "group": "starter",
+      "reference": "deviation",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 40564,
+        "scored": 40564,
+        "games": 4132,
+        "meanForecastSeconds": 884.8891265128692,
+        "meanActualSeconds": 878.3581007790159,
+        "biasSeconds": 6.531025733849662,
+        "medianErrorSeconds": -34.03132558963904,
+        "maeSeconds": 198.4729946473935,
+        "under": 22609,
+        "over": 17955,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 40564,
+        "scored": 40564,
+        "games": 4132,
+        "meanForecastSeconds": 885.0904916354519,
+        "meanActualSeconds": 878.3581007790159,
+        "biasSeconds": 6.732390856428733,
+        "medianErrorSeconds": -33.88877850496908,
+        "maeSeconds": 198.37685564456586,
+        "under": 22613,
+        "over": 17951,
+        "tied": 0
+      },
+      "gainSeconds": 0.0961390028276412
+    },
+    {
+      "group": "starter",
+      "reference": "raw",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 40564,
+        "scored": 40564,
+        "games": 4132,
+        "meanForecastSeconds": 884.5310050608919,
+        "meanActualSeconds": 878.3581007790159,
+        "biasSeconds": 6.172904281868755,
+        "medianErrorSeconds": -33.59394833602602,
+        "maeSeconds": 199.72179295313373,
+        "under": 22579,
+        "over": 17985,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 40564,
+        "scored": 40564,
+        "games": 4132,
+        "meanForecastSeconds": 885.0904916354519,
+        "meanActualSeconds": 878.3581007790159,
+        "biasSeconds": 6.732390856428733,
+        "medianErrorSeconds": -33.88877850496908,
+        "maeSeconds": 198.37685564456586,
+        "under": 22613,
+        "over": 17951,
+        "tied": 0
+      },
+      "gainSeconds": 1.3449373085678644
+    },
+    {
+      "group": "starter",
+      "reference": "r05",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 30379,
+        "scored": 30379,
+        "games": 4101,
+        "meanForecastSeconds": 918.0380141277237,
+        "meanActualSeconds": 909.1705125250995,
+        "biasSeconds": 8.867501602626664,
+        "medianErrorSeconds": -33,
+        "maeSeconds": 191.74534415404253,
+        "under": 16895,
+        "over": 13483,
+        "tied": 1
+      },
+      "candidateMetrics": {
+        "eligible": 30379,
+        "scored": 30379,
+        "games": 4101,
+        "meanForecastSeconds": 916.4123403498154,
+        "meanActualSeconds": 909.1705125250995,
+        "biasSeconds": 7.241827824706191,
+        "medianErrorSeconds": -37.52514015935492,
+        "maeSeconds": 191.12480052002826,
+        "under": 17192,
+        "over": 13187,
+        "tied": 0
+      },
+      "gainSeconds": 0.6205436340142683
+    },
+    {
+      "group": "bench_played",
+      "reference": "raw",
+      "candidate": "deviation",
+      "referenceMetrics": {
+        "eligible": 36245,
+        "scored": 36245,
+        "games": 4132,
+        "meanForecastSeconds": 536.3245083159977,
+        "meanActualSeconds": 545.687515519382,
+        "biasSeconds": -9.363007203381281,
+        "medianErrorSeconds": 1.0171019381107271,
+        "maeSeconds": 200.15891730323085,
+        "under": 18064,
+        "over": 18181,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 36245,
+        "scored": 36245,
+        "games": 4132,
+        "meanForecastSeconds": 537.1477707896664,
+        "meanActualSeconds": 545.687515519382,
+        "biasSeconds": -8.53974472971131,
+        "medianErrorSeconds": 3.650616974693662,
+        "maeSeconds": 198.92650366658398,
+        "under": 17934,
+        "over": 18311,
+        "tied": 0
+      },
+      "gainSeconds": 1.2324136366468679
+    },
+    {
+      "group": "bench_played",
+      "reference": "deviation",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 36245,
+        "scored": 36245,
+        "games": 4132,
+        "meanForecastSeconds": 537.1477707896664,
+        "meanActualSeconds": 545.687515519382,
+        "biasSeconds": -8.53974472971131,
+        "medianErrorSeconds": 3.650616974693662,
+        "maeSeconds": 198.92650366658398,
+        "under": 17934,
+        "over": 18311,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 36245,
+        "scored": 36245,
+        "games": 4132,
+        "meanForecastSeconds": 536.9452159665016,
+        "meanActualSeconds": 545.687515519382,
+        "biasSeconds": -8.74229955288096,
+        "medianErrorSeconds": 3.5185584665790657,
+        "maeSeconds": 198.70416624052325,
+        "under": 17922,
+        "over": 18323,
+        "tied": 0
+      },
+      "gainSeconds": 0.22233742606073292
+    },
+    {
+      "group": "bench_played",
+      "reference": "raw",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 36245,
+        "scored": 36245,
+        "games": 4132,
+        "meanForecastSeconds": 536.3245083159977,
+        "meanActualSeconds": 545.687515519382,
+        "biasSeconds": -9.363007203381281,
+        "medianErrorSeconds": 1.0171019381107271,
+        "maeSeconds": 200.15891730323085,
+        "under": 18064,
+        "over": 18181,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 36245,
+        "scored": 36245,
+        "games": 4132,
+        "meanForecastSeconds": 536.9452159665016,
+        "meanActualSeconds": 545.687515519382,
+        "biasSeconds": -8.74229955288096,
+        "medianErrorSeconds": 3.5185584665790657,
+        "maeSeconds": 198.70416624052325,
+        "under": 17922,
+        "over": 18323,
+        "tied": 0
+      },
+      "gainSeconds": 1.4547510627076008
+    },
+    {
+      "group": "bench_played",
+      "reference": "r05",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 23205,
+        "scored": 23205,
+        "games": 3942,
+        "meanForecastSeconds": 533.4106784818075,
+        "meanActualSeconds": 541.8258564964448,
+        "biasSeconds": -8.415178014634916,
+        "medianErrorSeconds": 0.6623376623376771,
+        "maeSeconds": 199.9247020409438,
+        "under": 11574,
+        "over": 11628,
+        "tied": 3
+      },
+      "candidateMetrics": {
+        "eligible": 23205,
+        "scored": 23205,
+        "games": 3942,
+        "meanForecastSeconds": 531.9709351014573,
+        "meanActualSeconds": 541.8258564964448,
+        "biasSeconds": -9.854921394985304,
+        "medianErrorSeconds": 3.937238528420437,
+        "maeSeconds": 196.72237119010424,
+        "under": 11456,
+        "over": 11749,
+        "tied": 0
+      },
+      "gainSeconds": 3.2023308508395587
+    },
+    {
+      "group": "bench_zero",
+      "reference": "raw",
+      "candidate": "deviation",
+      "referenceMetrics": {
+        "eligible": 23529,
+        "scored": 23529,
+        "games": 4096,
+        "meanForecastSeconds": 96.53980337026752,
+        "meanActualSeconds": 99.9704619830847,
+        "biasSeconds": -3.4306586128176364,
+        "medianErrorSeconds": 86.22546700319718,
+        "maeSeconds": 134.03831116394093,
+        "under": 6776,
+        "over": 16746,
+        "tied": 7
+      },
+      "candidateMetrics": {
+        "eligible": 23529,
+        "scored": 23529,
+        "games": 4096,
+        "meanForecastSeconds": 97.58494797963392,
+        "meanActualSeconds": 99.9704619830847,
+        "biasSeconds": -2.3855140034512505,
+        "medianErrorSeconds": 80.25249869814081,
+        "maeSeconds": 135.41294458271022,
+        "under": 6879,
+        "over": 16645,
+        "tied": 5
+      },
+      "gainSeconds": -1.3746334187692923
+    },
+    {
+      "group": "bench_zero",
+      "reference": "deviation",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 23529,
+        "scored": 23529,
+        "games": 4096,
+        "meanForecastSeconds": 97.58494797963392,
+        "meanActualSeconds": 99.9704619830847,
+        "biasSeconds": -2.3855140034512505,
+        "medianErrorSeconds": 80.25249869814081,
+        "maeSeconds": 135.41294458271022,
+        "under": 6879,
+        "over": 16645,
+        "tied": 5
+      },
+      "candidateMetrics": {
+        "eligible": 23529,
+        "scored": 23529,
+        "games": 4096,
+        "meanForecastSeconds": 97.53001991519413,
+        "meanActualSeconds": 99.9704619830847,
+        "biasSeconds": -2.440442067890359,
+        "medianErrorSeconds": 80.85954037311392,
+        "maeSeconds": 135.312179029036,
+        "under": 6873,
+        "over": 16651,
+        "tied": 5
+      },
+      "gainSeconds": 0.10076555367422202
+    },
+    {
+      "group": "bench_zero",
+      "reference": "raw",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 23529,
+        "scored": 23529,
+        "games": 4096,
+        "meanForecastSeconds": 96.53980337026752,
+        "meanActualSeconds": 99.9704619830847,
+        "biasSeconds": -3.4306586128176364,
+        "medianErrorSeconds": 86.22546700319718,
+        "maeSeconds": 134.03831116394093,
+        "under": 6776,
+        "over": 16746,
+        "tied": 7
+      },
+      "candidateMetrics": {
+        "eligible": 23529,
+        "scored": 23529,
+        "games": 4096,
+        "meanForecastSeconds": 97.53001991519413,
+        "meanActualSeconds": 99.9704619830847,
+        "biasSeconds": -2.440442067890359,
+        "medianErrorSeconds": 80.85954037311392,
+        "maeSeconds": 135.312179029036,
+        "under": 6873,
+        "over": 16651,
+        "tied": 5
+      },
+      "gainSeconds": -1.2738678650950703
+    },
+    {
+      "group": "bench_zero",
+      "reference": "r05",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 22580,
+        "scored": 22580,
+        "games": 4082,
+        "meanForecastSeconds": 93.64844900202893,
+        "meanActualSeconds": 100.58644818423383,
+        "biasSeconds": -6.937999182203973,
+        "medianErrorSeconds": 53.775997150997156,
+        "maeSeconds": 129.26128201747494,
+        "under": 6465,
+        "over": 15767,
+        "tied": 348
+      },
+      "candidateMetrics": {
+        "eligible": 22580,
+        "scored": 22580,
+        "games": 4082,
+        "meanForecastSeconds": 95.1744460424801,
+        "meanActualSeconds": 100.58644818423383,
+        "biasSeconds": -5.412002141753883,
+        "medianErrorSeconds": 80.17624248404651,
+        "maeSeconds": 133.47800431740376,
+        "under": 6675,
+        "over": 15902,
+        "tied": 3
+      },
+      "gainSeconds": -4.2167222999288185
+    },
+    {
+      "group": "unknown",
+      "reference": "raw",
+      "candidate": "deviation",
+      "referenceMetrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      },
+      "gainSeconds": null
+    },
+    {
+      "group": "unknown",
+      "reference": "deviation",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      },
+      "gainSeconds": null
+    },
+    {
+      "group": "unknown",
+      "reference": "raw",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      },
+      "gainSeconds": null
+    },
+    {
+      "group": "unknown",
+      "reference": "r05",
+      "candidate": "quarters",
+      "referenceMetrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      },
+      "candidateMetrics": {
+        "eligible": 0,
+        "scored": 0,
+        "games": 0,
+        "meanForecastSeconds": null,
+        "meanActualSeconds": null,
+        "biasSeconds": null,
+        "medianErrorSeconds": null,
+        "maeSeconds": null,
+        "under": 0,
+        "over": 0,
+        "tied": 0
+      },
+      "gainSeconds": null
+    }
+  ],
+  "halftimeMarginCells": [
+    {
+      "side": "all",
+      "band": "0",
+      "group": "all",
+      "metrics": {
+        "eligible": 3305,
+        "scored": 2398,
+        "games": 126,
+        "meanForecastSeconds": 544.3486614374909,
+        "meanActualSeconds": 542.8423686405338,
+        "biasSeconds": 1.506292796955834,
+        "medianErrorSeconds": 22.420343137254957,
+        "maeSeconds": 155.68838195127705,
+        "under": 1064,
+        "over": 1323,
+        "tied": 11
+      }
+    },
+    {
+      "side": "tied",
+      "band": "0",
+      "group": "all",
+      "metrics": {
+        "eligible": 3305,
+        "scored": 2398,
+        "games": 126,
+        "meanForecastSeconds": 544.3486614374909,
+        "meanActualSeconds": 542.8423686405338,
+        "biasSeconds": 1.506292796955834,
+        "medianErrorSeconds": 22.420343137254957,
+        "maeSeconds": 155.68838195127705,
+        "under": 1064,
+        "over": 1323,
+        "tied": 11
+      }
+    },
+    {
+      "side": "all",
+      "band": "1-5",
+      "group": "all",
+      "metrics": {
+        "eligible": 36453,
+        "scored": 26028,
+        "games": 1357,
+        "meanForecastSeconds": 546.9081678383,
+        "meanActualSeconds": 547.5080682342093,
+        "biasSeconds": -0.5999003959110394,
+        "medianErrorSeconds": 21.50454545454545,
+        "maeSeconds": 157.6132855880719,
+        "under": 11725,
+        "over": 14185,
+        "tied": 118
+      }
+    },
+    {
+      "side": "leading",
+      "band": "1-5",
+      "group": "all",
+      "metrics": {
+        "eligible": 18254,
+        "scored": 13095,
+        "games": 1352,
+        "meanForecastSeconds": 545.9464893447515,
+        "meanActualSeconds": 544.9074455899198,
+        "biasSeconds": 1.0390437548317797,
+        "medianErrorSeconds": 22.933333333333334,
+        "maeSeconds": 156.38020420508946,
+        "under": 5854,
+        "over": 7180,
+        "tied": 61
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "1-5",
+      "group": "all",
+      "metrics": {
+        "eligible": 18199,
+        "scored": 12933,
+        "games": 1352,
+        "meanForecastSeconds": 547.8818924090093,
+        "meanActualSeconds": 550.1412665274878,
+        "biasSeconds": -2.2593741184803027,
+        "medianErrorSeconds": 19.653067129629676,
+        "maeSeconds": 158.8618126668789,
+        "under": 5871,
+        "over": 7005,
+        "tied": 57
+      }
+    },
+    {
+      "side": "all",
+      "band": "6-10",
+      "group": "all",
+      "metrics": {
+        "eligible": 29790,
+        "scored": 21269,
+        "games": 1103,
+        "meanForecastSeconds": 546.647054803723,
+        "meanActualSeconds": 547.0946447881894,
+        "biasSeconds": -0.44758998446776493,
+        "medianErrorSeconds": 20.936403508771946,
+        "maeSeconds": 162.04247030403306,
+        "under": 9618,
+        "over": 11544,
+        "tied": 107
+      }
+    },
+    {
+      "side": "leading",
+      "band": "6-10",
+      "group": "all",
+      "metrics": {
+        "eligible": 15042,
+        "scored": 10930,
+        "games": 1096,
+        "meanForecastSeconds": 544.2460358111942,
+        "meanActualSeconds": 541.940713632205,
+        "biasSeconds": 2.3053221789868124,
+        "medianErrorSeconds": 23.908364661654133,
+        "maeSeconds": 153.53842030712542,
+        "under": 4891,
+        "over": 5990,
+        "tied": 49
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "6-10",
+      "group": "all",
+      "metrics": {
+        "eligible": 14748,
+        "scored": 10339,
+        "games": 1100,
+        "meanForecastSeconds": 549.1853213274028,
+        "meanActualSeconds": 552.5431859947771,
+        "biasSeconds": -3.3578646673739616,
+        "medianErrorSeconds": 17.18253968253968,
+        "maeSeconds": 171.0326305193546,
+        "under": 4727,
+        "over": 5554,
+        "tied": 58
+      }
+    },
+    {
+      "side": "all",
+      "band": "11-15",
+      "group": "all",
+      "metrics": {
+        "eligible": 20361,
+        "scored": 14482,
+        "games": 765,
+        "meanForecastSeconds": 545.2660903963853,
+        "meanActualSeconds": 548.2600469548405,
+        "biasSeconds": -2.993956558456355,
+        "medianErrorSeconds": 17.5625,
+        "maeSeconds": 178.37904143916074,
+        "under": 6725,
+        "over": 7687,
+        "tied": 70
+      }
+    },
+    {
+      "side": "leading",
+      "band": "11-15",
+      "group": "all",
+      "metrics": {
+        "eligible": 10315,
+        "scored": 7513,
+        "games": 764,
+        "meanForecastSeconds": 538.8298910807318,
+        "meanActualSeconds": 539.4005057899641,
+        "biasSeconds": -0.5706147092318395,
+        "medianErrorSeconds": 16.74728260869565,
+        "maeSeconds": 163.63585131782565,
+        "under": 3493,
+        "over": 3988,
+        "tied": 32
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "11-15",
+      "group": "all",
+      "metrics": {
+        "eligible": 10046,
+        "scored": 6969,
+        "games": 759,
+        "meanForecastSeconds": 552.2046993013196,
+        "meanActualSeconds": 557.8111637250681,
+        "biasSeconds": -5.606464423749248,
+        "medianErrorSeconds": 18.807317073170736,
+        "maeSeconds": 194.27308468518888,
+        "under": 3232,
+        "over": 3699,
+        "tied": 38
+      }
+    },
+    {
+      "side": "all",
+      "band": "16-20",
+      "group": "all",
+      "metrics": {
+        "eligible": 12060,
+        "scored": 8497,
+        "games": 447,
+        "meanForecastSeconds": 547.1794320688858,
+        "meanActualSeconds": 551.5210074143815,
+        "biasSeconds": -4.341575345498196,
+        "medianErrorSeconds": 16.555555555555557,
+        "maeSeconds": 198.6498392751972,
+        "under": 3977,
+        "over": 4474,
+        "tied": 46
+      }
+    },
+    {
+      "side": "leading",
+      "band": "16-20",
+      "group": "all",
+      "metrics": {
+        "eligible": 6112,
+        "scored": 4460,
+        "games": 446,
+        "meanForecastSeconds": 539.6838563716879,
+        "meanActualSeconds": 537.4755605381166,
+        "biasSeconds": 2.208295833572686,
+        "medianErrorSeconds": 17.262923838325996,
+        "maeSeconds": 178.8652670185358,
+        "under": 2086,
+        "over": 2358,
+        "tied": 16
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "16-20",
+      "group": "all",
+      "metrics": {
+        "eligible": 5948,
+        "scored": 4037,
+        "games": 444,
+        "meanForecastSeconds": 555.4604000177271,
+        "meanActualSeconds": 567.0381471389646,
+        "biasSeconds": -11.577747121237405,
+        "medianErrorSeconds": 15.896103896103895,
+        "maeSeconds": 220.50745440145712,
+        "under": 1891,
+        "over": 2116,
+        "tied": 30
+      }
+    },
+    {
+      "side": "all",
+      "band": "21+",
+      "group": "all",
+      "metrics": {
+        "eligible": 8973,
+        "scored": 6527,
+        "games": 343,
+        "meanForecastSeconds": 549.4603553488206,
+        "meanActualSeconds": 552.4619273785813,
+        "biasSeconds": -3.0015720297605464,
+        "medianErrorSeconds": 16.5,
+        "maeSeconds": 254.88468315778724,
+        "under": 3070,
+        "over": 3431,
+        "tied": 26
+      }
+    },
+    {
+      "side": "leading",
+      "band": "21+",
+      "group": "all",
+      "metrics": {
+        "eligible": 4589,
+        "scored": 3497,
+        "games": 340,
+        "meanForecastSeconds": 543.0160476290547,
+        "meanActualSeconds": 539.1587074635402,
+        "biasSeconds": 3.857340165515826,
+        "medianErrorSeconds": 16.972027972028002,
+        "maeSeconds": 242.65499248058705,
+        "under": 1646,
+        "over": 1845,
+        "tied": 6
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "21+",
+      "group": "all",
+      "metrics": {
+        "eligible": 4384,
+        "scored": 3030,
+        "games": 342,
+        "meanForecastSeconds": 556.8978946544352,
+        "meanActualSeconds": 567.8155115511552,
+        "biasSeconds": -10.917616896718872,
+        "medianErrorSeconds": 15.823934837092736,
+        "maeSeconds": 268.99927995586376,
+        "under": 1424,
+        "over": 1586,
+        "tied": 20
+      }
+    },
+    {
+      "side": "all",
+      "band": "0",
+      "group": "starter",
+      "metrics": {
+        "eligible": 1300,
+        "scored": 916,
+        "games": 126,
+        "meanForecastSeconds": 923.0857517463012,
+        "meanActualSeconds": 977.7914847161572,
+        "biasSeconds": -54.70573296985557,
+        "medianErrorSeconds": -82.50833333333344,
+        "maeSeconds": 171.9128579284916,
+        "under": 631,
+        "over": 285,
+        "tied": 0
+      }
+    },
+    {
+      "side": "tied",
+      "band": "0",
+      "group": "starter",
+      "metrics": {
+        "eligible": 1300,
+        "scored": 916,
+        "games": 126,
+        "meanForecastSeconds": 923.0857517463012,
+        "meanActualSeconds": 977.7914847161572,
+        "biasSeconds": -54.70573296985557,
+        "medianErrorSeconds": -82.50833333333344,
+        "maeSeconds": 171.9128579284916,
+        "under": 631,
+        "over": 285,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "1-5",
+      "group": "starter",
+      "metrics": {
+        "eligible": 14280,
+        "scored": 10103,
+        "games": 1346,
+        "meanForecastSeconds": 918.6477192599339,
+        "meanActualSeconds": 954.4715431060081,
+        "biasSeconds": -35.8238238460752,
+        "medianErrorSeconds": -67.85425240054872,
+        "maeSeconds": 173.5276567155437,
+        "under": 6455,
+        "over": 3647,
+        "tied": 1
+      }
+    },
+    {
+      "side": "leading",
+      "band": "1-5",
+      "group": "starter",
+      "metrics": {
+        "eligible": 7140,
+        "scored": 5063,
+        "games": 1323,
+        "meanForecastSeconds": 916.8562746651601,
+        "meanActualSeconds": 952.6926723286589,
+        "biasSeconds": -35.83639766349868,
+        "medianErrorSeconds": -67,
+        "maeSeconds": 173.42647170107185,
+        "under": 3232,
+        "over": 1831,
+        "tied": 0
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "1-5",
+      "group": "starter",
+      "metrics": {
+        "eligible": 7140,
+        "scored": 5040,
+        "games": 1330,
+        "meanForecastSeconds": 920.4473390978948,
+        "meanActualSeconds": 956.2585317460317,
+        "biasSeconds": -35.81119264813616,
+        "medianErrorSeconds": -68.76696428571432,
+        "maeSeconds": 173.62930348702497,
+        "under": 3223,
+        "over": 1816,
+        "tied": 1
+      }
+    },
+    {
+      "side": "all",
+      "band": "6-10",
+      "group": "starter",
+      "metrics": {
+        "eligible": 11690,
+        "scored": 8255,
+        "games": 1093,
+        "meanForecastSeconds": 919.5449156868852,
+        "meanActualSeconds": 936.8290732889158,
+        "biasSeconds": -17.28415760203346,
+        "medianErrorSeconds": -48.0578231292518,
+        "maeSeconds": 176.83822283272804,
+        "under": 4916,
+        "over": 3339,
+        "tied": 0
+      }
+    },
+    {
+      "side": "leading",
+      "band": "6-10",
+      "group": "starter",
+      "metrics": {
+        "eligible": 5845,
+        "scored": 4229,
+        "games": 1077,
+        "meanForecastSeconds": 924.9750186889831,
+        "meanActualSeconds": 944.7895483565854,
+        "biasSeconds": -19.814529667601608,
+        "medianErrorSeconds": -47.47420634920627,
+        "maeSeconds": 172.55719240854916,
+        "under": 2529,
+        "over": 1700,
+        "tied": 0
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "6-10",
+      "group": "starter",
+      "metrics": {
+        "eligible": 5845,
+        "scored": 4026,
+        "games": 1078,
+        "meanForecastSeconds": 913.8410146446871,
+        "meanActualSeconds": 928.4672131147541,
+        "biasSeconds": -14.626198470068886,
+        "medianErrorSeconds": -48.884712580684436,
+        "maeSeconds": 181.33511246607566,
+        "under": 2387,
+        "over": 1639,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "11-15",
+      "group": "starter",
+      "metrics": {
+        "eligible": 8010,
+        "scored": 5597,
+        "games": 761,
+        "meanForecastSeconds": 916.4978530238022,
+        "meanActualSeconds": 892.821868858317,
+        "biasSeconds": 23.675984165482173,
+        "medianErrorSeconds": -10.954545454545496,
+        "maeSeconds": 195.48972636532648,
+        "under": 2916,
+        "over": 2681,
+        "tied": 0
+      }
+    },
+    {
+      "side": "leading",
+      "band": "11-15",
+      "group": "starter",
+      "metrics": {
+        "eligible": 4005,
+        "scored": 2872,
+        "games": 757,
+        "meanForecastSeconds": 919.7545493612922,
+        "meanActualSeconds": 904.4516016713092,
+        "biasSeconds": 15.302947689983773,
+        "medianErrorSeconds": -17.638757040570283,
+        "maeSeconds": 184.76146012798606,
+        "under": 1525,
+        "over": 1347,
+        "tied": 0
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "11-15",
+      "group": "starter",
+      "metrics": {
+        "eligible": 4005,
+        "scored": 2725,
+        "games": 750,
+        "meanForecastSeconds": 913.0654743517675,
+        "meanActualSeconds": 880.5647706422018,
+        "biasSeconds": 32.50070370956731,
+        "medianErrorSeconds": -5.554560954816679,
+        "maeSeconds": 206.79672843271752,
+        "under": 1391,
+        "over": 1334,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "16-20",
+      "group": "starter",
+      "metrics": {
+        "eligible": 4740,
+        "scored": 3293,
+        "games": 445,
+        "meanForecastSeconds": 914.9464465656371,
+        "meanActualSeconds": 852.5827512906164,
+        "biasSeconds": 62.36369527502088,
+        "medianErrorSeconds": 31.613888888888937,
+        "maeSeconds": 217.53031262843757,
+        "under": 1507,
+        "over": 1786,
+        "tied": 0
+      }
+    },
+    {
+      "side": "leading",
+      "band": "16-20",
+      "group": "starter",
+      "metrics": {
+        "eligible": 2370,
+        "scored": 1712,
+        "games": 438,
+        "meanForecastSeconds": 922.2920939861011,
+        "meanActualSeconds": 868.5239485981308,
+        "biasSeconds": 53.76814538796934,
+        "medianErrorSeconds": 20.58020833333336,
+        "maeSeconds": 206.0124442098592,
+        "under": 805,
+        "over": 907,
+        "tied": 0
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "16-20",
+      "group": "starter",
+      "metrics": {
+        "eligible": 2370,
+        "scored": 1581,
+        "games": 438,
+        "meanForecastSeconds": 906.9921465126112,
+        "meanActualSeconds": 835.3206831119545,
+        "biasSeconds": 71.67146340065779,
+        "medianErrorSeconds": 39.54464285714289,
+        "maeSeconds": 230.00253953078214,
+        "under": 702,
+        "over": 879,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "21+",
+      "group": "starter",
+      "metrics": {
+        "eligible": 3540,
+        "scored": 2521,
+        "games": 340,
+        "meanForecastSeconds": 912.8082920492444,
+        "meanActualSeconds": 717.4042046806823,
+        "biasSeconds": 195.4040873685631,
+        "medianErrorSeconds": 211,
+        "maeSeconds": 278.4706779556144,
+        "under": 633,
+        "over": 1888,
+        "tied": 0
+      }
+    },
+    {
+      "side": "leading",
+      "band": "21+",
+      "group": "starter",
+      "metrics": {
+        "eligible": 1770,
+        "scored": 1352,
+        "games": 335,
+        "meanForecastSeconds": 913.9624970147199,
+        "meanActualSeconds": 717.8912721893491,
+        "biasSeconds": 196.07122482537153,
+        "medianErrorSeconds": 217.7003968253968,
+        "maeSeconds": 273.33731300901985,
+        "under": 330,
+        "over": 1022,
+        "tied": 0
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "21+",
+      "group": "starter",
+      "metrics": {
+        "eligible": 1770,
+        "scored": 1169,
+        "games": 332,
+        "meanForecastSeconds": 911.4734031584654,
+        "meanActualSeconds": 716.8408896492729,
+        "biasSeconds": 194.63251350919174,
+        "medianErrorSeconds": 206.33333333333326,
+        "maeSeconds": 284.40764066544904,
+        "under": 303,
+        "over": 866,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "0",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 1174,
+        "scored": 717,
+        "games": 124,
+        "meanForecastSeconds": 545.1707774126791,
+        "meanActualSeconds": 526.2454672245467,
+        "biasSeconds": 18.925310188132343,
+        "medianErrorSeconds": 15.285714285714278,
+        "maeSeconds": 194.00258309948575,
+        "under": 339,
+        "over": 377,
+        "tied": 1
+      }
+    },
+    {
+      "side": "tied",
+      "band": "0",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 1174,
+        "scored": 717,
+        "games": 124,
+        "meanForecastSeconds": 545.1707774126791,
+        "meanActualSeconds": 526.2454672245467,
+        "biasSeconds": 18.925310188132343,
+        "medianErrorSeconds": 15.285714285714278,
+        "maeSeconds": 194.00258309948575,
+        "under": 339,
+        "over": 377,
+        "tied": 1
+      }
+    },
+    {
+      "side": "all",
+      "band": "1-5",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 13157,
+        "scored": 7899,
+        "games": 1290,
+        "meanForecastSeconds": 532.7832761397907,
+        "meanActualSeconds": 527.8728953032029,
+        "biasSeconds": 4.910380836589231,
+        "medianErrorSeconds": 9.799999999999955,
+        "maeSeconds": 192.21151150977371,
+        "under": 3799,
+        "over": 4098,
+        "tied": 2
+      }
+    },
+    {
+      "side": "leading",
+      "band": "1-5",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 6549,
+        "scored": 3953,
+        "games": 1249,
+        "meanForecastSeconds": 536.55743646366,
+        "meanActualSeconds": 530.5767771312927,
+        "biasSeconds": 5.980659332365563,
+        "medianErrorSeconds": 12.550000000000011,
+        "maeSeconds": 189.30231953188755,
+        "under": 1888,
+        "over": 2064,
+        "tied": 1
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "1-5",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 6608,
+        "scored": 3946,
+        "games": 1223,
+        "meanForecastSeconds": 529.0024206506278,
+        "meanActualSeconds": 525.1642169285352,
+        "biasSeconds": 3.838203722091766,
+        "medianErrorSeconds": 7.400924953314643,
+        "maeSeconds": 195.12586424382894,
+        "under": 1911,
+        "over": 2034,
+        "tied": 1
+      }
+    },
+    {
+      "side": "all",
+      "band": "6-10",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 10729,
+        "scored": 6472,
+        "games": 1057,
+        "meanForecastSeconds": 529.1817047448546,
+        "meanActualSeconds": 530.057478368356,
+        "biasSeconds": -0.8757736234998943,
+        "medianErrorSeconds": 6.214285714285722,
+        "maeSeconds": 194.6038584770955,
+        "under": 3179,
+        "over": 3293,
+        "tied": 0
+      }
+    },
+    {
+      "side": "leading",
+      "band": "6-10",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 5320,
+        "scored": 3236,
+        "games": 1015,
+        "meanForecastSeconds": 528.6020329410081,
+        "meanActualSeconds": 529.360630407911,
+        "biasSeconds": -0.7585974669030411,
+        "medianErrorSeconds": 3.8962585034013273,
+        "maeSeconds": 181.95507919418117,
+        "under": 1603,
+        "over": 1633,
+        "tied": 0
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "6-10",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 5409,
+        "scored": 3236,
+        "games": 1007,
+        "meanForecastSeconds": 529.7613765487039,
+        "meanActualSeconds": 530.754326328801,
+        "biasSeconds": -0.9929497800967071,
+        "medianErrorSeconds": 8.912121212121178,
+        "maeSeconds": 207.25263776001015,
+        "under": 1576,
+        "over": 1660,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "11-15",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 7384,
+        "scored": 4406,
+        "games": 728,
+        "meanForecastSeconds": 532.9502000382099,
+        "meanActualSeconds": 549.9773036768044,
+        "biasSeconds": -17.02710363859665,
+        "medianErrorSeconds": -8.270833333333314,
+        "maeSeconds": 203.45795799152978,
+        "under": 2265,
+        "over": 2141,
+        "tied": 0
+      }
+    },
+    {
+      "side": "leading",
+      "band": "11-15",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 3646,
+        "scored": 2219,
+        "games": 694,
+        "meanForecastSeconds": 533.4589708321073,
+        "meanActualSeconds": 546.1009463722397,
+        "biasSeconds": -12.641975540130986,
+        "medianErrorSeconds": -7.333333333333343,
+        "maeSeconds": 187.4148141082301,
+        "under": 1136,
+        "over": 1083,
+        "tied": 0
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "11-15",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 3738,
+        "scored": 2187,
+        "games": 698,
+        "meanForecastSeconds": 532.4339849528552,
+        "meanActualSeconds": 553.9103795153178,
+        "biasSeconds": -21.47639456246275,
+        "medianErrorSeconds": -10.51020408163265,
+        "maeSeconds": 219.73584380636342,
+        "under": 1129,
+        "over": 1058,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "16-20",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 4385,
+        "scored": 2613,
+        "games": 429,
+        "meanForecastSeconds": 530.2058277018721,
+        "meanActualSeconds": 560.1618828932262,
+        "biasSeconds": -29.95605519135336,
+        "medianErrorSeconds": -16.6388888888888,
+        "maeSeconds": 212.90312821704362,
+        "under": 1363,
+        "over": 1250,
+        "tied": 0
+      }
+    },
+    {
+      "side": "leading",
+      "band": "16-20",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 2116,
+        "scored": 1293,
+        "games": 404,
+        "meanForecastSeconds": 531.3558308619442,
+        "meanActualSeconds": 553.4098994586234,
+        "biasSeconds": -22.054068596678025,
+        "medianErrorSeconds": -9.727272727272748,
+        "maeSeconds": 187.6231757474362,
+        "under": 666,
+        "over": 627,
+        "tied": 0
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "16-20",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 2269,
+        "scored": 1320,
+        "games": 412,
+        "meanForecastSeconds": 529.0793473337109,
+        "meanActualSeconds": 566.7757575757576,
+        "biasSeconds": -37.69641024204699,
+        "medianErrorSeconds": -31.49945887445884,
+        "maeSeconds": 237.66599074977307,
+        "under": 697,
+        "over": 623,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "21+",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 3302,
+        "scored": 2072,
+        "games": 326,
+        "meanForecastSeconds": 533.3440632662249,
+        "meanActualSeconds": 592.3503861003861,
+        "biasSeconds": -59.006322834160535,
+        "medianErrorSeconds": -49.828125,
+        "maeSeconds": 226.66674702414724,
+        "under": 1162,
+        "over": 909,
+        "tied": 1
+      }
+    },
+    {
+      "side": "leading",
+      "band": "21+",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 1601,
+        "scored": 1023,
+        "games": 317,
+        "meanForecastSeconds": 542.9804102554687,
+        "meanActualSeconds": 585.9169110459433,
+        "biasSeconds": -42.93650079047491,
+        "medianErrorSeconds": -35.123798076923094,
+        "maeSeconds": 210.7977684718103,
+        "under": 556,
+        "over": 466,
+        "tied": 1
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "21+",
+      "group": "bench_played",
+      "metrics": {
+        "eligible": 1701,
+        "scored": 1049,
+        "games": 314,
+        "meanForecastSeconds": 523.9465580517406,
+        "meanActualSeconds": 598.6244041944709,
+        "biasSeconds": -74.67784614273093,
+        "medianErrorSeconds": -70.75,
+        "maeSeconds": 242.14240484973314,
+        "under": 606,
+        "over": 443,
+        "tied": 0
+      }
+    },
+    {
+      "side": "all",
+      "band": "0",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 831,
+        "scored": 765,
+        "games": 125,
+        "meanForecastSeconds": 90.08378316679281,
+        "meanActualSeconds": 37.59607843137255,
+        "biasSeconds": 52.48770473542037,
+        "medianErrorSeconds": 73.82142857142857,
+        "maeSeconds": 100.35125486840761,
+        "under": 94,
+        "over": 661,
+        "tied": 10
+      }
+    },
+    {
+      "side": "tied",
+      "band": "0",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 831,
+        "scored": 765,
+        "games": 125,
+        "meanForecastSeconds": 90.08378316679281,
+        "meanActualSeconds": 37.59607843137255,
+        "biasSeconds": 52.48770473542037,
+        "medianErrorSeconds": 73.82142857142857,
+        "maeSeconds": 100.35125486840761,
+        "under": 94,
+        "over": 661,
+        "tied": 10
+      }
+    },
+    {
+      "side": "all",
+      "band": "1-5",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 9016,
+        "scored": 8026,
+        "games": 1347,
+        "meanForecastSeconds": 92.8697715653996,
+        "meanActualSeconds": 54.55345128332918,
+        "biasSeconds": 38.31632028207009,
+        "medianErrorSeconds": 66.87549569771792,
+        "maeSeconds": 103.52977224938226,
+        "under": 1471,
+        "over": 6440,
+        "tied": 115
+      }
+    },
+    {
+      "side": "leading",
+      "band": "1-5",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 4565,
+        "scored": 4079,
+        "games": 1274,
+        "meanForecastSeconds": 94.65908629540736,
+        "meanActualSeconds": 52.63790144643295,
+        "biasSeconds": 42.02118484897445,
+        "medianErrorSeconds": 69.1590909090909,
+        "maeSeconds": 103.31661650736918,
+        "under": 734,
+        "over": 3285,
+        "tied": 60
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "1-5",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 4451,
+        "scored": 3947,
+        "games": 1275,
+        "meanForecastSeconds": 91.02061656572805,
+        "meanActualSeconds": 56.53306308588802,
+        "biasSeconds": 34.487553479839825,
+        "medianErrorSeconds": 64.9875,
+        "maeSeconds": 103.75005658474451,
+        "under": 737,
+        "over": 3155,
+        "tied": 55
+      }
+    },
+    {
+      "side": "all",
+      "band": "6-10",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 7371,
+        "scored": 6542,
+        "games": 1093,
+        "meanForecastSeconds": 93.38565217310045,
+        "meanActualSeconds": 72.16447569550596,
+        "biasSeconds": 21.221176477594824,
+        "medianErrorSeconds": 59.77451727642277,
+        "maeSeconds": 111.15952298204664,
+        "under": 1523,
+        "over": 4912,
+        "tied": 107
+      }
+    },
+    {
+      "side": "leading",
+      "band": "6-10",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 3877,
+        "scored": 3465,
+        "games": 1053,
+        "meanForecastSeconds": 94.1799823329032,
+        "meanActualSeconds": 62.01616161616162,
+        "biasSeconds": 32.163820716741725,
+        "medianErrorSeconds": 62.083333333333336,
+        "maeSeconds": 103.78757027092554,
+        "under": 759,
+        "over": 2657,
+        "tied": 49
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "6-10",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 3494,
+        "scored": 3077,
+        "games": 1013,
+        "meanForecastSeconds": 92.49115948421037,
+        "meanActualSeconds": 83.59246018849528,
+        "biasSeconds": 8.898699295715147,
+        "medianErrorSeconds": 57.45979020979021,
+        "maeSeconds": 119.4610556905405,
+        "under": 764,
+        "over": 2255,
+        "tied": 58
+      }
+    },
+    {
+      "side": "all",
+      "band": "11-15",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 4967,
+        "scored": 4479,
+        "games": 758,
+        "meanForecastSeconds": 93.48659441345978,
+        "meanActualSeconds": 116.00312569770038,
+        "biasSeconds": -22.51653128424093,
+        "medianErrorSeconds": 43.183712121212125,
+        "maeSeconds": 132.32719730843928,
+        "under": 1544,
+        "over": 2865,
+        "tied": 70
+      }
+    },
+    {
+      "side": "leading",
+      "band": "11-15",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 2664,
+        "scored": 2422,
+        "games": 726,
+        "meanForecastSeconds": 92.05138300886024,
+        "meanActualSeconds": 100.38521882741536,
+        "biasSeconds": -8.333835818554729,
+        "medianErrorSeconds": 43.37820512820513,
+        "maeSeconds": 116.7992423439677,
+        "under": 832,
+        "over": 1558,
+        "tied": 32
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "11-15",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 2303,
+        "scored": 2057,
+        "games": 701,
+        "meanForecastSeconds": 95.1764738601972,
+        "meanActualSeconds": 134.3923189110355,
+        "biasSeconds": -39.21584505083827,
+        "medianErrorSeconds": 42.89671682626538,
+        "maeSeconds": 150.6104772909133,
+        "under": 712,
+        "over": 1307,
+        "tied": 38
+      }
+    },
+    {
+      "side": "all",
+      "band": "16-20",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 2935,
+        "scored": 2591,
+        "games": 442,
+        "meanForecastSeconds": 96.88813506895535,
+        "meanActualSeconds": 160.1759938247781,
+        "biasSeconds": -63.28785875582293,
+        "medianErrorSeconds": 23.294117647058826,
+        "maeSeconds": 160.27961821874572,
+        "under": 1107,
+        "over": 1438,
+        "tied": 46
+      }
+    },
+    {
+      "side": "leading",
+      "band": "16-20",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 1626,
+        "scored": 1455,
+        "games": 424,
+        "meanForecastSeconds": 96.89542626050614,
+        "meanActualSeconds": 133.7931271477663,
+        "biasSeconds": -36.89770088726016,
+        "medianErrorSeconds": 27.06875,
+        "maeSeconds": 139.14022005082774,
+        "under": 615,
+        "over": 824,
+        "tied": 16
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "16-20",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 1309,
+        "scored": 1136,
+        "games": 404,
+        "meanForecastSeconds": 96.87879643893244,
+        "meanActualSeconds": 193.9674295774648,
+        "biasSeconds": -97.08863313853273,
+        "medianErrorSeconds": 18.255471380471384,
+        "maeSeconds": 187.3551678088157,
+        "under": 492,
+        "over": 614,
+        "tied": 30
+      }
+    },
+    {
+      "side": "all",
+      "band": "21+",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 2131,
+        "scored": 1934,
+        "games": 341,
+        "meanForecastSeconds": 93.0967611261545,
+        "meanActualSeconds": 294.7223371251293,
+        "biasSeconds": -201.62557599897497,
+        "medianErrorSeconds": -159.77517361111111,
+        "maeSeconds": 254.37137952985574,
+        "under": 1275,
+        "over": 634,
+        "tied": 25
+      }
+    },
+    {
+      "side": "leading",
+      "band": "21+",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 1218,
+        "scored": 1122,
+        "games": 332,
+        "meanForecastSeconds": 96.06137513686387,
+        "meanActualSeconds": 281.1550802139037,
+        "biasSeconds": -185.09370507704008,
+        "medianErrorSeconds": -147.83526922886313,
+        "maeSeconds": 234.72936218338313,
+        "under": 760,
+        "over": 357,
+        "tied": 5
+      }
+    },
+    {
+      "side": "trailing",
+      "band": "21+",
+      "group": "bench_zero",
+      "metrics": {
+        "eligible": 913,
+        "scored": 812,
+        "games": 304,
+        "meanForecastSeconds": 89.00033634780952,
+        "meanActualSeconds": 313.4692118226601,
+        "biasSeconds": -224.4688754748511,
+        "medianErrorSeconds": -179.13505591630593,
+        "maeSeconds": 281.51219660219954,
+        "under": 515,
+        "over": 277,
+        "tied": 20
+      }
+    }
+  ],
+  "independentVerification": {
+    "playerGamesReplayed": 110942,
+    "nonEmptyMarginCellsReconciled": 340,
+    "seasonForecastHashesVerified": 4,
+    "dailyReplay": "Independent matrix-based fit over frozen R03 quarter times and R05 role/source data, including pre-January training history.",
+    "gainSeconds": {
+      "r05_quarters": {
+        "n": 76164,
+        "mae": [
+          175.71299129339667,
+          175.73993324866584
+        ],
+        "bias": [
+          -1.0838243287849647,
+          -1.7184886802786101
+        ],
+        "gain": -0.026941955267147395
+      },
+      "raw_deviation": {
+        "n": 100338,
+        "mae": [
+          184.47708934185033,
+          183.84939756980282
+        ],
+        "bias": [
+          -1.6911287179147776,
+          -1.0038796751764212
+        ],
+        "gain": 0.6276917720504369
+      },
+      "deviation_quarters": {
+        "n": 100338,
+        "mae": [
+          183.84939756980282,
+          183.70658711682668
+        ],
+        "bias": [
+          -1.0038796751764212,
+          -1.008522254873399
+        ],
+        "gain": 0.14281045297552097
+      }
+    },
+    "scoreMarginBootstrap": {
+      "contrasts": {
+        "starter": {
+          "differenceSeconds": 231.22791121463843,
+          "interval95Seconds": [
+            209.55974938250836,
+            252.50252978215525
+          ]
+        },
+        "bench": {
+          "differenceSeconds": -63.91670367074945,
+          "interval95Seconds": [
+            -77.97596861486653,
+            -50.11505271606879
+          ]
+        },
+        "zero": {
+          "differenceSeconds": -239.94189628104493,
+          "interval95Seconds": [
+            -263.4900953423124,
+            -216.36860112771222
+          ]
+        }
+      },
+      "unit": "game",
+      "strata": [
+        "season",
+        "absolute halftime margin band"
+      ],
+      "bands": [
+        "1–5",
+        "21+"
+      ],
+      "replicates": 5000,
+      "seed": 611
+    }
+  },
+  "tests": {
+    "postgresAndHttp": 452,
+    "r06ChronologyAndMetrics": 15,
+    "uiTests": 235,
+    "browserChecks": [
+      "Workspace opens only via explicit button and defers report access",
+      "Default recent history has ten games",
+      "Minimum history cannot exceed window",
+      "Different permanent report links",
+      "Main result opens on H2 page",
+      "Margin result opens separately on H2 page",
+      "Close vs wide margin summary separates starts and both bench groups",
+      "Season filter updates comparison",
+      "H1-zero group selectable",
+      "Leading and trailing yield different metrics",
+      "Ties isolated in single zero-point row",
+      "Mobile modal fits width",
+      "Closing modal restores title list",
+      "Four matched comparisons include coverage and magnitude",
+      "Group filter changes paired estimates",
+      "Quarter usage and H2 distribution visible by deviation band",
+      "Historical H1, Q1, Q2, predicted and actual are distinguishable",
+      "Quarter coefficient and inputs documented in archive",
+      "Frozen R05 and R03 archives linked",
+      "Run submits both custom settings; interrupted submission and cancellation supported",
+      "Retry keeps original intent and deduplication key",
+      "No browser runtime errors"
+    ]
+  }
+}

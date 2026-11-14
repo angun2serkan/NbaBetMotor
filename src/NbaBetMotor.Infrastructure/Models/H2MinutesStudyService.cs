@@ -65,6 +65,10 @@ public sealed class H2MinutesStudyService(NbaDbContext db, TimeProvider clock) :
     {
         Pagination(page, pageSize);
         var rows = db.H2MinutesReports.AsNoTracking().Select(x => new { x.Id, x.Title, x.CreatedAt })
+            .Concat(db.H2FoulRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
+            .Concat(db.H2DeviationRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
+            .Concat(db.H2DeviationRuns.Where(x => x.Status == "completed").Select(x => new { Id = x.MarginReportId, Title = x.MarginTitle, x.CreatedAt }))
+            .Concat(db.H2TrendAnalysisRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2RoleAnalysisRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2SnapshotRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2DataInventoryReports.AsNoTracking().Select(x => new { x.Id, x.Title, x.CreatedAt }));

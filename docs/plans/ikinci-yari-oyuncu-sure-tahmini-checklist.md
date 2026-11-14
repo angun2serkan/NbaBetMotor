@@ -1,8 +1,8 @@
 # İkinci yarı süre araştırması v2 — geliştirme checklist'i
 
-**Sıradaki adım R05 — Süre trendi, rol ve kadro fırsatı.** R04 sonuçları H2 süre modeli sayfasında ve Reports’ta yayımlandı. ±1 dakika ve en az 5 maç ayarında dört sezonun 110.942 oyuncu-maç kaydından 63.457 tanesinde geçmişe dayalı H2 beklentisi hesaplandı. H2 ekranındaki checklist işaretlerini kullanıcı yönetir.
+**Sıradaki adım R08 — Oyuncunun kendi normaline göre ilk yarı performansı.** R07 faul yükü ve devre farkı raporu H2 süre modeli ekranında ve Reports arşivinde açılır. H2 ekranındaki checklist işaretlerini kullanıcı yönetir.
 
-Amaç, nihai önem, DB/backend/UI kapsamı, bağımlılık ve kabul koşulları: [ayrıntılı geliştirme planı](ikinci-yari-sure-arastirmasi-v2-gelistirme-plani.md).
+R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşılaştırılacak. Her raporda hatanın büyüklüğü ve yönü gösterilecek. Oyuncu grupları ve devre farkı aralıkları R06 ile aynı olacak. [Ayrıntılı geliştirme planı ve ortak karşılaştırma düzeni](ikinci-yari-sure-arastirmasi-v2-gelistirme-plani.md#r06-sonrasında-ortak-karşılaştırma-düzeni).
 
 - [ ] **R00** — Hedef ve kapsam sözleşmesi.
 - [x] **R01** — Günlük sezon içi test protokolü, kalıcı test tanımları, Reports ve model açıklamaları.
@@ -11,16 +11,16 @@ Amaç, nihai önem, DB/backend/UI kapsamı, bağımlılık ve kabul koşulları:
 - [x] **R03 öncesi kart arayüzü** — Oyuncu kartı üretimi ile arşivi ayır; sayfalı yayın/oyuncu listeleri, açık detay seçimi, yayın sürümü doğrulaması ve toplu sorgular. [Rapor](../architecture/oyuncu-kartlari-uretim-arsiv-ayrimi.md).
 - [x] **R03** — Sürümlü ortak devre girdisi ve gerçekleşen H2 hedefi. [Uygulama ve kanıt](../architecture/h2-sure-modeli-r03-devre-kayitlari.md).
 - [x] **R04** — Benzer H1 sürelerinde beklenen H2, depth chart grupları, örnek yeterliliği ve gerçekleşen takım dakikaları. [Sonuçlar ve doğrulama](../architecture/h2-sure-modeli-r04-h1-h2-rol-analizi.md).
-- [ ] **R05** — H02: trend, rol ve kadro fırsatı.
-- [ ] **R06** — H03: güncel H1 sapması.
-- [ ] **R07** — H04: faul yükü.
-- [ ] **R08** — H05: bütün H1 performansı.
-- [ ] **R09** — H06: skor farkı × rol.
+- [x] **R05** — Süre trendi, kadro koşulu ve transferde yeni takım rolü. [Sonuçlar ve doğrulama](../architecture/h2-sure-modeli-r05-sure-trendi-ve-transfer.md).
+- [x] **R06** — R05 hata yönü, güncel H1 sapması ve Q1/Q2 dağılımı. İkinci rapor devre farkı aralıklarını, önde ve geride olan takımları ayrı inceler. [Sonuçlar ve doğrulama](../architecture/h2-sure-modeli-r06-h1-sapmasi-ve-devre-farki.md).
+- [x] **R07** — Benzer H1 ve rolde faul yükünün ek katkısı, aynı oyuncu ve takım içinde süre farkı ve devre farkına göre hata ölçüldü. [R07 raporu](../architecture/h2-sure-modeli-r07-fauller-ve-devre-farki.md).
+- [ ] **R08** — H1 istatistiklerini oyuncunun kendi normaliyle karşılaştır. Ham üretim ve normalden sapmanın katkısını ayrı ölç.
+- [ ] **R09** — Temel tahmini, devre farkı eklenmiş tahmini ve farkın etkisini role göre öğrenen tahmini karşılaştır. Geçmiş Q4 kullanımının ek katkısını ölç.
 - [ ] **R10** — Altı araştırma raporu ve inceleme UIı.
 - [ ] **R11** — Referanslar ve ortak dakika tahsisi.
 - [ ] **R12** — Kontrollü özellik katkısı deneyleri.
 - [ ] **R13** — Ridge, Random Forest, CatBoost ve EBM'yi ayrı deney ve raporlarla karşılaştır.
-- [ ] **R14** — Oynama olasılığı ve ortak belirsizlik.
+- [ ] **R14** — H2’de oynama olasılığını ve oynarsa beklenen süreyi ayrı tahmin et. H1’i sıfır yedeklerde devre farkının her iki sonuca katkısını ve takım süre tahsisinden sonra kalibrasyonu ölç.
 - [ ] **R15** — Deney yönetimi ve UI akışı.
 - [ ] **R16** — Tam sezon doğrulaması ve seçim kararı.
 - [ ] **R17** — Dört sezonun model karşılaştırma raporlarını tamamla.
@@ -30,6 +30,9 @@ Amaç, nihai önem, DB/backend/UI kapsamı, bağımlılık ve kabul koşulları:
 
 | Tarih | İş | Durum | Kanıt / sonraki adım |
 | --- | --- | --- | --- |
+| 15 Kasım 2026 | R07 | Tamamlandı | 110.785 ortak oyuncu-maçta faul düzeyleri ve Q1/Q2 dağılımı faulsüz modele göre mutlak hatayı 0,24 saniye azalttı. [Rapor](../architecture/h2-sure-modeli-r07-fauller-ve-devre-farki.md). |
+| 14 Kasım 2026 | R06 | Tamamlandı | 4.356 maç, 110.942 oyuncu-maç, iki kalıcı rapor. İlk beşin ortalama R05 hatası devre farkı 1–5 sayıyken −36 sn, 21+ sayıyken +195 sn. [Rapor](../architecture/h2-sure-modeli-r06-h1-sapmasi-ve-devre-farki.md). |
+| 14 Kasım 2026 | R05 | Tamamlandı | 110.942 oyuncu-maç, üç transfer ağırlığı, kaydedilen tahminler ve ortak kayıtlar üzerinde hata karşılaştırması Reports’ta. |
 | 14 Kasım 2026 | R04 | Tamamlandı | Dört sezonluk H1–H2 analizi yayımlandı. Birinci tercihlerde 22.777/33.453, ikinci tercihlerde 14.156/31.821 oyuncu-maçta beş karşılaştırılabilir geçmiş maç bulundu. R05 sırada. |
 | 14 Kasım 2026 | R03 | Tamamlandı | Lakers–Nuggets kontrolü ve dört sezonun kapsam raporu Reports’ta. 9.528 H1 sıfırı korundu. Değerlendirme döneminde 16 review maçı ve iki hatalı maç dışlandı. Sonraki adım R04. |
 | 12 Kasım 2026 | Oyuncu kartları ara geliştirmesi | Tamamlandı | Ayrı üretim/arşiv menüleri; çalışma detayları modal, arşivde aşamalı seçim; kart formülleri ve mevcut yayınlar korundu. İzole API/DB, UI ve gerçek salt okunur tarayıcı doğrulaması. R03 açık. [Uygulama ve kanıt](../architecture/oyuncu-kartlari-uretim-arsiv-ayrimi.md). |

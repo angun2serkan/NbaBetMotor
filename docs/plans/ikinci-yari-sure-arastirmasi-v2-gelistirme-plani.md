@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Son güncelleme 14 Kasım 2026. R04 dört sezon için yayımlandı. 110.942 oyuncu-maç kaydının 63.457 tanesinde aynı sezonda en az beş benzer geçmiş maç bulundu. Sırada R05 süre trendi, rol ve kadro fırsatı araştırması var.
+Son güncelleme 15 Kasım 2026. R07 faul yükü deneyi dört sezonda tamamlandı. Sıradaki adım R08, oyuncunun kendi normaline göre ilk yarı performansıdır.
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -174,6 +174,8 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 - **Kabul:** Rol ve “as oyuncu” tanımı maçtan önceki veriden türetilir. Oyuncunun gelecekte geri dönmesi bugünkü özelliğe giremez. Sadece yakın ortalama üzerine ek fayda ölçülür; sakatlık kanıtı yokken nedensel sakatlık etiketi üretilmez.
 - **Bağımlılık:** R04; olay kaynağı edinmek bu aşamanın tamamını bloke etmez, ilgili alt özellik kapsamı raporlanır.
 
+**14 Kasım 2026 tarihinde tamamlandı.** Takım dönemleri, son 5/10/20 maçın H1 ve H2 eğimi, ilk beş ve kadro durumu, eşleştirilmiş hata karşılaştırmaları ve üç transfer uyum hızı ölçüldü. [Uygulama ve sonuçlar](../architecture/h2-sure-modeli-r05-sure-trendi-ve-transfer.md).
+
 ### R06 — H03: bu maçın H1 sapması ve Q1/Q2 düzeni
 
 - **Amaç:** Güncel H1'in oyuncunun alışılmış kullanımından ne kadar farklı olduğunu ölçmek.
@@ -184,35 +186,40 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 - **Kabul:** Ham H1 ve geçmiş rol biliniyorken ek fayda ölçülür. “Fazla H1 mutlaka fazla H2” kuralı dayatılmaz. H1=0 için oran taşması yoktur; güncel maç geçmiş ortalamaya dahil değildir.
 - **Bağımlılık:** R04–R05.
 
+**Uygulandı.** H1 sapması ve Q1/Q2 dağılımı 100.338 ortak oyuncu-maçta ham H1 ve rol karşılaştırmasının hatasını toplam 0,77 saniye azalttı. En kapsamlı R06 sürümü ile R05 arasında ortak 76.164 kayıtta yalnız 0,03 saniye fark ölçüldü. Ayrı Reports kaydı, R05 hatasının devre skor farkı büyüdükçe ilk beş ve yedeklerde nasıl yön değiştirdiğini gösterir. [İki rapor ve doğrulama](../architecture/h2-sure-modeli-r06-h1-sapmasi-ve-devre-farki.md).
+
+### R06 sonrasında ortak karşılaştırma düzeni
+
+R06'da devre farkı 1–5 sayıyken ilk beşin H2 süresi ortalama 36 saniye eksik, 21+ sayıyken 195 saniye fazla tahmin edildi. İlk yarıda oynamayan yedeklerde aynı iki aralıkta ortalama hata +38 ve −202 saniyeydi. Bu değerler sonraki deneyler için başlangıç ölçümüdür. [R06 sonuçları ve arşiv kimlikleri](../architecture/h2-sure-modeli-r06-h1-sapmasi-ve-devre-farki.md)
+
+- **Referans ve kapsam.** Dondurulmuş R05 birleşik tahminini (rol ağırlığı 5) ve R06'nın kullandığı R03 kaynağını esas al. R06'da 110.942 aday oyuncu-maçın 79.201'inde R05 ile karşılaştırma yapılabildi. Her yeni özellik için aynı öğreniciyi özellik kapalı ve açık olarak çalıştır. İki sürümün ortak oyuncu-maçlarındaki değişimi, ayrıca R05 ile ortak kapsamdaki sonucu göster. Her karşılaştırmanın paydasını ve kapsam dışında kalan kayıtları yaz.
+- **Zaman sınırı.** Dört sezonu Bölüm 3'teki günlük protokolle, 1 Ocak 2023'ten itibaren değerlendir. Günün maçları başlamadan önceki geçmiş ile güncel maçın Q1/Q2 bilgilerini kullan. H2 tahminini kaydet, sonra gerçekleşen Q3+Q4 ile karşılaştır.
+- **Oyuncu ve skor grupları.** Fiilen ilk beşte başlayanlar, H1'de oynayan yedekler ve H1'i 0:00 olan yedekler ayrı gösterilir. Durumu bilinmeyenler ayrı sayılır. Devredeki mutlak fark aralıkları beraberlik, 1–5, 6–10, 11–15, 16–20 ve 21+ sayıdır. Her aralıkta oyuncunun takımının önde veya geride oluşu korunur. Eksik skor ayrı sayılır.
+- **Reports çıktısı.** Toplamda, her sezonda ve ilgili alt gruplarda farklı maç sayısı ile oyuncu-maç sayısını ver. Ortalama mutlak hata (MAE) hatanın büyüklüğünü, ortalama işaretli hata (tahmin eksi gerçekleşen H2) yönünü gösterir. Düşük, yüksek ve eşit tahmin oranlarını ayrıca göster. Yöntemler arasındaki farkın belirsizliğini hesaplarken aynı maçın oyuncularını birlikte tut.
+
 ### R07 — H04: faul yükü ve etkileşimler
 
-- **Amaç:** Faulün süre/rol ile karışan ilişkisini ve eşik etkilerini incelemek.
-- **Nihai önem:** Az sayıdaki yüksek faullü maçın veya çok oynayan oyuncuların ham korelasyonu yanıltmasını sınırlar.
-- **DB/backend:** H1 faulü, Q1/Q2 ayrımı; kategori/eğri adayları; H1 süre, geçmiş rol, kadro alternatifleri ve skor farkı ile sınırlı etkileşimler.
-- **UI:** Faul düzeyi × rol görünümü; her hücrede örnek sayısı ve belirsizlik; az örnekte kesin sonuç yerine yetersiz kanıt.
-- **Çıktı:** Faul grubu ve düz çizgi/eşik temsilinin karşılaştırması.
-- **Kabul:** Aynı rol ve H1 süresi bağlamında ileri dönem fayda ölçülür; her ek faul aynı dakika kaybı yaratır varsayımı zorlanmaz. Alt grup yorumları yeterli örnek ve dönem tutarlılığıyla sınırlıdır.
-- **Bağımlılık:** R04–R06; skor etkileşiminin tam testi R09 ile birlikte.
+- **Soru.** Benzer H1 süresi ve roldeki oyuncular arasında daha çok kişisel faul yapanın H2 süresi değişiyor mu? Örneğin ilk beşte başlayıp ilk yarıda benzer dakika alan oyuncuların 1 ve 3 faulle devreye girdikleri maçları incele.
+- **Veri ve deney.** R03'ten H1 kişisel faul toplamını ve Q1/Q2 dağılımını al. H1 süresi, geçmiş rol ve kadro koşullarını sabit tutarak faul bilgisini ekle. Faul sayısını doğrudan kullanmayı ve belirli bir faul düzeyinden sonra ilişkinin değişmesine izin vermeyi karşılaştır.
+- **H2 ekranı ve Reports.** Faul düzeyi ve rol bazında gerçekleşen H2, tahmin, örnek sayısı ve hata değişimini göster. Devre farkı burada sonuç filtresidir. Örneğin faul bilgisinin ilk beşteki eksik tahmini yakın maçlarda azaltıp azaltmadığı görülebilmeli.
+- **Kabul ve bağımlılık.** R04–R06 üzerine kurulur. Ortak örneklemde faul bilgisinin ek katkısı ve sezonlar arasındaki tutarlılığı ölçülür. Yüksek faullü bir grupta az maç varsa sayı ve belirsizlik birlikte gösterilir.
 
-### R08 — H05: bütün H1 performansını fırsata göre temsil et
+**15 Kasım 2026 tarihinde tamamlandı.** Benzer H1 ve rolde 3 faul ile 1 faul arasındaki gerçekleşen H2 farkı +55,8 saniye, aynı oyuncu ve takım da eşleştirildiğinde −6,7 saniye oldu. Faul düzeyi ve çeyrek dağılımı faulsüz modele göre MAE’yi 0,24 saniye azalttı. R05 ile ortak kapsamda R05 daha düşük hata verdi. [Dört sezonluk sonuçlar ve doğrulama](../architecture/h2-sure-modeli-r07-fauller-ve-devre-farki.md).
 
-- **Amaç:** Sayı dışındaki üretimi oyuncunun normalinden ve oynama fırsatından ayrıştırmak.
-- **Nihai önem:** Daha çok oynadığı için daha fazla istatistik üreten oyuncuyu otomatik olarak “daha iyi oynadı” saymayı önler.
-- **DB/backend:** PTS, FGM/FGA, 3PM/3PA, FTM/FTA, ORB/DRB, AST, STL, BLK, TOV; ham ve normalden sapma temsilleri. Örnek başlangıç: `expectedRebounds = H1Minutes * pastReboundsPerMinute`, `reboundResidual = observed - expected`. Geçmiş oranlar az örnekte düzenlenir. Şut yüzdelerinde deneme, varsa ribaundda fırsat ve takım temposu dikkate alınır.
-- **UI:** İstatistik başına normal/beklenen/gerçek/sapma; kullanılan süre ve fırsat tabanı; ham sayı ile normalden sapmanın ayrı gösterimi.
-- **Çıktı:** Hücum, top kullanımı, ribaund ve savunma box-score alt grupları; ham/sapma/birlikte temsil deneyleri.
-- **Kabul:** Sıfır dakikaya bölme yoktur; iki dakikadaki tek olay aşırı oran yaratmaz. Bileşik “performans puanı” zorunlu değildir; kullanılacaksa ağırlıkları sadece geçmiş eğitimde öğrenilir ve ayrı test edilir. Aynı bilgiyi tekrarlayan toplam/alt kalemler kontrol edilir. H1 performansı koçun gerçek gerekçesi diye açıklanmaz.
-- **Bağımlılık:** R04 ve R06.
+### R08 — H05: ilk yarı performansı ve oyuncunun kendi normali
 
-### R09 — H06: skor farkı × geçmiş rol
+- **Soru.** Oyuncu ilk yarıda aldığı süreye göre kendi alışılmış üretimini aştığında H2 beklentisi değişiyor mu? Ribaund, top çalma veya asistteki sıra dışı bir ilk yarı da incelenir.
+- **Veri ve deney.** H1 sayı, saha içi şut, üçlük ve serbest atış isabet/denemeleri, hücum/savunma ribaundu, asist, top çalma, blok ve top kaybını kullan. Örneğin beklenen ribaundu güncel H1 dakikası × oyuncunun geçmiş dakika başı ribaundu olarak hesapla. Gözlenen eksi beklenen değer sapmadır. Aynı temel tahmine sırayla ham istatistikleri, yalnız kişisel sapmaları ve ikisini birlikte ekleyerek karşılaştır. Faul bilgisinin kullanımı tüm sürümlerde aynı olsun.
+- **H2 ekranı ve Reports.** İstatistik başına beklenen, gerçekleşen ve sapmayı göster. Hücum, top kullanımı, ribaund ve savunma gruplarının ek katkısını sezon ve devre farkı bazında raporla. Özellikle yakın maçlarda ilk beşin düşük tahmin oranı ile MAE'yi birlikte incele.
+- **Kabul ve bağımlılık.** R04 ve R06'ya dayanır. Kişisel norm yalnız geçmişten hesaplanır. Şut yüzdelerinde deneme sayısı, az dakikada oranların oynaklığı ve H1'in sıfır olduğu maçlar hesaba katılır. Aynı olayı sayan toplam ve alt kalemler kontrol edilir. Bileşik puan denenirse ağırlıkları geçmişten öğrenilir ve katkısı ayrı ölçülür.
 
-- **Amaç:** Maçın devre durumunun farklı rollerdeki oyuncular için farklı karşılıklarını öğrenmek.
-- **Nihai önem:** Büyük farkın her oyuncunun süresini aynı yönde değiştirdiği varsayımını kaldırır.
-- **DB/backend:** Takım yönünden işaretli fark, mutlak fark, geçmiş süre/ilk beş/rotasyon göstergeleri ve etkileşimler. Rol için sürekli özellikler ve açıklayıcı grafik grupları ayrı olabilir.
-- **UI:** Önde/geride ayrımıyla fark × rol grafiği ve gözlem kapsamı; rol tanımına erişim.
-- **Çıktı:** Bağımsız fark+rol ile etkileşimli temsil karşılaştırması.
-- **Kabul:** Rol güncel sezonun tamamından veya hedef H2'den hesaplanmaz. Final farkı ve sonradan oluşan garbage-time etiketi girdide yoktur. Aynı maçın takım arkadaşları bağımsız gözlemler gibi yorumlanmaz.
-- **Bağımlılık:** R04–R05.
+### R09 — H06: devre skor farkı ve oyuncu rolü
+
+- **Soru.** R06'da gözlenen hata yönü değişimini devre anında kullanmak sonraki maçların tahminini iyileştiriyor mu?
+- **Veri ve deney.** Aynı öğrenici ve oyuncu-maçlarla üç sürümü karşılaştır. Birincisi H1 ve rolü içeren temel tahmindir. İkincisi buna takım açısından devre farkının yönünü ve büyüklüğünü ekler. Üçüncüsü farkın etkisinin role göre değişmesini öğrenir. R07/R08'den kullanılan girdiler üçünde de aynı tutulur. Farka sabit dakika düzeltmesi uygulamak yerine bu ilişkiyi her tahmin gününden önceki maçlarda öğren.
+- **Geçmiş Q4 kullanımı.** Üçüncü sürümü, oyuncunun aynı takım dönemindeki önceki maçlarda Q4'e katılma sıklığı ve ortalama Q4 süresi eklenmiş haliyle ayrıca karşılaştır. Bu göstergeler son çeyrekteki kullanımı ölçer. Bu maçın Q4'ü, maç sonu farkı ve maçın sonradan yakın bitmesi yalnız sonuç verisidir. Sezonluk depth chart ayrı rol kaynağı olarak Bölüm 3'teki karara tabidir.
+- **H2 ekranı ve Reports.** Oyuncu grubu × devre farkı tablosunda üç sürümün hata büyüklüğünü, yönünü ve Q4 geçmişinin ek katkısını göster. Önde ve geride olan takımlar ayrı seçilebilsin.
+- **Kabul ve bağımlılık.** R04–R06 rol bilgisi ve R06 devre farkı raporu referanstır. Özellikle yakın maçlarda ilk beşin ve açık farkta H1'i sıfır yedeklerin hatasını kontrol et. Kazancın diğer gruplardaki hata artışı ve dört sezonun sonuçlarıyla birlikte görülebilmesi gerekir.
 
 ### R10 — Altı araştırma raporu ve inceleme UI'ı
 
@@ -265,15 +272,13 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 
 Bu dört model, aynı özellik kümesi, maçlar, oyuncular, review dışlama kuralları ve takım dakika tahsisiyle ayrı deneyler olarak karşılaştırılır. Algoritma karşılaştırması sırasında özellik seçimi değiştirilmez; farklı özellik deneyleri ayrı kaydedilir. Her model ve ayar kombinasyonu kendi raporunu üretir. Onay, karşılaştırma kapsamını kesinleştirir; modellerin uygulanmış veya R13'ün tamamlanmış olduğu anlamına gelmez.
 
-### R14 — Oynama olasılığı, beklenen süre ve ortak belirsizlik
+### R14 — Oynama olasılığı, oynarsa alacağı süre ve ortak belirsizlik
 
-- **Amaç:** Dakikayı downstream skor tahminine uygun olasılıksal çıktı haline getirmek.
-- **Nihai önem:** Sıfır süre olasılığı yüksek oyuncularda medyan ile beklenen süreyi karıştırmayı ve bağımsız oyuncu senaryolarında takım bütçesini aşmayı önler.
-- **DB/backend:** Gerekirse iki aşama: `E[M|X]=P(M>0|X)*E[M|M>0,X]`. Takım içinde ortak senaryolar; yalnız ilgili sezonun önceki günlerinde üretilen dış örneklem tahminlerinden kalibrasyon. Beklenen süre son geçerli senaryoların ortalaması olarak da üretilebilir.
-- **UI:** Oynama olasılığı, beklenen süre, medyan ve P10/P90 ayrı; aralık kapsaması/genişliği ve olasılık kalibrasyonu.
-- **Çıktı:** Sürümü belli belirsizlik/kalibrasyon raporu ve senaryo sözleşmesi.
-- **Kabul:** Her ortak senaryo 120 takım oyuncu-dakikasına uyar. Marjinal P10/P50/P90 toplamlarının ayrı ayrı 120 olması istenmez. Tahsis sonrasında kalibrasyon tekrar ölçülür. P10–P90 için başlangıç hedefi %80 ±5 yüzde puanı; yalnız geniş aralıkla kapsam elde etmek yeterli değildir.
-- **Bağımlılık:** R13 ve R11.
+- **Soru.** Özellikle H1'i 0:00 olan bir yedeğin H2'de oyuna girme ihtimali nedir? Girerse kaç dakika oynar? Devre farkı bu iki beklentiden hangisini daha iyi açıklıyor?
+- **Veri ve deney.** Tüm adaylarla H2'de oynama olasılığını, gerçekleşen H2'si pozitif olan geçmiş örneklerle oynandığında beklenen süreyi öğren. İki aşamalı adayın beklenen H2 süresi `P(H2 > 0 | X) × E[H2 | H2 > 0, X]` olur. Aynı verilerde tek süre tahminiyle karşılaştır. Devre farkını yalnız olasılık hesabına, yalnız koşullu süre hesabına ve her ikisine ekleyerek katkısını ayır. Kalibrasyon ilgili sezonda önceki günler için üretilmiş tahminlerden öğrenilir.
+- **H2 ekranı ve Reports.** Oyuncu satırında oynama olasılığı, oynarsa beklenen süre, toplam beklenen H2 ve gerçekleşen H2 yan yana gösterilir. Medyan ve P10/P90 aralığı ayrıca incelenebilir. H1'i sıfır yedekler için devre farkına göre tahmin edilen ve gerçekleşen oynama oranlarını göster.
+- **Kabul.** Oynama olasılığını tüm adaylarda gerçekleşen sıklıkla, koşullu süre hatasını gerçekten oynayanlarda değerlendir. Nihai dakika tahminini sıfırlar dahil tüm ortak kayıtlarda MAE, RMSE ve işaretli hatayla değerlendir. R11'deki tahsisten sonra kalibrasyonu tekrar ölç. Her ortak senaryo 120 takım oyuncu-dakikasına uyar. P10–P90 aralığının kapsaması (başlangıç hedefi %80 ±5 yüzde puanı) genişliğiyle birlikte raporlanır.
+- **Bağımlılık.** R11 takım dakika tahsisi ve R13 model karşılaştırması. R06 ve R09 alt grup sonuçları, hangi durumda hangi aşamanın iyileştiğini incelemek için kullanılır.
 
 ### R15 — Deney yönetimi ve anlaşılır UI
 
@@ -358,16 +363,16 @@ Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden ür
 - [x] R02 Kaynak ve zaman kanıtı envanteri.
 - [x] R03 Sürümlü ortak oyuncu-maç snapshot'ı.
 - [x] R04 Geçmiş H1/H2 ve depth chart rol analizi. [Dört sezonluk rapor](../architecture/h2-sure-modeli-r04-h1-h2-rol-analizi.md).
-- [ ] R05 H02 trend, rol ve kadro fırsatı.
-- [ ] R06 H03 güncel H1 sapması.
-- [ ] R07 H04 faul yükü.
-- [ ] R08 H05 bütün H1 performansı.
-- [ ] R09 H06 skor farkı × rol.
+- [x] R05 Süre trendi, rol ve transfer sonrası uyum. [Dört sezonluk sonuçlar](../architecture/h2-sure-modeli-r05-sure-trendi-ve-transfer.md).
+- [x] R06 H03 güncel H1 sapması, Q1/Q2 dağılımı ve devre farkı hata incelemesi. [Sonuçlar](../architecture/h2-sure-modeli-r06-h1-sapmasi-ve-devre-farki.md).
+- [x] R07 H04 faul yükünün ek katkısı ve devre farkına göre hata. [Sonuç raporu](../architecture/h2-sure-modeli-r07-fauller-ve-devre-farki.md).
+- [ ] R08 H05 oyuncunun kendi normaline göre H1 performansının ek katkısı.
+- [ ] R09 H06 devre farkı, rol etkileşimi ve geçmiş Q4 kullanımı.
 - [ ] R10 Altı araştırma raporu ve inceleme UI'ı.
 - [ ] R11 Referanslar ve ortak dakika tahsisi.
 - [ ] R12 Kontrollü özellik katkısı deneyleri.
 - [ ] R13 Ridge, Random Forest, CatBoost ve EBM karşılaştırması.
-- [ ] R14 Oynama olasılığı ve ortak belirsizlik.
+- [ ] R14 Oyuna girme olasılığı, oynarsa beklenen süre ve ortak belirsizlik.
 - [ ] R15 Deney yönetimi ve UI akışı.
 - [ ] R16 Tam sezon/işletim doğrulaması ve seçim kararı.
 - [ ] R17 Dört sezon model karşılaştırma raporlarını kapat.

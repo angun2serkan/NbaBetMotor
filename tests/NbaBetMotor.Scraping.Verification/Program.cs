@@ -6,6 +6,24 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Playwright;
 using NbaBetMotor.Infrastructure.Scraping;
 
+if (args.SequenceEqual(new[] { "--h2-r07-analysis-only" }))
+{
+    R07AnalysisVerification.Run();
+    return;
+}
+
+if (args.SequenceEqual(new[] { "--h2-r06-analysis-only" }))
+{
+    R06AnalysisVerification.Run();
+    return;
+}
+
+if (args.SequenceEqual(new[] { "--h2-r05-analysis-only" }))
+{
+    R05AnalysisVerification.Run();
+    return;
+}
+
 if (args.SequenceEqual(new[] { "--h2-r04-analysis-only" }))
 {
     R04AnalysisVerification.Run();

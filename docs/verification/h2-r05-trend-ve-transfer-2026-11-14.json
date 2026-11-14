@@ -1,0 +1,3731 @@
+{
+  "defaultReport": {
+    "id": "ac13c237-6711-4989-8680-07f7115529c4",
+    "title": "R05 · Süre trendi ve kadro · ±1 dk · en az 5 maç · rol ağırlığı 5 · 2026-11-14 18:18 UTC",
+    "createdAt": "2026-11-14T18:18:54.963992+00:00",
+    "sourceRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+    "sourceInputHash": "7c943b99d4beb5c1ad838221a20b8649a0bddf408ca6b6c089472b2b67bbeb0d",
+    "sourceTargetHash": "907c0a2de506d65c01b03b17561198d1b1184a901973b23da5cb449e27b06433",
+    "toleranceSeconds": 60,
+    "minGames": 5,
+    "peerWeight": 5,
+    "seasons": [
+      {
+        "seasonEndYear": 2023,
+        "games": 684,
+        "historyOnlyGames": 545,
+        "playerGames": 17344,
+        "dataHash": "c482947ac2a3079cdf320fa32ee6cb8c9c4e09d0e3c152f9abe92733ebc4f46c",
+        "forecastHash": "2c5c15cef284955d493ae4141f8a7904a0d7b99cb6eab569a41984f25c8db4e8",
+        "evaluation": {
+          "games": 684,
+          "playerGames": 17344,
+          "validTargets": 17344,
+          "methods": [
+            {
+              "method": "recent",
+              "scored": 17225,
+              "maeSeconds": 213.814297048863,
+              "biasSeconds": -4.403696178035806
+            },
+            {
+              "method": "trend",
+              "scored": 17225,
+              "maeSeconds": 231.44051792232958,
+              "biasSeconds": -0.07637595109295621
+            },
+            {
+              "method": "context",
+              "scored": 17225,
+              "maeSeconds": 231.61659068208954,
+              "biasSeconds": -0.03239287281546252
+            },
+            {
+              "method": "personal",
+              "scored": 10459,
+              "maeSeconds": 160.4438934023184,
+              "biasSeconds": -1.0108073005061353
+            },
+            {
+              "method": "peer",
+              "scored": 13434,
+              "maeSeconds": 176.51563536605315,
+              "biasSeconds": 1.5645790206832115
+            },
+            {
+              "method": "blended",
+              "scored": 14592,
+              "maeSeconds": 169.64063119845687,
+              "biasSeconds": 0.10184457438662263
+            },
+            {
+              "method": "r04",
+              "scored": 12240,
+              "maeSeconds": 165.4603444956755,
+              "biasSeconds": -1.2444886220977176
+            }
+          ],
+          "comparisons": [
+            {
+              "reference": "recent",
+              "candidate": "trend",
+              "paired": 17225,
+              "changed": 15574,
+              "referenceMaeSeconds": 213.814297048863,
+              "candidateMaeSeconds": 231.44051792232958,
+              "gainSeconds": -17.626220873466565
+            },
+            {
+              "reference": "trend",
+              "candidate": "context",
+              "paired": 17225,
+              "changed": 1075,
+              "referenceMaeSeconds": 231.44051792232958,
+              "candidateMaeSeconds": 231.61659068208954,
+              "gainSeconds": -0.17607275975996117
+            },
+            {
+              "reference": "recent",
+              "candidate": "context",
+              "paired": 17225,
+              "changed": 15642,
+              "referenceMaeSeconds": 213.814297048863,
+              "candidateMaeSeconds": 231.61659068208954,
+              "gainSeconds": -17.802293633226526
+            },
+            {
+              "reference": "r04",
+              "candidate": "context",
+              "paired": 12204,
+              "changed": 12061,
+              "referenceMaeSeconds": 165.5972400728886,
+              "candidateMaeSeconds": 208.9096477520193,
+              "gainSeconds": -43.3124076791307
+            },
+            {
+              "reference": "personal",
+              "candidate": "blended",
+              "paired": 10459,
+              "changed": 9301,
+              "referenceMaeSeconds": 160.4438934023184,
+              "candidateMaeSeconds": 159.2574230030348,
+              "gainSeconds": 1.1864703992835928
+            },
+            {
+              "reference": "peer",
+              "candidate": "blended",
+              "paired": 13434,
+              "changed": 12394,
+              "referenceMaeSeconds": 176.51563536605315,
+              "candidateMaeSeconds": 168.66345709553866,
+              "gainSeconds": 7.852178270514486
+            }
+          ],
+          "transferStages": [
+            {
+              "stage": "1-5",
+              "playerGames": 340,
+              "validTargets": 340,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 271,
+                  "maeSeconds": 228.4920049200492,
+                  "biasSeconds": -37.53874538745387
+                },
+                {
+                  "method": "trend",
+                  "scored": 271,
+                  "maeSeconds": 228.4920049200492,
+                  "biasSeconds": -37.53874538745387
+                },
+                {
+                  "method": "context",
+                  "scored": 271,
+                  "maeSeconds": 228.4920049200492,
+                  "biasSeconds": -37.53874538745387
+                },
+                {
+                  "method": "personal",
+                  "scored": 0,
+                  "maeSeconds": null,
+                  "biasSeconds": null
+                },
+                {
+                  "method": "peer",
+                  "scored": 269,
+                  "maeSeconds": 176.12674946019612,
+                  "biasSeconds": 5.174127498977717
+                },
+                {
+                  "method": "blended",
+                  "scored": 269,
+                  "maeSeconds": 172.84825770256066,
+                  "biasSeconds": 2.6933053738595985
+                },
+                {
+                  "method": "r04",
+                  "scored": 173,
+                  "maeSeconds": 150.03049574100442,
+                  "biasSeconds": -6.162592111200705
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 271,
+                  "changed": 0,
+                  "referenceMaeSeconds": 228.4920049200492,
+                  "candidateMaeSeconds": 228.4920049200492,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 271,
+                  "changed": 0,
+                  "referenceMaeSeconds": 228.4920049200492,
+                  "candidateMaeSeconds": 228.4920049200492,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 271,
+                  "changed": 0,
+                  "referenceMaeSeconds": 228.4920049200492,
+                  "candidateMaeSeconds": 228.4920049200492,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 137,
+                  "changed": 131,
+                  "referenceMaeSeconds": 158.17063493181112,
+                  "candidateMaeSeconds": 196.9257907542579,
+                  "gainSeconds": -38.75515582244677
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 0,
+                  "changed": 0,
+                  "referenceMaeSeconds": null,
+                  "candidateMaeSeconds": null,
+                  "gainSeconds": null
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 269,
+                  "changed": 135,
+                  "referenceMaeSeconds": 176.12674946019612,
+                  "candidateMaeSeconds": 172.84825770256066,
+                  "gainSeconds": 3.2784917576354644
+                }
+              ]
+            },
+            {
+              "stage": "6-10",
+              "playerGames": 326,
+              "validTargets": 326,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 326,
+                  "maeSeconds": 208.26687116564435,
+                  "biasSeconds": -21.044785276073604
+                },
+                {
+                  "method": "trend",
+                  "scored": 326,
+                  "maeSeconds": 208.26687116564435,
+                  "biasSeconds": -21.044785276073604
+                },
+                {
+                  "method": "context",
+                  "scored": 326,
+                  "maeSeconds": 208.26687116564435,
+                  "biasSeconds": -21.044785276073604
+                },
+                {
+                  "method": "personal",
+                  "scored": 74,
+                  "maeSeconds": 123.35403796653793,
+                  "biasSeconds": 33.76913878163878
+                },
+                {
+                  "method": "peer",
+                  "scored": 256,
+                  "maeSeconds": 178.01437758408315,
+                  "biasSeconds": -4.09388749594738
+                },
+                {
+                  "method": "blended",
+                  "scored": 258,
+                  "maeSeconds": 179.2845196797111,
+                  "biasSeconds": -6.109609159706975
+                },
+                {
+                  "method": "r04",
+                  "scored": 179,
+                  "maeSeconds": 156.2156288189048,
+                  "biasSeconds": -2.9614140677800584
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 326,
+                  "changed": 0,
+                  "referenceMaeSeconds": 208.26687116564435,
+                  "candidateMaeSeconds": 208.26687116564435,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 326,
+                  "changed": 0,
+                  "referenceMaeSeconds": 208.26687116564435,
+                  "candidateMaeSeconds": 208.26687116564435,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 326,
+                  "changed": 0,
+                  "referenceMaeSeconds": 208.26687116564435,
+                  "candidateMaeSeconds": 208.26687116564435,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 179,
+                  "changed": 176,
+                  "referenceMaeSeconds": 156.2156288189048,
+                  "candidateMaeSeconds": 178.8391061452513,
+                  "gainSeconds": -22.62347732634649
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 74,
+                  "changed": 72,
+                  "referenceMaeSeconds": 123.35403796653793,
+                  "candidateMaeSeconds": 117.7928019990164,
+                  "gainSeconds": 5.561235967521526
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 256,
+                  "changed": 204,
+                  "referenceMaeSeconds": 178.01437758408315,
+                  "candidateMaeSeconds": 178.26929457304217,
+                  "gainSeconds": -0.2549169889590246
+                }
+              ]
+            },
+            {
+              "stage": "11+",
+              "playerGames": 835,
+              "validTargets": 835,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 835,
+                  "maeSeconds": 230.2136526946108,
+                  "biasSeconds": -17.772455089820347
+                },
+                {
+                  "method": "trend",
+                  "scored": 835,
+                  "maeSeconds": 241.77145345672275,
+                  "biasSeconds": -7.639629831246608
+                },
+                {
+                  "method": "context",
+                  "scored": 835,
+                  "maeSeconds": 241.77866708142142,
+                  "biasSeconds": -7.257406226508033
+                },
+                {
+                  "method": "personal",
+                  "scored": 295,
+                  "maeSeconds": 161.4760574074656,
+                  "biasSeconds": -15.622663614272643
+                },
+                {
+                  "method": "peer",
+                  "scored": 673,
+                  "maeSeconds": 192.39021222378776,
+                  "biasSeconds": -4.637472314269211
+                },
+                {
+                  "method": "blended",
+                  "scored": 701,
+                  "maeSeconds": 183.0820034234571,
+                  "biasSeconds": -6.463444015186009
+                },
+                {
+                  "method": "r04",
+                  "scored": 538,
+                  "maeSeconds": 181.2232205591194,
+                  "biasSeconds": -11.595066402522132
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 835,
+                  "changed": 808,
+                  "referenceMaeSeconds": 230.2136526946108,
+                  "candidateMaeSeconds": 241.77145345672275,
+                  "gainSeconds": -11.557800762111953
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 835,
+                  "changed": 4,
+                  "referenceMaeSeconds": 241.77145345672275,
+                  "candidateMaeSeconds": 241.77866708142142,
+                  "gainSeconds": -0.007213624698664489
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 835,
+                  "changed": 808,
+                  "referenceMaeSeconds": 230.2136526946108,
+                  "candidateMaeSeconds": 241.77866708142142,
+                  "gainSeconds": -11.565014386810617
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 538,
+                  "changed": 531,
+                  "referenceMaeSeconds": 181.2232205591194,
+                  "candidateMaeSeconds": 227.05381161589332,
+                  "gainSeconds": -45.830591056773926
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 295,
+                  "changed": 267,
+                  "referenceMaeSeconds": 161.4760574074656,
+                  "candidateMaeSeconds": 164.68595665908185,
+                  "gainSeconds": -3.209899251616264
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 673,
+                  "changed": 563,
+                  "referenceMaeSeconds": 192.39021222378776,
+                  "candidateMaeSeconds": 182.80942842582368,
+                  "gainSeconds": 9.580783797964074
+                }
+              ]
+            }
+          ]
+        },
+        "transferExamples": [
+          {
+            "gameId": 546,
+            "gameDate": "2023-01-02",
+            "playerId": 569,
+            "playerName": "A.J. Lawson",
+            "teamSeasonId": 19,
+            "teamName": "Dallas Mavericks",
+            "teamGameNumber": 4,
+            "personalMatches": 3,
+            "peerMatches": 35
+          },
+          {
+            "gameId": 584,
+            "gameDate": "2023-01-07",
+            "playerId": 569,
+            "playerName": "A.J. Lawson",
+            "teamSeasonId": 19,
+            "teamName": "Dallas Mavericks",
+            "teamGameNumber": 6,
+            "personalMatches": 5,
+            "peerMatches": 37
+          },
+          {
+            "gameId": 549,
+            "gameDate": "2023-01-02",
+            "playerId": 40,
+            "playerName": "Matt Ryan",
+            "teamSeasonId": 18,
+            "teamName": "Minnesota Timberwolves",
+            "teamGameNumber": 14,
+            "personalMatches": 1,
+            "peerMatches": 7
+          }
+        ]
+      },
+      {
+        "seasonEndYear": 2024,
+        "games": 1224,
+        "historyOnlyGames": 0,
+        "playerGames": 31557,
+        "dataHash": "c7ab3b3c777b0fa3fd6760c6e140dd620b88c63b98b3564f3ce0c2f9e116be02",
+        "forecastHash": "3a8ae2fc048b8bb3432622a2c9689863bab4e1d397d864edae0403bd175c3435",
+        "evaluation": {
+          "games": 1224,
+          "playerGames": 31557,
+          "validTargets": 31557,
+          "methods": [
+            {
+              "method": "recent",
+              "scored": 30885,
+              "maeSeconds": 213.64766715233813,
+              "biasSeconds": -5.0159181911392015
+            },
+            {
+              "method": "trend",
+              "scored": 30885,
+              "maeSeconds": 229.28330139667557,
+              "biasSeconds": 1.566101912765335
+            },
+            {
+              "method": "context",
+              "scored": 30885,
+              "maeSeconds": 229.47552388219106,
+              "biasSeconds": 1.798406584593048
+            },
+            {
+              "method": "personal",
+              "scored": 15228,
+              "maeSeconds": 169.24199071365845,
+              "biasSeconds": -3.3930833093357307
+            },
+            {
+              "method": "peer",
+              "scored": 20129,
+              "maeSeconds": 182.62468691527192,
+              "biasSeconds": -7.104721595726575
+            },
+            {
+              "method": "blended",
+              "scored": 22033,
+              "maeSeconds": 176.8316012668673,
+              "biasSeconds": -5.30202379322821
+            },
+            {
+              "method": "r04",
+              "scored": 17583,
+              "maeSeconds": 171.82356965916506,
+              "biasSeconds": -5.226276329055282
+            }
+          ],
+          "comparisons": [
+            {
+              "reference": "recent",
+              "candidate": "trend",
+              "paired": 30885,
+              "changed": 24602,
+              "referenceMaeSeconds": 213.64766715233813,
+              "candidateMaeSeconds": 229.28330139667557,
+              "gainSeconds": -15.635634244337439
+            },
+            {
+              "reference": "trend",
+              "candidate": "context",
+              "paired": 30885,
+              "changed": 1538,
+              "referenceMaeSeconds": 229.28330139667557,
+              "candidateMaeSeconds": 229.47552388219106,
+              "gainSeconds": -0.1922224855154866
+            },
+            {
+              "reference": "recent",
+              "candidate": "context",
+              "paired": 30885,
+              "changed": 24647,
+              "referenceMaeSeconds": 213.64766715233813,
+              "candidateMaeSeconds": 229.47552388219106,
+              "gainSeconds": -15.827856729852925
+            },
+            {
+              "reference": "r04",
+              "candidate": "context",
+              "paired": 17541,
+              "changed": 17267,
+              "referenceMaeSeconds": 171.90062798666563,
+              "candidateMaeSeconds": 209.11969337353145,
+              "gainSeconds": -37.21906538686582
+            },
+            {
+              "reference": "personal",
+              "candidate": "blended",
+              "paired": 15228,
+              "changed": 13296,
+              "referenceMaeSeconds": 169.24199071365845,
+              "candidateMaeSeconds": 168.04375242035923,
+              "gainSeconds": 1.1982382932992266
+            },
+            {
+              "reference": "peer",
+              "candidate": "blended",
+              "paired": 20129,
+              "changed": 18507,
+              "referenceMaeSeconds": 182.62468691527192,
+              "candidateMaeSeconds": 175.92374001655233,
+              "gainSeconds": 6.700946898719593
+            }
+          ],
+          "transferStages": [
+            {
+              "stage": "1-5",
+              "playerGames": 1118,
+              "validTargets": 1118,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 888,
+                  "maeSeconds": 206.5124812312313,
+                  "biasSeconds": -26.043637387387403
+                },
+                {
+                  "method": "trend",
+                  "scored": 888,
+                  "maeSeconds": 206.5124812312313,
+                  "biasSeconds": -26.043637387387403
+                },
+                {
+                  "method": "context",
+                  "scored": 888,
+                  "maeSeconds": 206.5124812312313,
+                  "biasSeconds": -26.043637387387403
+                },
+                {
+                  "method": "personal",
+                  "scored": 0,
+                  "maeSeconds": null,
+                  "biasSeconds": null
+                },
+                {
+                  "method": "peer",
+                  "scored": 468,
+                  "maeSeconds": 160.5483751096184,
+                  "biasSeconds": -11.358121522483005
+                },
+                {
+                  "method": "blended",
+                  "scored": 468,
+                  "maeSeconds": 158.58653247600895,
+                  "biasSeconds": -12.750711229620556
+                },
+                {
+                  "method": "r04",
+                  "scored": 202,
+                  "maeSeconds": 153.8266924635026,
+                  "biasSeconds": -4.69294272702411
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 888,
+                  "changed": 0,
+                  "referenceMaeSeconds": 206.5124812312313,
+                  "candidateMaeSeconds": 206.5124812312313,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 888,
+                  "changed": 0,
+                  "referenceMaeSeconds": 206.5124812312313,
+                  "candidateMaeSeconds": 206.5124812312313,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 888,
+                  "changed": 0,
+                  "referenceMaeSeconds": 206.5124812312313,
+                  "candidateMaeSeconds": 206.5124812312313,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 160,
+                  "changed": 158,
+                  "referenceMaeSeconds": 157.55051296644186,
+                  "candidateMaeSeconds": 186.01718749999998,
+                  "gainSeconds": -28.46667453355812
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 0,
+                  "changed": 0,
+                  "referenceMaeSeconds": null,
+                  "candidateMaeSeconds": null,
+                  "gainSeconds": null
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 468,
+                  "changed": 259,
+                  "referenceMaeSeconds": 160.5483751096184,
+                  "candidateMaeSeconds": 158.58653247600895,
+                  "gainSeconds": 1.96184263360945
+                }
+              ]
+            },
+            {
+              "stage": "6-10",
+              "playerGames": 1004,
+              "validTargets": 1004,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 1004,
+                  "maeSeconds": 205.70776892430274,
+                  "biasSeconds": -2.8300796812749014
+                },
+                {
+                  "method": "trend",
+                  "scored": 1004,
+                  "maeSeconds": 205.70776892430274,
+                  "biasSeconds": -2.8300796812749014
+                },
+                {
+                  "method": "context",
+                  "scored": 1004,
+                  "maeSeconds": 205.70776892430274,
+                  "biasSeconds": -2.8300796812749014
+                },
+                {
+                  "method": "personal",
+                  "scored": 236,
+                  "maeSeconds": 118.22994686575204,
+                  "biasSeconds": 10.45182943233791
+                },
+                {
+                  "method": "peer",
+                  "scored": 553,
+                  "maeSeconds": 155.8406254673901,
+                  "biasSeconds": 7.305952903432144
+                },
+                {
+                  "method": "blended",
+                  "scored": 585,
+                  "maeSeconds": 153.2515472214254,
+                  "biasSeconds": 7.055363578118095
+                },
+                {
+                  "method": "r04",
+                  "scored": 387,
+                  "maeSeconds": 138.7694749024024,
+                  "biasSeconds": 18.531695642121765
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 1004,
+                  "changed": 0,
+                  "referenceMaeSeconds": 205.70776892430274,
+                  "candidateMaeSeconds": 205.70776892430274,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 1004,
+                  "changed": 0,
+                  "referenceMaeSeconds": 205.70776892430274,
+                  "candidateMaeSeconds": 205.70776892430274,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 1004,
+                  "changed": 0,
+                  "referenceMaeSeconds": 205.70776892430274,
+                  "candidateMaeSeconds": 205.70776892430274,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 387,
+                  "changed": 333,
+                  "referenceMaeSeconds": 138.7694749024024,
+                  "candidateMaeSeconds": 154.3839793281654,
+                  "gainSeconds": -15.614504425762988
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 236,
+                  "changed": 204,
+                  "referenceMaeSeconds": 118.22994686575204,
+                  "candidateMaeSeconds": 121.19644552724168,
+                  "gainSeconds": -2.966498661489638
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 553,
+                  "changed": 452,
+                  "referenceMaeSeconds": 155.8406254673901,
+                  "candidateMaeSeconds": 153.12274025791882,
+                  "gainSeconds": 2.717885209471291
+                }
+              ]
+            },
+            {
+              "stage": "11+",
+              "playerGames": 6315,
+              "validTargets": 6315,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 6315,
+                  "maeSeconds": 214.82004750593813,
+                  "biasSeconds": -1.9515122723673834
+                },
+                {
+                  "method": "trend",
+                  "scored": 6315,
+                  "maeSeconds": 232.53711653350504,
+                  "biasSeconds": 5.60454905348018
+                },
+                {
+                  "method": "context",
+                  "scored": 6315,
+                  "maeSeconds": 232.99518373276362,
+                  "biasSeconds": 6.226878874097229
+                },
+                {
+                  "method": "personal",
+                  "scored": 3441,
+                  "maeSeconds": 167.83612194532486,
+                  "biasSeconds": 4.251970151524639
+                },
+                {
+                  "method": "peer",
+                  "scored": 4507,
+                  "maeSeconds": 180.2956376181991,
+                  "biasSeconds": 4.494266859827139
+                },
+                {
+                  "method": "blended",
+                  "scored": 4909,
+                  "maeSeconds": 175.44731394544124,
+                  "biasSeconds": 4.068601926678574
+                },
+                {
+                  "method": "r04",
+                  "scored": 3993,
+                  "maeSeconds": 169.8248194237477,
+                  "biasSeconds": 0.32209092901317676
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 6315,
+                  "changed": 6046,
+                  "referenceMaeSeconds": 214.82004750593813,
+                  "candidateMaeSeconds": 232.53711653350504,
+                  "gainSeconds": -17.717069027566907
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 6315,
+                  "changed": 534,
+                  "referenceMaeSeconds": 232.53711653350504,
+                  "candidateMaeSeconds": 232.99518373276362,
+                  "gainSeconds": -0.4580671992585792
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 6315,
+                  "changed": 6061,
+                  "referenceMaeSeconds": 214.82004750593813,
+                  "candidateMaeSeconds": 232.99518373276362,
+                  "gainSeconds": -18.175136226825487
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 3993,
+                  "changed": 3941,
+                  "referenceMaeSeconds": 169.8248194237477,
+                  "candidateMaeSeconds": 211.4757379504246,
+                  "gainSeconds": -41.65091852667689
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 3441,
+                  "changed": 3039,
+                  "referenceMaeSeconds": 167.83612194532486,
+                  "candidateMaeSeconds": 166.77701885424236,
+                  "gainSeconds": 1.0591030910825054
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 4507,
+                  "changed": 4194,
+                  "referenceMaeSeconds": 180.2956376181991,
+                  "candidateMaeSeconds": 173.16198629249945,
+                  "gainSeconds": 7.133651325699645
+                }
+              ]
+            }
+          ]
+        },
+        "transferExamples": [
+          {
+            "gameId": 1303,
+            "gameDate": "2023-11-03",
+            "playerId": 224,
+            "playerName": "Braxton Key",
+            "teamSeasonId": 32,
+            "teamName": "Denver Nuggets",
+            "teamGameNumber": 5,
+            "personalMatches": 4,
+            "peerMatches": 5
+          },
+          {
+            "gameId": 1299,
+            "gameDate": "2023-11-02",
+            "playerId": 180,
+            "playerName": "Garrett Temple",
+            "teamSeasonId": 56,
+            "teamName": "Toronto Raptors",
+            "teamGameNumber": 6,
+            "personalMatches": 5,
+            "peerMatches": 5
+          },
+          {
+            "gameId": 1365,
+            "gameDate": "2023-11-12",
+            "playerId": 220,
+            "playerName": "Cory Joseph",
+            "teamSeasonId": 34,
+            "teamName": "Golden State Warriors",
+            "teamGameNumber": 11,
+            "personalMatches": 9,
+            "peerMatches": 4
+          }
+        ]
+      },
+      {
+        "seasonEndYear": 2025,
+        "games": 1227,
+        "historyOnlyGames": 0,
+        "playerGames": 31207,
+        "dataHash": "98cc717f84f6b4cd151c91188fbbe00f7a7d037cbfd4666e10fee55e96dac28f",
+        "forecastHash": "33ccbb74e28560b8703fe3d4a4884602a42cbd16c516613f8286f909daa52b69",
+        "evaluation": {
+          "games": 1227,
+          "playerGames": 31207,
+          "validTargets": 31207,
+          "methods": [
+            {
+              "method": "recent",
+              "scored": 30541,
+              "maeSeconds": 212.52306680637017,
+              "biasSeconds": -6.724986629994687
+            },
+            {
+              "method": "trend",
+              "scored": 30541,
+              "maeSeconds": 228.34032765691163,
+              "biasSeconds": -0.1107786056101487
+            },
+            {
+              "method": "context",
+              "scored": 30541,
+              "maeSeconds": 228.52560188267208,
+              "biasSeconds": 0.05688162243821161
+            },
+            {
+              "method": "personal",
+              "scored": 14438,
+              "maeSeconds": 165.69330536250746,
+              "biasSeconds": 2.541271095225997
+            },
+            {
+              "method": "peer",
+              "scored": 19444,
+              "maeSeconds": 179.01225125484376,
+              "biasSeconds": -2.2323216611276577
+            },
+            {
+              "method": "blended",
+              "scored": 21530,
+              "maeSeconds": 173.5375678123701,
+              "biasSeconds": -1.7962952233077598
+            },
+            {
+              "method": "r04",
+              "scored": 17129,
+              "maeSeconds": 168.58344696122788,
+              "biasSeconds": 0.1861335034390511
+            }
+          ],
+          "comparisons": [
+            {
+              "reference": "recent",
+              "candidate": "trend",
+              "paired": 30541,
+              "changed": 24226,
+              "referenceMaeSeconds": 212.52306680637017,
+              "candidateMaeSeconds": 228.34032765691163,
+              "gainSeconds": -15.817260850541459
+            },
+            {
+              "reference": "trend",
+              "candidate": "context",
+              "paired": 30541,
+              "changed": 1469,
+              "referenceMaeSeconds": 228.34032765691163,
+              "candidateMaeSeconds": 228.52560188267208,
+              "gainSeconds": -0.18527422576045183
+            },
+            {
+              "reference": "recent",
+              "candidate": "context",
+              "paired": 30541,
+              "changed": 24287,
+              "referenceMaeSeconds": 212.52306680637017,
+              "candidateMaeSeconds": 228.52560188267208,
+              "gainSeconds": -16.00253507630191
+            },
+            {
+              "reference": "r04",
+              "candidate": "context",
+              "paired": 17088,
+              "changed": 16748,
+              "referenceMaeSeconds": 168.59475847584005,
+              "candidateMaeSeconds": 208.1336793749561,
+              "gainSeconds": -39.53892089911605
+            },
+            {
+              "reference": "personal",
+              "candidate": "blended",
+              "paired": 14438,
+              "changed": 12294,
+              "referenceMaeSeconds": 165.69330536250746,
+              "candidateMaeSeconds": 164.61874073447987,
+              "gainSeconds": 1.0745646280275878
+            },
+            {
+              "reference": "peer",
+              "candidate": "blended",
+              "paired": 19444,
+              "changed": 17629,
+              "referenceMaeSeconds": 179.01225125484376,
+              "candidateMaeSeconds": 172.44044206135936,
+              "gainSeconds": 6.571809193484398
+            }
+          ],
+          "transferStages": [
+            {
+              "stage": "1-5",
+              "playerGames": 1013,
+              "validTargets": 1013,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 804,
+                  "maeSeconds": 203.3752072968491,
+                  "biasSeconds": -39.632877280265326
+                },
+                {
+                  "method": "trend",
+                  "scored": 804,
+                  "maeSeconds": 203.3752072968491,
+                  "biasSeconds": -39.632877280265326
+                },
+                {
+                  "method": "context",
+                  "scored": 804,
+                  "maeSeconds": 203.3752072968491,
+                  "biasSeconds": -39.632877280265326
+                },
+                {
+                  "method": "personal",
+                  "scored": 0,
+                  "maeSeconds": null,
+                  "biasSeconds": null
+                },
+                {
+                  "method": "peer",
+                  "scored": 493,
+                  "maeSeconds": 165.7918844154527,
+                  "biasSeconds": -25.775997448893786
+                },
+                {
+                  "method": "blended",
+                  "scored": 493,
+                  "maeSeconds": 164.84308074104572,
+                  "biasSeconds": -26.4587125073504
+                },
+                {
+                  "method": "r04",
+                  "scored": 228,
+                  "maeSeconds": 157.5861940518781,
+                  "biasSeconds": -12.121494498759324
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 804,
+                  "changed": 0,
+                  "referenceMaeSeconds": 203.3752072968491,
+                  "candidateMaeSeconds": 203.3752072968491,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 804,
+                  "changed": 0,
+                  "referenceMaeSeconds": 203.3752072968491,
+                  "candidateMaeSeconds": 203.3752072968491,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 804,
+                  "changed": 0,
+                  "referenceMaeSeconds": 203.3752072968491,
+                  "candidateMaeSeconds": 203.3752072968491,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 187,
+                  "changed": 180,
+                  "referenceMaeSeconds": 156.20867422518566,
+                  "candidateMaeSeconds": 194.2321746880571,
+                  "gainSeconds": -38.02350046287145
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 0,
+                  "changed": 0,
+                  "referenceMaeSeconds": null,
+                  "candidateMaeSeconds": null,
+                  "gainSeconds": null
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 493,
+                  "changed": 243,
+                  "referenceMaeSeconds": 165.7918844154527,
+                  "candidateMaeSeconds": 164.84308074104572,
+                  "gainSeconds": 0.9488036744069746
+                }
+              ]
+            },
+            {
+              "stage": "6-10",
+              "playerGames": 925,
+              "validTargets": 925,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 925,
+                  "maeSeconds": 208.24735135135163,
+                  "biasSeconds": -11.859891891891895
+                },
+                {
+                  "method": "trend",
+                  "scored": 925,
+                  "maeSeconds": 208.24735135135163,
+                  "biasSeconds": -11.859891891891895
+                },
+                {
+                  "method": "context",
+                  "scored": 925,
+                  "maeSeconds": 208.24735135135163,
+                  "biasSeconds": -11.859891891891895
+                },
+                {
+                  "method": "personal",
+                  "scored": 196,
+                  "maeSeconds": 107.68243237771307,
+                  "biasSeconds": 7.711481616456108
+                },
+                {
+                  "method": "peer",
+                  "scored": 571,
+                  "maeSeconds": 157.5593684044136,
+                  "biasSeconds": -7.8210946087804505
+                },
+                {
+                  "method": "blended",
+                  "scored": 593,
+                  "maeSeconds": 156.11665274303826,
+                  "biasSeconds": -5.866610199521935
+                },
+                {
+                  "method": "r04",
+                  "scored": 361,
+                  "maeSeconds": 145.942760665625,
+                  "biasSeconds": -8.921717205439046
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 925,
+                  "changed": 0,
+                  "referenceMaeSeconds": 208.24735135135163,
+                  "candidateMaeSeconds": 208.24735135135163,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 925,
+                  "changed": 0,
+                  "referenceMaeSeconds": 208.24735135135163,
+                  "candidateMaeSeconds": 208.24735135135163,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 925,
+                  "changed": 0,
+                  "referenceMaeSeconds": 208.24735135135163,
+                  "candidateMaeSeconds": 208.24735135135163,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 361,
+                  "changed": 324,
+                  "referenceMaeSeconds": 145.942760665625,
+                  "candidateMaeSeconds": 164.94127423822707,
+                  "gainSeconds": -18.998513572602064
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 196,
+                  "changed": 173,
+                  "referenceMaeSeconds": 107.68243237771307,
+                  "candidateMaeSeconds": 108.15566277371491,
+                  "gainSeconds": -0.47323039600183847
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 571,
+                  "changed": 451,
+                  "referenceMaeSeconds": 157.5593684044136,
+                  "candidateMaeSeconds": 156.71769465507924,
+                  "gainSeconds": 0.8416737493343476
+                }
+              ]
+            },
+            {
+              "stage": "11+",
+              "playerGames": 5443,
+              "validTargets": 5443,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 5443,
+                  "maeSeconds": 215.2896196950213,
+                  "biasSeconds": -3.7244534264192497
+                },
+                {
+                  "method": "trend",
+                  "scored": 5443,
+                  "maeSeconds": 234.14997745227345,
+                  "biasSeconds": 6.319168907520917
+                },
+                {
+                  "method": "context",
+                  "scored": 5443,
+                  "maeSeconds": 234.2120166094924,
+                  "biasSeconds": 6.620002346582969
+                },
+                {
+                  "method": "personal",
+                  "scored": 2846,
+                  "maeSeconds": 157.66813600036988,
+                  "biasSeconds": 10.829743178139026
+                },
+                {
+                  "method": "peer",
+                  "scored": 3638,
+                  "maeSeconds": 178.97499917843408,
+                  "biasSeconds": 18.25320715950098
+                },
+                {
+                  "method": "blended",
+                  "scored": 4123,
+                  "maeSeconds": 170.671518702747,
+                  "biasSeconds": 8.645466840698019
+                },
+                {
+                  "method": "r04",
+                  "scored": 3431,
+                  "maeSeconds": 163.15214871695397,
+                  "biasSeconds": 4.801752933048674
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 5443,
+                  "changed": 5200,
+                  "referenceMaeSeconds": 215.2896196950213,
+                  "candidateMaeSeconds": 234.14997745227345,
+                  "gainSeconds": -18.86035775725216
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 5443,
+                  "changed": 218,
+                  "referenceMaeSeconds": 234.14997745227345,
+                  "candidateMaeSeconds": 234.2120166094924,
+                  "gainSeconds": -0.062039157218947594
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 5443,
+                  "changed": 5214,
+                  "referenceMaeSeconds": 215.2896196950213,
+                  "candidateMaeSeconds": 234.2120166094924,
+                  "gainSeconds": -18.922396914471108
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 3431,
+                  "changed": 3316,
+                  "referenceMaeSeconds": 163.15214871695397,
+                  "candidateMaeSeconds": 209.28609921465107,
+                  "gainSeconds": -46.1339504976971
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 2846,
+                  "changed": 2361,
+                  "referenceMaeSeconds": 157.66813600036988,
+                  "candidateMaeSeconds": 157.898698940621,
+                  "gainSeconds": -0.23056294025110446
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 3638,
+                  "changed": 3341,
+                  "referenceMaeSeconds": 178.97499917843408,
+                  "candidateMaeSeconds": 169.49805005145757,
+                  "gainSeconds": 9.476949126976507
+                }
+              ]
+            }
+          ]
+        },
+        "transferExamples": [
+          {
+            "gameId": 2533,
+            "gameDate": "2024-11-01",
+            "playerId": 253,
+            "playerName": "Chris Duarte",
+            "teamSeasonId": 75,
+            "teamName": "Chicago Bulls",
+            "teamGameNumber": 5,
+            "personalMatches": 4,
+            "peerMatches": 5
+          },
+          {
+            "gameId": 2533,
+            "gameDate": "2024-11-01",
+            "playerId": 12,
+            "playerName": "Shake Milton",
+            "teamSeasonId": 65,
+            "teamName": "Brooklyn Nets",
+            "teamGameNumber": 6,
+            "personalMatches": 2,
+            "peerMatches": 5
+          },
+          {
+            "gameId": 2601,
+            "gameDate": "2024-11-10",
+            "playerId": 4,
+            "playerName": "Tobias Harris",
+            "teamSeasonId": 68,
+            "teamName": "Detroit Pistons",
+            "teamGameNumber": 11,
+            "personalMatches": 5,
+            "peerMatches": 5
+          }
+        ]
+      },
+      {
+        "seasonEndYear": 2026,
+        "games": 1221,
+        "historyOnlyGames": 0,
+        "playerGames": 30834,
+        "dataHash": "900ea0b92f401c792b710d2f4df457e70420351376fe448bd5f8eb702f37d53e",
+        "forecastHash": "81fe22afc3f04324fed9ff0afb9c48abb9181974f0808c232a654224fbadd7c7",
+        "evaluation": {
+          "games": 1221,
+          "playerGames": 30834,
+          "validTargets": 30834,
+          "methods": [
+            {
+              "method": "recent",
+              "scored": 30161,
+              "maeSeconds": 215.31225644596307,
+              "biasSeconds": -4.5823646430821325
+            },
+            {
+              "method": "trend",
+              "scored": 30161,
+              "maeSeconds": 231.42254094942876,
+              "biasSeconds": -0.17343438697174157
+            },
+            {
+              "method": "context",
+              "scored": 30161,
+              "maeSeconds": 231.59609704728558,
+              "biasSeconds": -0.04316962040294116
+            },
+            {
+              "method": "personal",
+              "scored": 13762,
+              "maeSeconds": 170.1969920732327,
+              "biasSeconds": 6.438497073050004
+            },
+            {
+              "method": "peer",
+              "scored": 18699,
+              "maeSeconds": 185.81583632302502,
+              "biasSeconds": 1.5653942842407775
+            },
+            {
+              "method": "blended",
+              "scored": 21046,
+              "maeSeconds": 178.14479384942726,
+              "biasSeconds": 1.5511544416376872
+            },
+            {
+              "method": "r04",
+              "scored": 16505,
+              "maeSeconds": 174.5791620545642,
+              "biasSeconds": 3.9073151517518703
+            }
+          ],
+          "comparisons": [
+            {
+              "reference": "recent",
+              "candidate": "trend",
+              "paired": 30161,
+              "changed": 23928,
+              "referenceMaeSeconds": 215.31225644596307,
+              "candidateMaeSeconds": 231.42254094942876,
+              "gainSeconds": -16.110284503465692
+            },
+            {
+              "reference": "trend",
+              "candidate": "context",
+              "paired": 30161,
+              "changed": 1303,
+              "referenceMaeSeconds": 231.42254094942876,
+              "candidateMaeSeconds": 231.59609704728558,
+              "gainSeconds": -0.17355609785681736
+            },
+            {
+              "reference": "recent",
+              "candidate": "context",
+              "paired": 30161,
+              "changed": 23982,
+              "referenceMaeSeconds": 215.31225644596307,
+              "candidateMaeSeconds": 231.59609704728558,
+              "gainSeconds": -16.28384060132251
+            },
+            {
+              "reference": "r04",
+              "candidate": "context",
+              "paired": 16465,
+              "changed": 16127,
+              "referenceMaeSeconds": 174.5267090070472,
+              "candidateMaeSeconds": 212.55604043549877,
+              "gainSeconds": -38.02933142845157
+            },
+            {
+              "reference": "personal",
+              "candidate": "blended",
+              "paired": 13762,
+              "changed": 11308,
+              "referenceMaeSeconds": 170.1969920732327,
+              "candidateMaeSeconds": 169.52388786254085,
+              "gainSeconds": 0.6731042106918608
+            },
+            {
+              "reference": "peer",
+              "candidate": "blended",
+              "paired": 18699,
+              "changed": 16726,
+              "referenceMaeSeconds": 185.81583632302502,
+              "candidateMaeSeconds": 177.78317215928504,
+              "gainSeconds": 8.03266416373998
+            }
+          ],
+          "transferStages": [
+            {
+              "stage": "1-5",
+              "playerGames": 1090,
+              "validTargets": 1090,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 863,
+                  "maeSeconds": 218.35206643491694,
+                  "biasSeconds": -13.329663962920048
+                },
+                {
+                  "method": "trend",
+                  "scored": 863,
+                  "maeSeconds": 218.35206643491694,
+                  "biasSeconds": -13.329663962920048
+                },
+                {
+                  "method": "context",
+                  "scored": 863,
+                  "maeSeconds": 218.35206643491694,
+                  "biasSeconds": -13.329663962920048
+                },
+                {
+                  "method": "personal",
+                  "scored": 0,
+                  "maeSeconds": null,
+                  "biasSeconds": null
+                },
+                {
+                  "method": "peer",
+                  "scored": 483,
+                  "maeSeconds": 171.8868929686065,
+                  "biasSeconds": -23.800491534873213
+                },
+                {
+                  "method": "blended",
+                  "scored": 483,
+                  "maeSeconds": 168.7790833038629,
+                  "biasSeconds": -21.648411526869438
+                },
+                {
+                  "method": "r04",
+                  "scored": 192,
+                  "maeSeconds": 175.5391929171476,
+                  "biasSeconds": -30.986219744679047
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 863,
+                  "changed": 0,
+                  "referenceMaeSeconds": 218.35206643491694,
+                  "candidateMaeSeconds": 218.35206643491694,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 863,
+                  "changed": 0,
+                  "referenceMaeSeconds": 218.35206643491694,
+                  "candidateMaeSeconds": 218.35206643491694,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 863,
+                  "changed": 0,
+                  "referenceMaeSeconds": 218.35206643491694,
+                  "candidateMaeSeconds": 218.35206643491694,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 152,
+                  "changed": 149,
+                  "referenceMaeSeconds": 170.10999427988867,
+                  "candidateMaeSeconds": 204.33826754385962,
+                  "gainSeconds": -34.22827326397095
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 0,
+                  "changed": 0,
+                  "referenceMaeSeconds": null,
+                  "candidateMaeSeconds": null,
+                  "gainSeconds": null
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 483,
+                  "changed": 228,
+                  "referenceMaeSeconds": 171.8868929686065,
+                  "candidateMaeSeconds": 168.7790833038629,
+                  "gainSeconds": 3.1078096647435984
+                }
+              ]
+            },
+            {
+              "stage": "6-10",
+              "playerGames": 923,
+              "validTargets": 923,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 923,
+                  "maeSeconds": 210.04008667388965,
+                  "biasSeconds": -17.109209100758406
+                },
+                {
+                  "method": "trend",
+                  "scored": 923,
+                  "maeSeconds": 210.04008667388965,
+                  "biasSeconds": -17.109209100758406
+                },
+                {
+                  "method": "context",
+                  "scored": 923,
+                  "maeSeconds": 210.04008667388965,
+                  "biasSeconds": -17.109209100758406
+                },
+                {
+                  "method": "personal",
+                  "scored": 173,
+                  "maeSeconds": 147.63158317276816,
+                  "biasSeconds": 1.7248164969263229
+                },
+                {
+                  "method": "peer",
+                  "scored": 500,
+                  "maeSeconds": 163.64389095077445,
+                  "biasSeconds": -14.082177531288474
+                },
+                {
+                  "method": "blended",
+                  "scored": 537,
+                  "maeSeconds": 163.71264414398536,
+                  "biasSeconds": -11.430446117600596
+                },
+                {
+                  "method": "r04",
+                  "scored": 346,
+                  "maeSeconds": 162.90286051842685,
+                  "biasSeconds": -5.559576446626758
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 923,
+                  "changed": 0,
+                  "referenceMaeSeconds": 210.04008667388965,
+                  "candidateMaeSeconds": 210.04008667388965,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 923,
+                  "changed": 0,
+                  "referenceMaeSeconds": 210.04008667388965,
+                  "candidateMaeSeconds": 210.04008667388965,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 923,
+                  "changed": 0,
+                  "referenceMaeSeconds": 210.04008667388965,
+                  "candidateMaeSeconds": 210.04008667388965,
+                  "gainSeconds": 0
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 346,
+                  "changed": 317,
+                  "referenceMaeSeconds": 162.90286051842685,
+                  "candidateMaeSeconds": 175.18843930635833,
+                  "gainSeconds": -12.285578787931485
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 173,
+                  "changed": 132,
+                  "referenceMaeSeconds": 147.63158317276816,
+                  "candidateMaeSeconds": 142.82870024905168,
+                  "gainSeconds": 4.802882923716481
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 500,
+                  "changed": 383,
+                  "referenceMaeSeconds": 163.64389095077445,
+                  "candidateMaeSeconds": 162.51879568365612,
+                  "gainSeconds": 1.1250952671183256
+                }
+              ]
+            },
+            {
+              "stage": "11+",
+              "playerGames": 5482,
+              "validTargets": 5482,
+              "methods": [
+                {
+                  "method": "recent",
+                  "scored": 5482,
+                  "maeSeconds": 216.3802991608902,
+                  "biasSeconds": 0.7898577161619769
+                },
+                {
+                  "method": "trend",
+                  "scored": 5482,
+                  "maeSeconds": 233.76390169480356,
+                  "biasSeconds": 5.464667838545998
+                },
+                {
+                  "method": "context",
+                  "scored": 5482,
+                  "maeSeconds": 233.9649410388563,
+                  "biasSeconds": 5.363961409582772
+                },
+                {
+                  "method": "personal",
+                  "scored": 2776,
+                  "maeSeconds": 161.67856850916343,
+                  "biasSeconds": -0.11950461448090757
+                },
+                {
+                  "method": "peer",
+                  "scored": 3670,
+                  "maeSeconds": 181.25077036994304,
+                  "biasSeconds": 8.558785476995478
+                },
+                {
+                  "method": "blended",
+                  "scored": 4190,
+                  "maeSeconds": 174.1349512425652,
+                  "biasSeconds": 1.178279121471394
+                },
+                {
+                  "method": "r04",
+                  "scored": 3489,
+                  "maeSeconds": 168.29983974143104,
+                  "biasSeconds": -3.955212814449327
+                }
+              ],
+              "comparisons": [
+                {
+                  "reference": "recent",
+                  "candidate": "trend",
+                  "paired": 5482,
+                  "changed": 5239,
+                  "referenceMaeSeconds": 216.3802991608902,
+                  "candidateMaeSeconds": 233.76390169480356,
+                  "gainSeconds": -17.383602533913376
+                },
+                {
+                  "reference": "trend",
+                  "candidate": "context",
+                  "paired": 5482,
+                  "changed": 290,
+                  "referenceMaeSeconds": 233.76390169480356,
+                  "candidateMaeSeconds": 233.9649410388563,
+                  "gainSeconds": -0.20103934405273094
+                },
+                {
+                  "reference": "recent",
+                  "candidate": "context",
+                  "paired": 5482,
+                  "changed": 5267,
+                  "referenceMaeSeconds": 216.3802991608902,
+                  "candidateMaeSeconds": 233.9649410388563,
+                  "gainSeconds": -17.584641877966106
+                },
+                {
+                  "reference": "r04",
+                  "candidate": "context",
+                  "paired": 3489,
+                  "changed": 3351,
+                  "referenceMaeSeconds": 168.29983974143104,
+                  "candidateMaeSeconds": 209.77795342570312,
+                  "gainSeconds": -41.478113684272074
+                },
+                {
+                  "reference": "personal",
+                  "candidate": "blended",
+                  "paired": 2776,
+                  "changed": 2158,
+                  "referenceMaeSeconds": 161.67856850916343,
+                  "candidateMaeSeconds": 160.372526367514,
+                  "gainSeconds": 1.3060421416494137
+                },
+                {
+                  "reference": "peer",
+                  "candidate": "blended",
+                  "paired": 3670,
+                  "changed": 3235,
+                  "referenceMaeSeconds": 181.25077036994304,
+                  "candidateMaeSeconds": 174.15190089154194,
+                  "gainSeconds": 7.098869478401099
+                }
+              ]
+            }
+          ]
+        },
+        "transferExamples": [
+          {
+            "gameId": 3760,
+            "gameDate": "2025-10-31",
+            "playerId": 205,
+            "playerName": "Caleb Houstan",
+            "teamSeasonId": 96,
+            "teamName": "Atlanta Hawks",
+            "teamGameNumber": 3,
+            "personalMatches": 2,
+            "peerMatches": 5
+          },
+          {
+            "gameId": 3760,
+            "gameDate": "2025-10-31",
+            "playerId": 2885,
+            "playerName": "N'Faly Dante",
+            "teamSeasonId": 96,
+            "teamName": "Atlanta Hawks",
+            "teamGameNumber": 6,
+            "personalMatches": 3,
+            "peerMatches": 5
+          },
+          {
+            "gameId": 3826,
+            "gameDate": "2025-11-09",
+            "playerId": 2523,
+            "playerName": "Olivier-Maxence Prosper",
+            "teamSeasonId": 106,
+            "teamName": "Memphis Grizzlies",
+            "teamGameNumber": 11,
+            "personalMatches": 7,
+            "peerMatches": 1
+          }
+        ]
+      }
+    ],
+    "evaluation": {
+      "games": 4356,
+      "playerGames": 110942,
+      "validTargets": 110942,
+      "methods": [
+        {
+          "method": "recent",
+          "scored": 108812,
+          "maeSeconds": 213.8197939259151,
+          "biasSeconds": -5.278524580622255
+        },
+        {
+          "method": "trend",
+          "scored": 108812,
+          "maeSeconds": 229.95308320216438,
+          "biasSeconds": 0.35326285592385914
+        },
+        {
+          "method": "context",
+          "scored": 108812,
+          "maeSeconds": 230.13562492870574,
+          "biasSeconds": 0.5093280414000501
+        },
+        {
+          "method": "personal",
+          "scored": 53887,
+          "maeSeconds": 166.82744749973372,
+          "biasSeconds": 1.170144238900457
+        },
+        {
+          "method": "peer",
+          "scored": 71706,
+          "maeSeconds": 181.33277417829044,
+          "biasSeconds": -1.8983954075596163
+        },
+        {
+          "method": "blended",
+          "scored": 79201,
+          "maeSeconds": 174.9602394858164,
+          "biasSeconds": -1.5323293138452403
+        },
+        {
+          "method": "r04",
+          "scored": 63457,
+          "maeSeconds": 170.43830270346254,
+          "biasSeconds": -0.6216436337706314
+        }
+      ],
+      "comparisons": [
+        {
+          "reference": "recent",
+          "candidate": "trend",
+          "paired": 108812,
+          "changed": 88330,
+          "referenceMaeSeconds": 213.8197939259151,
+          "candidateMaeSeconds": 229.95308320216438,
+          "gainSeconds": -16.133289276249286
+        },
+        {
+          "reference": "trend",
+          "candidate": "context",
+          "paired": 108812,
+          "changed": 5385,
+          "referenceMaeSeconds": 229.95308320216438,
+          "candidateMaeSeconds": 230.13562492870574,
+          "gainSeconds": -0.18254172654135914
+        },
+        {
+          "reference": "recent",
+          "candidate": "context",
+          "paired": 108812,
+          "changed": 88558,
+          "referenceMaeSeconds": 213.8197939259151,
+          "candidateMaeSeconds": 230.13562492870574,
+          "gainSeconds": -16.315831002790645
+        },
+        {
+          "reference": "r04",
+          "candidate": "context",
+          "paired": 63298,
+          "changed": 62203,
+          "referenceMaeSeconds": 170.47595706025186,
+          "candidateMaeSeconds": 209.7068691200432,
+          "gainSeconds": -39.230912059791336
+        },
+        {
+          "reference": "personal",
+          "candidate": "blended",
+          "paired": 53887,
+          "changed": 46199,
+          "referenceMaeSeconds": 166.82744749973372,
+          "candidateMaeSeconds": 165.79874130188506,
+          "gainSeconds": 1.0287061978486634
+        },
+        {
+          "reference": "peer",
+          "candidate": "blended",
+          "paired": 71706,
+          "changed": 65256,
+          "referenceMaeSeconds": 181.33277417829044,
+          "candidateMaeSeconds": 174.10388722090465,
+          "gainSeconds": 7.228886957385782
+        }
+      ],
+      "transferStages": [
+        {
+          "stage": "1-5",
+          "playerGames": 3561,
+          "validTargets": 3561,
+          "methods": [
+            {
+              "method": "recent",
+              "scored": 2826,
+              "maeSeconds": 211.34321184241568,
+              "biasSeconds": -27.129541165369194
+            },
+            {
+              "method": "trend",
+              "scored": 2826,
+              "maeSeconds": 211.34321184241568,
+              "biasSeconds": -27.129541165369194
+            },
+            {
+              "method": "context",
+              "scored": 2826,
+              "maeSeconds": 211.34321184241568,
+              "biasSeconds": -27.129541165369194
+            },
+            {
+              "method": "personal",
+              "scored": 0,
+              "maeSeconds": null,
+              "biasSeconds": null
+            },
+            {
+              "method": "peer",
+              "scored": 1713,
+              "maeSeconds": 167.70081930925235,
+              "biasSeconds": -16.41971087504112
+            },
+            {
+              "method": "blended",
+              "scored": 1713,
+              "maeSeconds": 165.50065064907315,
+              "biasSeconds": -16.779428922064138
+            },
+            {
+              "method": "r04",
+              "scored": 795,
+              "maeSeconds": 159.32257223237966,
+              "biasSeconds": -13.493280255084397
+            }
+          ],
+          "comparisons": [
+            {
+              "reference": "recent",
+              "candidate": "trend",
+              "paired": 2826,
+              "changed": 0,
+              "referenceMaeSeconds": 211.34321184241568,
+              "candidateMaeSeconds": 211.34321184241568,
+              "gainSeconds": 0
+            },
+            {
+              "reference": "trend",
+              "candidate": "context",
+              "paired": 2826,
+              "changed": 0,
+              "referenceMaeSeconds": 211.34321184241568,
+              "candidateMaeSeconds": 211.34321184241568,
+              "gainSeconds": 0
+            },
+            {
+              "reference": "recent",
+              "candidate": "context",
+              "paired": 2826,
+              "changed": 0,
+              "referenceMaeSeconds": 211.34321184241568,
+              "candidateMaeSeconds": 211.34321184241568,
+              "gainSeconds": 0
+            },
+            {
+              "reference": "r04",
+              "candidate": "context",
+              "paired": 636,
+              "changed": 618,
+              "referenceMaeSeconds": 160.2911953945623,
+              "candidateMaeSeconds": 195.1610324947589,
+              "gainSeconds": -34.869837100196605
+            },
+            {
+              "reference": "personal",
+              "candidate": "blended",
+              "paired": 0,
+              "changed": 0,
+              "referenceMaeSeconds": null,
+              "candidateMaeSeconds": null,
+              "gainSeconds": null
+            },
+            {
+              "reference": "peer",
+              "candidate": "blended",
+              "paired": 1713,
+              "changed": 865,
+              "referenceMaeSeconds": 167.70081930925235,
+              "candidateMaeSeconds": 165.50065064907315,
+              "gainSeconds": 2.2001686601792017
+            }
+          ]
+        },
+        {
+          "stage": "6-10",
+          "playerGames": 3178,
+          "validTargets": 3178,
+          "methods": [
+            {
+              "method": "recent",
+              "scored": 3178,
+              "maeSeconds": 207.96771554436765,
+              "biasSeconds": -11.473945877910639
+            },
+            {
+              "method": "trend",
+              "scored": 3178,
+              "maeSeconds": 207.96771554436765,
+              "biasSeconds": -11.473945877910639
+            },
+            {
+              "method": "context",
+              "scored": 3178,
+              "maeSeconds": 207.96771554436765,
+              "biasSeconds": -11.473945877910639
+            },
+            {
+              "method": "personal",
+              "scored": 679,
+              "maeSeconds": 123.23488498492186,
+              "biasSeconds": 9.97848551791851
+            },
+            {
+              "method": "peer",
+              "scored": 1880,
+              "maeSeconds": 161.45738903154222,
+              "biasSeconds": -4.5291367184161855
+            },
+            {
+              "method": "blended",
+              "scored": 1973,
+              "maeSeconds": 160.36412883114096,
+              "biasSeconds": -3.581318237948982
+            },
+            {
+              "method": "r04",
+              "scored": 1273,
+              "maeSeconds": 149.81626919519246,
+              "biasSeconds": 1.1762134592868332
+            }
+          ],
+          "comparisons": [
+            {
+              "reference": "recent",
+              "candidate": "trend",
+              "paired": 3178,
+              "changed": 0,
+              "referenceMaeSeconds": 207.96771554436765,
+              "candidateMaeSeconds": 207.96771554436765,
+              "gainSeconds": 0
+            },
+            {
+              "reference": "trend",
+              "candidate": "context",
+              "paired": 3178,
+              "changed": 0,
+              "referenceMaeSeconds": 207.96771554436765,
+              "candidateMaeSeconds": 207.96771554436765,
+              "gainSeconds": 0
+            },
+            {
+              "reference": "recent",
+              "candidate": "context",
+              "paired": 3178,
+              "changed": 0,
+              "referenceMaeSeconds": 207.96771554436765,
+              "candidateMaeSeconds": 207.96771554436765,
+              "gainSeconds": 0
+            },
+            {
+              "reference": "r04",
+              "candidate": "context",
+              "paired": 1273,
+              "changed": 1150,
+              "referenceMaeSeconds": 149.81626919519246,
+              "candidateMaeSeconds": 166.47117046347208,
+              "gainSeconds": -16.654901268279616
+            },
+            {
+              "reference": "personal",
+              "candidate": "blended",
+              "paired": 679,
+              "changed": 581,
+              "referenceMaeSeconds": 123.23488498492186,
+              "candidateMaeSeconds": 122.57275926228321,
+              "gainSeconds": 0.662125722638649
+            },
+            {
+              "reference": "peer",
+              "candidate": "blended",
+              "paired": 1880,
+              "changed": 1490,
+              "referenceMaeSeconds": 161.45738903154222,
+              "candidateMaeSeconds": 160.1377746080884,
+              "gainSeconds": 1.319614423453828
+            }
+          ]
+        },
+        {
+          "stage": "11+",
+          "playerGames": 18075,
+          "validTargets": 18075,
+          "methods": [
+            {
+              "method": "recent",
+              "scored": 18075,
+              "maeSeconds": 216.14579253112035,
+              "biasSeconds": -2.38484094052559
+            },
+            {
+              "method": "trend",
+              "scored": 18075,
+              "maeSeconds": 233.82147114296467,
+              "biasSeconds": 5.1654872375204395
+            },
+            {
+              "method": "context",
+              "scored": 18075,
+              "maeSeconds": 234.06149850433567,
+              "biasSeconds": 5.460620476380285
+            },
+            {
+              "method": "personal",
+              "scored": 9358,
+              "maeSeconds": 162.71668666248726,
+              "biasSeconds": 4.329135263984882
+            },
+            {
+              "method": "peer",
+              "scored": 12488,
+              "maeSeconds": 180.84340373483877,
+              "biasSeconds": 9.204880862954493
+            },
+            {
+              "method": "blended",
+              "scored": 13923,
+              "maeSeconds": 174.02251424806354,
+              "biasSeconds": 4.023855627851957
+            },
+            {
+              "method": "r04",
+              "scored": 11451,
+              "maeSeconds": 167.89640727670536,
+              "biasSeconds": -0.19884375524679015
+            }
+          ],
+          "comparisons": [
+            {
+              "reference": "recent",
+              "candidate": "trend",
+              "paired": 18075,
+              "changed": 17293,
+              "referenceMaeSeconds": 216.14579253112035,
+              "candidateMaeSeconds": 233.82147114296467,
+              "gainSeconds": -17.67567861184432
+            },
+            {
+              "reference": "trend",
+              "candidate": "context",
+              "paired": 18075,
+              "changed": 1046,
+              "referenceMaeSeconds": 233.82147114296467,
+              "candidateMaeSeconds": 234.06149850433567,
+              "gainSeconds": -0.24002736137100555
+            },
+            {
+              "reference": "recent",
+              "candidate": "context",
+              "paired": 18075,
+              "changed": 17350,
+              "referenceMaeSeconds": 216.14579253112035,
+              "candidateMaeSeconds": 234.06149850433567,
+              "gainSeconds": -17.915705973215324
+            },
+            {
+              "reference": "r04",
+              "candidate": "context",
+              "paired": 11451,
+              "changed": 11139,
+              "referenceMaeSeconds": 167.89640727670536,
+              "candidateMaeSeconds": 211.03427283146817,
+              "gainSeconds": -43.13786555476281
+            },
+            {
+              "reference": "personal",
+              "candidate": "blended",
+              "paired": 9358,
+              "changed": 7825,
+              "referenceMaeSeconds": 162.71668666248726,
+              "candidateMaeSeconds": 162.11112518413157,
+              "gainSeconds": 0.6055614783556962
+            },
+            {
+              "reference": "peer",
+              "candidate": "blended",
+              "paired": 12488,
+              "changed": 11333,
+              "referenceMaeSeconds": 180.84340373483877,
+              "candidateMaeSeconds": 172.90544522021426,
+              "gainSeconds": 7.937958514624512
+            }
+          ]
+        }
+      ]
+    },
+    "notes": [
+      "Her maç için geçmiş, maç gününden önce biter. Gerçekleşen H2 ile karşılaştırmadan önce tahminler kaydedilir.",
+      "Oyuncunun takım dönemi, arşivdeki aday kadrolarda görülen takım değişiminde ve sezon başında yeniden başlar.",
+      "Eşleşen ilk yarı ve kadro koşullarındaki maç sayıları, sonucun hangi örneklere dayandığını gösterir.",
+      "Kadroda yer almama nedeni gözlenmez. Yüzdeler ve hatalar ilgili grubun örnek sayısıyla birlikte okunur."
+    ],
+    "eligibleRosterVersion": "quarter-roster-v2",
+    "reportType": "trend_analysis",
+    "version": "h2-trend-analysis-v1",
+    "status": "completed",
+    "purpose": "Süre trendinin, kadro koşullarının ve transfer sonrası rol bilgisinin ikinci yarı süre tahminine katkısını geçmiş maçlarda ölçer."
+  },
+  "weightExperiments": [
+    {
+      "reportId": "efc6708e-85b6-4731-8463-6657781ba91e",
+      "peerWeight": 2,
+      "sourceRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+      "evaluation": {
+        "games": 4356,
+        "playerGames": 110942,
+        "validTargets": 110942,
+        "methods": [
+          {
+            "method": "recent",
+            "scored": 108812,
+            "maeSeconds": 213.8197939259151,
+            "biasSeconds": -5.278524580622255
+          },
+          {
+            "method": "trend",
+            "scored": 108812,
+            "maeSeconds": 229.95308320216438,
+            "biasSeconds": 0.35326285592385914
+          },
+          {
+            "method": "context",
+            "scored": 108812,
+            "maeSeconds": 230.13562492870574,
+            "biasSeconds": 0.5093280414000501
+          },
+          {
+            "method": "personal",
+            "scored": 53887,
+            "maeSeconds": 166.82744749973372,
+            "biasSeconds": 1.170144238900457
+          },
+          {
+            "method": "peer",
+            "scored": 71706,
+            "maeSeconds": 181.33277417829044,
+            "biasSeconds": -1.8983954075596163
+          },
+          {
+            "method": "blended",
+            "scored": 79201,
+            "maeSeconds": 175.21355158990502,
+            "biasSeconds": -1.3639762093907686
+          },
+          {
+            "method": "r04",
+            "scored": 63457,
+            "maeSeconds": 170.43830270346254,
+            "biasSeconds": -0.6216436337706314
+          }
+        ],
+        "comparisons": [
+          {
+            "reference": "recent",
+            "candidate": "trend",
+            "paired": 108812,
+            "changed": 88330,
+            "referenceMaeSeconds": 213.8197939259151,
+            "candidateMaeSeconds": 229.95308320216438,
+            "gainSeconds": -16.133289276249286
+          },
+          {
+            "reference": "trend",
+            "candidate": "context",
+            "paired": 108812,
+            "changed": 5385,
+            "referenceMaeSeconds": 229.95308320216438,
+            "candidateMaeSeconds": 230.13562492870574,
+            "gainSeconds": -0.18254172654135914
+          },
+          {
+            "reference": "recent",
+            "candidate": "context",
+            "paired": 108812,
+            "changed": 88558,
+            "referenceMaeSeconds": 213.8197939259151,
+            "candidateMaeSeconds": 230.13562492870574,
+            "gainSeconds": -16.315831002790645
+          },
+          {
+            "reference": "r04",
+            "candidate": "context",
+            "paired": 63298,
+            "changed": 62203,
+            "referenceMaeSeconds": 170.47595706025186,
+            "candidateMaeSeconds": 209.7068691200432,
+            "gainSeconds": -39.230912059791336
+          },
+          {
+            "reference": "personal",
+            "candidate": "blended",
+            "paired": 53887,
+            "changed": 46199,
+            "referenceMaeSeconds": 166.82744749973372,
+            "candidateMaeSeconds": 165.82565745387961,
+            "gainSeconds": 1.0017900458541078
+          },
+          {
+            "reference": "peer",
+            "candidate": "blended",
+            "paired": 71706,
+            "changed": 65256,
+            "referenceMaeSeconds": 181.33277417829044,
+            "candidateMaeSeconds": 174.38367652662393,
+            "gainSeconds": 6.949097651666506
+          }
+        ],
+        "transferStages": [
+          {
+            "stage": "1-5",
+            "playerGames": 3561,
+            "validTargets": 3561,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "trend",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "context",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "personal",
+                "scored": 0,
+                "maeSeconds": null,
+                "biasSeconds": null
+              },
+              {
+                "method": "peer",
+                "scored": 1713,
+                "maeSeconds": 167.70081930925235,
+                "biasSeconds": -16.41971087504112
+              },
+              {
+                "method": "blended",
+                "scored": 1713,
+                "maeSeconds": 165.08562279999967,
+                "biasSeconds": -16.9409915100949
+              },
+              {
+                "method": "r04",
+                "scored": 795,
+                "maeSeconds": 159.32257223237966,
+                "biasSeconds": -13.493280255084397
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 636,
+                "changed": 618,
+                "referenceMaeSeconds": 160.2911953945623,
+                "candidateMaeSeconds": 195.1610324947589,
+                "gainSeconds": -34.869837100196605
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 0,
+                "changed": 0,
+                "referenceMaeSeconds": null,
+                "candidateMaeSeconds": null,
+                "gainSeconds": null
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 1713,
+                "changed": 865,
+                "referenceMaeSeconds": 167.70081930925235,
+                "candidateMaeSeconds": 165.08562279999967,
+                "gainSeconds": 2.6151965092526837
+              }
+            ]
+          },
+          {
+            "stage": "6-10",
+            "playerGames": 3178,
+            "validTargets": 3178,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "trend",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "context",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "personal",
+                "scored": 679,
+                "maeSeconds": 123.23488498492186,
+                "biasSeconds": 9.97848551791851
+              },
+              {
+                "method": "peer",
+                "scored": 1880,
+                "maeSeconds": 161.45738903154222,
+                "biasSeconds": -4.5291367184161855
+              },
+              {
+                "method": "blended",
+                "scored": 1973,
+                "maeSeconds": 161.69001255038165,
+                "biasSeconds": -2.4941561452680943
+              },
+              {
+                "method": "r04",
+                "scored": 1273,
+                "maeSeconds": 149.81626919519246,
+                "biasSeconds": 1.1762134592868332
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 1273,
+                "changed": 1150,
+                "referenceMaeSeconds": 149.81626919519246,
+                "candidateMaeSeconds": 166.47117046347208,
+                "gainSeconds": -16.654901268279616
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 679,
+                "changed": 581,
+                "referenceMaeSeconds": 123.23488498492186,
+                "candidateMaeSeconds": 122.5301358411002,
+                "gainSeconds": 0.7047491438216582
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 1880,
+                "changed": 1490,
+                "referenceMaeSeconds": 161.45738903154222,
+                "candidateMaeSeconds": 161.5292472559936,
+                "gainSeconds": -0.07185822445137546
+              }
+            ]
+          },
+          {
+            "stage": "11+",
+            "playerGames": 18075,
+            "validTargets": 18075,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 18075,
+                "maeSeconds": 216.14579253112035,
+                "biasSeconds": -2.38484094052559
+              },
+              {
+                "method": "trend",
+                "scored": 18075,
+                "maeSeconds": 233.82147114296467,
+                "biasSeconds": 5.1654872375204395
+              },
+              {
+                "method": "context",
+                "scored": 18075,
+                "maeSeconds": 234.06149850433567,
+                "biasSeconds": 5.460620476380285
+              },
+              {
+                "method": "personal",
+                "scored": 9358,
+                "maeSeconds": 162.71668666248726,
+                "biasSeconds": 4.329135263984882
+              },
+              {
+                "method": "peer",
+                "scored": 12488,
+                "maeSeconds": 180.84340373483877,
+                "biasSeconds": 9.204880862954493
+              },
+              {
+                "method": "blended",
+                "scored": 13923,
+                "maeSeconds": 173.89681327586788,
+                "biasSeconds": 3.28886481008571
+              },
+              {
+                "method": "r04",
+                "scored": 11451,
+                "maeSeconds": 167.89640727670536,
+                "biasSeconds": -0.19884375524679015
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 18075,
+                "changed": 17293,
+                "referenceMaeSeconds": 216.14579253112035,
+                "candidateMaeSeconds": 233.82147114296467,
+                "gainSeconds": -17.67567861184432
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 18075,
+                "changed": 1046,
+                "referenceMaeSeconds": 233.82147114296467,
+                "candidateMaeSeconds": 234.06149850433567,
+                "gainSeconds": -0.24002736137100555
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 18075,
+                "changed": 17350,
+                "referenceMaeSeconds": 216.14579253112035,
+                "candidateMaeSeconds": 234.06149850433567,
+                "gainSeconds": -17.915705973215324
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 11451,
+                "changed": 11139,
+                "referenceMaeSeconds": 167.89640727670536,
+                "candidateMaeSeconds": 211.03427283146817,
+                "gainSeconds": -43.13786555476281
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 9358,
+                "changed": 7825,
+                "referenceMaeSeconds": 162.71668666248726,
+                "candidateMaeSeconds": 161.92392276374264,
+                "gainSeconds": 0.7927638987446244
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 12488,
+                "changed": 11333,
+                "referenceMaeSeconds": 180.84340373483877,
+                "candidateMaeSeconds": 172.7652999098461,
+                "gainSeconds": 8.078103824992667
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "reportId": "ac13c237-6711-4989-8680-07f7115529c4",
+      "peerWeight": 5,
+      "sourceRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+      "evaluation": {
+        "games": 4356,
+        "playerGames": 110942,
+        "validTargets": 110942,
+        "methods": [
+          {
+            "method": "recent",
+            "scored": 108812,
+            "maeSeconds": 213.8197939259151,
+            "biasSeconds": -5.278524580622255
+          },
+          {
+            "method": "trend",
+            "scored": 108812,
+            "maeSeconds": 229.95308320216438,
+            "biasSeconds": 0.35326285592385914
+          },
+          {
+            "method": "context",
+            "scored": 108812,
+            "maeSeconds": 230.13562492870574,
+            "biasSeconds": 0.5093280414000501
+          },
+          {
+            "method": "personal",
+            "scored": 53887,
+            "maeSeconds": 166.82744749973372,
+            "biasSeconds": 1.170144238900457
+          },
+          {
+            "method": "peer",
+            "scored": 71706,
+            "maeSeconds": 181.33277417829044,
+            "biasSeconds": -1.8983954075596163
+          },
+          {
+            "method": "blended",
+            "scored": 79201,
+            "maeSeconds": 174.9602394858164,
+            "biasSeconds": -1.5323293138452403
+          },
+          {
+            "method": "r04",
+            "scored": 63457,
+            "maeSeconds": 170.43830270346254,
+            "biasSeconds": -0.6216436337706314
+          }
+        ],
+        "comparisons": [
+          {
+            "reference": "recent",
+            "candidate": "trend",
+            "paired": 108812,
+            "changed": 88330,
+            "referenceMaeSeconds": 213.8197939259151,
+            "candidateMaeSeconds": 229.95308320216438,
+            "gainSeconds": -16.133289276249286
+          },
+          {
+            "reference": "trend",
+            "candidate": "context",
+            "paired": 108812,
+            "changed": 5385,
+            "referenceMaeSeconds": 229.95308320216438,
+            "candidateMaeSeconds": 230.13562492870574,
+            "gainSeconds": -0.18254172654135914
+          },
+          {
+            "reference": "recent",
+            "candidate": "context",
+            "paired": 108812,
+            "changed": 88558,
+            "referenceMaeSeconds": 213.8197939259151,
+            "candidateMaeSeconds": 230.13562492870574,
+            "gainSeconds": -16.315831002790645
+          },
+          {
+            "reference": "r04",
+            "candidate": "context",
+            "paired": 63298,
+            "changed": 62203,
+            "referenceMaeSeconds": 170.47595706025186,
+            "candidateMaeSeconds": 209.7068691200432,
+            "gainSeconds": -39.230912059791336
+          },
+          {
+            "reference": "personal",
+            "candidate": "blended",
+            "paired": 53887,
+            "changed": 46199,
+            "referenceMaeSeconds": 166.82744749973372,
+            "candidateMaeSeconds": 165.79874130188506,
+            "gainSeconds": 1.0287061978486634
+          },
+          {
+            "reference": "peer",
+            "candidate": "blended",
+            "paired": 71706,
+            "changed": 65256,
+            "referenceMaeSeconds": 181.33277417829044,
+            "candidateMaeSeconds": 174.10388722090465,
+            "gainSeconds": 7.228886957385782
+          }
+        ],
+        "transferStages": [
+          {
+            "stage": "1-5",
+            "playerGames": 3561,
+            "validTargets": 3561,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "trend",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "context",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "personal",
+                "scored": 0,
+                "maeSeconds": null,
+                "biasSeconds": null
+              },
+              {
+                "method": "peer",
+                "scored": 1713,
+                "maeSeconds": 167.70081930925235,
+                "biasSeconds": -16.41971087504112
+              },
+              {
+                "method": "blended",
+                "scored": 1713,
+                "maeSeconds": 165.50065064907315,
+                "biasSeconds": -16.779428922064138
+              },
+              {
+                "method": "r04",
+                "scored": 795,
+                "maeSeconds": 159.32257223237966,
+                "biasSeconds": -13.493280255084397
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 636,
+                "changed": 618,
+                "referenceMaeSeconds": 160.2911953945623,
+                "candidateMaeSeconds": 195.1610324947589,
+                "gainSeconds": -34.869837100196605
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 0,
+                "changed": 0,
+                "referenceMaeSeconds": null,
+                "candidateMaeSeconds": null,
+                "gainSeconds": null
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 1713,
+                "changed": 865,
+                "referenceMaeSeconds": 167.70081930925235,
+                "candidateMaeSeconds": 165.50065064907315,
+                "gainSeconds": 2.2001686601792017
+              }
+            ]
+          },
+          {
+            "stage": "6-10",
+            "playerGames": 3178,
+            "validTargets": 3178,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "trend",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "context",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "personal",
+                "scored": 679,
+                "maeSeconds": 123.23488498492186,
+                "biasSeconds": 9.97848551791851
+              },
+              {
+                "method": "peer",
+                "scored": 1880,
+                "maeSeconds": 161.45738903154222,
+                "biasSeconds": -4.5291367184161855
+              },
+              {
+                "method": "blended",
+                "scored": 1973,
+                "maeSeconds": 160.36412883114096,
+                "biasSeconds": -3.581318237948982
+              },
+              {
+                "method": "r04",
+                "scored": 1273,
+                "maeSeconds": 149.81626919519246,
+                "biasSeconds": 1.1762134592868332
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 1273,
+                "changed": 1150,
+                "referenceMaeSeconds": 149.81626919519246,
+                "candidateMaeSeconds": 166.47117046347208,
+                "gainSeconds": -16.654901268279616
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 679,
+                "changed": 581,
+                "referenceMaeSeconds": 123.23488498492186,
+                "candidateMaeSeconds": 122.57275926228321,
+                "gainSeconds": 0.662125722638649
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 1880,
+                "changed": 1490,
+                "referenceMaeSeconds": 161.45738903154222,
+                "candidateMaeSeconds": 160.1377746080884,
+                "gainSeconds": 1.319614423453828
+              }
+            ]
+          },
+          {
+            "stage": "11+",
+            "playerGames": 18075,
+            "validTargets": 18075,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 18075,
+                "maeSeconds": 216.14579253112035,
+                "biasSeconds": -2.38484094052559
+              },
+              {
+                "method": "trend",
+                "scored": 18075,
+                "maeSeconds": 233.82147114296467,
+                "biasSeconds": 5.1654872375204395
+              },
+              {
+                "method": "context",
+                "scored": 18075,
+                "maeSeconds": 234.06149850433567,
+                "biasSeconds": 5.460620476380285
+              },
+              {
+                "method": "personal",
+                "scored": 9358,
+                "maeSeconds": 162.71668666248726,
+                "biasSeconds": 4.329135263984882
+              },
+              {
+                "method": "peer",
+                "scored": 12488,
+                "maeSeconds": 180.84340373483877,
+                "biasSeconds": 9.204880862954493
+              },
+              {
+                "method": "blended",
+                "scored": 13923,
+                "maeSeconds": 174.02251424806354,
+                "biasSeconds": 4.023855627851957
+              },
+              {
+                "method": "r04",
+                "scored": 11451,
+                "maeSeconds": 167.89640727670536,
+                "biasSeconds": -0.19884375524679015
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 18075,
+                "changed": 17293,
+                "referenceMaeSeconds": 216.14579253112035,
+                "candidateMaeSeconds": 233.82147114296467,
+                "gainSeconds": -17.67567861184432
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 18075,
+                "changed": 1046,
+                "referenceMaeSeconds": 233.82147114296467,
+                "candidateMaeSeconds": 234.06149850433567,
+                "gainSeconds": -0.24002736137100555
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 18075,
+                "changed": 17350,
+                "referenceMaeSeconds": 216.14579253112035,
+                "candidateMaeSeconds": 234.06149850433567,
+                "gainSeconds": -17.915705973215324
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 11451,
+                "changed": 11139,
+                "referenceMaeSeconds": 167.89640727670536,
+                "candidateMaeSeconds": 211.03427283146817,
+                "gainSeconds": -43.13786555476281
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 9358,
+                "changed": 7825,
+                "referenceMaeSeconds": 162.71668666248726,
+                "candidateMaeSeconds": 162.11112518413157,
+                "gainSeconds": 0.6055614783556962
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 12488,
+                "changed": 11333,
+                "referenceMaeSeconds": 180.84340373483877,
+                "candidateMaeSeconds": 172.90544522021426,
+                "gainSeconds": 7.937958514624512
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "reportId": "cd7326ea-99c6-4501-bcdf-3fcf1d464f69",
+      "peerWeight": 10,
+      "sourceRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+      "evaluation": {
+        "games": 4356,
+        "playerGames": 110942,
+        "validTargets": 110942,
+        "methods": [
+          {
+            "method": "recent",
+            "scored": 108812,
+            "maeSeconds": 213.8197939259151,
+            "biasSeconds": -5.278524580622255
+          },
+          {
+            "method": "trend",
+            "scored": 108812,
+            "maeSeconds": 229.95308320216438,
+            "biasSeconds": 0.35326285592385914
+          },
+          {
+            "method": "context",
+            "scored": 108812,
+            "maeSeconds": 230.13562492870574,
+            "biasSeconds": 0.5093280414000501
+          },
+          {
+            "method": "personal",
+            "scored": 53887,
+            "maeSeconds": 166.82744749973372,
+            "biasSeconds": 1.170144238900457
+          },
+          {
+            "method": "peer",
+            "scored": 71706,
+            "maeSeconds": 181.33277417829044,
+            "biasSeconds": -1.8983954075596163
+          },
+          {
+            "method": "blended",
+            "scored": 79201,
+            "maeSeconds": 175.72614456965098,
+            "biasSeconds": -1.6352158706175193
+          },
+          {
+            "method": "r04",
+            "scored": 63457,
+            "maeSeconds": 170.43830270346254,
+            "biasSeconds": -0.6216436337706314
+          }
+        ],
+        "comparisons": [
+          {
+            "reference": "recent",
+            "candidate": "trend",
+            "paired": 108812,
+            "changed": 88330,
+            "referenceMaeSeconds": 213.8197939259151,
+            "candidateMaeSeconds": 229.95308320216438,
+            "gainSeconds": -16.133289276249286
+          },
+          {
+            "reference": "trend",
+            "candidate": "context",
+            "paired": 108812,
+            "changed": 5385,
+            "referenceMaeSeconds": 229.95308320216438,
+            "candidateMaeSeconds": 230.13562492870574,
+            "gainSeconds": -0.18254172654135914
+          },
+          {
+            "reference": "recent",
+            "candidate": "context",
+            "paired": 108812,
+            "changed": 88558,
+            "referenceMaeSeconds": 213.8197939259151,
+            "candidateMaeSeconds": 230.13562492870574,
+            "gainSeconds": -16.315831002790645
+          },
+          {
+            "reference": "r04",
+            "candidate": "context",
+            "paired": 63298,
+            "changed": 62203,
+            "referenceMaeSeconds": 170.47595706025186,
+            "candidateMaeSeconds": 209.7068691200432,
+            "gainSeconds": -39.230912059791336
+          },
+          {
+            "reference": "personal",
+            "candidate": "blended",
+            "paired": 53887,
+            "changed": 46199,
+            "referenceMaeSeconds": 166.82744749973372,
+            "candidateMaeSeconds": 166.50800704916298,
+            "gainSeconds": 0.3194404505707382
+          },
+          {
+            "reference": "peer",
+            "candidate": "blended",
+            "paired": 71706,
+            "changed": 65256,
+            "referenceMaeSeconds": 181.33277417829044,
+            "candidateMaeSeconds": 174.94984778968188,
+            "gainSeconds": 6.382926388608553
+          }
+        ],
+        "transferStages": [
+          {
+            "stage": "1-5",
+            "playerGames": 3561,
+            "validTargets": 3561,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "trend",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "context",
+                "scored": 2826,
+                "maeSeconds": 211.34321184241568,
+                "biasSeconds": -27.129541165369194
+              },
+              {
+                "method": "personal",
+                "scored": 0,
+                "maeSeconds": null,
+                "biasSeconds": null
+              },
+              {
+                "method": "peer",
+                "scored": 1713,
+                "maeSeconds": 167.70081930925235,
+                "biasSeconds": -16.41971087504112
+              },
+              {
+                "method": "blended",
+                "scored": 1713,
+                "maeSeconds": 166.2948711159962,
+                "biasSeconds": -16.650365831048287
+              },
+              {
+                "method": "r04",
+                "scored": 795,
+                "maeSeconds": 159.32257223237966,
+                "biasSeconds": -13.493280255084397
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 2826,
+                "changed": 0,
+                "referenceMaeSeconds": 211.34321184241568,
+                "candidateMaeSeconds": 211.34321184241568,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 636,
+                "changed": 618,
+                "referenceMaeSeconds": 160.2911953945623,
+                "candidateMaeSeconds": 195.1610324947589,
+                "gainSeconds": -34.869837100196605
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 0,
+                "changed": 0,
+                "referenceMaeSeconds": null,
+                "candidateMaeSeconds": null,
+                "gainSeconds": null
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 1713,
+                "changed": 865,
+                "referenceMaeSeconds": 167.70081930925235,
+                "candidateMaeSeconds": 166.2948711159962,
+                "gainSeconds": 1.4059481932561653
+              }
+            ]
+          },
+          {
+            "stage": "6-10",
+            "playerGames": 3178,
+            "validTargets": 3178,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "trend",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "context",
+                "scored": 3178,
+                "maeSeconds": 207.96771554436765,
+                "biasSeconds": -11.473945877910639
+              },
+              {
+                "method": "personal",
+                "scored": 679,
+                "maeSeconds": 123.23488498492186,
+                "biasSeconds": 9.97848551791851
+              },
+              {
+                "method": "peer",
+                "scored": 1880,
+                "maeSeconds": 161.45738903154222,
+                "biasSeconds": -4.5291367184161855
+              },
+              {
+                "method": "blended",
+                "scored": 1973,
+                "maeSeconds": 160.35829916477803,
+                "biasSeconds": -4.100887594438787
+              },
+              {
+                "method": "r04",
+                "scored": 1273,
+                "maeSeconds": 149.81626919519246,
+                "biasSeconds": 1.1762134592868332
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 3178,
+                "changed": 0,
+                "referenceMaeSeconds": 207.96771554436765,
+                "candidateMaeSeconds": 207.96771554436765,
+                "gainSeconds": 0
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 1273,
+                "changed": 1150,
+                "referenceMaeSeconds": 149.81626919519246,
+                "candidateMaeSeconds": 166.47117046347208,
+                "gainSeconds": -16.654901268279616
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 679,
+                "changed": 581,
+                "referenceMaeSeconds": 123.23488498492186,
+                "candidateMaeSeconds": 122.78493947446152,
+                "gainSeconds": 0.4499455104603385
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 1880,
+                "changed": 1490,
+                "referenceMaeSeconds": 161.45738903154222,
+                "candidateMaeSeconds": 160.1316565592937,
+                "gainSeconds": 1.325732472248518
+              }
+            ]
+          },
+          {
+            "stage": "11+",
+            "playerGames": 18075,
+            "validTargets": 18075,
+            "methods": [
+              {
+                "method": "recent",
+                "scored": 18075,
+                "maeSeconds": 216.14579253112035,
+                "biasSeconds": -2.38484094052559
+              },
+              {
+                "method": "trend",
+                "scored": 18075,
+                "maeSeconds": 233.82147114296467,
+                "biasSeconds": 5.1654872375204395
+              },
+              {
+                "method": "context",
+                "scored": 18075,
+                "maeSeconds": 234.06149850433567,
+                "biasSeconds": 5.460620476380285
+              },
+              {
+                "method": "personal",
+                "scored": 9358,
+                "maeSeconds": 162.71668666248726,
+                "biasSeconds": 4.329135263984882
+              },
+              {
+                "method": "peer",
+                "scored": 12488,
+                "maeSeconds": 180.84340373483877,
+                "biasSeconds": 9.204880862954493
+              },
+              {
+                "method": "blended",
+                "scored": 13923,
+                "maeSeconds": 175.0893604890954,
+                "biasSeconds": 4.8879764256043625
+              },
+              {
+                "method": "r04",
+                "scored": 11451,
+                "maeSeconds": 167.89640727670536,
+                "biasSeconds": -0.19884375524679015
+              }
+            ],
+            "comparisons": [
+              {
+                "reference": "recent",
+                "candidate": "trend",
+                "paired": 18075,
+                "changed": 17293,
+                "referenceMaeSeconds": 216.14579253112035,
+                "candidateMaeSeconds": 233.82147114296467,
+                "gainSeconds": -17.67567861184432
+              },
+              {
+                "reference": "trend",
+                "candidate": "context",
+                "paired": 18075,
+                "changed": 1046,
+                "referenceMaeSeconds": 233.82147114296467,
+                "candidateMaeSeconds": 234.06149850433567,
+                "gainSeconds": -0.24002736137100555
+              },
+              {
+                "reference": "recent",
+                "candidate": "context",
+                "paired": 18075,
+                "changed": 17350,
+                "referenceMaeSeconds": 216.14579253112035,
+                "candidateMaeSeconds": 234.06149850433567,
+                "gainSeconds": -17.915705973215324
+              },
+              {
+                "reference": "r04",
+                "candidate": "context",
+                "paired": 11451,
+                "changed": 11139,
+                "referenceMaeSeconds": 167.89640727670536,
+                "candidateMaeSeconds": 211.03427283146817,
+                "gainSeconds": -43.13786555476281
+              },
+              {
+                "reference": "personal",
+                "candidate": "blended",
+                "paired": 9358,
+                "changed": 7825,
+                "referenceMaeSeconds": 162.71668666248726,
+                "candidateMaeSeconds": 162.9977840700507,
+                "gainSeconds": -0.28109740756343626
+              },
+              {
+                "reference": "peer",
+                "candidate": "blended",
+                "paired": 12488,
+                "changed": 11333,
+                "referenceMaeSeconds": 180.84340373483877,
+                "candidateMaeSeconds": 174.09488309768778,
+                "gainSeconds": 6.748520637150989
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "independentRecentVsBlend": [
+    {
+      "stage": "all",
+      "paired": 78653,
+      "recentMaeSeconds": 202.00127522154273,
+      "blendedMaeSeconds": 175.06629599676458
+    },
+    {
+      "stage": "1-5",
+      "paired": 1376,
+      "recentMaeSeconds": 209.85095687984497,
+      "blendedMaeSeconds": 165.74139050071784
+    },
+    {
+      "stage": "6-10",
+      "paired": 1973,
+      "recentMaeSeconds": 195.8824125696908,
+      "blendedMaeSeconds": 160.36412883114102
+    },
+    {
+      "stage": "11+",
+      "paired": 13923,
+      "recentMaeSeconds": 203.5865977160095,
+      "blendedMaeSeconds": 174.02251424806363
+    }
+  ],
+  "changedContextRows": {
+    "present": {
+      "changed": 3012,
+      "meanChangeSeconds": -4.394530231485626,
+      "gainOnChangedSeconds": -1.2324245027593308
+    },
+    "absent": {
+      "changed": 2373,
+      "meanChangeSeconds": 12.734129801630809,
+      "gainOnChangedSeconds": -6.806012535210671
+    }
+  },
+  "transferExamples": [
+    {
+      "game": 1346,
+      "pid": 541,
+      "team": "Philadelphia 76ers",
+      "previousTeam": 44,
+      "previousGame": 1266,
+      "date": "2023-11-08",
+      "teamGameNumber": 4,
+      "personalMatches": 1,
+      "peerMatches": 6,
+      "peerPlayerGames": 6,
+      "peerScope": "team_role",
+      "personalWeight": 0.16666666666666666,
+      "peerSeconds": 446.8333333333333,
+      "ownMeanSeconds": 720,
+      "blendedSeconds": 492.3611111111111,
+      "h1Seconds": 337,
+      "actualH2Seconds": 564,
+      "isTransfer": true,
+      "personalGameIds": [
+        1316
+      ],
+      "peerGameMeanSeconds": {
+        "1246": 301,
+        "1263": 372,
+        "1269": 628,
+        "1299": 323,
+        "1316": 575,
+        "1333": 482
+      },
+      "reportId": "ac13c237-6711-4989-8680-07f7115529c4",
+      "verifiedAgainstAPI": true,
+      "name": "Robert Covington",
+      "fromTeam": "Los Angeles Clippers"
+    },
+    {
+      "game": 1303,
+      "pid": 224,
+      "team": "Denver Nuggets",
+      "previousTeam": "Detroit Pistons",
+      "previousGame": 292,
+      "date": "2023-11-03",
+      "teamGameNumber": 5,
+      "personalMatches": 4,
+      "peerMatches": 5,
+      "peerPlayerGames": 18,
+      "peerScope": "team_role",
+      "personalWeight": 0.4444444444444444,
+      "peerSeconds": 124.05,
+      "ownMeanSeconds": 138.75,
+      "blendedSeconds": 130.58333333333334,
+      "h1Seconds": 0,
+      "actualH2Seconds": 0,
+      "isTransfer": true,
+      "personalGameIds": [
+        1231,
+        1253,
+        1268,
+        1293
+      ],
+      "peerGameMeanSeconds": {
+        "1231": 21.5,
+        "1253": 0,
+        "1268": 295.75,
+        "1273": 0,
+        "1293": 303
+      },
+      "reportId": "ac13c237-6711-4989-8680-07f7115529c4",
+      "verifiedAgainstAPI": true,
+      "name": "Braxton Key",
+      "previousGameDate": "2022-11-27"
+    }
+  ],
+  "verification": {
+    "independentReplay": "Independent R03 history, source identities, forecast hashes, all recent/trend forecasts, all evaluation cohorts and paired gains verified for 110942 player-games.",
+    "isolatedH2HttpDbChecks": 422,
+    "r05ChronologyChecks": 14,
+    "uiTests": 233,
+    "r05BrowserChecks": [
+      "Explicit toggle and lazy R05 access",
+      "H2 page displays the completed R05 result",
+      "Default peer weight is five",
+      "Zero peer weight prevents invalid submission",
+      "Reports shows six paired comparisons and counts of changed predictions",
+      "Season and transfer cohort change the evaluated sample",
+      "Coverage and MAE are available for each method",
+      "Direct transfer sample with personal and peer support",
+      "Distinct recent windows and previous non-overlapping window",
+      "Roster evidence displays raw and H1-matched cohorts",
+      "Historical points include actual roster conditions",
+      "Earlier team period is optional in timeline",
+      "Game presents both forecast and actual",
+      "Team and season navigation loads a page of matches",
+      "Mobile layout fits viewport",
+      "Reports returns to title list",
+      "No browser runtime errors",
+      "All custom settings submitted and cancel confirmed",
+      "Lost response retries identical R05 configuration and key",
+      "No runtime errors during simulated retry/cancel"
+    ]
+  }
+}

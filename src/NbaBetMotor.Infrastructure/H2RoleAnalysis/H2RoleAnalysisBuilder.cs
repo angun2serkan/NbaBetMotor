@@ -55,17 +55,7 @@ public sealed class H2RoleAnalysisBuilder(NbaDbContext db, TimeProvider clock)
         foreach (var year in H2MinutesStudyProtocol.Current.SeasonEndYears.Except(finished))
         {
             if (!await IsRunning(run.Id, ct)) return;
-            var data = await db.H2RoleSeasonData.SingleOrDefaultAsync(s => s.SourceRunId == run.SourceRunId && s.Version == H2RoleArchive.Version && s.SeasonEndYear == year, ct);
-            R04SeasonArchive season;
-            if (data == null)
-            {
-                var games = new List<R04Game>();
-                await foreach (var game in source.ReadSeasonAsync(year, ct)) games.Add(game);
-                season = new(run.SourceRunId, year, H2RoleArchive.Version, games.ToArray());
-                data = H2RoleArchive.Pack(season);
-                db.H2RoleSeasonData.Add(data);
-            }
-            else season = H2RoleArchive.Unpack(data);
+            var (hash, season) = await H2RoleArchive.GetOrCreateSeasonAsync(db, source, year, ct);
             var analyzer = new R04Analyzer(season.Games, run.ToleranceSeconds, run.MinGames);
             var summary = analyzer.Summary(year);
             if (!await IsRunning(run.Id, ct)) return;
@@ -73,7 +63,7 @@ public sealed class H2RoleAnalysisBuilder(NbaDbContext db, TimeProvider clock)
             {
                 RunId = run.Id,
                 SeasonEndYear = year,
-                DataHash = data.Hash,
+                DataHash = hash,
                 SummaryJson = JsonSerializer.Serialize(summary, H2RoleArchive.Json)
             });
             await db.SaveChangesAsync(ct);

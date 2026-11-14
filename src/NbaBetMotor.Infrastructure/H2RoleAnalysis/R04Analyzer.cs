@@ -53,12 +53,15 @@ public sealed partial class R04Analyzer
     private static string? TeamName(R04Game g, long id) => id == g.HomeTeamSeasonId ? g.HomeTeam
         : id == g.AwayTeamSeasonId ? g.AwayTeam : null;
 
+    internal static R04SourcePlacement? PrimaryPosition(R04SourcePlayer player) =>
+        player.Positions.OrderBy(p => p.Rank).ThenBy(p => PositionOrder(p.PositionCode))
+            .ThenBy(p => p.PositionCode, StringComparer.Ordinal).FirstOrDefault();
+
     private static Observation Describe(R04Game game, R04SourcePlayer player,
         Dictionary<(long TeamId, long PlayerId), R04SourcePlayer> roster)
     {
         // A multi-position player is counted once. Best rank wins, ties use PG, SG, SF, PF, C.
-        var primary = player.Positions.OrderBy(p => p.Rank).ThenBy(p => PositionOrder(p.PositionCode))
-            .ThenBy(p => p.PositionCode, StringComparer.Ordinal).FirstOrDefault();
+        var primary = PrimaryPosition(player);
         string role = primary?.Rank switch { 1 => "first", 2 => "second", null => "unranked", _ => "other" };
         var context = "not_applicable";
         long? leaderId = null;

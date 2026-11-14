@@ -45,6 +45,29 @@ public sealed class H2RoleArchive
         return season;
     }
 
+    // The R04 and R05 workers may request the same immutable input archive concurrently.
+    internal static async Task<(string Hash, R04SeasonArchive Season)> GetOrCreateSeasonAsync(
+        NbaDbContext db, R04Source source, int year, CancellationToken ct)
+    {
+        var query = db.H2RoleSeasonData.AsNoTracking().Where(s =>
+            s.SourceRunId == source.Report.Id && s.Version == Version && s.SeasonEndYear == year);
+        var existing = await query.SingleOrDefaultAsync(ct);
+        if (existing != null) return (existing.Hash, Unpack(existing));
+
+        var games = new List<R04Game>();
+        await foreach (var game in source.ReadSeasonAsync(year, ct)) games.Add(game);
+        var season = new R04SeasonArchive(source.Report.Id, year, Version, games.ToArray());
+        var data = Pack(season);
+        var inserted = await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO ml.h2_role_season_data (hash, source_run_id, season_end_year, version, compressed_games)
+            VALUES ({data.Hash}, {data.SourceRunId}, {year}, {Version}, {data.CompressedGames})
+            ON CONFLICT (source_run_id, season_end_year, version) DO NOTHING
+            """, ct);
+        if (inserted == 1) return (data.Hash, season);
+        existing = await query.SingleAsync(ct);
+        return (existing.Hash, Unpack(existing));
+    }
+
     private static string Digest(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
     // Only the most recently inspected season stays resident. A request for a different setting gets its own analyzer.

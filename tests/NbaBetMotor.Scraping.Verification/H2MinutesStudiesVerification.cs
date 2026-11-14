@@ -163,8 +163,12 @@ internal static partial class H2MinutesStudiesVerification
         }
         await VerifyInventory(client, connection);
         R04AnalysisVerification.Run();
+        R05AnalysisVerification.Run();
         await VerifySnapshotHttp(client, services, connection);
         await VerifyR04Http(client, services, connection);
+        await VerifyTrendPublication(client, services, connection);
+        await VerifyDeviationPublication(client, services);
+        await VerifyFoulPublication(client, services);
     }
 
     private static async Task<H2MinutesReport> SeedReport(IServiceProvider services, string connection)

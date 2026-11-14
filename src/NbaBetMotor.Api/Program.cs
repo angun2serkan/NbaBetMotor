@@ -28,6 +28,9 @@ if (!halftimePilotOnly)
     builder.Services.AddHostedService<HistoricalCleanupWorker>();
     builder.Services.AddHostedService<H2SnapshotWorker>();
     builder.Services.AddHostedService<H2RoleAnalysisWorker>();
+    builder.Services.AddHostedService<H2TrendAnalysisWorker>();
+    builder.Services.AddHostedService<H2DeviationAnalysisWorker>();
+    builder.Services.AddHostedService<H2FoulAnalysisWorker>();
 }
 if (halftimePilotOnly || managedBilyoner || builder.Configuration.GetValue<bool>("Halftime:Enabled"))
 {
