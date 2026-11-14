@@ -1,0 +1,876 @@
+{
+  "report": {
+    "id": "450e8c0c-6f32-42c5-acff-784b67b06e95",
+    "title": "R04 · H1–H2 ve rotasyon · ±1 dk · en az 5 maç · Çeyrek kadrosu · 2026-11-14 17:50 UTC",
+    "createdAt": "2026-11-14T17:50:19.758756+00:00",
+    "sourceRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+    "sourceInputHash": "7c943b99d4beb5c1ad838221a20b8649a0bddf408ca6b6c089472b2b67bbeb0d",
+    "sourceTargetHash": "907c0a2de506d65c01b03b17561198d1b1184a901973b23da5cb449e27b06433",
+    "toleranceSeconds": 60,
+    "minGames": 5,
+    "seasons": [
+      {
+        "seasonEndYear": 2023,
+        "games": 684,
+        "historyOnlyGames": 545,
+        "playerGames": 17344,
+        "covered": 12240,
+        "roles": [
+          {
+            "role": "first",
+            "playerGames": 5177,
+            "covered": 4375,
+            "lowSupport": 646,
+            "noMatches": 156,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "second",
+            "playerGames": 4991,
+            "covered": 2787,
+            "lowSupport": 1660,
+            "noMatches": 544,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "other",
+            "playerGames": 7143,
+            "covered": 5068,
+            "lowSupport": 1542,
+            "noMatches": 533,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "unranked",
+            "playerGames": 33,
+            "covered": 10,
+            "lowSupport": 18,
+            "noMatches": 5,
+            "missingH1": 0,
+            "unknownContext": 0
+          }
+        ],
+        "secondContexts": [
+          {
+            "context": "present",
+            "playerGames": 3716,
+            "covered": 2425,
+            "lowSupport": 1038,
+            "noMatches": 253,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "context": "absent",
+            "playerGames": 1275,
+            "covered": 362,
+            "lowSupport": 622,
+            "noMatches": 291,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "context": "unknown",
+            "playerGames": 0,
+            "covered": 0,
+            "lowSupport": 0,
+            "noMatches": 0,
+            "missingH1": 0,
+            "unknownContext": 0
+          }
+        ],
+        "teamTotals": {
+          "teams": 1368,
+          "completeTeams": 1241,
+          "offBudgetTeams": 127,
+          "missingTargetTeams": 0,
+          "firstSeconds": 4229495,
+          "secondSeconds": 2709404,
+          "otherSeconds": 1996301,
+          "unrankedSeconds": 0,
+          "totalSeconds": 8935200,
+          "observed": {
+            "teams": 1368,
+            "firstSeconds": 4686739,
+            "secondSeconds": 2991231,
+            "otherSeconds": 2171420,
+            "unrankedSeconds": 0,
+            "totalSeconds": 9849390,
+            "deltaSeconds": -210,
+            "maxAbsoluteDeltaSeconds": 5
+          }
+        }
+      },
+      {
+        "seasonEndYear": 2024,
+        "games": 1224,
+        "historyOnlyGames": 0,
+        "playerGames": 31557,
+        "covered": 17583,
+        "roles": [
+          {
+            "role": "first",
+            "playerGames": 9679,
+            "covered": 6286,
+            "lowSupport": 2488,
+            "noMatches": 905,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "second",
+            "playerGames": 9018,
+            "covered": 3803,
+            "lowSupport": 3617,
+            "noMatches": 1598,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "other",
+            "playerGames": 12821,
+            "covered": 7484,
+            "lowSupport": 3679,
+            "noMatches": 1658,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "unranked",
+            "playerGames": 39,
+            "covered": 10,
+            "lowSupport": 17,
+            "noMatches": 12,
+            "missingH1": 0,
+            "unknownContext": 0
+          }
+        ],
+        "secondContexts": [
+          {
+            "context": "present",
+            "playerGames": 7146,
+            "covered": 3476,
+            "lowSupport": 2700,
+            "noMatches": 970,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "context": "absent",
+            "playerGames": 1872,
+            "covered": 327,
+            "lowSupport": 917,
+            "noMatches": 628,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "context": "unknown",
+            "playerGames": 0,
+            "covered": 0,
+            "lowSupport": 0,
+            "noMatches": 0,
+            "missingH1": 0,
+            "unknownContext": 0
+          }
+        ],
+        "teamTotals": {
+          "teams": 2448,
+          "completeTeams": 2116,
+          "offBudgetTeams": 332,
+          "missingTargetTeams": 0,
+          "firstSeconds": 7447150,
+          "secondSeconds": 4527653,
+          "otherSeconds": 3260397,
+          "unrankedSeconds": 0,
+          "totalSeconds": 15235200,
+          "observed": {
+            "teams": 2448,
+            "firstSeconds": 8680221,
+            "secondSeconds": 5242952,
+            "otherSeconds": 3701690,
+            "unrankedSeconds": 0,
+            "totalSeconds": 17624863,
+            "deltaSeconds": -737,
+            "maxAbsoluteDeltaSeconds": 66
+          }
+        }
+      },
+      {
+        "seasonEndYear": 2025,
+        "games": 1227,
+        "historyOnlyGames": 0,
+        "playerGames": 31207,
+        "covered": 17129,
+        "roles": [
+          {
+            "role": "first",
+            "playerGames": 9146,
+            "covered": 6010,
+            "lowSupport": 2297,
+            "noMatches": 839,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "second",
+            "playerGames": 8864,
+            "covered": 3722,
+            "lowSupport": 3508,
+            "noMatches": 1634,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "other",
+            "playerGames": 13176,
+            "covered": 7393,
+            "lowSupport": 4031,
+            "noMatches": 1752,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "unranked",
+            "playerGames": 21,
+            "covered": 4,
+            "lowSupport": 9,
+            "noMatches": 8,
+            "missingH1": 0,
+            "unknownContext": 0
+          }
+        ],
+        "secondContexts": [
+          {
+            "context": "present",
+            "playerGames": 6625,
+            "covered": 3210,
+            "lowSupport": 2449,
+            "noMatches": 966,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "context": "absent",
+            "playerGames": 2239,
+            "covered": 512,
+            "lowSupport": 1059,
+            "noMatches": 668,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "context": "unknown",
+            "playerGames": 0,
+            "covered": 0,
+            "lowSupport": 0,
+            "noMatches": 0,
+            "missingH1": 0,
+            "unknownContext": 0
+          }
+        ],
+        "teamTotals": {
+          "teams": 2454,
+          "completeTeams": 2316,
+          "offBudgetTeams": 138,
+          "missingTargetTeams": 0,
+          "firstSeconds": 7730964,
+          "secondSeconds": 4912673,
+          "otherSeconds": 4031563,
+          "unrankedSeconds": 0,
+          "totalSeconds": 16675200,
+          "observed": {
+            "teams": 2454,
+            "firstSeconds": 8218386,
+            "secondSeconds": 5202664,
+            "otherSeconds": 4247190,
+            "unrankedSeconds": 0,
+            "totalSeconds": 17668240,
+            "deltaSeconds": -560,
+            "maxAbsoluteDeltaSeconds": 279
+          }
+        }
+      },
+      {
+        "seasonEndYear": 2026,
+        "games": 1221,
+        "historyOnlyGames": 0,
+        "playerGames": 30834,
+        "covered": 16505,
+        "roles": [
+          {
+            "role": "first",
+            "playerGames": 9451,
+            "covered": 6106,
+            "lowSupport": 2455,
+            "noMatches": 890,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "second",
+            "playerGames": 8948,
+            "covered": 3844,
+            "lowSupport": 3514,
+            "noMatches": 1590,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "other",
+            "playerGames": 12411,
+            "covered": 6553,
+            "lowSupport": 4075,
+            "noMatches": 1783,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "role": "unranked",
+            "playerGames": 24,
+            "covered": 2,
+            "lowSupport": 11,
+            "noMatches": 11,
+            "missingH1": 0,
+            "unknownContext": 0
+          }
+        ],
+        "secondContexts": [
+          {
+            "context": "present",
+            "playerGames": 7086,
+            "covered": 3478,
+            "lowSupport": 2618,
+            "noMatches": 990,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "context": "absent",
+            "playerGames": 1862,
+            "covered": 366,
+            "lowSupport": 896,
+            "noMatches": 600,
+            "missingH1": 0,
+            "unknownContext": 0
+          },
+          {
+            "context": "unknown",
+            "playerGames": 0,
+            "covered": 0,
+            "lowSupport": 0,
+            "noMatches": 0,
+            "missingH1": 0,
+            "unknownContext": 0
+          }
+        ],
+        "teamTotals": {
+          "teams": 2442,
+          "completeTeams": 2288,
+          "offBudgetTeams": 154,
+          "missingTargetTeams": 0,
+          "firstSeconds": 7522252,
+          "secondSeconds": 4737146,
+          "otherSeconds": 4214202,
+          "unrankedSeconds": 0,
+          "totalSeconds": 16473600,
+          "observed": {
+            "teams": 2442,
+            "firstSeconds": 8101319,
+            "secondSeconds": 5042863,
+            "otherSeconds": 4438284,
+            "unrankedSeconds": 0,
+            "totalSeconds": 17582466,
+            "deltaSeconds": 66,
+            "maxAbsoluteDeltaSeconds": 34
+          }
+        }
+      }
+    ],
+    "notes": [
+      "Karşılaştırma aynı sezondaki önceki maç günlerini kullanır. Ekim–Aralık 2022 kayıtları Ocak 2023 maçları için geçmiş sağlar.",
+      "H1 sıfırı yalnız H1 sıfırıyla eşleşir. Ortalama H2 tüm geçerli süreleri, oynadığındaki ortalama H2 yalnız pozitif süreleri kapsar.",
+      "Başlangıç oyuncusu ile pozisyonundaki birinci tercih ayrı alanlardır. Birden fazla pozisyonda listelenen oyuncu takım toplamında bir kez sayılır.",
+      "İkinci tercihin geçmiş maçları aynı takım, ana pozisyon, ikinci sıra ve birinci tercihin kadroda bulunma durumuyla eşleştirilir. Kadrodaki birinci tercihin H1 sıfırı ayrıca gösterilir.",
+      "Takım dağılımı, tüm H2 süreleri gözlenen takımlardaki gerçek süreleri kullanır. 120 oyuncu-dakikasından sapmalar ayrıca sayılır.",
+      "Kapsam, benzer maç sayısı seçilen eşiğe ulaşan oyuncu-maçların payıdır. Tahmin hatası karşılaştırması R06’da yapılacak."
+    ],
+    "eligibleRosterVersion": "quarter-roster-v2",
+    "reportType": "role_analysis",
+    "version": "h2-role-analysis-v1",
+    "status": "completed",
+    "purpose": "Oyuncunun ilk yarı süresiyle geçmiş ikinci yarı süreleri arasındaki ilişkiyi ve depth chart sırasına göre örnek kapsamını ölçer."
+  },
+  "seasonArchives": [
+    {
+      "seasonEndYear": 2023,
+      "archiveHash": "c482947ac2a3079cdf320fa32ee6cb8c9c4e09d0e3c152f9abe92733ebc4f46c",
+      "compressedBytes": 9930440
+    },
+    {
+      "seasonEndYear": 2024,
+      "archiveHash": "c7ab3b3c777b0fa3fd6760c6e140dd620b88c63b98b3564f3ce0c2f9e116be02",
+      "compressedBytes": 11747172
+    },
+    {
+      "seasonEndYear": 2025,
+      "archiveHash": "98cc717f84f6b4cd151c91188fbbe00f7a7d037cbfd4666e10fee55e96dac28f",
+      "compressedBytes": 11673937
+    },
+    {
+      "seasonEndYear": 2026,
+      "archiveHash": "900ea0b92f401c792b710d2f4df457e70420351376fe448bd5f8eb702f37d53e",
+      "compressedBytes": 11649129
+    }
+  ],
+  "independentVerification": {
+    "reportId": "450e8c0c-6f32-42c5-acff-784b67b06e95",
+    "sourceRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+    "checksPassed": true,
+    "checkedAllHalvesAgainstRawQ1Q2Q3Q4": true,
+    "seasons": [
+      {
+        "season": 2023,
+        "roles": {
+          "first": {
+            "playerGames": 5177,
+            "covered": 4375,
+            "lowSupport": 646,
+            "noMatches": 156
+          },
+          "second": {
+            "playerGames": 4991,
+            "covered": 2787,
+            "lowSupport": 1660,
+            "noMatches": 544
+          },
+          "other": {
+            "playerGames": 7143,
+            "covered": 5068,
+            "lowSupport": 1542,
+            "noMatches": 533
+          },
+          "unranked": {
+            "playerGames": 33,
+            "lowSupport": 18,
+            "noMatches": 5,
+            "covered": 10
+          }
+        },
+        "secondContexts": {
+          "present": {
+            "playerGames": 3716,
+            "covered": 2425,
+            "lowSupport": 1038,
+            "noMatches": 253
+          },
+          "absent": {
+            "playerGames": 1275,
+            "noMatches": 291,
+            "lowSupport": 622,
+            "covered": 362
+          },
+          "unknown": {}
+        },
+        "zeroH1": {
+          "rosterRows": 4291,
+          "covered": 3811,
+          "actualPositiveH2": 1207,
+          "withPositiveExpectation": 3631,
+          "noMatches": 127,
+          "lowSupport": 353
+        },
+        "teamSumsSeconds": {
+          "first": 4686739,
+          "second": 2991231,
+          "other": 2171420,
+          "unranked": 0
+        },
+        "teamChecks": {
+          "historyGames": 545,
+          "games": 684,
+          "teams": 1368,
+          "deltaSeconds": -210,
+          "totalSeconds": 9849390,
+          "maxAbsoluteDeltaSeconds": 5,
+          "completeTeams": 1241,
+          "offBudgetTeams": 127,
+          "offByAtMostTenSeconds": 127
+        }
+      },
+      {
+        "season": 2024,
+        "roles": {
+          "first": {
+            "playerGames": 9679,
+            "noMatches": 905,
+            "lowSupport": 2488,
+            "covered": 6286
+          },
+          "second": {
+            "playerGames": 9018,
+            "noMatches": 1598,
+            "lowSupport": 3617,
+            "covered": 3803
+          },
+          "other": {
+            "playerGames": 12821,
+            "noMatches": 1658,
+            "lowSupport": 3679,
+            "covered": 7484
+          },
+          "unranked": {
+            "playerGames": 39,
+            "noMatches": 12,
+            "lowSupport": 17,
+            "covered": 10
+          }
+        },
+        "secondContexts": {
+          "present": {
+            "playerGames": 7146,
+            "noMatches": 970,
+            "lowSupport": 2700,
+            "covered": 3476
+          },
+          "absent": {
+            "playerGames": 1872,
+            "noMatches": 628,
+            "lowSupport": 917,
+            "covered": 327
+          },
+          "unknown": {}
+        },
+        "zeroH1": {
+          "rosterRows": 8281,
+          "noMatches": 440,
+          "actualPositiveH2": 2968,
+          "lowSupport": 1343,
+          "covered": 6498,
+          "withPositiveExpectation": 6263
+        },
+        "teamSumsSeconds": {
+          "first": 8680221,
+          "second": 5242952,
+          "other": 3701690,
+          "unranked": 0
+        },
+        "teamChecks": {
+          "games": 1224,
+          "teams": 2448,
+          "deltaSeconds": -737,
+          "totalSeconds": 17624863,
+          "maxAbsoluteDeltaSeconds": 66,
+          "completeTeams": 2116,
+          "offBudgetTeams": 332,
+          "offByAtMostTenSeconds": 329
+        }
+      },
+      {
+        "season": 2025,
+        "roles": {
+          "first": {
+            "playerGames": 9146,
+            "noMatches": 839,
+            "lowSupport": 2297,
+            "covered": 6010
+          },
+          "second": {
+            "playerGames": 8864,
+            "noMatches": 1634,
+            "lowSupport": 3508,
+            "covered": 3722
+          },
+          "other": {
+            "playerGames": 13176,
+            "noMatches": 1752,
+            "lowSupport": 4031,
+            "covered": 7393
+          },
+          "unranked": {
+            "playerGames": 21,
+            "noMatches": 8,
+            "covered": 4,
+            "lowSupport": 9
+          }
+        },
+        "secondContexts": {
+          "present": {
+            "playerGames": 6625,
+            "noMatches": 966,
+            "lowSupport": 2449,
+            "covered": 3210
+          },
+          "absent": {
+            "playerGames": 2239,
+            "noMatches": 668,
+            "lowSupport": 1059,
+            "covered": 512
+          },
+          "unknown": {}
+        },
+        "zeroH1": {
+          "rosterRows": 7741,
+          "noMatches": 426,
+          "actualPositiveH2": 2751,
+          "lowSupport": 1264,
+          "covered": 6051,
+          "withPositiveExpectation": 5694
+        },
+        "teamSumsSeconds": {
+          "first": 8218386,
+          "second": 5202664,
+          "other": 4247190,
+          "unranked": 0
+        },
+        "teamChecks": {
+          "games": 1227,
+          "teams": 2454,
+          "deltaSeconds": -560,
+          "totalSeconds": 17668240,
+          "maxAbsoluteDeltaSeconds": 279,
+          "completeTeams": 2316,
+          "offBudgetTeams": 138,
+          "offByAtMostTenSeconds": 134
+        }
+      },
+      {
+        "season": 2026,
+        "roles": {
+          "first": {
+            "playerGames": 9451,
+            "noMatches": 890,
+            "lowSupport": 2455,
+            "covered": 6106
+          },
+          "second": {
+            "playerGames": 8948,
+            "noMatches": 1590,
+            "lowSupport": 3514,
+            "covered": 3844
+          },
+          "other": {
+            "playerGames": 12411,
+            "noMatches": 1783,
+            "lowSupport": 4075,
+            "covered": 6553
+          },
+          "unranked": {
+            "playerGames": 24,
+            "noMatches": 11,
+            "lowSupport": 11,
+            "covered": 2
+          }
+        },
+        "secondContexts": {
+          "present": {
+            "playerGames": 7086,
+            "noMatches": 990,
+            "lowSupport": 2618,
+            "covered": 3478
+          },
+          "absent": {
+            "playerGames": 1862,
+            "noMatches": 600,
+            "lowSupport": 896,
+            "covered": 366
+          },
+          "unknown": {}
+        },
+        "zeroH1": {
+          "rosterRows": 6938,
+          "noMatches": 435,
+          "actualPositiveH2": 2537,
+          "lowSupport": 1291,
+          "covered": 5212,
+          "withPositiveExpectation": 4826
+        },
+        "teamSumsSeconds": {
+          "first": 8101319,
+          "second": 5042863,
+          "other": 4438284,
+          "unranked": 0
+        },
+        "teamChecks": {
+          "games": 1221,
+          "teams": 2442,
+          "deltaSeconds": 66,
+          "totalSeconds": 17582466,
+          "maxAbsoluteDeltaSeconds": 34,
+          "completeTeams": 2288,
+          "offBudgetTeams": 154,
+          "offByAtMostTenSeconds": 151
+        }
+      }
+    ],
+    "zeroH1Examples": [
+      {
+        "season": 2023,
+        "gameId": 539,
+        "playerId": 22,
+        "h1": 0,
+        "valid": 27,
+        "meanH2": 110.14814814814815,
+        "actualH2": 125
+      },
+      {
+        "season": 2023,
+        "gameId": 539,
+        "playerId": 26,
+        "h1": 0,
+        "valid": 35,
+        "meanH2": 95.05714285714286,
+        "actualH2": 125
+      },
+      {
+        "season": 2023,
+        "gameId": 539,
+        "playerId": 28,
+        "h1": 0,
+        "valid": 9,
+        "meanH2": 163.88888888888889,
+        "actualH2": 125
+      },
+      {
+        "season": 2023,
+        "gameId": 539,
+        "playerId": 29,
+        "h1": 0,
+        "valid": 22,
+        "meanH2": 174.3181818181818,
+        "actualH2": 125
+      }
+    ],
+    "independentDayGrouped": true,
+    "summary": {
+      "sourceGames": 4901,
+      "covered": 63457,
+      "rows": 110942,
+      "zeroH1": 27251,
+      "zeroH1Positive": 9463,
+      "zeroH1Covered": 21572,
+      "teams": 8712,
+      "offBudget": 751,
+      "offByAtMostTenSeconds": 741
+    }
+  },
+  "example": {
+    "gameId": 2126,
+    "seasonEndYear": 2024,
+    "gameDate": "2024-03-02",
+    "player": {
+      "playerId": 34,
+      "playerName": "Anthony Davis",
+      "teamSeasonId": 31,
+      "teamName": "Los Angeles Lakers",
+      "role": "first",
+      "primaryPosition": "C",
+      "rank": 1,
+      "isStarter": true,
+      "h1Seconds": 1148,
+      "h2Seconds": 1187,
+      "context": "not_applicable",
+      "leaderPlayerId": null,
+      "leaderH1Zero": null,
+      "matches": 31,
+      "expectedH2Seconds": 1012.741935483871,
+      "status": "supported"
+    },
+    "similar": {
+      "status": "supported",
+      "matched": 31,
+      "valid": 31,
+      "missingH2": 0,
+      "expectedH2Seconds": 1012.741935483871,
+      "distribution": {
+        "observations": 31,
+        "valid": 31,
+        "missing": 0,
+        "meanSeconds": 1012.741935483871,
+        "medianSeconds": 1074,
+        "p25Seconds": 900,
+        "p75Seconds": 1192.5,
+        "minSeconds": 469,
+        "maxSeconds": 1401,
+        "sdSeconds": 242.6043373811133,
+        "played": 31,
+        "playRate": 1,
+        "meanWhenPlayedSeconds": 1012.741935483871
+      }
+    }
+  },
+  "examplePriorMatches": 57,
+  "zeroHalvesFromRawQuarters": {
+    "history": {
+      "games": 545,
+      "eligibleQ1Q2": 13769,
+      "h1Zero": 3171,
+      "h1ZeroH2Zero": 2174,
+      "explicitUnavailableInH1": 163,
+      "h1ZeroH2Positive": 997
+    },
+    "scored": {
+      "games": 4356,
+      "eligibleQ1Q2": 110942,
+      "h1Zero": 27251,
+      "h1ZeroH2Positive": 9463,
+      "h1ZeroH2Zero": 17788,
+      "explicitUnavailableInH1": 3184
+    }
+  },
+  "controlGame": {
+    "gameId": 1231,
+    "singleGameReportId": "ea2c9812-ee1d-49b9-a5d1-2d38f3f6eb80",
+    "eligible": 27,
+    "zeroH1": 8,
+    "validH2": 27,
+    "singleVsFourSeasonInputAndTargetHashesEqual": true
+  },
+  "testChecks": {
+    "isolatedH2Suite": 379,
+    "r04PublicationWithinSuite": 89,
+    "chronologicalRoleAnalysis": 26,
+    "offlineBackendCountedChecks": 3935,
+    "uiNodeTests": 233
+  },
+  "browserChecks": [
+    "Heading leaves R04 shut, without archive reads",
+    "Default analysis settings are ±1 minute and 5 games",
+    "Out-of-range sample blocks submission",
+    "No game detail fetched to show main results",
+    "Main R04 results show the current quarter roster coverage",
+    "Latest H2 report opens the expected current archive",
+    "Reports shows eligible H1-zero reserves for the current archive",
+    "Reports modal shows all four seasons and numeric coverage",
+    "Season groups and backup availability shown",
+    "Both team budgets shown with actual seconds discrepancy",
+    "Selected team shows rank-one players and availability by position",
+    "First choices precede backups",
+    "Backup has both present and absent prior cohorts",
+    "Player H1 × H2 scatter includes past matches",
+    "Keyboard navigation shows the selected match date and both durations",
+    "Activating a chart point updates its match readout",
+    "Each point can be inspected by date, role, leader and both durations",
+    "Date-ordered H1/H2 history can be viewed for the same player",
+    "Season, 5, 10 and 20-game empirical distributions",
+    "Frozen card includes weighted H1/H2 and separate denominator",
+    "Mobile archive has no page-level overflow",
+    "Modal closes to the report title list",
+    "Linked R03 quarter roster matches its R04 report",
+    "Old R04 result is a labelled control run with limited H1-zero coverage",
+    "Linked R03 legacy snapshot keeps its own control notice",
+    "No React/runtime errors",
+    "Custom H1 band and sample launch four-season analysis with exact seconds",
+    "Lost reply can be retried using the same idempotency key and cancelled"
+  ],
+  "previousControlReport": {
+    "reportId": "c678eedf-a8ca-4eef-a7be-cc823817e0fd",
+    "sourceRunId": "3824c1a0-4156-4017-9cb3-a105efcac6b7",
+    "coverage": 47224,
+    "rows": 93219,
+    "sourceLimit": "Normalized box-score rows omitted eligible bench players who did not play in the game."
+  }
+}

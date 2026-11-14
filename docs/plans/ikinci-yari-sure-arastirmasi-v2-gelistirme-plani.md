@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Son güncelleme: 12 Kasım 2026. Durum: R00 kararları UI’da kayıtlı; R01 test tanımı/raporlama altyapısı ve R02 veri envanteri tamamlandı. R03 öncesi depth chart kontrol alanı, oyuncu kartları üretim/arşiv ayrımı ve okuma performansı ara geliştirmeleri tamamlandı. Sıradaki model geliştirmesi R03; henüz uygulanmadı. Öğrenen modeller ve gerçek test yürütücüsü sonraki adımlardadır.
+Son güncelleme 14 Kasım 2026. R04 dört sezon için yayımlandı. 110.942 oyuncu-maç kaydının 63.457 tanesinde aynı sezonda en az beş benzer geçmiş maç bulundu. Sırada R05 süre trendi, rol ve kadro fırsatı araştırması var.
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -36,8 +36,9 @@ Bu bölüm, kullanıcının R01 görüşmesindeki yeni kararlarıdır; önceki a
 - **Önceki sezon kartı:** Oyuncunun bilinen geçmiş özelliği olarak kullanılabilir. Bu, önceki sezon maçlarını eğitim satırı olarak kullanmakla aynı şey değildir. Mevcut sezon kartları son 5/10/20 maç veya sezon içi pencerelerle yakın durumu temsil eder.
 - **Günlük yeniden eğitim:** Her maç gününün tamamlanmış uygun maçları sonraki maç gününün eğitim geçmişine ve kartlarına eklenir. Gün içindeki bütün maçlar aynı gün öncesi kesimi kullanır: `trainingSeason == targetSeason && trainingGameDate < targetGameDate`. Kaynak maç günü NBA/katalog günüdür; tarayıcının veya İstanbul saatinin takvim günüyle değiştirilmez.
 - **İlk fit öncesi:** Yeni sezonun ilk maç gününde henüz o sezondan eğitim satırı yoksa H1/mevcut kart referansı kullanılır; raporda kaynak `reference_before_first_fit` olarak açıkça ayrılır. Referansın formülü R11’de uygulanacak; R01’de model eğitimi veya bu tahmin yürütülmez.
+- **Depth chart kararı (14 Kasım 2026):** Geçmiş dört sezonda kullanıcının sezonun tamamını değerlendirerek düzenlediği pozisyon ve öncelikler model girdisidir. Bu kaynak sezon genelini temsil eder. Canlı kullanımda tahmin anındaki güncel düzen esas alınacak. Her girdiye kullanılan kaynak ve düzen revizyonu kaydedilir. 2026–2027 test ve eğitim kapsamı dışındadır.
 - **Güncel maç girdisi:** Maç öncesi kartlar ile o maçın Q1 ve Q2 verileri. Q3/Q4, final skor/katılımı ve sonraki kadro bilgisi girdi oluşturamaz.
-- **Review dışlaması:** Review gerektiren maçlar eğitimden, kart geçmişinden ve değerlendirmeden aynı kaynak politikasıyla çıkarılır. Dışlama listesi/sürümü her gerçek koşuda sabitlenir; sayısı ve gerekçeleri raporda bulunur.
+- **Review dışlaması:** Review gerektiren maçlar eğitimden, kart geçmişinden ve değerlendirmeden aynı kaynak politikasıyla çıkarılır. 4073 ve 4300 numaralı maçlar da geçersiz çeyrek süreleri nedeniyle bu politikaya dahildir. Dışlama listesi/sürümü her gerçek koşuda sabitlenir; sayısı ve gerekçeleri raporda bulunur.
 - **Her test sabit bir tanımdır:** Başlık, amaç, algoritma ve kart penceresi kaydedilir. Öğrenilen katsayı/ağaçlar günlük değişebilir; model/ayar tanımı değişirse yeni test oluşturulur. Her model ve ayar kombinasyonu ayrı rapor üretir.
 - **Tahmin önce saklanır:** Günün H2 tahminleri etiket erişiminden önce dondurulur; ardından gerçekleşen Q3+Q4 ve hatalar kaydedilir. Model ve referanslar aynı maçlar ve oyuncular üzerinde değerlendirilir.
 - **Veri anlamı:** H1=0 oyuncu aday kalır. Gerçek sıfır, eksik istatistik, bilinmeyen katılım ve kesin uygunsuzluk ayrı tutulur. 1 Ocak başlangıcı için ek bekleme süresi yoktur; gerçek gözlem/kalite bilgisi kayıtlı kalır.
@@ -130,7 +131,7 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 - **Amaç:** Kullanıcının dört sezondaki 120 takım düzenini anlaşılır, hızlı ve sürümü belli bir akışta inceleyebilmesi.
 - **Tamamlanan:** Veri çekme / takım kontrol menüleri ayrıldı; geçmiş işler özet tablo + detay modalına taşındı. Takım düzenleme, ayrı kontrol durumu/notu, sezon ilerlemesi, sonraki kontrol edilmemiş takım ve sürüm değişiminde yeniden kontrol eklendi. Pahalı sorgular toplulaştırıldı; takım maçları chart'tan bağımsız yüklenir.
 - **Kullanıcı işi:** Sezon sezon takımları incelemek, gerekli yerleşimleri düzeltip kaydetmek ve ayrıca kontrol durumunu işaretlemek. Bu geliştirme hiçbir takımı otomatik onaylamaz.
-- **Sınır:** Sezonluk insan kontrolü, geçmiş maç anında bilinen depth chart kanıtı değildir; R03 kronoloji kuralı korunur.
+- **Tarihsel kullanım:** 14 Kasım kararıyla geçmiş sezonlarda kontrol edilmiş sezonluk sıralama özellik olarak kullanılır. Kullanılan sürüm her maçın arşiv kaydında görülebilir.
 - **Kanıt:** [Uygulama, API, ölçüm ve test raporu](../architecture/depth-chart-calisma-alani-ve-performans.md).
 
 ### R03 öncesi ara geliştirme — Oyuncu kartları üretim/arşiv ayrımı
@@ -151,15 +152,17 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 - **Kabul:** Q3/Q4, final katılımı veya sonraki maç değiştirildiğinde aynı maçın girdisi/tahmini değişmez. H1=0 aday korunur. Aynı snapshot tekrarında hash aynıdır. Etiket okunmadan tahmin kalıcıdır.
 - **Bağımlılık:** R02.
 
-### R04 — H01: geçmiş H1/H2 rolü ve güvenilirliği
+- **Tamamlanma (14 Kasım 2026):** Tek maç ve dört sezon raporları üretildi. 4.356 değerlendirme maçında 93.219 oyuncu-maç kaydı ve ayrı H2 hedefi, dönem öncesinde 545 uygun maçta 11.600 geçmiş kaydı saklandı. R04 ile birlikte ham çeyrek tablolarındaki uygun yedekleri içeren yeni R03 yayını hazırlandı. Sonraki deneylerde bu yeni yayın kullanılır. [Uygulama ve doğrulama](../architecture/h2-sure-modeli-r03-devre-kayitlari.md).
 
-- **Amaç:** Oyuncunun normal süresini ve bu bilginin güvenilirliğini temsil etmek.
-- **Nihai önem:** Sonraki tüm değişim/performans değerlendirmeleri oyuncunun kendi başlangıç düzeyine dayanır.
-- **DB/backend:** Sezon, 5/10/20 maç ve ağırlıklı özetler; H1/H2 ortalama/medyan/yayılım; H2 oynama sıklığı ve pozitif H2 koşullu süre; örnek ve eksik sayıları. Mevcut kart ortalamalarını mümkün olduğunca kullan, yeni istatistikleri sürümle.
-- **UI:** Oyuncu zaman çizgisi ve “hangi maçlar üzerinden?” ayrıntısı; az geçmiş göstergesi.
-- **Çıktı:** Geçmiş rol özellik grubu ve pencere/güvenilirlik araştırması.
-- **Kabul:** DNP sıfırı, eksik süre ve pozitif H2 koşullu ortalama karışmaz. Sezon başında önceki sezon bilgisi kullanılabilirliği sınanır; az örnekte geçmiş/rol önbilgisine yaklaşma ağırlığı yalnız geliştirmede seçilir.
-- **Bağımlılık:** R03.
+### R04 — H01 geçmiş H1/H2 süreleri ve depth chart sırası
+
+- **Amaç.** Devredeki oyuncunun H1 süresine yakın geçmiş maçlarda ikinci yarıda ne kadar oynadığını ve bu çıkarımın kaç gözleme dayandığını göstermek.
+- **Nihai önemi.** Oyuncunun kendi genel ortalaması, benzer koşullardaki ortalaması ve gerçekleşen süre yan yana okunabilir. Bu üç değer sonraki araştırmalarda H1 bilgisinin katkısını ölçmeye temel oluşturur.
+- **Veri ve hesap.** R03 dört sezon yayını sabitlenir. Oyuncunun aynı sezon içindeki önceki maç günleri kullanılır. Sezon içi ve son 5/10/20 aday maçın H1/H2 ortalaması, ortancası, yayılımı, oynama oranı ve oynadığında H2 ortalaması hesaplanır. Maç öncesi kart özetleri kendi örnek sayıları ve ağırlıklı süreleriyle gösterilir.
+- **Analiz sırası.** Önce pozisyonlardaki birinci tercihler incelenir. İkinci tercihler için önündeki oyuncunun kadroda olduğu ve olmadığı geçmiş maçlar ayrılır. Diğer sıralar ve takımın gerçekleşen Q3+Q4 süreleri aynı raporda bulunur.
+- **Kabul.** Başlangıç ayarları H1 için ±1 dakika ve en az 5 geçerli geçmiş maçtır. Tam 0:00 H1 ayrı eşleşir. H2 sıfırı geçerli bir sonuçtur. Örnek yetersizken geçmiş kayıtlar ve varsa genel ortalama görülebilir. Güncel maçın H2’si ve aynı günkü diğer maçlar beklentinin hesabına giremez.
+- **Çıktı.** H2 süre modeli sayfasında ayarlanabilir dört sezon analizi, Reports’ta kalıcı rapor, sezon/takım/maç/oyuncu incelemesi ve geçmiş maç noktaları. R06, güncel H1 bilgisinin tahmin hatasına katkısını inceleyecek.
+- **14 Kasım 2026 tarihinde tamamlandı.** 4.356 maç ve 110.942 oyuncu-maç incelendi. 63.457 kayıtta beklenti üretildi. [Sonuçlar ve doğrulama](../architecture/h2-sure-modeli-r04-h1-h2-rol-analizi.md).
 
 ### R05 — H02: trend, takım dönemi ve kadro fırsatı
 
@@ -353,8 +356,8 @@ Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden ür
 - [ ] R00 Hedef ve kapsam sözleşmesi.
 - [x] R01 Günlük sezon içi test protokolü, test tanımları ve Reports.
 - [x] R02 Kaynak ve zaman kanıtı envanteri.
-- [ ] R03 Sürümlü ortak oyuncu-maç snapshot'ı.
-- [ ] R04 H01 geçmiş H1/H2 ve güvenilirlik.
+- [x] R03 Sürümlü ortak oyuncu-maç snapshot'ı.
+- [x] R04 Geçmiş H1/H2 ve depth chart rol analizi. [Dört sezonluk rapor](../architecture/h2-sure-modeli-r04-h1-h2-rol-analizi.md).
 - [ ] R05 H02 trend, rol ve kadro fırsatı.
 - [ ] R06 H03 güncel H1 sapması.
 - [ ] R07 H04 faul yükü.

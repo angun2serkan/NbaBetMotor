@@ -1,0 +1,288 @@
+{
+  "recordedDate": "2026-11-14",
+  "version": "h2-snapshot-v1",
+  "latestAllowedSeasonEndYear": 2026,
+  "scoredFrom": "2023-01-01",
+  "migration": "20261114163318_AddH2HalftimeSnapshots",
+  "runs": [
+    {
+      "id": "46df08f9-9109-49a2-a0fe-48302a9ce8e4",
+      "report": {
+        "id": "46df08f9-9109-49a2-a0fe-48302a9ce8e4",
+        "notes": [
+          "Kapsam tarihi 1 Ocak 2023. Önceki aynı sezon maçları eğitim geçmişinde yer alır.",
+          "H1 adaylığı Q1 veya Q2 kadro satırından gelir. İlk yarı 0:00 geçerlidir. Eksik süreler boş değer taşır.",
+          "Gerçekleşen hedef normal sürede Q3+Q4 saniyesidir. Devre girdileri hedef okunmadan önce kalıcılaşır.",
+          "Depth chart pozisyon ve öncelikleri düzenlenmiş sezon genelini temsil eder. Kullanılan kaynak ve düzen sürümleri maça sabitlenmiştir.",
+          "4073 ve 4300 numaralı maçlar ile review gerektiren maçlar kapsamdan ve kart geçmişinden çıkarılır."
+        ],
+        "scope": "single_game",
+        "title": "R03 · Maç #1231 · Devre kayıtları · 2026-11-14 16:42 UTC",
+        "status": "completed",
+        "purpose": "Devredeki oyuncu, H1, maç öncesi kart ve depth chart kapsamını gerçekleşen Q3+Q4 süreleriyle doğrular.",
+        "seasons": [
+          {
+            "games": 1,
+            "zeroH1": 5,
+            "inputHash": "7cac244e0b895133fcebadce1f254fdb92e2e4e650fc4b387186a408cb9b0b74",
+            "targetHash": "bc8ba5949f0f0accbc2b335821b80dfab7cd4b26028ddf47db7699cca24b210e",
+            "playerGames": 24,
+            "validTargets": 24,
+            "excludedGames": 0,
+            "seasonEndYear": 2024,
+            "missingTargets": 0,
+            "historyOnlyGames": 0,
+            "historyOnlyPlayerGames": 0
+          }
+        ],
+        "version": "h2-snapshot-v1",
+        "createdAt": "2026-11-14T16:42:30.481598+00:00",
+        "inputHash": "7cac244e0b895133fcebadce1f254fdb92e2e4e650fc4b387186a408cb9b0b74",
+        "reportType": "halftime_snapshot",
+        "targetHash": "bc8ba5949f0f0accbc2b335821b80dfab7cd4b26028ddf47db7699cca24b210e"
+      },
+      "completedAt": "2026-11-14T19:42:35.106404+03:00",
+      "catalogueGames": 1
+    },
+    {
+      "id": "3824c1a0-4156-4017-9cb3-a105efcac6b7",
+      "report": {
+        "id": "3824c1a0-4156-4017-9cb3-a105efcac6b7",
+        "notes": [
+          "Kapsam tarihi 1 Ocak 2023. Önceki aynı sezon maçları eğitim geçmişinde yer alır.",
+          "H1 adaylığı Q1 veya Q2 kadro satırından gelir. İlk yarı 0:00 geçerlidir. Eksik süreler boş değer taşır.",
+          "Gerçekleşen hedef normal sürede Q3+Q4 saniyesidir. Devre girdileri hedef okunmadan önce kalıcılaşır.",
+          "Depth chart pozisyon ve öncelikleri düzenlenmiş sezon genelini temsil eder. Kullanılan kaynak ve düzen sürümleri maça sabitlenmiştir.",
+          "4073 ve 4300 numaralı maçlar ile review gerektiren maçlar kapsamdan ve kart geçmişinden çıkarılır."
+        ],
+        "scope": "four_seasons",
+        "title": "R03 · Dört sezon · Devre kayıtları · 2026-11-14 16:43 UTC",
+        "status": "completed",
+        "purpose": "Devredeki oyuncu, H1, maç öncesi kart ve depth chart kapsamını gerçekleşen Q3+Q4 süreleriyle doğrular.",
+        "seasons": [
+          {
+            "games": 684,
+            "zeroH1": 1215,
+            "inputHash": "015c657b2b219e51cb0bf79813f250faf4908f842031f798d8c39c836e9ec468",
+            "targetHash": "e675c1d287d4ec417d1ef09277a03806d43861067a34c02598cf4a3127de7223",
+            "playerGames": 14268,
+            "validTargets": 14268,
+            "excludedGames": 1,
+            "seasonEndYear": 2023,
+            "missingTargets": 0,
+            "historyOnlyGames": 545,
+            "historyOnlyPlayerGames": 11600
+          },
+          {
+            "games": 1224,
+            "zeroH1": 2988,
+            "inputHash": "7bd25ef7a1f94d564cb4e5e8f88e1b01b8d0e4341e0c39eff7d9ab70620a6f26",
+            "targetHash": "8a93251d936778ee6e4968e247c7de68dfd86fc4718c33e7d4d69eec7e946e92",
+            "playerGames": 26264,
+            "validTargets": 26264,
+            "excludedGames": 6,
+            "seasonEndYear": 2024,
+            "missingTargets": 0,
+            "historyOnlyGames": 0,
+            "historyOnlyPlayerGames": 0
+          },
+          {
+            "games": 1227,
+            "zeroH1": 2767,
+            "inputHash": "e423c99e1639f4b32b963f829ddab3975c16a2a68161c5ae5a0383644a6106c5",
+            "targetHash": "54c35b9f7f676102f4f89b3103cfa8efffb8281e62d185e9a5b11ed39a9a1b43",
+            "playerGames": 26233,
+            "validTargets": 26233,
+            "excludedGames": 3,
+            "seasonEndYear": 2025,
+            "missingTargets": 0,
+            "historyOnlyGames": 0,
+            "historyOnlyPlayerGames": 0
+          },
+          {
+            "games": 1221,
+            "zeroH1": 2558,
+            "inputHash": "aff7831cc733d15c3924a9e7b88edc0b4a38b6e1e6079caea75a7015dd320539",
+            "targetHash": "29fa4fd78463303e093bc66df77f7883770034d62e854afad5a8823c7f8245e8",
+            "playerGames": 26454,
+            "validTargets": 26454,
+            "excludedGames": 9,
+            "seasonEndYear": 2026,
+            "missingTargets": 0,
+            "historyOnlyGames": 0,
+            "historyOnlyPlayerGames": 0
+          }
+        ],
+        "version": "h2-snapshot-v1",
+        "createdAt": "2026-11-14T16:43:00.433127+00:00",
+        "inputHash": "14d32f8c551e55cd07219e61f2048158e4766ff19909559e63708ad097d7bdcc",
+        "reportType": "halftime_snapshot",
+        "targetHash": "4263a7d3b1be088db7ab1634baf283076f0bed84625999ffedb29278bd2cf382"
+      },
+      "completedAt": "2026-11-14T19:45:36.727637+03:00",
+      "catalogueGames": 4920
+    }
+  ],
+  "validation": {
+    "scoredGames": 4356,
+    "scoredPlayerGames": 93219,
+    "historyOnlyGames": 545,
+    "historyOnlyPlayerGames": 11600,
+    "validTargetPlayerGames": 93219,
+    "knownZeroH1InScoredGames": 9528,
+    "scoredUnlistedRosterObservations": 58931,
+    "positiveRegulationH2AmongScoredUnlisted": 0,
+    "scoredReviewExclusions": 16,
+    "additionalExcludedGameIds": [
+      4073,
+      4300
+    ],
+    "historyOnlyPeriodExcludedGames": 1,
+    "scoredCandidateDepthPositionMissing": 0,
+    "sameGameInputAndTargetHashesMatchedAcrossRuns": true,
+    "finalCodeReadonlyReplay": [
+      "2023 ok: 1229 game payloads, 25868 cards.",
+      "2024 ok: 2453 game payloads, 52132 cards.",
+      "2025 ok: 3680 game payloads, 78365 cards.",
+      "2026 ok: 4901 game payloads, 104819 cards."
+    ],
+    "method": "Each persisted game input SHA-256 verified and every player card compared to canonical serialized values produced again using the final reader. Read-only repeatable-read transaction. Includes history-only matches.",
+    "excludedGameCardComparison": {
+      "rosterPlayerObservations": 71,
+      "targetDayCardsUnchanged": true,
+      "followingDayHistoryReducedByOne": true
+    },
+    "uiUnitTestsPassed": 230,
+    "isolatedBackendHttpAndPersistenceChecksPassed": 286,
+    "chronologyProtocolChecksPassed": 17,
+    "build": "API, verification project and UI production build passed. EF model matched the migration."
+  },
+  "scoredCardSourceCounts": [
+    {
+      "seasonEndYear": 2023,
+      "source": "derived_prior_games",
+      "playerGames": 14249,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2023,
+      "source": "no_prior_history",
+      "playerGames": 19,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2024,
+      "source": "historical_published",
+      "playerGames": 25899,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2024,
+      "source": "no_prior_history",
+      "playerGames": 51,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2024,
+      "source": "previous_annual_only",
+      "playerGames": 314,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2025,
+      "source": "historical_published",
+      "playerGames": 25857,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2025,
+      "source": "no_prior_history",
+      "playerGames": 53,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2025,
+      "source": "previous_annual_only",
+      "playerGames": 323,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2026,
+      "source": "derived_prior_games",
+      "playerGames": 1801,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2026,
+      "source": "historical_published",
+      "playerGames": 24284,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2026,
+      "source": "no_prior_history",
+      "playerGames": 53,
+      "withoutDepthPosition": 0
+    },
+    {
+      "seasonEndYear": 2026,
+      "source": "previous_annual_only",
+      "playerGames": 316,
+      "withoutDepthPosition": 0
+    }
+  ],
+  "browserChecks": {
+    "synthetic": {
+      "passed": 14,
+      "checks": [
+        "Closed R03 issues no snapshot or picker reads",
+        "A lost response reuses the same idempotency key",
+        "Single-game build sends only selected match, scope and retry key",
+        "Completion reads report metadata without opening any games",
+        "Reports opens the immutable R03 report without model-error metrics",
+        "H1-zero player remains selectable and H2 is labelled actual",
+        "Candidate exclusions retain their reason",
+        "Player input and separate Q3+Q4 target retain zero and positive time",
+        "Selected player reads are pinned to the report and game",
+        "Season priority and revision are displayed",
+        "Mobile detail has no page-level overflow",
+        "Esc returns to Reports title list",
+        "Four-season build omits single-game id and supports explicit cancel",
+        "No runtime errors or unexpected requests"
+      ],
+      "apiRequests": 28,
+      "errors": []
+    },
+    "livePilot": {
+      "passed": 11,
+      "checks": [
+        "Closed R03 has no snapshot requests",
+        "Game picker resolves 1231 from real season/day catalogue",
+        "Published pilot has 24 players / 5 H1 zero / 24 targets",
+        "Stored pilot lineup contains 24 real candidates",
+        "At least one zero-minute candidate can be inspected",
+        "Actual target is separate from frozen inputs",
+        "Prior annual reference links to immutable publication and card",
+        "H1 quarter box score is populated",
+        "Real mobile popup stays within viewport",
+        "Reports title list is restored",
+        "Real browser completed GET only without HTTP or JavaScript failures"
+      ],
+      "apiRequests": 19,
+      "errors": []
+    },
+    "liveFourSeasons": {
+      "passed": 6,
+      "checks": [
+        "Four-season report has four archived season rows",
+        "Four-season browser separates Oct–Dec warm-up rows",
+        "2022–23 derived player card exposes 0/5/10/20 windows",
+        "Published historical card links to frozen manifest, date and player",
+        "Immutable card archive link resolves to real numeric view",
+        "Four-season navigation has zero page errors or failed data reads"
+      ],
+      "apiRequests": 33,
+      "errors": []
+    }
+  }
+}

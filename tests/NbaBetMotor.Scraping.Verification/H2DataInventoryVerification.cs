@@ -26,6 +26,8 @@ internal static partial class H2MinutesStudiesVerification
         Check(JsonSerializer.Serialize(loaded, Json) == JsonSerializer.Serialize(empty, Json), "Archived inventory was not reloadable exactly.");
         Check(await SourceCounts(connection) == before, "Report browsing changed raw/card/depth sources.");
         await SeedInventoryRaw(connection);
+        await VerifyR03GameSource(connection);
+        await VerifyR03Cards(connection);
         before = await SourceCounts(connection);
         var replay = await InventoryPost(client, "r02-empty");
         Check(JsonSerializer.Serialize(replay, Json) == JsonSerializer.Serialize(empty, Json), "Retry recomputed and changed the prior source snapshot.");

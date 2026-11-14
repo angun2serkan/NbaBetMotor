@@ -9,6 +9,13 @@ namespace NbaBetMotor.Infrastructure.DataAccess;
 
 public sealed class NbaDbContext(DbContextOptions<NbaDbContext> options) : DbContext(options)
 {
+    public DbSet<H2RoleAnalysisRun> H2RoleAnalysisRuns => Set<H2RoleAnalysisRun>();
+    public DbSet<H2RoleAnalysisSeason> H2RoleAnalysisSeasons => Set<H2RoleAnalysisSeason>();
+    public DbSet<H2RoleSeasonData> H2RoleSeasonData => Set<H2RoleSeasonData>();
+    public DbSet<H2SnapshotRun> H2SnapshotRuns => Set<H2SnapshotRun>();
+    public DbSet<H2SnapshotGame> H2SnapshotGames => Set<H2SnapshotGame>();
+    public DbSet<H2SnapshotInput> H2SnapshotInputs => Set<H2SnapshotInput>();
+    public DbSet<H2SnapshotTarget> H2SnapshotTargets => Set<H2SnapshotTarget>();
     public DbSet<H2MinutesTestDefinitionRecord> H2MinutesTestDefinitions => Set<H2MinutesTestDefinitionRecord>();
     public DbSet<H2MinutesReportRecord> H2MinutesReports => Set<H2MinutesReportRecord>();
     public DbSet<H2DataInventoryReportRecord> H2DataInventoryReports => Set<H2DataInventoryReportRecord>();

@@ -30,9 +30,24 @@ public static class ScopeProjector
     private static ProjectedCardHalf ProjectHalf(long gameId, CardScope scope, short firstScope,
         IReadOnlyDictionary<short, CardPeriodInput> inputs)
     {
+        inputs.TryGetValue(firstScope, out var first);
+        inputs.TryGetValue((short)(firstScope + 1), out var second);
+        return ProjectHalf(gameId, scope, first, second, out _, out _);
+    }
+
+    /// <summary>Projects exactly the two quarters available to the caller, preserving missing observations.</summary>
+    public static ProjectedCardHalf ProjectHalf(long gameId, CardScope scope, CardPeriodInput? firstInput,
+        CardPeriodInput? secondInput, out CardStats? firstStats, out CardStats? secondStats)
+    {
+        short firstScope = scope switch { CardScope.H1 => 1, CardScope.H2 => 3, _ => throw new ArgumentOutOfRangeException(nameof(scope)) };
+        var secondScope = (short)(firstScope + 1);
+        if ((firstInput != null && firstInput.ScopeNo != firstScope) || (secondInput != null && secondInput.ScopeNo != secondScope))
+            throw new ArgumentException("Quarter number does not match the requested half.");
         var issues = new List<CardIssue>();
-        var first = ProjectPeriod(gameId, firstScope, inputs, issues);
-        var second = ProjectPeriod(gameId, checked((short)(firstScope + 1)), inputs, issues);
+        var first = ProjectPeriod(gameId, firstScope, firstInput, issues);
+        var second = ProjectPeriod(gameId, secondScope, secondInput, issues);
+        firstStats = firstInput == null ? null : first.Stats;
+        secondStats = secondInput == null ? null : second.Stats;
         var stats = Sum(first.Stats, second.Stats, gameId, issues, team: false);
         var team = first.TeamStats is null && second.TeamStats is null ? null
             : Sum(first.TeamStats ?? new(), second.TeamStats ?? new(), gameId, issues, team: true);
@@ -43,10 +58,9 @@ public static class ScopeProjector
             (first.DerivedZero ? 1 : 0) + (second.DerivedZero ? 1 : 0));
     }
 
-    private static PeriodProjection ProjectPeriod(long gameId, short scope,
-        IReadOnlyDictionary<short, CardPeriodInput> inputs, List<CardIssue> issues)
+    private static PeriodProjection ProjectPeriod(long gameId, short scope, CardPeriodInput? input, List<CardIssue> issues)
     {
-        if (!inputs.TryGetValue(scope, out var input))
+        if (input == null)
         {
             issues.Add(new("missing_period", GameId: gameId, ScopeNo: scope));
             return new(new(), null, null, false, false);

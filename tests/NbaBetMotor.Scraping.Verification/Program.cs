@@ -6,6 +6,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Playwright;
 using NbaBetMotor.Infrastructure.Scraping;
 
+if (args.SequenceEqual(new[] { "--h2-r04-analysis-only" }))
+{
+    R04AnalysisVerification.Run();
+    return;
+}
+
 if (args.SequenceEqual(new[] { "--depth-reviews-only" }))
 {
     await DepthChartReviewVerification.RunAsync(Environment.GetEnvironmentVariable("NBA_SCRAPE_TEST_CONNECTION_STRING")

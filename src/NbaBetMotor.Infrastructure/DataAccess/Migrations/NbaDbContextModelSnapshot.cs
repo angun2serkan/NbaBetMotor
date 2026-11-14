@@ -1378,6 +1378,285 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2RoleAnalysisRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text")
+                        .HasColumnName("error");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<int>("MinGames")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_games");
+
+                    b.Property<string>("ReportJson")
+                        .HasColumnType("text")
+                        .HasColumnName("report_json");
+
+                    b.Property<Guid>("SourceRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_run_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<int>("ToleranceSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("tolerance_seconds");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("h2_role_analysis_runs", "ml");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2RoleAnalysisSeason", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<int>("SeasonEndYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<string>("DataHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("data_hash");
+
+                    b.Property<string>("SummaryJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("summary_json");
+
+                    b.HasKey("RunId", "SeasonEndYear");
+
+                    b.ToTable("h2_role_analysis_seasons", "ml");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2RoleSeasonData", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("text")
+                        .HasColumnName("hash");
+
+                    b.Property<byte[]>("CompressedGames")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("compressed_games");
+
+                    b.Property<int>("SeasonEndYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<Guid>("SourceRunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_run_id");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("version");
+
+                    b.HasKey("Hash");
+
+                    b.HasIndex("SourceRunId", "SeasonEndYear", "Version")
+                        .IsUnique();
+
+                    b.ToTable("h2_role_season_data", "ml");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2SnapshotGame", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<string>("AwayTeam")
+                        .HasColumnType("text")
+                        .HasColumnName("away_team");
+
+                    b.Property<string>("CoverageJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("coverage_json");
+
+                    b.Property<string>("ExclusionReason")
+                        .HasColumnType("text")
+                        .HasColumnName("exclusion_reason");
+
+                    b.Property<DateOnly>("GameDate")
+                        .HasColumnType("date")
+                        .HasColumnName("game_date");
+
+                    b.Property<string>("HomeTeam")
+                        .HasColumnType("text")
+                        .HasColumnName("home_team");
+
+                    b.Property<string>("InputHash")
+                        .HasColumnType("text")
+                        .HasColumnName("input_hash");
+
+                    b.Property<int>("PlayerCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("player_count");
+
+                    b.Property<int>("SeasonEndYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("season_end_year");
+
+                    b.Property<string>("TargetHash")
+                        .HasColumnType("text")
+                        .HasColumnName("target_hash");
+
+                    b.Property<int>("ValidTargetCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("valid_target_count");
+
+                    b.Property<int>("ZeroH1Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("zero_h1_count");
+
+                    b.HasKey("RunId", "GameId");
+
+                    b.HasIndex("RunId", "SeasonEndYear", "GameDate", "GameId");
+
+                    b.ToTable("h2_snapshot_games", "ml");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2SnapshotInput", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("text")
+                        .HasColumnName("hash");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payload");
+
+                    b.HasKey("Hash");
+
+                    b.ToTable("h2_snapshot_inputs", "ml");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2SnapshotRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text")
+                        .HasColumnName("error");
+
+                    b.Property<long?>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<int>("ProcessedGames")
+                        .HasColumnType("integer")
+                        .HasColumnName("processed_games");
+
+                    b.Property<string>("ReportJson")
+                        .HasColumnType("text")
+                        .HasColumnName("report_json");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("scope");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<int>("TotalGames")
+                        .HasColumnType("integer")
+                        .HasColumnName("total_games");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("h2_snapshot_runs", "ml", t =>
+                        {
+                            t.HasCheckConstraint("h2_snapshot_scope", "(scope='single_game' AND game_id IS NOT NULL) OR (scope='four_seasons' AND game_id IS NULL)");
+
+                            t.HasCheckConstraint("h2_snapshot_status", "status IN ('queued','running','completed','cancelled','failed')");
+                        });
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2SnapshotTarget", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("text")
+                        .HasColumnName("hash");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payload");
+
+                    b.HasKey("Hash");
+
+                    b.ToTable("h2_snapshot_targets", "ml");
+                });
+
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.Player", b =>
                 {
                     b.Property<long>("PlayerId")
@@ -8981,6 +9260,56 @@ namespace NbaBetMotor.Infrastructure.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("h2_minutes_reports_definition_fkey");
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2RoleAnalysisRun", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.H2SnapshotRun", null)
+                        .WithMany()
+                        .HasForeignKey("SourceRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2RoleAnalysisSeason", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.H2RoleSeasonData", null)
+                        .WithMany()
+                        .HasForeignKey("DataHash")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.H2RoleAnalysisRun", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2RoleSeasonData", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.H2SnapshotRun", null)
+                        .WithMany()
+                        .HasForeignKey("SourceRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NbaBetMotor.Domain.Entities.Models.H2SnapshotGame", b =>
+                {
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.H2SnapshotInput", null)
+                        .WithMany()
+                        .HasForeignKey("InputHash");
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.H2SnapshotRun", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NbaBetMotor.Domain.Entities.Models.H2SnapshotTarget", null)
+                        .WithMany()
+                        .HasForeignKey("TargetHash");
                 });
 
             modelBuilder.Entity("NbaBetMotor.Domain.Entities.PlayerBoxScore", b =>

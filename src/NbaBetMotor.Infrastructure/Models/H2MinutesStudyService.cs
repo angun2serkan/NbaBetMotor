@@ -65,6 +65,8 @@ public sealed class H2MinutesStudyService(NbaDbContext db, TimeProvider clock) :
     {
         Pagination(page, pageSize);
         var rows = db.H2MinutesReports.AsNoTracking().Select(x => new { x.Id, x.Title, x.CreatedAt })
+            .Concat(db.H2RoleAnalysisRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
+            .Concat(db.H2SnapshotRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2DataInventoryReports.AsNoTracking().Select(x => new { x.Id, x.Title, x.CreatedAt }));
         var count = await rows.CountAsync(token);
         // List reads never load full result payloads or every player prediction.
