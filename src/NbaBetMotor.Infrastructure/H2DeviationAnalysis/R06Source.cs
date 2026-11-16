@@ -14,10 +14,13 @@ internal static class R06Source
     // Q1/Q2 and the halftime scoreboard come from the same R03 content addresses.
     internal static async Task<List<R06Input>> ReadAsync(NbaDbContext db, Guid snapshotId, R04Game[] games,
         R05PlayerRow[] baseline, CancellationToken ct)
-        => await ReadAsync(db, snapshotId, games, baseline, (game, player, baselineRow, half, margin, role) =>
-            new R06Input(game.GameId, game.GameDate, game.SeasonEndYear, game.IsScored, player.TeamSeasonId,
+        => await ReadAsync(db, snapshotId, games, baseline, (game, player, baselineRow, detail, margin, role) =>
+        {
+            var half = detail.GetProperty("halftime");
+            return new R06Input(game.GameId, game.GameDate, game.SeasonEndYear, game.IsScored, player.TeamSeasonId,
                 player.PlayerId, player.IsStarter, role, player.H1Seconds, Quarter(half, "q1"), Quarter(half, "q2"),
-                margin, baselineRow?.BlendedSeconds, player.H2Seconds, player.PlayerName), ct);
+                margin, baselineRow?.BlendedSeconds, player.H2Seconds, player.PlayerName);
+        }, ct);
 
     internal static async Task<List<T>> ReadAsync<T>(NbaDbContext db, Guid snapshotId, R04Game[] games,
         R05PlayerRow[] baseline, Func<R04Game, R04SourcePlayer, R05PlayerRow?, JsonElement, int?, string, T> project,
@@ -44,12 +47,12 @@ internal static class R06Source
                     throw InvalidSource(game.GameId);
                 var margins = root.GetProperty("teamScores").EnumerateArray()
                     .ToDictionary(s => s.GetProperty("teamSeasonId").GetInt64(), s => s.GetProperty("scoreDifference").Deserialize<int?>());
-                var halves = root.GetProperty("players").EnumerateArray().ToDictionary(p => p.GetProperty("playerId").GetInt64(),
-                    p => p.GetProperty("input").GetProperty("halftime"));
-                if (halves.Count != game.Players.Length) throw InvalidSource(game.GameId);
+                var details = root.GetProperty("players").EnumerateArray().ToDictionary(p => p.GetProperty("playerId").GetInt64(),
+                    p => p.GetProperty("input"));
+                if (details.Count != game.Players.Length) throw InvalidSource(game.GameId);
                 foreach (var player in game.Players)
                 {
-                    if (!halves.TryGetValue(player.PlayerId, out var half) || half.GetProperty("teamSeasonId").GetInt64() != player.TeamSeasonId)
+                    if (!details.TryGetValue(player.PlayerId, out var detail) || detail.GetProperty("halftime").GetProperty("teamSeasonId").GetInt64() != player.TeamSeasonId)
                         throw InvalidSource(game.GameId);
                     var hasBaseline = predictions.Remove((game.GameId, player.PlayerId), out var forecast);
                     if (hasBaseline != game.IsScored || forecast != null && (forecast.TeamSeasonId != player.TeamSeasonId
@@ -58,7 +61,7 @@ internal static class R06Source
                     var rank = player.Positions.Select(p => (int?)p.Rank).Min();
                     var role = rank switch { 1 => "first", 2 => "second", null => "unranked", _ => "other" };
                     if (forecast != null && forecast.Role != role) throw InvalidSource(game.GameId);
-                    result.Add(project(game, player, forecast, half, margins.GetValueOrDefault(player.TeamSeasonId), role));
+                    result.Add(project(game, player, forecast, detail, margins.GetValueOrDefault(player.TeamSeasonId), role));
                 }
             }
         }

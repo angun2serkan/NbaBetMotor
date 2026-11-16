@@ -8,6 +8,7 @@ using NbaBetMotor.Infrastructure.H2RoleAnalysis;
 using NbaBetMotor.Infrastructure.H2TrendAnalysis;
 using NbaBetMotor.Infrastructure.H2DeviationAnalysis;
 using NbaBetMotor.Infrastructure.H2FoulAnalysis;
+using NbaBetMotor.Infrastructure.H2PerformanceAnalysis;
 using Npgsql;
 using NbaBetMotor.Application.Abstractions.Scraping;
 using NbaBetMotor.Infrastructure.Scraping;
@@ -63,6 +64,7 @@ public static class DependencyInjection
             return NpgsqlDataSource.Create(settings.ConnectionString);
         });
 
+        services.AddScoped<NbaBetMotor.Infrastructure.H2Comparison.ComparisonStore>();
         services.AddSingleton<IDatabaseConnectionChecker, PostgresConnectionChecker>();
         services.AddDbContext<NbaDbContext>((provider, options) =>
             NbaDbContextOptions.Configure(options, provider.GetRequiredService<NpgsqlDataSource>()));
@@ -92,7 +94,9 @@ public static class DependencyInjection
         services.AddScoped<NbaBetMotor.Infrastructure.H2MinutesSnapshots.R03SnapshotBuilder>();
         services.AddSingleton<H2TrendArchive>();
         services.AddScoped<H2FoulAnalysisBuilder>();
+        services.AddScoped<H2PerformanceAnalysisBuilder>();
         services.AddScoped<NbaBetMotor.Application.Models.IH2FoulAnalysisService, H2FoulAnalysisService>();
+        services.AddScoped<NbaBetMotor.Application.Models.IH2PerformanceAnalysisService, H2PerformanceAnalysisService>();
         services.AddScoped<H2DeviationAnalysisBuilder>();
         services.AddScoped<NbaBetMotor.Application.Models.IH2DeviationAnalysisService, H2DeviationAnalysisService>();
         services.AddScoped<H2TrendAnalysisBuilder>();

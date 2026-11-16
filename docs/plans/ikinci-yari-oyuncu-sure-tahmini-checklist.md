@@ -1,6 +1,6 @@
 # İkinci yarı süre araştırması v2 — geliştirme checklist'i
 
-**Sıradaki adım R08 — Oyuncunun kendi normaline göre ilk yarı performansı.** R07 faul yükü ve devre farkı raporu H2 süre modeli ekranında ve Reports arşivinde açılır. H2 ekranındaki checklist işaretlerini kullanıcı yönetir.
+**Sıradaki adım R09 — Devre skor farkı, oyuncunun rolü ve geçmiş Q4 kullanımı.** R04–R08’in dört modelli araştırma sonuçları Model Karşılaştırma ekranında ve Reports arşivinde açılır. H2 ekranındaki checklist işaretlerini kullanıcı yönetir.
 
 R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşılaştırılacak. Her raporda hatanın büyüklüğü ve yönü gösterilecek. Oyuncu grupları ve devre farkı aralıkları R06 ile aynı olacak. [Ayrıntılı geliştirme planı ve ortak karşılaştırma düzeni](ikinci-yari-sure-arastirmasi-v2-gelistirme-plani.md#r06-sonrasında-ortak-karşılaştırma-düzeni).
 
@@ -14,7 +14,8 @@ R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşıl
 - [x] **R05** — Süre trendi, kadro koşulu ve transferde yeni takım rolü. [Sonuçlar ve doğrulama](../architecture/h2-sure-modeli-r05-sure-trendi-ve-transfer.md).
 - [x] **R06** — R05 hata yönü, güncel H1 sapması ve Q1/Q2 dağılımı. İkinci rapor devre farkı aralıklarını, önde ve geride olan takımları ayrı inceler. [Sonuçlar ve doğrulama](../architecture/h2-sure-modeli-r06-h1-sapmasi-ve-devre-farki.md).
 - [x] **R07** — Benzer H1 ve rolde faul yükünün ek katkısı, aynı oyuncu ve takım içinde süre farkı ve devre farkına göre hata ölçüldü. [R07 raporu](../architecture/h2-sure-modeli-r07-fauller-ve-devre-farki.md).
-- [ ] **R08** — H1 istatistiklerini oyuncunun kendi normaliyle karşılaştır. Ham üretim ve normalden sapmanın katkısını ayrı ölç.
+- [x] **R08** — Ham H1 üretimi, kişisel beklentiden sapma ve ikisinin birlikte kullanımının ek katkısı ölçüldü. [R08 sonuçları](../architecture/h2-sure-modeli-r08-ilk-yari-performansi.md).
+- [x] **R09 öncesi model karşılaştırması** — Beş araştırma için dört modelle 84 deney ve bir karşılaştırma raporu yayımlandı. [Model karşılaştırma raporu](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md).
 - [ ] **R09** — Temel tahmini, devre farkı eklenmiş tahmini ve farkın etkisini role göre öğrenen tahmini karşılaştır. Geçmiş Q4 kullanımının ek katkısını ölç.
 - [ ] **R10** — Altı araştırma raporu ve inceleme UIı.
 - [ ] **R11** — Referanslar ve ortak dakika tahsisi.
@@ -30,6 +31,8 @@ R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşıl
 
 | Tarih | İş | Durum | Kanıt / sonraki adım |
 | --- | --- | --- | --- |
+| 16 Kasım 2026 | R04–R08 model karşılaştırması | Tamamlandı | Dört sezonda günlük tahminler, ortak örneklemde hata ve özellik kazanımı, filtreli grafikler, oyuncu-maç tablosu ve 85 Reports kaydı. [Model karşılaştırma raporu](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md). |
+| 15 Kasım 2026 | R08 | Tamamlandı | 105.772 ortak oyuncu-maçta ham H1 istatistikleri temel tahminin mutlak hatasını 0,575 sn azalttı. Yalnız kişisel sapmalar hatayı 0,878 sn artırdı. [R08 sonuçları](../architecture/h2-sure-modeli-r08-ilk-yari-performansi.md). |
 | 15 Kasım 2026 | R07 | Tamamlandı | 110.785 ortak oyuncu-maçta faul düzeyleri ve Q1/Q2 dağılımı faulsüz modele göre mutlak hatayı 0,24 saniye azalttı. [Rapor](../architecture/h2-sure-modeli-r07-fauller-ve-devre-farki.md). |
 | 14 Kasım 2026 | R06 | Tamamlandı | 4.356 maç, 110.942 oyuncu-maç, iki kalıcı rapor. İlk beşin ortalama R05 hatası devre farkı 1–5 sayıyken −36 sn, 21+ sayıyken +195 sn. [Rapor](../architecture/h2-sure-modeli-r06-h1-sapmasi-ve-devre-farki.md). |
 | 14 Kasım 2026 | R05 | Tamamlandı | 110.942 oyuncu-maç, üç transfer ağırlığı, kaydedilen tahminler ve ortak kayıtlar üzerinde hata karşılaştırması Reports’ta. |

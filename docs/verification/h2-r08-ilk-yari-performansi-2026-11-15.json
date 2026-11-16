@@ -1,0 +1,1250 @@
+{
+  "id": "e0b6fe0c-7268-4425-9528-f82862b2ba83",
+  "title": "R08 · İlk yarı performansı ve kişisel normal · tüm kart pencereleri · 2026-11-15 19:45 UTC",
+  "reportType": "halftime_performance_analysis",
+  "version": "h2-performance-analysis-v1",
+  "status": "completed",
+  "sourceRunId": "69059037-db9b-43e5-95cb-d5b2afaffe98",
+  "baselineRunId": "ac13c237-6711-4989-8680-07f7115529c4",
+  "snapshotRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+  "sourceInputHash": "7c943b99d4beb5c1ad838221a20b8649a0bddf408ca6b6c089472b2b67bbeb0d",
+  "sourceTargetHash": "907c0a2de506d65c01b03b17561198d1b1184a901973b23da5cb449e27b06433",
+  "cardWindow": "all",
+  "protocol": {
+    "firstScoredGameDate": "2023-01-01",
+    "includedSeasons": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "retraining": "previous days within season",
+    "ridgePenalty": 1,
+    "minimumCompleteTrainingPlayerGames": 30,
+    "minimumPriorH1SecondsPerRate": 720,
+    "cardWindows": [
+      "season",
+      "last5",
+      "last10",
+      "last20"
+    ],
+    "conditionalPrimaryWindow": "season",
+    "target": "Q3 seconds + Q4 seconds"
+  },
+  "games": 4356,
+  "historyOnlyGames": 545,
+  "playerGames": 110942,
+  "methodCoverage": {
+    "base": 109856,
+    "raw": 109856,
+    "deviation": 105772,
+    "combined": 105772,
+    "shooting": 105772,
+    "handling": 105772,
+    "rebounds": 105772,
+    "defense": 105772,
+    "r05": 79201
+  },
+  "comparisons": [
+    {
+      "reference": "base",
+      "candidate": "raw",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 181.57455854394283,
+      "candidateMaeSeconds": 180.99962532203855,
+      "gainSeconds": 0.5749332219042742,
+      "gain95": [
+        0.38005427133896025,
+        0.7698121724695881
+      ]
+    },
+    {
+      "reference": "base",
+      "candidate": "deviation",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 181.57455854394283,
+      "candidateMaeSeconds": 182.45297921280797,
+      "gainSeconds": -0.8784206688651466,
+      "gain95": [
+        -1.1513523233990428,
+        -0.6054890143312504
+      ]
+    },
+    {
+      "reference": "base",
+      "candidate": "combined",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 181.57455854394283,
+      "candidateMaeSeconds": 181.27951421667058,
+      "gainSeconds": 0.29504432727225094,
+      "gain95": [
+        0.04689974858354276,
+        0.5431889059609591
+      ]
+    },
+    {
+      "reference": "base",
+      "candidate": "shooting",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 181.57455854394283,
+      "candidateMaeSeconds": 181.35161360579616,
+      "gainSeconds": 0.22294493814666794,
+      "gain95": [
+        0.0012718815752847945,
+        0.4446179947180511
+      ]
+    },
+    {
+      "reference": "base",
+      "candidate": "handling",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 181.57455854394283,
+      "candidateMaeSeconds": 181.51133143979487,
+      "gainSeconds": 0.06322710414795552,
+      "gain95": [
+        -0.07173786058112827,
+        0.1981920688770393
+      ]
+    },
+    {
+      "reference": "base",
+      "candidate": "rebounds",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 181.57455854394283,
+      "candidateMaeSeconds": 181.3611513945635,
+      "gainSeconds": 0.21340714937932148,
+      "gain95": [
+        0.09469405792960658,
+        0.33212024082903635
+      ]
+    },
+    {
+      "reference": "base",
+      "candidate": "defense",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 181.57455854394283,
+      "candidateMaeSeconds": 181.49839542757746,
+      "gainSeconds": 0.07616311636536466,
+      "gain95": [
+        -0.02290725223751451,
+        0.1752334849682438
+      ]
+    },
+    {
+      "reference": "r05",
+      "candidate": "base",
+      "commonPlayerGames": 79201,
+      "commonGames": 4141,
+      "referenceMaeSeconds": 174.96023948581453,
+      "candidateMaeSeconds": 175.55127549959604,
+      "gainSeconds": -0.5910360137815189,
+      "gain95": [
+        -1.1964662384057707,
+        0.014394210842732846
+      ]
+    },
+    {
+      "reference": "r05",
+      "candidate": "raw",
+      "commonPlayerGames": 79201,
+      "commonGames": 4141,
+      "referenceMaeSeconds": 174.96023948581453,
+      "candidateMaeSeconds": 174.61366476874983,
+      "gainSeconds": 0.3465747170646978,
+      "gain95": [
+        -0.2661426259373386,
+        0.9592920600667342
+      ]
+    },
+    {
+      "reference": "r05",
+      "candidate": "deviation",
+      "commonPlayerGames": 77520,
+      "commonGames": 4141,
+      "referenceMaeSeconds": 173.80071163619175,
+      "candidateMaeSeconds": 174.85144460347416,
+      "gainSeconds": -1.0507329672824142,
+      "gain95": [
+        -1.6689438407641906,
+        -0.4325220938006378
+      ]
+    },
+    {
+      "reference": "r05",
+      "candidate": "combined",
+      "commonPlayerGames": 77520,
+      "commonGames": 4141,
+      "referenceMaeSeconds": 173.80071163619175,
+      "candidateMaeSeconds": 173.67114368770316,
+      "gainSeconds": 0.12956794848858522,
+      "gain95": [
+        -0.48769021869881013,
+        0.7468261156759806
+      ]
+    },
+    {
+      "reference": "raw",
+      "candidate": "combined",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 180.99962532203855,
+      "candidateMaeSeconds": 181.27951421667058,
+      "gainSeconds": -0.27988889463202327,
+      "gain95": [
+        -0.4610048978642483,
+        -0.09877289139979822
+      ]
+    },
+    {
+      "reference": "deviation",
+      "candidate": "combined",
+      "commonPlayerGames": 105772,
+      "commonGames": 4317,
+      "referenceMaeSeconds": 182.45297921280797,
+      "candidateMaeSeconds": 181.27951421667058,
+      "gainSeconds": 1.1734649961373975,
+      "gain95": [
+        0.995372905430562,
+        1.351557086844233
+      ]
+    }
+  ],
+  "conditional": [
+    {
+      "metric": "pts",
+      "window": 0,
+      "strata": 324,
+      "aboveCount": 28283,
+      "usualCount": 18551,
+      "aboveMeanSeconds": 783.8393027613761,
+      "usualMeanSeconds": 763.2213921720689,
+      "differenceSeconds": 20.617910589307144
+    },
+    {
+      "metric": "fgm",
+      "window": 0,
+      "strata": 319,
+      "aboveCount": 18155,
+      "usualCount": 43106,
+      "aboveMeanSeconds": 817.7362709997246,
+      "usualMeanSeconds": 790.5330658925578,
+      "differenceSeconds": 27.20320510716681
+    },
+    {
+      "metric": "fga",
+      "window": 0,
+      "strata": 329,
+      "aboveCount": 22862,
+      "usualCount": 33615,
+      "aboveMeanSeconds": 783.3665471087394,
+      "usualMeanSeconds": 765.7654364625444,
+      "differenceSeconds": 17.601110646195025
+    },
+    {
+      "metric": "fg3m",
+      "window": 0,
+      "strata": 277,
+      "aboveCount": 9440,
+      "usualCount": 61419,
+      "aboveMeanSeconds": 832.3981991525424,
+      "usualMeanSeconds": 804.9147816130749,
+      "differenceSeconds": 27.483417539467496
+    },
+    {
+      "metric": "fg3a",
+      "window": 0,
+      "strata": 317,
+      "aboveCount": 14835,
+      "usualCount": 49461,
+      "aboveMeanSeconds": 787.9178968655207,
+      "usualMeanSeconds": 771.8066337627035,
+      "differenceSeconds": 16.111263102817134
+    },
+    {
+      "metric": "ftm",
+      "window": 0,
+      "strata": 305,
+      "aboveCount": 13876,
+      "usualCount": 54759,
+      "aboveMeanSeconds": 808.3117613144999,
+      "usualMeanSeconds": 791.6114182236946,
+      "differenceSeconds": 16.70034309080529
+    },
+    {
+      "metric": "fta",
+      "window": 0,
+      "strata": 317,
+      "aboveCount": 16498,
+      "usualCount": 47845,
+      "aboveMeanSeconds": 784.8917444538732,
+      "usualMeanSeconds": 773.3269385256441,
+      "differenceSeconds": 11.564805928229134
+    },
+    {
+      "metric": "orb",
+      "window": 0,
+      "strata": 276,
+      "aboveCount": 7692,
+      "usualCount": 66392,
+      "aboveMeanSeconds": 758.8384035361414,
+      "usualMeanSeconds": 771.1535038693979,
+      "differenceSeconds": -12.31510033325651
+    },
+    {
+      "metric": "drb",
+      "window": 0,
+      "strata": 312,
+      "aboveCount": 16449,
+      "usualCount": 45641,
+      "aboveMeanSeconds": 772.1921697367621,
+      "usualMeanSeconds": 772.7562047702248,
+      "differenceSeconds": -0.5640350334626874
+    },
+    {
+      "metric": "ast",
+      "window": 0,
+      "strata": 299,
+      "aboveCount": 14787,
+      "usualCount": 51710,
+      "aboveMeanSeconds": 806.3262325015216,
+      "usualMeanSeconds": 793.9842231995234,
+      "differenceSeconds": 12.342009301998246
+    },
+    {
+      "metric": "tov",
+      "window": 0,
+      "strata": 290,
+      "aboveCount": 9418,
+      "usualCount": 63149,
+      "aboveMeanSeconds": 803.7916755149713,
+      "usualMeanSeconds": 794.8895131959382,
+      "differenceSeconds": 8.902162319033096
+    },
+    {
+      "metric": "stl",
+      "window": 0,
+      "strata": 258,
+      "aboveCount": 6389,
+      "usualCount": 69285,
+      "aboveMeanSeconds": 815.1128502113007,
+      "usualMeanSeconds": 811.2475632182499,
+      "differenceSeconds": 3.8652869930508587
+    },
+    {
+      "metric": "blk",
+      "window": 0,
+      "strata": 240,
+      "aboveCount": 3731,
+      "usualCount": 72188,
+      "aboveMeanSeconds": 772.9959796301259,
+      "usualMeanSeconds": 782.5330278480218,
+      "differenceSeconds": -9.537048217895858
+    }
+  ],
+  "startersByAbsoluteMargin": [
+    {
+      "band": "0",
+      "reference": "base",
+      "candidate": "combined",
+      "commonPlayerGames": 1285,
+      "commonGames": 129,
+      "referenceMaeSeconds": 188.49221046495657,
+      "candidateMaeSeconds": 186.44850238402498,
+      "gainSeconds": 2.0437080809315944,
+      "gain95": [
+        -0.8917185260383689,
+        4.979134687901558
+      ],
+      "referenceBiasSeconds": -57.1033031767123,
+      "candidateBiasSeconds": -56.95006791129886,
+      "referenceUnderCount": 855,
+      "candidateUnderCount": 848
+    },
+    {
+      "band": "1-5",
+      "reference": "base",
+      "candidate": "combined",
+      "commonPlayerGames": 14033,
+      "commonGames": 1416,
+      "referenceMaeSeconds": 183.49226031874835,
+      "candidateMaeSeconds": 182.7240216795708,
+      "gainSeconds": 0.7682386391775538,
+      "gain95": [
+        -0.19023003638925629,
+        1.7267073147443637
+      ],
+      "referenceBiasSeconds": -35.52773198701928,
+      "candidateBiasSeconds": -35.25155393434245,
+      "referenceUnderCount": 8867,
+      "candidateUnderCount": 8720
+    },
+    {
+      "band": "6-10",
+      "reference": "base",
+      "candidate": "combined",
+      "commonPlayerGames": 11460,
+      "commonGames": 1158,
+      "referenceMaeSeconds": 188.47656109731716,
+      "candidateMaeSeconds": 188.10279250773826,
+      "gainSeconds": 0.37376858957890136,
+      "gain95": [
+        -0.7412198684529994,
+        1.488757047610802
+      ],
+      "referenceBiasSeconds": -18.5393430330694,
+      "candidateBiasSeconds": -18.322577245857808,
+      "referenceUnderCount": 6871,
+      "candidateUnderCount": 6747
+    },
+    {
+      "band": "11-15",
+      "reference": "base",
+      "candidate": "combined",
+      "commonPlayerGames": 7838,
+      "commonGames": 790,
+      "referenceMaeSeconds": 201.11802140488948,
+      "candidateMaeSeconds": 200.42230380250618,
+      "gainSeconds": 0.6957176023832972,
+      "gain95": [
+        -0.4411102704715164,
+        1.8325454752381107
+      ],
+      "referenceBiasSeconds": 17.112411199625342,
+      "candidateBiasSeconds": 18.578671285929882,
+      "referenceUnderCount": 4144,
+      "candidateUnderCount": 4100
+    },
+    {
+      "band": "16-20",
+      "reference": "base",
+      "candidate": "combined",
+      "commonPlayerGames": 4633,
+      "commonGames": 468,
+      "referenceMaeSeconds": 221.82341554360983,
+      "candidateMaeSeconds": 221.9710481043384,
+      "gainSeconds": -0.14763256072856734,
+      "gain95": [
+        -1.6029634497710192,
+        1.3076983283138846
+      ],
+      "referenceBiasSeconds": 61.78923620566821,
+      "candidateBiasSeconds": 63.59798958568306,
+      "referenceUnderCount": 2110,
+      "candidateUnderCount": 2065
+    },
+    {
+      "band": "21+",
+      "reference": "base",
+      "candidate": "combined",
+      "commonPlayerGames": 3504,
+      "commonGames": 353,
+      "referenceMaeSeconds": 269.09457694633534,
+      "candidateMaeSeconds": 271.0660481739633,
+      "gainSeconds": -1.9714712276279442,
+      "gain95": [
+        -3.5776721506798754,
+        -0.3652703045760133
+      ],
+      "referenceBiasSeconds": 168.81155011274197,
+      "candidateBiasSeconds": 170.07046656646202,
+      "referenceUnderCount": 1012,
+      "candidateUnderCount": 1024
+    }
+  ],
+  "seasons": [
+    {
+      "seasonEndYear": 2023,
+      "games": 684,
+      "historyOnlyGames": 545,
+      "playerGames": 17344,
+      "forecastHash": "4b97cc4b70624da331b67c7f6cb9bd183cd7b3eee6d2f4546d2765e449e5a549",
+      "sourceForecastHash": "c34c57a876fe9fcc36132fb493f25dae0340547a8331982662dd3fd262310228",
+      "comparisons": [
+        {
+          "reference": "base",
+          "candidate": "raw",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 176.80900330639588,
+          "candidateMaeSeconds": 175.59066817207412,
+          "gainSeconds": 1.2183351343217623,
+          "gain95": [
+            0.8212283438184192,
+            1.6154419248251055
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "deviation",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 176.80900330639588,
+          "candidateMaeSeconds": 176.61609137798894,
+          "gainSeconds": 0.19291192840694293,
+          "gain95": [
+            -0.17763851298946126,
+            0.5634623698033472
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "combined",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 176.80900330639588,
+          "candidateMaeSeconds": 175.08402821239116,
+          "gainSeconds": 1.7249750940047193,
+          "gain95": [
+            1.2172217104275553,
+            2.232728477581883
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "shooting",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 176.80900330639588,
+          "candidateMaeSeconds": 175.26113637122586,
+          "gainSeconds": 1.5478669351700205,
+          "gain95": [
+            1.124286332115683,
+            1.971447538224358
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "handling",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 176.80900330639588,
+          "candidateMaeSeconds": 176.28970910014468,
+          "gainSeconds": 0.5192942062512031,
+          "gain95": [
+            0.2735072487045396,
+            0.7650811637978667
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "rebounds",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 176.80900330639588,
+          "candidateMaeSeconds": 176.2773608966724,
+          "gainSeconds": 0.5316424097234744,
+          "gain95": [
+            0.2826191144879058,
+            0.7806657049590431
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "defense",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 176.80900330639588,
+          "candidateMaeSeconds": 176.6394759727516,
+          "gainSeconds": 0.1695273336442824,
+          "gain95": [
+            0.01909635126685677,
+            0.31995831602170804
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "base",
+          "commonPlayerGames": 14592,
+          "commonGames": 684,
+          "referenceMaeSeconds": 169.64063119845716,
+          "candidateMaeSeconds": 170.97500911220777,
+          "gainSeconds": -1.3343779137506147,
+          "gain95": [
+            -2.636505119945022,
+            -0.03225070755620729
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "raw",
+          "commonPlayerGames": 14592,
+          "commonGames": 684,
+          "referenceMaeSeconds": 169.64063119845716,
+          "candidateMaeSeconds": 169.7652335301052,
+          "gainSeconds": -0.1246023316480489,
+          "gain95": [
+            -1.4447041529267854,
+            1.1954994896306876
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "deviation",
+          "commonPlayerGames": 14270,
+          "commonGames": 684,
+          "referenceMaeSeconds": 168.34501787379074,
+          "candidateMaeSeconds": 169.83320496584798,
+          "gainSeconds": -1.4881870920572453,
+          "gain95": [
+            -2.8166424948166187,
+            -0.15973168929787196
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "combined",
+          "commonPlayerGames": 14270,
+          "commonGames": 684,
+          "referenceMaeSeconds": 168.34501787379074,
+          "candidateMaeSeconds": 168.2091403051783,
+          "gainSeconds": 0.13587756861244316,
+          "gain95": [
+            -1.1899509425611878,
+            1.4617060797860741
+          ]
+        },
+        {
+          "reference": "raw",
+          "candidate": "combined",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 175.59066817207412,
+          "candidateMaeSeconds": 175.08402821239116,
+          "gainSeconds": 0.5066399596829569,
+          "gain95": [
+            0.15452829877214708,
+            0.8587516205937669
+          ]
+        },
+        {
+          "reference": "deviation",
+          "candidate": "combined",
+          "commonPlayerGames": 16889,
+          "commonGames": 684,
+          "referenceMaeSeconds": 176.61609137798894,
+          "candidateMaeSeconds": 175.08402821239116,
+          "gainSeconds": 1.5320631655977763,
+          "gain95": [
+            1.1857934477922765,
+            1.8783328834032762
+          ]
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2024,
+      "games": 1224,
+      "historyOnlyGames": 0,
+      "playerGames": 31557,
+      "forecastHash": "244e5e4c36c522ce6e8366dab668622780777d4010d9c938e924e82d497f33c2",
+      "sourceForecastHash": "3e6293ea408ceeea3da984090c482f733bb2bcbf52e04d5253bfdd09b9599b2e",
+      "comparisons": [
+        {
+          "reference": "base",
+          "candidate": "raw",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 183.39509088462802,
+          "candidateMaeSeconds": 182.916598986717,
+          "gainSeconds": 0.4784918979110273,
+          "gain95": [
+            0.16219872436424054,
+            0.7947850714578141
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "deviation",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 183.39509088462802,
+          "candidateMaeSeconds": 184.73147991763616,
+          "gainSeconds": -1.336389033008146,
+          "gain95": [
+            -1.9595222672255277,
+            -0.7132557987907645
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "combined",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 183.39509088462802,
+          "candidateMaeSeconds": 183.51747218174125,
+          "gainSeconds": -0.12238129711323609,
+          "gain95": [
+            -0.6045774091641498,
+            0.35981481493767764
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "shooting",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 183.39509088462802,
+          "candidateMaeSeconds": 183.5245149844756,
+          "gainSeconds": -0.12942409984756864,
+          "gain95": [
+            -0.5545921175030168,
+            0.29574391780787956
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "handling",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 183.39509088462802,
+          "candidateMaeSeconds": 183.5390454261582,
+          "gainSeconds": -0.14395454153017795,
+          "gain95": [
+            -0.42907594727431625,
+            0.14116686421396035
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "rebounds",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 183.39509088462802,
+          "candidateMaeSeconds": 183.45072205377156,
+          "gainSeconds": -0.05563116914353827,
+          "gain95": [
+            -0.31542898792002566,
+            0.20416664963294912
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "defense",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 183.39509088462802,
+          "candidateMaeSeconds": 183.3613044314919,
+          "gainSeconds": 0.03378645313611628,
+          "gain95": [
+            -0.10992734342936447,
+            0.17750024970159703
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "base",
+          "commonPlayerGames": 22033,
+          "commonGames": 1154,
+          "referenceMaeSeconds": 176.83160126686727,
+          "candidateMaeSeconds": 176.6874324840337,
+          "gainSeconds": 0.14416878283356027,
+          "gain95": [
+            -1.0500531550754693,
+            1.3383907207425898
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "raw",
+          "commonPlayerGames": 22033,
+          "commonGames": 1154,
+          "referenceMaeSeconds": 176.83160126686727,
+          "candidateMaeSeconds": 175.8738012848895,
+          "gainSeconds": 0.9577999819777574,
+          "gain95": [
+            -0.2607984730760131,
+            2.176398437031528
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "deviation",
+          "commonPlayerGames": 21586,
+          "commonGames": 1154,
+          "referenceMaeSeconds": 175.75372731491655,
+          "candidateMaeSeconds": 176.01487270412866,
+          "gainSeconds": -0.2611453892121176,
+          "gain95": [
+            -1.4837101121872247,
+            0.9614193337629895
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "combined",
+          "commonPlayerGames": 21586,
+          "commonGames": 1154,
+          "referenceMaeSeconds": 175.75372731491655,
+          "candidateMaeSeconds": 175.00429882358478,
+          "gainSeconds": 0.7494284913317699,
+          "gain95": [
+            -0.4856167579190549,
+            1.9844737405825947
+          ]
+        },
+        {
+          "reference": "raw",
+          "candidate": "combined",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 182.916598986717,
+          "candidateMaeSeconds": 183.51747218174125,
+          "gainSeconds": -0.6008731950242634,
+          "gain95": [
+            -0.9252549988001373,
+            -0.27649139124838945
+          ]
+        },
+        {
+          "reference": "deviation",
+          "candidate": "combined",
+          "commonPlayerGames": 29992,
+          "commonGames": 1210,
+          "referenceMaeSeconds": 184.73147991763616,
+          "candidateMaeSeconds": 183.51747218174125,
+          "gainSeconds": 1.21400773589491,
+          "gain95": [
+            0.8375795738341284,
+            1.5904358979556914
+          ]
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2025,
+      "games": 1227,
+      "historyOnlyGames": 0,
+      "playerGames": 31207,
+      "forecastHash": "1961bd743cc86820edbc4dc02d1c512ef3295243b35bc8c3ceca9a95702864f6",
+      "sourceForecastHash": "44796d9868f0b6474d0a1ec00a0f0395b51fc5968547beca1e51e3073fd3ec33",
+      "comparisons": [
+        {
+          "reference": "base",
+          "candidate": "raw",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 179.8354444033596,
+          "candidateMaeSeconds": 179.408862642165,
+          "gainSeconds": 0.4265817611945977,
+          "gain95": [
+            -0.01581126048104231,
+            0.8689747828702377
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "deviation",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 179.8354444033596,
+          "candidateMaeSeconds": 180.67095133576845,
+          "gainSeconds": -0.8355069324088618,
+          "gain95": [
+            -1.264401915181586,
+            -0.40661194963613767
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "combined",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 179.8354444033596,
+          "candidateMaeSeconds": 179.637010478192,
+          "gainSeconds": 0.19843392516759195,
+          "gain95": [
+            -0.223267820912932,
+            0.6201356712481159
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "shooting",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 179.8354444033596,
+          "candidateMaeSeconds": 179.5278221054737,
+          "gainSeconds": 0.30762229788589934,
+          "gain95": [
+            -0.052980432948123435,
+            0.6682250287199221
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "handling",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 179.8354444033596,
+          "candidateMaeSeconds": 179.67935792672665,
+          "gainSeconds": 0.15608647663293596,
+          "gain95": [
+            -0.08531864436465528,
+            0.3974915976305272
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "rebounds",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 179.8354444033596,
+          "candidateMaeSeconds": 179.61686426655015,
+          "gainSeconds": 0.218580136809436,
+          "gain95": [
+            0.0021048994589094594,
+            0.43505537415996254
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "defense",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 179.8354444033596,
+          "candidateMaeSeconds": 179.85840528645832,
+          "gainSeconds": -0.02296088309873312,
+          "gain95": [
+            -0.24316498057194974,
+            0.1972432143744835
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "base",
+          "commonPlayerGames": 21530,
+          "commonGames": 1154,
+          "referenceMaeSeconds": 173.5375678123711,
+          "candidateMaeSeconds": 173.72768718900477,
+          "gainSeconds": -0.19011937663367462,
+          "gain95": [
+            -1.372306234401,
+            0.9920674811336507
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "raw",
+          "commonPlayerGames": 21530,
+          "commonGames": 1154,
+          "referenceMaeSeconds": 173.5375678123711,
+          "candidateMaeSeconds": 172.95544344395915,
+          "gainSeconds": 0.5821243684119395,
+          "gain95": [
+            -0.6174733719334398,
+            1.7817221087573187
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "deviation",
+          "commonPlayerGames": 21102,
+          "commonGames": 1154,
+          "referenceMaeSeconds": 172.41788813446786,
+          "candidateMaeSeconds": 173.45495209056935,
+          "gainSeconds": -1.0370639561014912,
+          "gain95": [
+            -2.258297635640642,
+            0.18416972343765958
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "combined",
+          "commonPlayerGames": 21102,
+          "commonGames": 1154,
+          "referenceMaeSeconds": 172.41788813446786,
+          "candidateMaeSeconds": 172.4256398569986,
+          "gainSeconds": -0.007751722530741745,
+          "gain95": [
+            -1.2217303897407952,
+            1.2062269446793117
+          ]
+        },
+        {
+          "reference": "raw",
+          "candidate": "combined",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 179.408862642165,
+          "candidateMaeSeconds": 179.637010478192,
+          "gainSeconds": -0.22814783602700572,
+          "gain95": [
+            -0.6148109477092517,
+            0.15851527565524026
+          ]
+        },
+        {
+          "reference": "deviation",
+          "candidate": "combined",
+          "commonPlayerGames": 29661,
+          "commonGames": 1216,
+          "referenceMaeSeconds": 180.67095133576845,
+          "candidateMaeSeconds": 179.637010478192,
+          "gainSeconds": 1.0339408575764537,
+          "gain95": [
+            0.7028729543930949,
+            1.3650087607598125
+          ]
+        }
+      ]
+    },
+    {
+      "seasonEndYear": 2026,
+      "games": 1221,
+      "historyOnlyGames": 0,
+      "playerGames": 30834,
+      "forecastHash": "f7eed22a04273199f0fdee130a0ef767ae5ab8f9abf0928ed5dfd4146ebeccc9",
+      "sourceForecastHash": "89fc4d4e65deefe02c4d8f614692fc72f631a98e685bebc3ba33763cfb97a322",
+      "comparisons": [
+        {
+          "reference": "base",
+          "candidate": "raw",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 184.22484663730438,
+          "candidateMaeSeconds": 183.77217458658302,
+          "gainSeconds": 0.4526720507213611,
+          "gain95": [
+            0.08192875669562866,
+            0.8234153447470935
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "deviation",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 184.22484663730438,
+          "candidateMaeSeconds": 185.29591915001694,
+          "gainSeconds": -1.0710725127125613,
+          "gain95": [
+            -1.645283631136219,
+            -0.49686139428890364
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "combined",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 184.22484663730438,
+          "candidateMaeSeconds": 184.2296692363375,
+          "gainSeconds": -0.00482259903310478,
+          "gain95": [
+            -0.5421618639762366,
+            0.532516665910027
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "shooting",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 184.22484663730438,
+          "candidateMaeSeconds": 184.49180832206847,
+          "gainSeconds": -0.2669616847640839,
+          "gain95": [
+            -0.7731198201279291,
+            0.23919645059976136
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "handling",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 184.22484663730438,
+          "candidateMaeSeconds": 184.3067795474303,
+          "gainSeconds": -0.0819329101259143,
+          "gain95": [
+            -0.3510567028169351,
+            0.18719088256510646
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "rebounds",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 184.22484663730438,
+          "candidateMaeSeconds": 183.92451215445752,
+          "gainSeconds": 0.30033448284686415,
+          "gain95": [
+            0.08991071302780207,
+            0.5107582526659262
+          ]
+        },
+        {
+          "reference": "base",
+          "candidate": "defense",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 184.22484663730438,
+          "candidateMaeSeconds": 184.05856208521803,
+          "gainSeconds": 0.16628455208635273,
+          "gain95": [
+            -0.05567300703752995,
+            0.38824211121023544
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "base",
+          "commonPlayerGames": 21046,
+          "commonGames": 1149,
+          "referenceMaeSeconds": 178.14479384942618,
+          "candidateMaeSeconds": 179.40026288978498,
+          "gainSeconds": -1.255469040358804,
+          "gain95": [
+            -2.4165537523848934,
+            -0.09438432833271437
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "raw",
+          "commonPlayerGames": 21046,
+          "commonGames": 1149,
+          "referenceMaeSeconds": 178.14479384942618,
+          "candidateMaeSeconds": 178.3523906975414,
+          "gainSeconds": -0.20759684811523016,
+          "gain95": [
+            -1.3678719015961733,
+            0.952678205365713
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "deviation",
+          "commonPlayerGames": 20562,
+          "commonGames": 1149,
+          "referenceMaeSeconds": 176.9558179041603,
+          "candidateMaeSeconds": 178.54589580742422,
+          "gainSeconds": -1.5900779032639036,
+          "gain95": [
+            -2.7578856284019815,
+            -0.4222701781258258
+          ]
+        },
+        {
+          "reference": "r05",
+          "candidate": "combined",
+          "commonPlayerGames": 20562,
+          "commonGames": 1149,
+          "referenceMaeSeconds": 176.9558179041603,
+          "candidateMaeSeconds": 177.34043282984902,
+          "gainSeconds": -0.3846149256887088,
+          "gain95": [
+            -1.5412071410160542,
+            0.7719772896386365
+          ]
+        },
+        {
+          "reference": "raw",
+          "candidate": "combined",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 183.77217458658302,
+          "candidateMaeSeconds": 184.2296692363375,
+          "gainSeconds": -0.45749464975446585,
+          "gain95": [
+            -0.8070861033227268,
+            -0.10790319618620486
+          ]
+        },
+        {
+          "reference": "deviation",
+          "candidate": "combined",
+          "commonPlayerGames": 29230,
+          "commonGames": 1207,
+          "referenceMaeSeconds": 185.29591915001694,
+          "candidateMaeSeconds": 184.2296692363375,
+          "gainSeconds": 1.0662499136794565,
+          "gain95": [
+            0.729835578755641,
+            1.402664248603272
+          ]
+        }
+      ]
+    }
+  ],
+  "example": {
+    "game": 1433,
+    "player": 34,
+    "playerName": "Anthony Davis",
+    "date": "2023-11-21",
+    "h1Seconds": 1136,
+    "orb": 3,
+    "drb": 7,
+    "actualH2": 615,
+    "windows": [
+      {
+        "window": 0,
+        "previousPlayed": 13,
+        "expectedDefensiveRebounds": 4.395843783590111,
+        "expectedOffensiveRebounds": 1.3838767466857755
+      },
+      {
+        "window": 5,
+        "previousPlayed": 5,
+        "expectedDefensiveRebounds": 5.0200699686982135,
+        "expectedOffensiveRebounds": 1.8825262382618302
+      },
+      {
+        "window": 10,
+        "previousPlayed": 10,
+        "expectedDefensiveRebounds": 4.628148148148148,
+        "expectedOffensiveRebounds": 1.3674074074074074
+      },
+      {
+        "window": 20,
+        "previousPlayed": 13,
+        "expectedDefensiveRebounds": 4.395843783590111,
+        "expectedOffensiveRebounds": 1.3838767466857755
+      }
+    ],
+    "forecastsSeconds": {
+      "baseSeconds": 1020.4341682637361,
+      "rawSeconds": 1015.7825326312364,
+      "deviationSeconds": 1114.8598005371875,
+      "combinedSeconds": 1060.5288210752724,
+      "r05Seconds": 1032.7833333333333
+    }
+  },
+  "verification": {
+    "rows": 110942,
+    "games": 4356,
+    "hashes": 4,
+    "pairs": 260,
+    "marginComparisons": 2040,
+    "signalCellsVerified": 2608,
+    "conditionalContrastsVerified": 65,
+    "observationsVerified": 110942,
+    "includedSeasons": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "includedOverall": true,
+    "r08OfflineChecks": 15,
+    "r06R07RegressionChecks": 33,
+    "isolatedH2HttpDatabaseChecks": 526,
+    "uiTests": 242,
+    "r08BrowserChecks": 27,
+    "r07BrowserChecks": 20,
+    "builds": [
+      "backend",
+      "ui"
+    ],
+    "sources": "Independently replayed season/day fits from frozen R03 card, H1 and target records plus archived R05 references. Verified every published per-game packet hash, season hashes, forecasts, trained row counts, paired gain intervals and descriptive cells."
+  }
+}

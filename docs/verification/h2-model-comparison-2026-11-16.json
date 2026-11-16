@@ -1,0 +1,683 @@
+{
+  "runId": "2d34697e-114e-40e7-bc27-d60c0133bca5",
+  "sourceRunId": "e0b6fe0c-7268-4425-9528-f82862b2ba83",
+  "reportCount": 85,
+  "games": 4356,
+  "playerGames": 110942,
+  "seasonDays": 579,
+  "completedDayTasks": 11580,
+  "trainingCodeHash": "cd2988740fb8da16ac4618f7c279806a26608122c47bac9e1217ecfa3ab1d2a5",
+  "parameters": {
+    "ebm": {
+      "max_bins": 32,
+      "max_rounds": 32,
+      "interactions": 2,
+      "learning_rate": 0.12
+    },
+    "ridge": {
+      "alpha": 1.0
+    },
+    "catboost": {
+      "depth": 4,
+      "iterations": 24,
+      "learning_rate": 0.15
+    },
+    "random_forest": {
+      "max_depth": 6,
+      "n_estimators": 12,
+      "min_samples_leaf": 12
+    }
+  },
+  "verification": {
+    "verifiedSourceTargetPackets": 4901,
+    "verifiedForecastRows": 2218840,
+    "verifiedEstimateSlots": 9319128,
+    "verifiedRidgeVariants": 15,
+    "verifiedMetricCells": 168,
+    "verifiedModelCells": 672,
+    "maxRidgeDifferenceSeconds": 2.4065101911219244e-08
+  },
+  "forecastSha256ByStepAndModel": {
+    "R04/ridge": "ac1b25b30ef785e941efae9a03edd4894db89e6e4e5031cfae7600ad82488292",
+    "R04/random_forest": "4f499c54bf5c3a8613535656a8150ce7c9cc18b8e2653b158788ae81250eec37",
+    "R04/catboost": "16a55d1c439232cd7ba14cc1542bba5c72998fa8d115f51875fbc98e64edede4",
+    "R04/ebm": "6bf56ff1b32e3cd9f9368e7250db1933e0d9584996a038cbf03705afe4edebd4",
+    "R05/ridge": "eafae0ee18ea128cf1f5f20ad6db14352b3bea2bc51a9b9cfc463e86ef795af4",
+    "R05/random_forest": "29fa44706379002e30e0f35e9423f92bdc243e030e3704fc9f74a508eb7ef9a6",
+    "R05/catboost": "c939b529e75ee030cd0799ec34c97203dd32bcb9f9f886975cbaabdbd1599a71",
+    "R05/ebm": "44e5401ba19dcf725c8223f1226eb0f6cc72bd3cdd8f151ae42354a91dadf51c",
+    "R06/ridge": "5499c5a3890f0130f3838f02e852aba66cd0f63f6db041c52047c6be5044aead",
+    "R06/random_forest": "6272c03697acd179c741ad20addb3fac8970ba181a2e31ff385ad7b4cd5ef89b",
+    "R06/catboost": "84f3207671e41f8034fc0444d029b3ce4225390e94e6fd4bdb3a78628992f747",
+    "R06/ebm": "ee4b5b079282a1d6bc0933aabb07f59fe11d43c88dcd6946f00122fce5c75cc1",
+    "R07/ridge": "76d9d0cc98150e72205e20b966573c4c54b2999937308fc44f5d85884aea1f6d",
+    "R07/random_forest": "98359c59cdce8c7de5e73b8c1fa57f2da9c627078a5e4e520938febd267dc828",
+    "R07/catboost": "ab0dbfd650eb2eb6669e5fd0b91d5c25b2d06818982af472202ea46d05c02243",
+    "R07/ebm": "983afd35a053a25f11e5245804571e3a3dacabb9bec8b1531dac323ba78326d3",
+    "R08/ridge": "ba8e77f983b969dd0997c51a52f01f542ddab6304ca9ecf6484052cadd042195",
+    "R08/random_forest": "1a985527843f20fa5a83a411d41f9a750dcd44ec9dbe2a4cf4421c6470ebd314",
+    "R08/catboost": "003f3f7dfcf04ad8a43386e73fb9918c6e3eabaeb21343b8327b40bdc0a6abbe",
+    "R08/ebm": "655d2bc8c94148010097ddf58e4c796dc41910e17b2027150a1db6836fb7efd3"
+  },
+  "overall": {
+    "R04": {
+      "history": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 218.1807364512218,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "random_forest": {
+            "maeSeconds": 213.95419106110853,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "catboost": {
+            "maeSeconds": 215.47056033751096,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "ebm": {
+            "maeSeconds": 214.79428832693418,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          }
+        }
+      },
+      "h1": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 180.49648467341262,
+            "gainSeconds": 37.68425177780915,
+            "low95Seconds": 36.693632550917556,
+            "high95Seconds": 38.67487100470075
+          },
+          "random_forest": {
+            "maeSeconds": 181.7873474070795,
+            "gainSeconds": 32.166843654029066,
+            "low95Seconds": 31.23091736737672,
+            "high95Seconds": 33.10276994068141
+          },
+          "catboost": {
+            "maeSeconds": 183.3945699464312,
+            "gainSeconds": 32.0759903910798,
+            "low95Seconds": 31.18928094500666,
+            "high95Seconds": 32.96269983715293
+          },
+          "ebm": {
+            "maeSeconds": 181.05788993726387,
+            "gainSeconds": 33.736398389670306,
+            "low95Seconds": 32.82535560541194,
+            "high95Seconds": 34.64744117392867
+          }
+        }
+      }
+    },
+    "R05": {
+      "base": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 180.49648467341262,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "random_forest": {
+            "maeSeconds": 181.7873474070795,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "catboost": {
+            "maeSeconds": 183.3945699464312,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "ebm": {
+            "maeSeconds": 181.05788993726387,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          }
+        }
+      },
+      "trend": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 180.63915963207506,
+            "gainSeconds": -0.14267495866246444,
+            "low95Seconds": -0.2690621218620831,
+            "high95Seconds": -0.016287795462845728
+          },
+          "random_forest": {
+            "maeSeconds": 181.66619435017017,
+            "gainSeconds": 0.12115305690931162,
+            "low95Seconds": -0.056442834663250965,
+            "high95Seconds": 0.2987489484818742
+          },
+          "catboost": {
+            "maeSeconds": 183.3915223534531,
+            "gainSeconds": 0.003047592978082727,
+            "low95Seconds": -0.14822150108596172,
+            "high95Seconds": 0.15431668704212714
+          },
+          "ebm": {
+            "maeSeconds": 181.25889264124223,
+            "gainSeconds": -0.20100270397837328,
+            "low95Seconds": -0.4130443583048329,
+            "high95Seconds": 0.01103895034808633
+          }
+        }
+      },
+      "context": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 180.71524006928755,
+            "gainSeconds": -0.21875539587492107,
+            "low95Seconds": -0.36351014406622506,
+            "high95Seconds": -0.07400064768361705
+          },
+          "random_forest": {
+            "maeSeconds": 181.78809691364512,
+            "gainSeconds": -0.0007495065656428223,
+            "low95Seconds": -0.18064546947762056,
+            "high95Seconds": 0.17914645634633491
+          },
+          "catboost": {
+            "maeSeconds": 183.751541038186,
+            "gainSeconds": -0.35697109175477443,
+            "low95Seconds": -0.5078750233678315,
+            "high95Seconds": -0.20606716014171733
+          },
+          "ebm": {
+            "maeSeconds": 181.23514868228875,
+            "gainSeconds": -0.1772587450248935,
+            "low95Seconds": -0.3939693161273993,
+            "high95Seconds": 0.03945182607761233
+          }
+        }
+      },
+      "transfer": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 180.50039533018543,
+            "gainSeconds": -0.003910656772803268,
+            "low95Seconds": -0.16588580357052143,
+            "high95Seconds": 0.15806449002491488
+          },
+          "random_forest": {
+            "maeSeconds": 181.8348482840634,
+            "gainSeconds": -0.04750087698390472,
+            "low95Seconds": -0.22446495797127114,
+            "high95Seconds": 0.12946320400346167
+          },
+          "catboost": {
+            "maeSeconds": 183.5785731135174,
+            "gainSeconds": -0.18400316708619754,
+            "low95Seconds": -0.33234266421732805,
+            "high95Seconds": -0.03566366995506706
+          },
+          "ebm": {
+            "maeSeconds": 181.17168927229307,
+            "gainSeconds": -0.11379933502921159,
+            "low95Seconds": -0.3281210359144387,
+            "high95Seconds": 0.1005223658560155
+          }
+        }
+      }
+    },
+    "R06": {
+      "base": {
+        "common": 100338,
+        "models": {
+          "ridge": {
+            "maeSeconds": 184.47708934185218,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "random_forest": {
+            "maeSeconds": 185.53620798490334,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "catboost": {
+            "maeSeconds": 186.8807774795435,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "ebm": {
+            "maeSeconds": 185.68236130800537,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          }
+        }
+      },
+      "deviation": {
+        "common": 100338,
+        "models": {
+          "ridge": {
+            "maeSeconds": 183.84939756980174,
+            "gainSeconds": 0.6276917720504277,
+            "low95Seconds": 0.47711157434321994,
+            "high95Seconds": 0.7782719697576355
+          },
+          "random_forest": {
+            "maeSeconds": 184.122168629029,
+            "gainSeconds": 1.414039355874375,
+            "low95Seconds": 1.2231604725688356,
+            "high95Seconds": 1.6049182391799142
+          },
+          "catboost": {
+            "maeSeconds": 186.13188888597284,
+            "gainSeconds": 0.748888593570643,
+            "low95Seconds": 0.6066493302203728,
+            "high95Seconds": 0.8911278569209131
+          },
+          "ebm": {
+            "maeSeconds": 186.24308571752192,
+            "gainSeconds": -0.5607244095165977,
+            "low95Seconds": -0.6744830418223396,
+            "high95Seconds": -0.4469657772108558
+          }
+        }
+      },
+      "quarters": {
+        "common": 100338,
+        "models": {
+          "ridge": {
+            "maeSeconds": 183.7065871168262,
+            "gainSeconds": 0.7705022250259332,
+            "low95Seconds": 0.6070885193910547,
+            "high95Seconds": 0.9339159306608118
+          },
+          "random_forest": {
+            "maeSeconds": 184.82511624898876,
+            "gainSeconds": 0.7110917359146005,
+            "low95Seconds": 0.5096898533882278,
+            "high95Seconds": 0.9124936184409732
+          },
+          "catboost": {
+            "maeSeconds": 186.32650761918183,
+            "gainSeconds": 0.5542698603616643,
+            "low95Seconds": 0.4048990533754628,
+            "high95Seconds": 0.7036406673478657
+          },
+          "ebm": {
+            "maeSeconds": 186.4987154618627,
+            "gainSeconds": -0.8163541538573306,
+            "low95Seconds": -0.942850507841758,
+            "high95Seconds": -0.6898577998729032
+          }
+        }
+      }
+    },
+    "R07": {
+      "base": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 182.32419321849105,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "random_forest": {
+            "maeSeconds": 184.12217881708017,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "catboost": {
+            "maeSeconds": 184.8298696202099,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "ebm": {
+            "maeSeconds": 183.47685544720173,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          }
+        }
+      },
+      "linear": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 182.32661758973597,
+            "gainSeconds": -0.002424371244953027,
+            "low95Seconds": -0.029828083583794653,
+            "high95Seconds": 0.024979341093888597
+          },
+          "random_forest": {
+            "maeSeconds": 183.77193416522348,
+            "gainSeconds": 0.35024465185669046,
+            "low95Seconds": 0.24237690624885155,
+            "high95Seconds": 0.45811239746452936
+          },
+          "catboost": {
+            "maeSeconds": 184.70313381993356,
+            "gainSeconds": 0.12673580027632986,
+            "low95Seconds": 0.01789328317035875,
+            "high95Seconds": 0.23557831738230095
+          },
+          "ebm": {
+            "maeSeconds": 183.72995690046966,
+            "gainSeconds": -0.2531014532679414,
+            "low95Seconds": -0.3265868989188895,
+            "high95Seconds": -0.17961600761699334
+          }
+        }
+      },
+      "categories": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 182.24059252680195,
+            "gainSeconds": 0.08360069168906838,
+            "low95Seconds": 0.02690588814472661,
+            "high95Seconds": 0.14029549523341014
+          },
+          "random_forest": {
+            "maeSeconds": 183.83554043245144,
+            "gainSeconds": 0.28663838462866453,
+            "low95Seconds": 0.175223332382585,
+            "high95Seconds": 0.39805343687474404
+          },
+          "catboost": {
+            "maeSeconds": 184.80848303495583,
+            "gainSeconds": 0.021386585254069196,
+            "low95Seconds": -0.07630258563812202,
+            "high95Seconds": 0.11907575614626041
+          },
+          "ebm": {
+            "maeSeconds": 183.73823714703659,
+            "gainSeconds": -0.2613816998348411,
+            "low95Seconds": -0.3468688272591238,
+            "high95Seconds": -0.1758945724105584
+          }
+        }
+      },
+      "quarters": {
+        "common": 110785,
+        "models": {
+          "ridge": {
+            "maeSeconds": 182.0849844430746,
+            "gainSeconds": 0.2392087754164114,
+            "low95Seconds": 0.15442121145181942,
+            "high95Seconds": 0.32399633938100336
+          },
+          "random_forest": {
+            "maeSeconds": 183.9832766001644,
+            "gainSeconds": 0.13890221691572927,
+            "low95Seconds": 0.022875442516800085,
+            "high95Seconds": 0.25492899131465846
+          },
+          "catboost": {
+            "maeSeconds": 184.79493847103504,
+            "gainSeconds": 0.03493114917485383,
+            "low95Seconds": -0.07654318670456445,
+            "high95Seconds": 0.1464054850542721
+          },
+          "ebm": {
+            "maeSeconds": 183.79899590876454,
+            "gainSeconds": -0.3221404615627787,
+            "low95Seconds": -0.4218442604125837,
+            "high95Seconds": -0.22243666271297372
+          }
+        }
+      }
+    },
+    "R08": {
+      "base": {
+        "common": 105772,
+        "models": {
+          "ridge": {
+            "maeSeconds": 181.57455854394274,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "random_forest": {
+            "maeSeconds": 183.35176157060374,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "catboost": {
+            "maeSeconds": 184.15663696753865,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          },
+          "ebm": {
+            "maeSeconds": 183.04887683841952,
+            "gainSeconds": 0.0,
+            "low95Seconds": 0.0,
+            "high95Seconds": 0.0
+          }
+        }
+      },
+      "raw": {
+        "common": 105772,
+        "models": {
+          "ridge": {
+            "maeSeconds": 180.9996253220404,
+            "gainSeconds": 0.5749332219023476,
+            "low95Seconds": 0.38005427133702874,
+            "high95Seconds": 0.7698121724676665
+          },
+          "random_forest": {
+            "maeSeconds": 182.8513108479284,
+            "gainSeconds": 0.5004507226753647,
+            "low95Seconds": 0.3416398079374128,
+            "high95Seconds": 0.6592616374133167
+          },
+          "catboost": {
+            "maeSeconds": 183.93418152464164,
+            "gainSeconds": 0.22245544289697153,
+            "low95Seconds": 0.0307377644826915,
+            "high95Seconds": 0.41417312131125156
+          },
+          "ebm": {
+            "maeSeconds": 183.16513178043257,
+            "gainSeconds": -0.11625494201300474,
+            "low95Seconds": -0.41346834857747455,
+            "high95Seconds": 0.18095846455146508
+          }
+        }
+      },
+      "deviation": {
+        "common": 105772,
+        "models": {
+          "ridge": {
+            "maeSeconds": 182.45297921281343,
+            "gainSeconds": -0.8784206688707445,
+            "low95Seconds": -1.1513523234046388,
+            "high95Seconds": -0.6054890143368503
+          },
+          "random_forest": {
+            "maeSeconds": 183.95550096229783,
+            "gainSeconds": -0.6037393916941244,
+            "low95Seconds": -0.7888590375804763,
+            "high95Seconds": -0.41861974580777256
+          },
+          "catboost": {
+            "maeSeconds": 185.07691883128902,
+            "gainSeconds": -0.920281863750398,
+            "low95Seconds": -1.1391917339421556,
+            "high95Seconds": -0.7013719935586405
+          },
+          "ebm": {
+            "maeSeconds": 183.66789840287265,
+            "gainSeconds": -0.6190215644531232,
+            "low95Seconds": -0.9592938298209397,
+            "high95Seconds": -0.2787492990853067
+          }
+        }
+      },
+      "combined": {
+        "common": 105772,
+        "models": {
+          "ridge": {
+            "maeSeconds": 181.2795142166701,
+            "gainSeconds": 0.29504432727261864,
+            "low95Seconds": 0.046899748583960815,
+            "high95Seconds": 0.5431889059612764
+          },
+          "random_forest": {
+            "maeSeconds": 183.70798155308148,
+            "gainSeconds": -0.35621998247773456,
+            "low95Seconds": -0.5495343468215551,
+            "high95Seconds": -0.16290561813391405
+          },
+          "catboost": {
+            "maeSeconds": 184.34189211283928,
+            "gainSeconds": -0.18525514530067277,
+            "low95Seconds": -0.40841376414358227,
+            "high95Seconds": 0.03790347354223672
+          },
+          "ebm": {
+            "maeSeconds": 183.132721559951,
+            "gainSeconds": -0.08384472153146968,
+            "low95Seconds": -0.4494898055940556,
+            "high95Seconds": 0.2818003625311163
+          }
+        }
+      },
+      "shooting": {
+        "common": 105772,
+        "models": {
+          "ridge": {
+            "maeSeconds": 181.3516136057978,
+            "gainSeconds": 0.22294493814491229,
+            "low95Seconds": 0.0012718815735354438,
+            "high95Seconds": 0.44461799471628916
+          },
+          "random_forest": {
+            "maeSeconds": 183.43770119656526,
+            "gainSeconds": -0.0859396259615195,
+            "low95Seconds": -0.26854052759165137,
+            "high95Seconds": 0.09666127566861235
+          },
+          "catboost": {
+            "maeSeconds": 184.17060806152762,
+            "gainSeconds": -0.013971093989000727,
+            "low95Seconds": -0.22426657912916492,
+            "high95Seconds": 0.19632439115116346
+          },
+          "ebm": {
+            "maeSeconds": 182.81864497605994,
+            "gainSeconds": 0.23023186235960094,
+            "low95Seconds": -0.08738406916926753,
+            "high95Seconds": 0.5478477938884694
+          }
+        }
+      },
+      "handling": {
+        "common": 105772,
+        "models": {
+          "ridge": {
+            "maeSeconds": 181.51133143979112,
+            "gainSeconds": 0.06322710415162382,
+            "low95Seconds": -0.07173786057746227,
+            "high95Seconds": 0.1981920688807099
+          },
+          "random_forest": {
+            "maeSeconds": 183.83478894166825,
+            "gainSeconds": -0.48302737106450394,
+            "low95Seconds": -0.6355833239697354,
+            "high95Seconds": -0.3304714181592725
+          },
+          "catboost": {
+            "maeSeconds": 184.7539747099916,
+            "gainSeconds": -0.5973377424529865,
+            "low95Seconds": -0.7549869617442827,
+            "high95Seconds": -0.4396885231616904
+          },
+          "ebm": {
+            "maeSeconds": 183.5285964427463,
+            "gainSeconds": -0.479719604326778,
+            "low95Seconds": -0.7201858194305342,
+            "high95Seconds": -0.2392533892230219
+          }
+        }
+      },
+      "rebounds": {
+        "common": 105772,
+        "models": {
+          "ridge": {
+            "maeSeconds": 181.36115139456146,
+            "gainSeconds": 0.21340714938127728,
+            "low95Seconds": 0.09469405793156659,
+            "high95Seconds": 0.33212024083098796
+          },
+          "random_forest": {
+            "maeSeconds": 183.81250370523455,
+            "gainSeconds": -0.4607421346308664,
+            "low95Seconds": -0.6160022792188954,
+            "high95Seconds": -0.3054819900428374
+          },
+          "catboost": {
+            "maeSeconds": 184.76842736003158,
+            "gainSeconds": -0.6117903924929203,
+            "low95Seconds": -0.7460563431773233,
+            "high95Seconds": -0.4775244418085174
+          },
+          "ebm": {
+            "maeSeconds": 184.1562448480009,
+            "gainSeconds": -1.1073680095813536,
+            "low95Seconds": -1.3053784679458775,
+            "high95Seconds": -0.9093575512168296
+          }
+        }
+      },
+      "defense": {
+        "common": 105772,
+        "models": {
+          "ridge": {
+            "maeSeconds": 181.49839542757783,
+            "gainSeconds": 0.07616311636484391,
+            "low95Seconds": -0.022907252238038425,
+            "high95Seconds": 0.17523348496772623
+          },
+          "random_forest": {
+            "maeSeconds": 183.7011642812675,
+            "gainSeconds": -0.3494027106637433,
+            "low95Seconds": -0.4975335075663536,
+            "high95Seconds": -0.20127191376113293
+          },
+          "catboost": {
+            "maeSeconds": 184.84744263061594,
+            "gainSeconds": -0.6908056630773257,
+            "low95Seconds": -0.8303613878982419,
+            "high95Seconds": -0.5512499382564096
+          },
+          "ebm": {
+            "maeSeconds": 183.4778193632665,
+            "gainSeconds": -0.42894252484697803,
+            "low95Seconds": -0.6202998470589047,
+            "high95Seconds": -0.23758520263505134
+          }
+        }
+      }
+    }
+  }
+}

@@ -64,8 +64,11 @@ public sealed class H2MinutesStudyService(NbaDbContext db, TimeProvider clock) :
     public async Task<H2MinutesPage<H2MinutesReportListItem>> ListReportsAsync(int page, int pageSize, CancellationToken token)
     {
         Pagination(page, pageSize);
+        var comparisons = db.Database.SqlQueryRaw<ComparisonTitle>("SELECT p.id AS \"Id\",p.title AS \"Title\",p.created_at AS \"CreatedAt\" FROM ml.h2_comparison_reports p JOIN ml.h2_comparison_runs r ON p.run_id=r.id WHERE r.status='completed'");
         var rows = db.H2MinutesReports.AsNoTracking().Select(x => new { x.Id, x.Title, x.CreatedAt })
+            .Concat(comparisons.Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2FoulRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
+            .Concat(db.H2PerformanceRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2DeviationRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2DeviationRuns.Where(x => x.Status == "completed").Select(x => new { Id = x.MarginReportId, Title = x.MarginTitle, x.CreatedAt }))
             .Concat(db.H2TrendAnalysisRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
@@ -150,3 +153,5 @@ public sealed class H2MinutesStudyService(NbaDbContext db, TimeProvider clock) :
     private static H2MinutesStudyValidationException Invalid(string message) => new(message);
     private static H2MinutesStudyConflictException Corrupt() => new("Saklanan test veya raporun sürümü/doğrulaması geçersiz. Kayıt değiştirilmeden inceleme gereklidir.");
 }
+
+internal sealed record ComparisonTitle(Guid Id,string Title,DateTimeOffset CreatedAt);

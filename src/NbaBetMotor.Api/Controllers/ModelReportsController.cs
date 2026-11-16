@@ -6,7 +6,7 @@ namespace NbaBetMotor.Api.Controllers;
 [ApiController]
 [Route("api/reports")]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-public sealed class ModelReportsController(IH2MinutesStudyService studies, IH2DataInventoryService inventory, IH2SnapshotService snapshots, IH2RoleAnalysisService roles, IH2TrendAnalysisService trends, IH2DeviationAnalysisService deviations, IH2FoulAnalysisService fouls) : ControllerBase
+public sealed class ModelReportsController(IH2MinutesStudyService studies, IH2DataInventoryService inventory, IH2SnapshotService snapshots, IH2RoleAnalysisService roles, IH2TrendAnalysisService trends, IH2DeviationAnalysisService deviations, IH2FoulAnalysisService fouls, IH2PerformanceAnalysisService performance, NbaBetMotor.Infrastructure.H2Comparison.ComparisonStore comparisons) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] int page = 1, [FromQuery] int pageSize = 25, CancellationToken token = default) =>
@@ -15,6 +15,8 @@ public sealed class ModelReportsController(IH2MinutesStudyService studies, IH2Da
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken token)
     {
+        if (await comparisons.Report(id, token) is { } comparison) return Ok(comparison);
+        if (await performance.FindReportAsync(id, token) is { } r08) return Ok(r08);
         if (await fouls.FindReportAsync(id, token) is { } foul) return Ok(foul);
         if (await deviations.FindReportAsync(id, token) is { } deviation) return Ok(deviation);
         if (await trends.FindReportAsync(id, token) is { } trend) return Ok(trend);

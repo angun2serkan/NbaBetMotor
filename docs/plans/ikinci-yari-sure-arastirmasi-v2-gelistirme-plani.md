@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Son güncelleme 15 Kasım 2026. R07 faul yükü deneyi dört sezonda tamamlandı. Sıradaki adım R08, oyuncunun kendi normaline göre ilk yarı performansıdır.
+Son güncelleme 16 Kasım 2026. R08 ilk yarı performansı deneyi dört sezonda tamamlandı. R09’da devre skor farkının rol ve geçmiş Q4 kullanımıyla ilişkisi sınanacak.
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -111,7 +111,7 @@ Bu kararlar **H2 süre modeli → R00 — Hedef ve kapsam** bölümünde görün
 - **UI:** H2 süre modeli sayfasında yalnız butonla açılan R01 bölümü; başlık/amaç/model/kart penceresi alanlı **Test tanımını kaydet** formu ve kaydedilmiş tanımlar. Ayrı Reports sayfasında yalnız başlık + detay butonu; modalda amaç, ayarlar, toplam/sezon metrikleri. Ayrı model açıklamaları sayfasında dört modelin formülleri ve çalışma mantığı.
 - **Çıktı:** Kalıcı test tanımı API/DB/UI, gerçek sonuçlara hazır Reports liste/modalı ve matematik açıklamaları. Kaydedilen tanım bir eğitim işi veya tamamlanmış sonuç değildir; yalnız tanım kaydı oluşturmak rapor üretmez. İlk gerçek test çalışınca sayısal raporu yazılır.
 - **Kabul:** Aynı isteğin tekrarı aynı tanımı döndürür, aynı anahtar/farklı içerik reddedilir; geçersiz model/pencere kabul edilmez. Güncel, gelecek ve önceki sezon eğitim satırları sınır testlerinden geçer; Ekim–Aralık 2022 geçmişi Ocak 2023 için uygundur. R01/R00 başlık ve boş alan tıklaması paneli değiştirmez. Reports modalı yalnız gerçek kayıtları gösterir; üretim DB’sine örnek sonuç eklenmez. UI ve API/veritabanı kontrolleri geçer.
-- **Bağımlılık:** R00 kararları. Gerçek kaynak okuma/snapshot R02–R03, özellikler R04–R09, referans R11 ve öğrenici çalıştırma R13’te uygulanacak; bu aşamada sahte yürütücü veya eğitim sonucu yoktur.
+- **Bağımlılık:** R00 kararları. Gerçek kaynak okuma/snapshot R02–R03, özellikler R04–R09, takım süresi referansları R11, ilk dört modelli araştırma koşusu R09 öncesi ara çalışma, ayar ve model seçimi R13 kapsamındadır.
 - **Uygulama raporu:** [R01 protokol, test tanımı ve raporlama altyapısı](../architecture/h2-sure-modeli-r01-protokol-ve-raporlar.md).
 
 ### R02 — Kaynak ve erişilebilirlik envanteri
@@ -213,10 +213,18 @@ R06'da devre farkı 1–5 sayıyken ilk beşin H2 süresi ortalama 36 saniye eks
 - **H2 ekranı ve Reports.** İstatistik başına beklenen, gerçekleşen ve sapmayı göster. Hücum, top kullanımı, ribaund ve savunma gruplarının ek katkısını sezon ve devre farkı bazında raporla. Özellikle yakın maçlarda ilk beşin düşük tahmin oranı ile MAE'yi birlikte incele.
 - **Kabul ve bağımlılık.** R04 ve R06'ya dayanır. Kişisel norm yalnız geçmişten hesaplanır. Şut yüzdelerinde deneme sayısı, az dakikada oranların oynaklığı ve H1'in sıfır olduğu maçlar hesaba katılır. Aynı olayı sayan toplam ve alt kalemler kontrol edilir. Bileşik puan denenirse ağırlıkları geçmişten öğrenilir ve katkısı ayrı ölçülür.
 
+**15 Kasım 2026 tarihinde tamamlandı.** Ham istatistikler dört sezonda da temel tahminin hatasını azalttı. Dört kart penceresinden kişisel sapmaları da eklemek, ham istatistikleri tek başına kullanmaya göre ortalama mutlak hatayı 0,280 sn artırdı. İlk beşin hata yönü devre farkıyla değişmeye devam etti. [R08 sonuçları](../architecture/h2-sure-modeli-r08-ilk-yari-performansi.md).
+
+### R09 öncesi · R04–R08 araştırmalarında dört modeli karşılaştırma
+
+Her adımın kendi girdileriyle Ridge, Random Forest, CatBoost ve EBM eğitilir. Aynı adımın tüm sürümleri ve dört modeli ortak geçmiş kayıtlarını kullanır. Başarı tablosunun paydası o adımın bütün sürümlerinde tahmin üretilmiş oyuncu-maçlardır. Kapsam ve arşivlenmiş R04/R05 tahminleri ayrıca gösterilir. Adımların temel girdileri farklıdır. Araştırma tablosunda her hücre kendi örnek sayısıyla okunur.
+
+Model Karşılaştırma sayfası ayarlanabilir bir dört sezon koşusu başlatır. Adım, girdi sürümü, sezon, oyuncu grubu ve devre farkı seçimleriyle mutlak hata, ek bilginin katkısı, hata yönü ve maç bazında belirsizlik incelenir. Her deney ve karşılaştırma çalışması Reports arşivine bağlanır. [Dört modelin karşılaştırması](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md).
+
 ### R09 — H06: devre skor farkı ve oyuncu rolü
 
 - **Soru.** R06'da gözlenen hata yönü değişimini devre anında kullanmak sonraki maçların tahminini iyileştiriyor mu?
-- **Veri ve deney.** Aynı öğrenici ve oyuncu-maçlarla üç sürümü karşılaştır. Birincisi H1 ve rolü içeren temel tahmindir. İkincisi buna takım açısından devre farkının yönünü ve büyüklüğünü ekler. Üçüncüsü farkın etkisinin role göre değişmesini öğrenir. R07/R08'den kullanılan girdiler üçünde de aynı tutulur. Farka sabit dakika düzeltmesi uygulamak yerine bu ilişkiyi her tahmin gününden önceki maçlarda öğren.
+- **Veri ve deney.** Ridge, Random Forest, CatBoost ve EBM için, aynı oyuncu-maçlarda üç sürümü karşılaştır. Birincisi H1 ve rolü içeren temel tahmindir. İkincisi buna takım açısından devre farkının yönünü ve büyüklüğünü ekler. Üçüncüsü farkın etkisinin role göre değişmesini öğrenir. R07/R08'den kullanılan girdiler üçünde de aynı tutulur. Farka sabit dakika düzeltmesi uygulamak yerine bu ilişkiyi her tahmin gününden önceki maçlarda öğren.
 - **Geçmiş Q4 kullanımı.** Üçüncü sürümü, oyuncunun aynı takım dönemindeki önceki maçlarda Q4'e katılma sıklığı ve ortalama Q4 süresi eklenmiş haliyle ayrıca karşılaştır. Bu göstergeler son çeyrekteki kullanımı ölçer. Bu maçın Q4'ü, maç sonu farkı ve maçın sonradan yakın bitmesi yalnız sonuç verisidir. Sezonluk depth chart ayrı rol kaynağı olarak Bölüm 3'teki karara tabidir.
 - **H2 ekranı ve Reports.** Oyuncu grubu × devre farkı tablosunda üç sürümün hata büyüklüğünü, yönünü ve Q4 geçmişinin ek katkısını göster. Önde ve geride olan takımlar ayrı seçilebilsin.
 - **Kabul ve bağımlılık.** R04–R06 rol bilgisi ve R06 devre farkı raporu referanstır. Özellikle yakın maçlarda ilk beşin ve açık farkta H1'i sıfır yedeklerin hatasını kontrol et. Kazancın diğer gruplardaki hata artışı ve dört sezonun sonuçlarıyla birlikte görülebilmesi gerekir.
@@ -249,9 +257,11 @@ R06'da devre farkı 1–5 sayıyken ilk beşin H2 süresi ortalama 36 saniye eks
 - **UI:** Grup, denenen temsil, ileri MAE/RMSE farkı, güven aralığı, dönem tutarlılığı ve model/yedek kullanım oranı tablosu.
 - **Çıktı:** Tutulan/elenen/kararsız özellik grupları ve gerekçeleri.
 - **Kabul:** Kart grubu için az-geçmiş oyuncularını dışlayıp H1 modelinde tutarak sahte özellik karşılaştırması yapılmaz. Ortak evrende kontrollü araştırma ile tüm adayları kapsayan gerçek kullanım sonucu ayrı gösterilir. Korelasyon/katsayı/tek önem grafiği tek başına seçim kuralı değildir. İlk doğrusal öğrenicide faydasız görünen grup kalıcı olarak elenmeden sınırlı etkileşim/doğrusal olmayan kontrol yapılır; belirsiz gruplar R13'e taşınır.
-- **Bağımlılık:** R10–R11.
+- **Bağımlılık:** R10–R11. R04–R08 için ölçülen dört modelli ekleme sonuçları R12’deki tam modelden çıkarma deneylerine başlangıç oluşturur.
 
-### R13 — Sınırlı model ailesi karşılaştırması
+### R13 — Model ayarları ve nihai model ailesi karşılaştırması
+
+R04–R08 araştırma koşuları dört modelin başlangıç ayarlarını ölçer. R13’te R12’den gelen seçilmiş özellikler, R11 takım süresi tahsisi ve geçmiş günlerle sınırlı ayar seçimi birlikte değerlendirilir. Model Karşılaştırma ekranı bu kayıtları göstermek için genişletilir.
 
 - **Amaç:** Faydalı bilgilerin doğrusal olmayan ilişkilerini gereksiz karmaşıklık olmadan yakalamak.
 - **Nihai önem:** Özellik başarısı ile algoritma başarısını ayrıştırır; az veride oyuncu başına aşırı öğrenmeyi azaltır.
@@ -270,7 +280,7 @@ R06'da devre farkı 1–5 sayıyken ilk beşin H2 süresi ortalama 36 saniye eks
 | **CatBoost** | Öncelikli ağaç tabanlı aday; nihai seçim sonuçlarla yapılır. |
 | **EBM — Explainable Boosting Machine** | Esnek ilişkileri daha okunabilir özellik etkileri ve seçilmiş etkileşimlerle inceleyen aday. |
 
-Bu dört model, aynı özellik kümesi, maçlar, oyuncular, review dışlama kuralları ve takım dakika tahsisiyle ayrı deneyler olarak karşılaştırılır. Algoritma karşılaştırması sırasında özellik seçimi değiştirilmez; farklı özellik deneyleri ayrı kaydedilir. Her model ve ayar kombinasyonu kendi raporunu üretir. Onay, karşılaştırma kapsamını kesinleştirir; modellerin uygulanmış veya R13'ün tamamlanmış olduğu anlamına gelmez.
+Bu dört model, aynı özellik kümesi, maçlar, oyuncular, review dışlama kuralları ve takım dakika tahsisiyle ayrı deneyler olarak karşılaştırılır. Algoritma karşılaştırması sırasında özellik seçimi değiştirilmez; farklı özellik deneyleri ayrı kaydedilir. Her model ve ayar kombinasyonu kendi raporunu üretir. Dört modelin R04–R08 uygulaması R09 öncesi ara çalışmada yer alır. R13 kabulü, seçilmiş özellikler ve takım tahsisiyle alınan sonuçlara bağlıdır.
 
 ### R14 — Oynama olasılığı, oynarsa alacağı süre ve ortak belirsizlik
 
@@ -366,12 +376,13 @@ Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden ür
 - [x] R05 Süre trendi, rol ve transfer sonrası uyum. [Dört sezonluk sonuçlar](../architecture/h2-sure-modeli-r05-sure-trendi-ve-transfer.md).
 - [x] R06 H03 güncel H1 sapması, Q1/Q2 dağılımı ve devre farkı hata incelemesi. [Sonuçlar](../architecture/h2-sure-modeli-r06-h1-sapmasi-ve-devre-farki.md).
 - [x] R07 H04 faul yükünün ek katkısı ve devre farkına göre hata. [Sonuç raporu](../architecture/h2-sure-modeli-r07-fauller-ve-devre-farki.md).
-- [ ] R08 H05 oyuncunun kendi normaline göre H1 performansının ek katkısı.
+- [x] R08 H05 oyuncunun kendi normaline göre H1 performansının ek katkısı. [R08 sonuçları](../architecture/h2-sure-modeli-r08-ilk-yari-performansi.md).
+- [x] R09 öncesi R04–R08 dört modelli karşılaştırma ve 85 arşiv raporu. [Model karşılaştırma raporu](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md).
 - [ ] R09 H06 devre farkı, rol etkileşimi ve geçmiş Q4 kullanımı.
 - [ ] R10 Altı araştırma raporu ve inceleme UI'ı.
 - [ ] R11 Referanslar ve ortak dakika tahsisi.
 - [ ] R12 Kontrollü özellik katkısı deneyleri.
-- [ ] R13 Ridge, Random Forest, CatBoost ve EBM karşılaştırması.
+- [ ] R13 Seçilmiş özelliklerle dört modelin ayarlarını karşılaştırma ve nihai seçimi gerekçelendirme.
 - [ ] R14 Oyuna girme olasılığı, oynarsa beklenen süre ve ortak belirsizlik.
 - [ ] R15 Deney yönetimi ve UI akışı.
 - [ ] R16 Tam sezon/işletim doğrulaması ve seçim kararı.

@@ -31,6 +31,8 @@ if (!halftimePilotOnly)
     builder.Services.AddHostedService<H2TrendAnalysisWorker>();
     builder.Services.AddHostedService<H2DeviationAnalysisWorker>();
     builder.Services.AddHostedService<H2FoulAnalysisWorker>();
+    builder.Services.AddHostedService<H2PerformanceAnalysisWorker>();
+    builder.Services.AddHostedService<H2ComparisonWorker>();
 }
 if (halftimePilotOnly || managedBilyoner || builder.Configuration.GetValue<bool>("Halftime:Enabled"))
 {

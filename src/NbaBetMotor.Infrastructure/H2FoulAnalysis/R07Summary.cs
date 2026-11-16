@@ -1,3 +1,4 @@
+using NbaBetMotor.Infrastructure.Models;
 using System.Globalization;
 using NbaBetMotor.Infrastructure.H2DeviationAnalysis;
 
@@ -67,50 +68,10 @@ public static partial class R07Engine
         _ => throw new ArgumentOutOfRangeException(nameof(method))
     };
 
-    private static R06Metrics Metrics(Audit[] rows, string method)
-    {
-        var errors = new List<double>(rows.Length);
-        var games = new HashSet<long>();
-        var actual = 0d;
-        var under = 0;
-        var over = 0;
-        foreach (var r in rows)
-        {
-            if (r.Actual is not int y || Estimate(r.Forecast, method) is not double seconds) continue;
-            var error = seconds - y;
-            if (error < -1e-8) under++;
-            if (error > 1e-8) over++;
-            errors.Add(error);
-            actual += y;
-            games.Add(r.Forecast.GameId);
-        }
-        var n = errors.Count;
-        if (n == 0) return new(rows.Length, 0, 0, null, null, null, null, null, 0, 0, 0);
-        errors.Sort();
-        var median = (errors[(n - 1) / 2] + errors[n / 2]) / 2;
-        var bias = errors.Average();
-        return new(rows.Length, n, games.Count, actual / n + bias, actual / n, bias, median,
-            errors.Average(Math.Abs), under, over, n - under - over);
-    }
-
-    private static R07Pair Pair(string group, Audit[] subset, string baseline, string candidate)
-    {
-        var rows = subset.Where(r => r.Actual.HasValue && Estimate(r.Forecast, baseline).HasValue
-            && Estimate(r.Forecast, candidate).HasValue).ToArray();
-        var a = Metrics(rows, baseline);
-        var b = Metrics(rows, candidate);
-        var gain = a.MaeSeconds - b.MaeSeconds;
-        var scores = new Dictionary<long, double>();
-        foreach (var r in rows)
-        {
-            var y = r.Actual!.Value;
-            var delta = Math.Abs(Estimate(r.Forecast, baseline)!.Value - y) - Math.Abs(Estimate(r.Forecast, candidate)!.Value - y);
-            Accumulate(scores, r.Forecast.GameId, delta - gain!.Value);
-        }
-        var (low, high) = Interval(gain, scores, rows.Length);
-        // Eligible counts retain the original scope even when one forecast is absent.
-        return new(group, baseline, candidate, a with { Eligible = subset.Length }, b with { Eligible = subset.Length }, gain, low, high);
-    }
+    private static R06Metrics Metrics(Audit[] rows, string method) =>
+        H2PairedMetrics.Metrics(rows, method, r => r.Actual, (r,m) => Estimate(r.Forecast,m), r => r.Forecast.GameId);
+    private static R07Pair Pair(string group, Audit[] rows, string baseline, string candidate) =>
+        H2PairedMetrics.Pair(group, rows, baseline, candidate, r => r.Actual, (r,m) => Estimate(r.Forecast,m), r => r.Forecast.GameId);
 
     private static R07FoulCell FoulCell(string group, string h1, string pf, Audit[] subset)
     {
@@ -136,13 +97,6 @@ public static partial class R07Engine
     private static void Accumulate(Dictionary<long, double> scores, long gameId, double value) =>
         scores[gameId] = scores.GetValueOrDefault(gameId) + value;
 
-    // Cluster sandwich for a mean/influence-function contrast. Each game contributes one score
-    // across all players/teams. Small game counts are displayed with the interval in the report.
-    private static (double? Low, double? High) Interval(double? center, Dictionary<long, double> scores, int denominator)
-    {
-        if (center == null || scores.Count < 2 || denominator <= 0) return (null, null);
-        var variance = scores.Count / (scores.Count - 1d) * scores.Values.Sum(s => s * s);
-        var radius = 1.959963984540054 * Math.Sqrt(variance) / denominator;
-        return (center - radius, center + radius);
-    }
+    private static (double? Low, double? High) Interval(double? center, Dictionary<long, double> scores, int denominator) =>
+        H2PairedMetrics.Interval(center, scores, denominator);
 }
