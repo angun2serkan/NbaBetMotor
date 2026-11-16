@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Son güncelleme 16 Kasım 2026. R11 tamamlandı. Üç tarihsel referans ile dört R09 modeli aynı oyuncu-maçlarda takım dağıtımından önce ve sonra karşılaştırıldı. Sıradaki adım R12. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md).
+Son güncelleme 16 Kasım 2026. R12 tamamlandı. Sıradaki adım R13. [Sekiz grubun dört modelde ekleme ve çıkarma sonuçları](../architecture/h2-sure-modeli-r12-bilgi-gruplari.md).
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -265,6 +265,8 @@ Model Karşılaştırma sayfası ayarlanabilir bir dört sezon koşusu başlatı
 - **Kabul:** Kart grubu için az-geçmiş oyuncularını dışlayıp H1 modelinde tutarak sahte özellik karşılaştırması yapılmaz. Ortak evrende kontrollü araştırma ile tüm adayları kapsayan gerçek kullanım sonucu ayrı gösterilir. Korelasyon/katsayı/tek önem grafiği tek başına seçim kuralı değildir. İlk doğrusal öğrenicide faydasız görünen grup kalıcı olarak elenmeden sınırlı etkileşim/doğrusal olmayan kontrol yapılır; belirsiz gruplar R13'e taşınır.
 - **Bağımlılık:** R10–R11. R04–R08 için ölçülen dört modelli ekleme sonuçları R12’deki tam modelden çıkarma deneylerine başlangıç oluşturur.
 
+**16 Kasım 2026 tarihinde tamamlandı.** R12’de 29 girdi sürümü, model başına 16 grup ve 11 bileşen karşılaştırması oluşturdu. R13’te güncel H1, kişisel H1 süre sapması/çeyrek dağılımı ve devre farkı/rol grupları tutuluyor. Kişisel üretim sapmaları elendi. Trend/kadro/transfer, fauller, ham H1 üretimi ve geçmiş Q4 için sonuç kararsız. [Yöntem, kararlar ve bağımsız kontroller](../architecture/h2-sure-modeli-r12-bilgi-gruplari.md).
+
 ### R13 — Model ayarları ve nihai model ailesi karşılaştırması
 
 R04–R08 araştırma koşuları dört modelin başlangıç ayarlarını ölçer. R13’te R12’den gelen seçilmiş özellikler, R11 takım süresi tahsisi ve geçmiş günlerle sınırlı ayar seçimi birlikte değerlendirilir. Model Karşılaştırma ekranı bu kayıtları göstermek için genişletilir.
@@ -387,7 +389,7 @@ Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden ür
 - [x] R09 H06 devre farkı, rol etkileşimi, geçmiş Q4 ve uzun oynayanlarda büyük eksik tahminler. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md).
 - [x] R10 Altı araştırma raporu, kalibrasyon incelemesi ve R12 adayları. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md).
 - [x] R11 Sabit B2 dahil üç referans, dört R09 modeli ve aynı kadroda ortak dakika tahsisi. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md).
-- [ ] R12 Kontrollü özellik katkısı deneyleri.
+- [x] R12 Dört modelde sekiz bilgi grubu ve 11 bileşenin eşlenmiş hata sonuçları. [R12 sonuçları](../architecture/h2-sure-modeli-r12-bilgi-gruplari.md).
 - [ ] R13 Seçilmiş özelliklerle dört modelin ayarlarını karşılaştırma ve nihai seçimi gerekçelendirme.
 - [ ] R14 Oyuna girme olasılığı, oynarsa beklenen süre ve ortak belirsizlik.
 - [ ] R15 Deney yönetimi ve UI akışı.

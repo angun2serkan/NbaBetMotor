@@ -7,7 +7,8 @@ namespace NbaBetMotor.Api.Controllers;
 [Route("api/reports")]
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public sealed class ModelReportsController(IH2MinutesStudyService studies, IH2DataInventoryService inventory, IH2SnapshotService snapshots, IH2RoleAnalysisService roles, IH2TrendAnalysisService trends, IH2DeviationAnalysisService deviations, IH2FoulAnalysisService fouls, IH2PerformanceAnalysisService performance, NbaBetMotor.Infrastructure.H2Comparison.ComparisonStore comparisons, NbaBetMotor.Infrastructure.H2Research.H2ResearchStore research,
-    NbaBetMotor.Infrastructure.H2Allocation.H2AllocationStore allocations) : ControllerBase
+    NbaBetMotor.Infrastructure.H2Allocation.H2AllocationStore allocations,
+    NbaBetMotor.Infrastructure.H2Ablation.H2AblationStore ablations) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] int page = 1, [FromQuery] int pageSize = 25, CancellationToken token = default) =>
@@ -16,6 +17,7 @@ public sealed class ModelReportsController(IH2MinutesStudyService studies, IH2Da
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken token)
     {
+        if (await ablations.FindAsync(id, token) is { } ablation) return Ok(ablation);
         if (await allocations.FindAsync(id, token) is { } allocation) return Ok(allocation);
         if (await research.FindReportAsync(id, token) is { } synthesis) return Ok(synthesis);
         if (await comparisons.Report(id, token) is { } comparison) return Ok(comparison);

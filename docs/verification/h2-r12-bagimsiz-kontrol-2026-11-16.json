@@ -1,0 +1,18 @@
+{
+  "reportId": "c5cd5a0e-ce23-5731-b1d7-c762fbb9c014",
+  "sourceAllocationId": "cd594fa0-9f37-57eb-a1e0-3300eedd6f22",
+  "eligiblePlayerGames": 110942,
+  "commonPlayerGames": 53990,
+  "teamGames": 8712,
+  "models": [
+    "ridge",
+    "random_forest",
+    "catboost",
+    "ebm"
+  ],
+  "variantsPerModel": 29,
+  "checkedTeamAllocations": 1019304,
+  "seasonRoleSlices": 25,
+  "checkedPairedPopulations": 5400,
+  "checkedPooledDurationBands": 1536
+}

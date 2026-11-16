@@ -1,0 +1,1169 @@
+{
+  "runId": "c5cd5a0e-ce23-5731-b1d7-c762fbb9c014",
+  "modelCount": 4,
+  "variantCount": 29,
+  "caseCount": 116,
+  "players": 20856,
+  "fits": [
+    {
+      "season": 2023,
+      "day": "2023-01-19",
+      "model": "catboost",
+      "variant": "add_deviations",
+      "previousTrainingRows": 14256,
+      "players": 131,
+      "learned": 129,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-21",
+      "model": "catboost",
+      "variant": "add_fouls",
+      "previousTrainingRows": 7724,
+      "players": 200,
+      "learned": 200,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-01-02",
+      "model": "catboost",
+      "variant": "add_margin",
+      "previousTrainingRows": 9850,
+      "players": 150,
+      "learned": 150,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-01-12",
+      "model": "catboost",
+      "variant": "add_production",
+      "previousTrainingRows": 11842,
+      "players": 155,
+      "learned": 155,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-18",
+      "model": "catboost",
+      "variant": "add_q4",
+      "previousTrainingRows": 23238,
+      "players": 208,
+      "learned": 208,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-02-12",
+      "model": "catboost",
+      "variant": "add_quarters",
+      "previousTrainingRows": 17182,
+      "players": 250,
+      "learned": 228,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-28",
+      "model": "catboost",
+      "variant": "add_trend",
+      "previousTrainingRows": 18949,
+      "players": 258,
+      "learned": 258,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-03-11",
+      "model": "catboost",
+      "variant": "base",
+      "previousTrainingRows": 20939,
+      "players": 129,
+      "learned": 129,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-31",
+      "model": "catboost",
+      "variant": "drop_deviations",
+      "previousTrainingRows": 16410,
+      "players": 133,
+      "learned": 132,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-04-11",
+      "model": "catboost",
+      "variant": "drop_fouls",
+      "previousTrainingRows": 26751,
+      "players": 130,
+      "learned": 125,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-11-11",
+      "model": "catboost",
+      "variant": "drop_fouls_burden",
+      "previousTrainingRows": 1682,
+      "players": 128,
+      "learned": 113,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-11-21",
+      "model": "catboost",
+      "variant": "drop_fouls_split",
+      "previousTrainingRows": 3328,
+      "players": 227,
+      "learned": 218,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-30",
+      "model": "catboost",
+      "variant": "drop_h1",
+      "previousTrainingRows": 25478,
+      "players": 54,
+      "learned": 54,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-28",
+      "model": "catboost",
+      "variant": "drop_margin",
+      "previousTrainingRows": 8879,
+      "players": 200,
+      "learned": 192,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-01-06",
+      "model": "catboost",
+      "variant": "drop_production",
+      "previousTrainingRows": 10569,
+      "players": 230,
+      "learned": 224,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-01-15",
+      "model": "catboost",
+      "variant": "drop_production_defense",
+      "previousTrainingRows": 12331,
+      "players": 232,
+      "learned": 223,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-02-12",
+      "model": "catboost",
+      "variant": "drop_production_handling",
+      "previousTrainingRows": 18568,
+      "players": 46,
+      "learned": 42,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-02-24",
+      "model": "catboost",
+      "variant": "drop_production_rebounds",
+      "previousTrainingRows": 18385,
+      "players": 75,
+      "learned": 58,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-03-04",
+      "model": "catboost",
+      "variant": "drop_production_shooting",
+      "previousTrainingRows": 19701,
+      "players": 227,
+      "learned": 218,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-03-14",
+      "model": "catboost",
+      "variant": "drop_q4",
+      "previousTrainingRows": 21449,
+      "players": 186,
+      "learned": 177,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-03",
+      "model": "catboost",
+      "variant": "drop_quarters",
+      "previousTrainingRows": 11393,
+      "players": 79,
+      "learned": 77,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2023-11-06",
+      "model": "catboost",
+      "variant": "drop_quarters_deviation",
+      "previousTrainingRows": 346,
+      "players": 322,
+      "learned": 302,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-11-15",
+      "model": "catboost",
+      "variant": "drop_quarters_split",
+      "previousTrainingRows": 2267,
+      "players": 306,
+      "learned": 282,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-11-24",
+      "model": "catboost",
+      "variant": "drop_trend",
+      "previousTrainingRows": 3879,
+      "players": 250,
+      "learned": 221,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-02",
+      "model": "catboost",
+      "variant": "drop_trend_absence",
+      "previousTrainingRows": 20502,
+      "players": 97,
+      "learned": 93,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-01-03",
+      "model": "catboost",
+      "variant": "drop_trend_slope",
+      "previousTrainingRows": 9966,
+      "players": 313,
+      "learned": 302,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-01-10",
+      "model": "catboost",
+      "variant": "drop_trend_transfer",
+      "previousTrainingRows": 11311,
+      "players": 176,
+      "learned": 168,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-01-18",
+      "model": "catboost",
+      "variant": "full",
+      "previousTrainingRows": 12885,
+      "players": 150,
+      "learned": 147,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-15",
+      "model": "catboost",
+      "variant": "history",
+      "previousTrainingRows": 13504,
+      "players": 203,
+      "learned": 203,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-15",
+      "model": "ebm",
+      "variant": "add_deviations",
+      "previousTrainingRows": 6597,
+      "players": 204,
+      "learned": 198,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-12-27",
+      "model": "ebm",
+      "variant": "add_fouls",
+      "previousTrainingRows": 8781,
+      "players": 203,
+      "learned": 203,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-01-06",
+      "model": "ebm",
+      "variant": "add_margin",
+      "previousTrainingRows": 10682,
+      "players": 151,
+      "learned": 151,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-12",
+      "model": "ebm",
+      "variant": "add_production",
+      "previousTrainingRows": 22225,
+      "players": 155,
+      "learned": 155,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-02-06",
+      "model": "ebm",
+      "variant": "add_q4",
+      "previousTrainingRows": 16211,
+      "players": 187,
+      "learned": 187,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-22",
+      "model": "ebm",
+      "variant": "add_quarters",
+      "previousTrainingRows": 17922,
+      "players": 125,
+      "learned": 110,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-03-05",
+      "model": "ebm",
+      "variant": "add_trend",
+      "previousTrainingRows": 19818,
+      "players": 225,
+      "learned": 225,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-25",
+      "model": "ebm",
+      "variant": "base",
+      "previousTrainingRows": 15312,
+      "players": 260,
+      "learned": 260,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-04-04",
+      "model": "ebm",
+      "variant": "drop_deviations",
+      "previousTrainingRows": 25379,
+      "players": 131,
+      "learned": 130,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-11-04",
+      "model": "ebm",
+      "variant": "drop_fouls",
+      "previousTrainingRows": 352,
+      "players": 388,
+      "learned": 335,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-11-15",
+      "model": "ebm",
+      "variant": "drop_fouls_burden",
+      "previousTrainingRows": 2392,
+      "players": 122,
+      "learned": 114,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-24",
+      "model": "ebm",
+      "variant": "drop_fouls_split",
+      "previousTrainingRows": 24284,
+      "players": 243,
+      "learned": 231,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-21",
+      "model": "ebm",
+      "variant": "drop_h1",
+      "previousTrainingRows": 7724,
+      "players": 200,
+      "learned": 200,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-12-31",
+      "model": "ebm",
+      "variant": "drop_margin",
+      "previousTrainingRows": 9507,
+      "players": 157,
+      "learned": 148,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-01-09",
+      "model": "ebm",
+      "variant": "drop_production",
+      "previousTrainingRows": 11205,
+      "players": 245,
+      "learned": 245,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-02-06",
+      "model": "ebm",
+      "variant": "drop_production_defense",
+      "previousTrainingRows": 17483,
+      "players": 201,
+      "learned": 193,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-02-12",
+      "model": "ebm",
+      "variant": "drop_production_handling",
+      "previousTrainingRows": 17182,
+      "players": 250,
+      "learned": 225,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-26",
+      "model": "ebm",
+      "variant": "drop_production_rebounds",
+      "previousTrainingRows": 18618,
+      "players": 228,
+      "learned": 211,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-03-08",
+      "model": "ebm",
+      "variant": "drop_production_shooting",
+      "previousTrainingRows": 20329,
+      "players": 254,
+      "learned": 243,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-04-06",
+      "model": "ebm",
+      "variant": "drop_q4",
+      "previousTrainingRows": 26765,
+      "players": 120,
+      "learned": 105,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-04-11",
+      "model": "ebm",
+      "variant": "drop_quarters",
+      "previousTrainingRows": 26751,
+      "players": 130,
+      "learned": 127,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-11-09",
+      "model": "ebm",
+      "variant": "drop_quarters_deviation",
+      "previousTrainingRows": 1334,
+      "players": 99,
+      "learned": 96,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-11-18",
+      "model": "ebm",
+      "variant": "drop_quarters_split",
+      "previousTrainingRows": 2886,
+      "players": 155,
+      "learned": 141,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-02-24",
+      "model": "ebm",
+      "variant": "drop_trend",
+      "previousTrainingRows": 19446,
+      "players": 205,
+      "learned": 174,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-28",
+      "model": "ebm",
+      "variant": "drop_trend_absence",
+      "previousTrainingRows": 8879,
+      "players": 200,
+      "learned": 192,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-01-04",
+      "model": "ebm",
+      "variant": "drop_trend_slope",
+      "previousTrainingRows": 10212,
+      "players": 224,
+      "learned": 215,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-01-12",
+      "model": "ebm",
+      "variant": "drop_trend_transfer",
+      "previousTrainingRows": 11842,
+      "players": 155,
+      "learned": 152,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-09",
+      "model": "ebm",
+      "variant": "full",
+      "previousTrainingRows": 12459,
+      "players": 155,
+      "learned": 149,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-02-24",
+      "model": "ebm",
+      "variant": "history",
+      "previousTrainingRows": 18385,
+      "players": 75,
+      "learned": 75,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-12-20",
+      "model": "random_forest",
+      "variant": "add_deviations",
+      "previousTrainingRows": 7651,
+      "players": 77,
+      "learned": 75,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-12-31",
+      "model": "random_forest",
+      "variant": "add_fouls",
+      "previousTrainingRows": 9514,
+      "players": 235,
+      "learned": 235,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-06",
+      "model": "random_forest",
+      "variant": "add_margin",
+      "previousTrainingRows": 21195,
+      "players": 153,
+      "learned": 153,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-01-31",
+      "model": "random_forest",
+      "variant": "add_production",
+      "previousTrainingRows": 15091,
+      "players": 259,
+      "learned": 259,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-11",
+      "model": "random_forest",
+      "variant": "add_q4",
+      "previousTrainingRows": 16968,
+      "players": 105,
+      "learned": 105,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-02-27",
+      "model": "random_forest",
+      "variant": "add_quarters",
+      "previousTrainingRows": 18844,
+      "players": 127,
+      "learned": 119,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-19",
+      "model": "random_forest",
+      "variant": "add_trend",
+      "previousTrainingRows": 14256,
+      "players": 131,
+      "learned": 131,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-03-29",
+      "model": "random_forest",
+      "variant": "base",
+      "previousTrainingRows": 24207,
+      "players": 297,
+      "learned": 297,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-04-09",
+      "model": "random_forest",
+      "variant": "drop_deviations",
+      "previousTrainingRows": 26293,
+      "players": 246,
+      "learned": 239,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-11-09",
+      "model": "random_forest",
+      "variant": "drop_fouls",
+      "previousTrainingRows": 1323,
+      "players": 182,
+      "learned": 167,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-18",
+      "model": "random_forest",
+      "variant": "drop_fouls_burden",
+      "previousTrainingRows": 23238,
+      "players": 208,
+      "learned": 202,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-15",
+      "model": "random_forest",
+      "variant": "drop_fouls_split",
+      "previousTrainingRows": 6597,
+      "players": 204,
+      "learned": 195,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-12-25",
+      "model": "random_forest",
+      "variant": "drop_h1",
+      "previousTrainingRows": 8432,
+      "players": 141,
+      "learned": 141,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-01-03",
+      "model": "random_forest",
+      "variant": "drop_margin",
+      "previousTrainingRows": 10092,
+      "players": 205,
+      "learned": 198,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-31",
+      "model": "random_forest",
+      "variant": "drop_production",
+      "previousTrainingRows": 16410,
+      "players": 133,
+      "learned": 132,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-02-06",
+      "model": "random_forest",
+      "variant": "drop_production_defense",
+      "previousTrainingRows": 16211,
+      "players": 187,
+      "learned": 176,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-20",
+      "model": "random_forest",
+      "variant": "drop_production_handling",
+      "previousTrainingRows": 17505,
+      "players": 239,
+      "learned": 206,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-03-02",
+      "model": "random_forest",
+      "variant": "drop_production_rebounds",
+      "previousTrainingRows": 19347,
+      "players": 96,
+      "learned": 88,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-30",
+      "model": "random_forest",
+      "variant": "drop_production_shooting",
+      "previousTrainingRows": 25478,
+      "players": 54,
+      "learned": 53,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-04-04",
+      "model": "random_forest",
+      "variant": "drop_q4",
+      "previousTrainingRows": 25379,
+      "players": 131,
+      "learned": 128,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-11-02",
+      "model": "random_forest",
+      "variant": "drop_quarters",
+      "previousTrainingRows": 118,
+      "players": 260,
+      "learned": 240,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-11-12",
+      "model": "random_forest",
+      "variant": "drop_quarters_deviation",
+      "previousTrainingRows": 1835,
+      "players": 309,
+      "learned": 296,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-02-12",
+      "model": "random_forest",
+      "variant": "drop_quarters_split",
+      "previousTrainingRows": 18568,
+      "players": 46,
+      "learned": 42,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-21",
+      "model": "random_forest",
+      "variant": "drop_trend",
+      "previousTrainingRows": 7724,
+      "players": 200,
+      "learned": 194,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2024-12-29",
+      "model": "random_forest",
+      "variant": "drop_trend_absence",
+      "previousTrainingRows": 9194,
+      "players": 149,
+      "learned": 139,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2026-01-06",
+      "model": "random_forest",
+      "variant": "drop_trend_slope",
+      "previousTrainingRows": 10682,
+      "players": 151,
+      "learned": 151,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-03",
+      "model": "random_forest",
+      "variant": "drop_trend_transfer",
+      "previousTrainingRows": 11393,
+      "players": 79,
+      "learned": 77,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2024,
+      "day": "2024-02-12",
+      "model": "random_forest",
+      "variant": "full",
+      "previousTrainingRows": 17182,
+      "players": 250,
+      "learned": 225,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-24",
+      "model": "random_forest",
+      "variant": "history",
+      "previousTrainingRows": 18264,
+      "players": 200,
+      "learned": 200,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-12-25",
+      "model": "ridge",
+      "variant": "add_deviations",
+      "previousTrainingRows": 8424,
+      "players": 136,
+      "learned": 135,
+      "maxDifferenceSeconds": 6.821210263296962e-13
+    },
+    {
+      "season": 2023,
+      "day": "2023-02-28",
+      "model": "ridge",
+      "variant": "add_fouls",
+      "previousTrainingRows": 20069,
+      "players": 254,
+      "learned": 254,
+      "maxDifferenceSeconds": 2.2737367544323206e-13
+    },
+    {
+      "season": 2024,
+      "day": "2024-01-25",
+      "model": "ridge",
+      "variant": "add_margin",
+      "previousTrainingRows": 13919,
+      "players": 187,
+      "learned": 187,
+      "maxDifferenceSeconds": 3.410605131648481e-13
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-05",
+      "model": "ridge",
+      "variant": "add_production",
+      "previousTrainingRows": 15878,
+      "players": 285,
+      "learned": 285,
+      "maxDifferenceSeconds": 4.547473508864641e-13
+    },
+    {
+      "season": 2026,
+      "day": "2026-02-21",
+      "model": "ridge",
+      "variant": "add_q4",
+      "previousTrainingRows": 17759,
+      "players": 155,
+      "learned": 155,
+      "maxDifferenceSeconds": 2.2737367544323206e-13
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-13",
+      "model": "ridge",
+      "variant": "add_quarters",
+      "previousTrainingRows": 13113,
+      "players": 227,
+      "learned": 222,
+      "maxDifferenceSeconds": 2.2737367544323206e-13
+    },
+    {
+      "season": 2024,
+      "day": "2024-03-23",
+      "model": "ridge",
+      "variant": "add_trend",
+      "previousTrainingRows": 23178,
+      "players": 199,
+      "learned": 199,
+      "maxDifferenceSeconds": 4.547473508864641e-13
+    },
+    {
+      "season": 2025,
+      "day": "2025-04-03",
+      "model": "ridge",
+      "variant": "base",
+      "previousTrainingRows": 25197,
+      "players": 156,
+      "learned": 156,
+      "maxDifferenceSeconds": 2.2737367544323206e-13
+    },
+    {
+      "season": 2026,
+      "day": "2025-11-03",
+      "model": "ridge",
+      "variant": "drop_deviations",
+      "previousTrainingRows": 341,
+      "players": 244,
+      "learned": 209,
+      "maxDifferenceSeconds": 9.094947017729282e-13
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-12",
+      "model": "ridge",
+      "variant": "drop_fouls",
+      "previousTrainingRows": 22225,
+      "players": 155,
+      "learned": 148,
+      "maxDifferenceSeconds": 6.821210263296962e-13
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-07",
+      "model": "ridge",
+      "variant": "drop_fouls_burden",
+      "previousTrainingRows": 5429,
+      "players": 55,
+      "learned": 52,
+      "maxDifferenceSeconds": 2.2737367544323206e-13
+    },
+    {
+      "season": 2025,
+      "day": "2024-12-16",
+      "model": "ridge",
+      "variant": "drop_fouls_split",
+      "previousTrainingRows": 7191,
+      "players": 149,
+      "learned": 141,
+      "maxDifferenceSeconds": 1.1368683772161603e-12
+    },
+    {
+      "season": 2026,
+      "day": "2025-12-28",
+      "model": "ridge",
+      "variant": "drop_h1",
+      "previousTrainingRows": 8998,
+      "players": 148,
+      "learned": 148,
+      "maxDifferenceSeconds": 5.684341886080801e-13
+    },
+    {
+      "season": 2023,
+      "day": "2023-01-25",
+      "model": "ridge",
+      "variant": "drop_margin",
+      "previousTrainingRows": 15312,
+      "players": 260,
+      "learned": 254,
+      "maxDifferenceSeconds": 1.1368683772161603e-12
+    },
+    {
+      "season": 2024,
+      "day": "2024-01-31",
+      "model": "ridge",
+      "variant": "drop_production",
+      "previousTrainingRows": 15091,
+      "players": 259,
+      "learned": 254,
+      "maxDifferenceSeconds": 4.547473508864641e-13
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-09",
+      "model": "ridge",
+      "variant": "drop_production_defense",
+      "previousTrainingRows": 16684,
+      "players": 74,
+      "learned": 63,
+      "maxDifferenceSeconds": 1.1368683772161603e-13
+    },
+    {
+      "season": 2026,
+      "day": "2026-02-24",
+      "model": "ridge",
+      "variant": "drop_production_handling",
+      "previousTrainingRows": 18213,
+      "players": 281,
+      "learned": 264,
+      "maxDifferenceSeconds": 7.958078640513122e-13
+    },
+    {
+      "season": 2023,
+      "day": "2023-03-24",
+      "model": "ridge",
+      "variant": "drop_production_rebounds",
+      "previousTrainingRows": 24284,
+      "players": 243,
+      "learned": 231,
+      "maxDifferenceSeconds": 1.1368683772161603e-12
+    },
+    {
+      "season": 2024,
+      "day": "2024-03-29",
+      "model": "ridge",
+      "variant": "drop_production_shooting",
+      "previousTrainingRows": 24207,
+      "players": 297,
+      "learned": 289,
+      "maxDifferenceSeconds": 1.3642420526593924e-12
+    },
+    {
+      "season": 2025,
+      "day": "2025-04-07",
+      "model": "ridge",
+      "variant": "drop_q4",
+      "previousTrainingRows": 25991,
+      "players": 49,
+      "learned": 44,
+      "maxDifferenceSeconds": 0.0
+    },
+    {
+      "season": 2026,
+      "day": "2025-11-06",
+      "model": "ridge",
+      "variant": "drop_quarters",
+      "previousTrainingRows": 912,
+      "players": 26,
+      "learned": 24,
+      "maxDifferenceSeconds": 5.684341886080802e-14
+    },
+    {
+      "season": 2023,
+      "day": "2023-02-06",
+      "model": "ridge",
+      "variant": "drop_quarters_deviation",
+      "previousTrainingRows": 17483,
+      "players": 201,
+      "learned": 195,
+      "maxDifferenceSeconds": 1.3642420526593924e-12
+    },
+    {
+      "season": 2024,
+      "day": "2023-12-15",
+      "model": "ridge",
+      "variant": "drop_quarters_split",
+      "previousTrainingRows": 6597,
+      "players": 204,
+      "learned": 195,
+      "maxDifferenceSeconds": 9.094947017729282e-13
+    },
+    {
+      "season": 2025,
+      "day": "2024-12-22",
+      "model": "ridge",
+      "variant": "drop_trend",
+      "previousTrainingRows": 7996,
+      "players": 81,
+      "learned": 77,
+      "maxDifferenceSeconds": 9.094947017729282e-13
+    },
+    {
+      "season": 2026,
+      "day": "2025-12-31",
+      "model": "ridge",
+      "variant": "drop_trend_absence",
+      "previousTrainingRows": 9514,
+      "players": 235,
+      "learned": 229,
+      "maxDifferenceSeconds": 7.958078640513122e-13
+    },
+    {
+      "season": 2023,
+      "day": "2023-04-06",
+      "model": "ridge",
+      "variant": "drop_trend_slope",
+      "previousTrainingRows": 26765,
+      "players": 120,
+      "learned": 105,
+      "maxDifferenceSeconds": 6.821210263296962e-13
+    },
+    {
+      "season": 2024,
+      "day": "2024-02-06",
+      "model": "ridge",
+      "variant": "drop_trend_transfer",
+      "previousTrainingRows": 16211,
+      "players": 187,
+      "learned": 176,
+      "maxDifferenceSeconds": 9.094947017729282e-13
+    },
+    {
+      "season": 2025,
+      "day": "2025-02-13",
+      "model": "ridge",
+      "variant": "full",
+      "previousTrainingRows": 17381,
+      "players": 116,
+      "learned": 101,
+      "maxDifferenceSeconds": 4.547473508864641e-13
+    },
+    {
+      "season": 2026,
+      "day": "2026-02-27",
+      "model": "ridge",
+      "variant": "history",
+      "previousTrainingRows": 18844,
+      "players": 127,
+      "learned": 127,
+      "maxDifferenceSeconds": 2.2737367544323206e-13
+    }
+  ]
+}

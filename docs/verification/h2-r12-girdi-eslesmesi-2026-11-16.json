@@ -1,0 +1,36 @@
+{
+  "runId": "c5cd5a0e-ce23-5731-b1d7-c762fbb9c014",
+  "performanceRunId": "e0b6fe0c-7268-4425-9528-f82862b2ba83",
+  "seasons": [
+    {
+      "season": 2023,
+      "candidateAndWarmupRows": 31113,
+      "columns": 120,
+      "comparedValues": 3733560,
+      "fullInputsAvailable": 27498
+    },
+    {
+      "season": 2024,
+      "candidateAndWarmupRows": 31557,
+      "columns": 120,
+      "comparedValues": 3786840,
+      "fullInputsAvailable": 27591
+    },
+    {
+      "season": 2025,
+      "candidateAndWarmupRows": 31207,
+      "columns": 120,
+      "comparedValues": 3744840,
+      "fullInputsAvailable": 27291
+    },
+    {
+      "season": 2026,
+      "candidateAndWarmupRows": 30834,
+      "columns": 120,
+      "comparedValues": 3700080,
+      "fullInputsAvailable": 26940
+    }
+  ],
+  "comparedValues": 14965320,
+  "rule": "All archived columns and roster/date keys exactly equal (missing matches missing)."
+}
