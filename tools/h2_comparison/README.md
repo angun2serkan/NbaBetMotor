@@ -23,3 +23,18 @@ Bir yöneticinin kuyruktaki mevcut koşuyu doğrudan çalıştırması gerektiğ
 ```sh
 .venv/bin/python worker.py --run-id <koşunun-UUID-değeri> --workers 4
 ```
+
+## R09 devre farkı ve geçmiş Q4
+
+API bütün koşuları `worker.py` üzerinden başlatır. Bu komut kaydın `requested_settings.scope` alanına göre R09 veya R04–R08 motorunu seçer. Kapsamı bulunmayan eski kayıtlar R04–R08 çalıştırıcısına gider. Eğitim ve özellik kaynakları `training/` dizinindedir. Yönlendirme CLI’ı eğitimden ayrı sürümlenir, böylece arşivdeki iki araştırmanın yazılım imzası yeniden doğrulanabilir. Kesintide mevcut ayar denetimi ve günlük kontrol noktaları kullanılır.
+
+| Sürüm | Bir önceki sürüme eklenen girdiler |
+| --- | --- |
+| `base` | R08 ham H1 girdi kümesi. Bu girdiler R09’un ortak geçmiş kayıtlarıyla yeniden eğitilir. |
+| `margin` | Oyuncunun takımı açısından imzalı devre farkı, mutlak fark ve skorun eksik olup olmadığı. |
+| `role_margin` | İlk beş, H1 süresi sıfır olan yedek ve rolü bilinmeyen oyuncular için her iki fark sütunuyla ayrı etkileşim. Referans grup H1’de oynayan yedeklerdir. Ağaçlar ve EBM önceki sürümde de etkileşim öğrenebilir. Bu karşılaştırma bunları ayrıca birer sütun olarak vermenin katkısını ölçer. |
+| `q4` | Aynı sezon ve takımdaki son dört kadro kaydında bilinen Q4 sayısı, Q4’te oynama oranı ve ortalama Q4 saniyesi. |
+
+Q4 ortalamasının ve katılım oranının paydası, dört kayıt içinde geçerli Q4 süresi olan maç sayısıdır. Gerçekleşmiş 0:00 bu hesaba girer. Eksik değer payda dışında kalır. Bilinen gözlem sayısı sıfırsa ayrıca tutulan destek sayısı bunu gösterir. Günün maçlarının tamamı için girdiler oluşturulduktan sonra o günün Q4 gözlemleri geçmişe eklenir. Takım veya sezon değişiminde pencere baştan başlar. 18+ dakika alt grubunda gerçekleşen H2 en az 1.080 saniye, büyük eksik tahminde gerçekleşen eksi tahmin en az 180 saniyedir.
+
+`.venv/bin/python -m unittest test_r09` kronoloji, transfer, geçmiş maç penceresi, kadro sıfırları ve kademeli özellik kümelerini denetler.

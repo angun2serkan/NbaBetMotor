@@ -9,7 +9,8 @@ namespace NbaBetMotor.Api.Controllers;
 public sealed class H2ComparisonsController(ComparisonStore store) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> List(int page=1,int pageSize=25,CancellationToken ct=default) => Ok(await store.List(page,pageSize,ct));
+    public async Task<IActionResult> List(int page=1,int pageSize=25,string? scope=null,CancellationToken ct=default) =>
+        Ok(await store.List(page,pageSize,ct,scope));
     [HttpPost]
     public async Task<IActionResult> Start(ComparisonRequest request,CancellationToken ct) => Accepted(await store.Start(request,ct));
     [HttpGet("{id:guid}")]
@@ -21,6 +22,6 @@ public sealed class H2ComparisonsController(ComparisonStore store) : ControllerB
     [HttpGet("{id:guid}/breakdown")]
     public async Task<IActionResult> Breakdown(Guid id,[FromQuery] ComparisonFilter filter,CancellationToken ct) => Ok(await store.Breakdown(id,filter,ct));
     [HttpGet("{id:guid}/players")]
-    public async Task<IActionResult> Players(Guid id,[FromQuery] ComparisonFilter filter,int page=1,int pageSize=20,string? search=null,CancellationToken ct=default) =>
-        Ok(await store.Players(id,filter,page,pageSize,search,ct));
+    public async Task<IActionResult> Players(Guid id,[FromQuery] ComparisonFilter filter,int page=1,int pageSize=20,string? search=null,string? underModel=null,CancellationToken ct=default) =>
+        Ok(await store.Players(id,filter,page,pageSize,search,ct,underModel));
 }

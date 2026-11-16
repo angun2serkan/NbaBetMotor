@@ -62,6 +62,44 @@ def measure(ids, game, target, base, pred, refs, complete):
     return dict(eligible=len(ids), common=n, games=len(np.unique(games)), models=records, references=references)
 
 
+def long_minutes_metrics(selected, actual, predicted, baseline, game):
+    count = int(selected.sum())
+    difference = predicted[selected] - actual[selected]
+    base_difference = baseline[selected] - actual[selected]
+    under = int((difference <= -180).sum())
+    base_under = int((base_difference <= -180).sum())
+    missed = float(np.maximum(-difference, 0).sum())
+    return dict(count=count, games=len(np.unique(game[selected])),
+                under180Count=under, under180Rate=under / count if count else None,
+                baseUnder180Count=base_under, baseUnder180Rate=base_under / count if count else None,
+                missedSeconds=missed, meanShortfallSeconds=missed / count if count else None,
+                biasSeconds=float(difference.mean()) if count else None,
+                maeSeconds=float(np.abs(difference).mean()) if count else None,
+                baseMaeSeconds=float(np.abs(base_difference).mean()) if count else None)
+
+
+def add_r09_metrics(metrics, ids, variant_index, variants, predictions, target, game):
+    """All increments and high-minute rates share the cell's complete exposure."""
+    actual, games = target[ids], game[ids]
+    previous = variants[variant_index - 1] if variant_index else None
+    metrics["thresholds"] = dict(longSeconds=1080, underSeconds=180)
+    for col, record in enumerate(metrics["models"]):
+        baseline = predictions[ids, 0, col]
+        current = predictions[ids, variant_index, col]
+        previous_mae = None
+        gain, low, high = (None,) * 3
+        if previous and len(ids):
+            prev_absolute = np.abs(predictions[ids, variant_index - 1, col] - actual)
+            previous_mae = float(prev_absolute.mean())
+            gain, low, high = interval(prev_absolute - np.abs(current - actual), games)
+        record.update(previousVariant=previous, previousMaeSeconds=previous_mae,
+                      incrementalGainSeconds=gain, incrementalLow95Seconds=low,
+                      incrementalHigh95Seconds=high,
+                      longMinutes=dict(
+                          actual18Plus=long_minutes_metrics(actual >= 1080, actual, current, baseline, games),
+                          baseline18Plus=long_minutes_metrics(baseline >= 1080, actual, current, baseline, games)))
+
+
 def publish_metrics(conn, run_id, variant_sets):
     for step, variants in variant_sets.items():
         variants = list(variants)
@@ -101,4 +139,6 @@ def publish_metrics(conn, run_id, variant_sets):
                 for dimensions, selected in slices(season,groups,bands,sides):
                     for i, variant in enumerate(variants):
                         metrics = measure(selected, game, target, predictions[:,0,:], predictions[:,i,:], refs, complete)
+                        if step == "R09":
+                            add_r09_metrics(metrics, selected[complete[selected]], i, variants, predictions, target, game)
                         sink.write_row((run_id,step,variant,*dimensions,Jsonb(metrics)))

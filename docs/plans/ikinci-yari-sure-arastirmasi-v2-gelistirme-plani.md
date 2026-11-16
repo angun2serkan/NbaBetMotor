@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Son güncelleme 16 Kasım 2026. R08 ilk yarı performansı deneyi dört sezonda tamamlandı. R09’da devre skor farkının rol ve geçmiş Q4 kullanımıyla ilişkisi sınanacak.
+Son güncelleme 16 Kasım 2026. R09 tamamlandı. Dört modelde devre farkı, rol etkileşimi ve geçmiş Q4 kullanımı ölçüldü. Sıradaki adım R10. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md).
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -229,6 +229,8 @@ Model Karşılaştırma sayfası ayarlanabilir bir dört sezon koşusu başlatı
 - **H2 ekranı ve Reports.** Oyuncu grubu × devre farkı tablosunda üç sürümün hata büyüklüğünü, yönünü ve Q4 geçmişinin ek katkısını göster. Önde ve geride olan takımlar ayrı seçilebilsin.
 - **Kabul ve bağımlılık.** R04–R06 rol bilgisi ve R06 devre farkı raporu referanstır. Özellikle yakın maçlarda ilk beşin ve açık farkta H1'i sıfır yedeklerin hatasını kontrol et. Kazancın diğer gruplardaki hata artışı ve dört sezonun sonuçlarıyla birlikte görülebilmesi gerekir.
 
+**16 Kasım 2026 tarihinde tamamlandı.** Dört modelin her biri için dört girdi sürümü, aynı 110.785 oyuncu-maç üzerinde karşılaştırıldı. Her günden önce aynı sezonla yeniden eğitim yapıldı. Q4 penceresi, oyuncunun aynı takımdaki son dört kadro kaydıdır. H2’de en az 18 dakika oynayanlar için en az 180 saniyelik eksik tahmin sayısı ve oranı arşivlendi. Devrede seçilebilen ikinci grupta her modelin temel tahminiyle en az 18 dakika beklediği oyuncular izleniyor. Tam koşu, 16 deney raporu ve bağımsız doğrulama R09 sonuçlarına bağlıdır. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md).
+
 ### R10 — Altı araştırma raporu ve inceleme UI'ı
 
 - **Amaç:** Özellikleri eğitime sokmadan önce veri kapsamı, ilişki şekli ve hipotezleri görünür yapmak.
@@ -378,7 +380,7 @@ Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden ür
 - [x] R07 H04 faul yükünün ek katkısı ve devre farkına göre hata. [Sonuç raporu](../architecture/h2-sure-modeli-r07-fauller-ve-devre-farki.md).
 - [x] R08 H05 oyuncunun kendi normaline göre H1 performansının ek katkısı. [R08 sonuçları](../architecture/h2-sure-modeli-r08-ilk-yari-performansi.md).
 - [x] R09 öncesi R04–R08 dört modelli karşılaştırma ve 85 arşiv raporu. [Model karşılaştırma raporu](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md).
-- [ ] R09 H06 devre farkı, rol etkileşimi ve geçmiş Q4 kullanımı.
+- [x] R09 H06 devre farkı, rol etkileşimi, geçmiş Q4 ve uzun oynayanlarda büyük eksik tahminler. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md).
 - [ ] R10 Altı araştırma raporu ve inceleme UI'ı.
 - [ ] R11 Referanslar ve ortak dakika tahsisi.
 - [ ] R12 Kontrollü özellik katkısı deneyleri.

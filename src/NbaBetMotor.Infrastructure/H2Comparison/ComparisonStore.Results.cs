@@ -32,11 +32,23 @@ public sealed partial class ComparisonStore
         return text;
     }
 
+    private static string LongMinutesNarrative(JsonObject model)
+    {
+        if (model["longMinutes"]?["actual18Plus"] is not JsonObject cohort || (int)cohort["count"]! == 0)
+            return " Bu seçimde H2’de en az 18 dakika oynayan ortak oyuncu-maç bulunmuyor.";
+        var text= model["incrementalGainSeconds"] is JsonNode gain
+            ? $" Bir önceki girdi sürümüne göre hata {Math.Abs((double)gain).ToString("N2",Turkish)} saniye {((double)gain>=0 ? "azaldı" : "arttı")}."
+            : "";
+        return text+$" H2’de en az 18 dakika oynayan {((int)cohort["count"]!).ToString("N0",Turkish)} oyuncu-maçın " +
+               $"{((int)cohort["under180Count"]!).ToString("N0",Turkish)} tanesinde {ModelNames[(string)model["model"]!]} en az 3 dakika eksik tahmin yaptı " +
+               $"(%{(100*(double)cohort["under180Rate"]!).ToString("N1",Turkish)}).";
+    }
+
     private const string CellMatch = "run_id=@id AND step=@step AND variant=@variant AND season=@year AND player_group=@grp AND band=@band AND side=@side";
     public async Task<JsonObject> Summary(Guid id,ComparisonFilter filter,CancellationToken ct,string? focus=null)
     {
         var f=Validate(filter);
-        await RequirePublished(id,ct);
+        await RequirePublished(id,f.Step,ct);
         var result=await One($"SELECT metrics::text FROM ml.h2_comparison_cells WHERE {CellMatch}",ct,Args(id,f)) ??
             new JsonObject { ["eligible"]=0,["common"]=0,["games"]=0,["models"]=new JsonArray(),["references"]=new JsonArray() };
         result["step"]=f.Step;
@@ -73,6 +85,8 @@ public sealed partial class ComparisonStore
                 "bench_played"=>"ilk yarıda oynayan yedeklerde", "unknown"=>"rolü bilinmeyenlerde", _=>null };
             if(groupName!=null) narrative+=$" En büyük hata artışı {groupName} görüldü.";
         }
+        if (f.Step=="R09" && model!=null && ranked.Length>0)
+            narrative+=LongMinutesNarrative(ranked.Single(m=>(string?)m["model"]==model));
         result["narrative"]=narrative;
         return result;
     }
@@ -80,7 +94,7 @@ public sealed partial class ComparisonStore
     public async Task<JsonObject> Breakdown(Guid id,ComparisonFilter filter,CancellationToken ct)
     {
         var f=Validate(filter);
-        await RequirePublished(id,ct);
+        await RequirePublished(id,f.Step,ct);
         return (await One("""
             WITH cells AS (
               SELECT step,variant,season AS year,player_group,band,metrics
@@ -88,7 +102,7 @@ public sealed partial class ComparisonStore
               (step=@step AND variant=@variant AND (
                 (season>0 AND (@year=0 OR season=@year) AND player_group=@grp AND band=@band) OR
                 (season=@year AND player_group<>'all' AND (@grp='all' OR player_group=@grp) AND band<>'all' AND (@band='all' OR band=@band)))) OR
-              (season=@year AND player_group=@grp AND band=@band AND variant=CASE WHEN step=@step THEN @variant WHEN step='R04' THEN 'h1' WHEN step='R05' THEN 'transfer' WHEN step='R08' THEN 'combined' ELSE 'quarters' END))),
+              (season=@year AND player_group=@grp AND band=@band AND variant=CASE WHEN step=@step THEN @variant WHEN step='R04' THEN 'h1' WHEN step='R05' THEN 'transfer' WHEN step='R08' THEN 'combined' WHEN step='R09' THEN 'q4' ELSE 'quarters' END))),
             rows AS (
               SELECT cells.*,v.m || jsonb_build_object('common',metrics->'common','variant',variant) AS m
               FROM cells CROSS JOIN LATERAL jsonb_array_elements(metrics->'models') v(m))
@@ -100,17 +114,23 @@ public sealed partial class ComparisonStore
             """,ct,Args(id,f)))!;
     }
 
-    public async Task<JsonObject> Players(Guid id,ComparisonFilter filter,int page,int pageSize,string? search,CancellationToken ct)
+    public async Task<JsonObject> Players(Guid id,ComparisonFilter filter,int page,int pageSize,string? search,CancellationToken ct,string? underModel=null)
     {
         Page(page,pageSize);
         var f=Validate(filter);
-        await RequirePublished(id,ct);
+        if (underModel!=null && (f.Step!="R09" || !ModelNames.ContainsKey(underModel))) throw Invalid("Eksik tahmin filtresi için R09 ve geçerli bir model seçin.");
+        await RequirePublished(id,f.Step,ct);
         var term=search?.Trim() ?? "";
         if(term.Length>150) throw Invalid("Oyuncu araması en fazla 150 karakter olabilir.");
         return (await One("""
             WITH selected AS (
               SELECT day,game_id,player_id,season,player_name,player_group,margin,h1,actual
-              FROM ml.h2_comparison_rows WHERE run_id=@id AND step=@step AND model='ridge' AND (@year=0 OR season=@year)
+              FROM ml.h2_comparison_rows p WHERE run_id=@id AND step=@step AND model=@rowModel AND (@year=0 OR season=@year)
+                AND (@onlyMisses=false OR (actual>=1080 AND actual-(predictions->>@variant)::double precision>=180
+                    AND (SELECT count(*) FROM ml.h2_comparison_rows a WHERE a.run_id=p.run_id AND a.step=p.step
+                         AND a.season=p.season AND a.game_id=p.game_id AND a.player_id=p.player_id
+                         AND a.predictions->>'base' IS NOT NULL AND a.predictions->>'margin' IS NOT NULL
+                         AND a.predictions->>'role_margin' IS NOT NULL AND a.predictions->>'q4' IS NOT NULL)=4))
                 AND (@grp='all' OR player_group=@grp) AND (@term='' OR strpos(lower(player_name),lower(@term))>0 OR player_id::text=@term)
                 AND (@side='all' OR @side=CASE WHEN margin IS NULL THEN 'unknown' WHEN margin=0 THEN 'tied' WHEN margin>0 THEN 'leading' ELSE 'trailing' END)
                 AND (@band='all' OR @band=CASE WHEN margin IS NULL THEN 'unknown' WHEN margin=0 THEN '0' WHEN abs(margin)<=5 THEN '1-5'
@@ -123,26 +143,36 @@ public sealed partial class ComparisonStore
                  WHERE p.run_id=@id AND p.step=@step AND p.season=s.season AND p.game_id=s.game_id AND p.player_id=s.player_id) AS predictions
               FROM slice s)
             SELECT json_build_object('total',(SELECT count(*) FROM selected),'items',coalesce(json_agg(part ORDER BY day,"gameId","playerId"),'[]'),'page',@page,'pageSize',@size)::text FROM part
-            """,ct,[..Args(id,f),("page",page),("size",pageSize),("skip",(page-1)*pageSize),("term",term)]))!;
+            """,ct,[..Args(id,f),("page",page),("size",pageSize),("skip",(page-1)*pageSize),("term",term),
+                ("onlyMisses",underModel!=null),("rowModel",underModel ?? "ridge")]))!;
     }
 
     public async Task<JsonObject?> Report(Guid id,CancellationToken ct)
     {
-        var report=await One("""
+        var report=await One($"""
             SELECT json_build_object('id',p.id,'runId',p.run_id,'step',p.step,'model',p.model,'variant',p.variant,
                 'title',p.title,'status',r.status,'createdAt',p.created_at,'sourceRunId',r.source_run_id,
-                'settings',r.settings,'reportType',CASE WHEN p.model IS NULL THEN 'h2_model_comparison' ELSE 'h2_model_experiment' END)::text
+                'scope',{RunScope},'settings',r.settings,'reportType',CASE WHEN p.model IS NULL THEN 'h2_model_comparison' ELSE 'h2_model_experiment' END)::text
             FROM ml.h2_comparison_reports p JOIN ml.h2_comparison_runs r ON r.id=p.run_id WHERE p.id=@id AND r.status='completed'
             """,ct,("id",id));
         if (report==null) return null;
-        var result=await Summary((Guid)report["runId"]!,new((string?)report["step"] ?? "R08",(string?)report["variant"]),ct,(string?)report["model"]);
+        var r09=(string?)report["scope"]=="R09";
+        var runId=(Guid)report["runId"]!;
+        var mainStep=r09 ? "R09" : "R08";
+        var result=await Summary(runId,new((string?)report["step"] ?? mainStep,(string?)report["variant"]),ct,(string?)report["model"]);
         if(report["model"]==null)
         {
             var studies=new JsonArray();
-            foreach(var step in Variants.Keys)
-                studies.Add(step=="R08" ? result.DeepClone() :
-                    await Summary((Guid)report["runId"]!,new(step,Primary(step)),ct));
+            foreach(var step in r09 ? new[]{"R09"} : LegacySteps)
+                studies.Add(step==mainStep ? result.DeepClone() : await Summary(runId,new(step,Primary(step)),ct));
             report["studyResults"]=studies;
+            if (r09)
+            {
+                var variants=new JsonArray();
+                foreach (var variant in Variants["R09"])
+                    variants.Add(variant==Primary("R09") ? result.DeepClone() : await Summary(runId,new("R09",variant),ct));
+                report["variantResults"]=variants;
+            }
         }
         report["metrics"]=result;
         report["narrative"]=(string?)result["narrative"];

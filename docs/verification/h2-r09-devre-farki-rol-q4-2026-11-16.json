@@ -1,0 +1,1052 @@
+{
+  "runId": "aac579aa-8080-4cab-9382-1262b2437806",
+  "sourceRunId": "e0b6fe0c-7268-4425-9528-f82862b2ba83",
+  "seasons": [
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "eligiblePlayerGames": 110942,
+  "commonPlayerGames": 110785,
+  "eligibleGames": 4356,
+  "commonGames": 4350,
+  "reportCount": 17,
+  "trainingCodeHash": "c74dbaccc83fc75c9246a00c157a3717663d92a04fe99023fc1fc262d4ad0809",
+  "parameters": {
+    "ebm": {
+      "max_bins": 32,
+      "max_rounds": 32,
+      "interactions": 2,
+      "learning_rate": 0.12
+    },
+    "ridge": {
+      "alpha": 1.0
+    },
+    "catboost": {
+      "depth": 4,
+      "iterations": 24,
+      "learning_rate": 0.15
+    },
+    "random_forest": {
+      "max_depth": 6,
+      "n_estimators": 12,
+      "min_samples_leaf": 12
+    }
+  },
+  "forecastSha256ByModel": {
+    "ridge": "58986f7065612a051aea9d662e23a6ada7f415e62356057d0a6d5a2580e1f8c7",
+    "random_forest": "eeb1f716846f96845ae9caa00a0012339845c4dd746108828e22fdfd3517b641",
+    "catboost": "ad969d6e50258f7ef8dbd2494ba9b60bee0306ccf153702ef8d0600c5e2c4a38",
+    "ebm": "66543f8a54d4da3d0261cc494fcd34fdc908908ca0992d33a94d0c0040ddff2d"
+  },
+  "verification": {
+    "sourceGames": 4901,
+    "sourcePlayerGames": 124711,
+    "checkedHistoricalQ4PlayerGames": 124711,
+    "zeroHistoryPlayerGames": 2629,
+    "saturatedQ4WindowPlayerGames": 114370,
+    "checkedLongCohorts": 13440,
+    "verifiedModelCells": 112,
+    "checkedSliceVariants": 1680,
+    "forecastRows": 443768,
+    "estimateSlots": 1775072,
+    "completedDayTasks": 2316
+  },
+  "overall": {
+    "base": {
+      "ridge": {
+        "maeSeconds": 181.5764184855207,
+        "biasSeconds": -3.2238275932434415,
+        "gainSeconds": 0.0,
+        "low95Seconds": 0.0,
+        "high95Seconds": 0.0,
+        "incrementalGainSeconds": null,
+        "incrementalLow95Seconds": null,
+        "incrementalHigh95Seconds": null,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 255.01756034186687,
+            "biasSeconds": -253.8090189847319,
+            "under180Rate": 0.6644382972183802,
+            "missedSeconds": 3310934.5516781784,
+            "under180Count": 8647,
+            "baseMaeSeconds": 255.01756034186687,
+            "baseUnder180Rate": 0.6644382972183802,
+            "baseUnder180Count": 8647,
+            "meanShortfallSeconds": 254.4132896632994
+          },
+          "baseline18Plus": {
+            "count": 2300,
+            "games": 1701,
+            "maeSeconds": 177.84136761845926,
+            "biasSeconds": 72.80539105276891,
+            "under180Rate": 0.09,
+            "missedSeconds": 120791.37305054389,
+            "under180Count": 207,
+            "baseMaeSeconds": 177.84136761845926,
+            "baseUnder180Rate": 0.09,
+            "baseUnder180Count": 207,
+            "meanShortfallSeconds": 52.51798828284517
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "ridge",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 174.53734535178367
+        }
+      },
+      "random_forest": {
+        "maeSeconds": 183.3354515605205,
+        "biasSeconds": -2.7313636388283387,
+        "gainSeconds": 0.0,
+        "low95Seconds": 0.0,
+        "high95Seconds": 0.0,
+        "incrementalGainSeconds": null,
+        "incrementalLow95Seconds": null,
+        "incrementalHigh95Seconds": null,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 266.1299371518434,
+            "biasSeconds": -266.12661218612425,
+            "under180Rate": 0.7042415859843246,
+            "missedSeconds": 3463393.366542156,
+            "under180Count": 9165,
+            "baseMaeSeconds": 266.1299371518434,
+            "baseUnder180Rate": 0.7042415859843246,
+            "baseUnder180Count": 9165,
+            "meanShortfallSeconds": 266.12827466898386
+          },
+          "baseline18Plus": {
+            "count": 52,
+            "games": 52,
+            "maeSeconds": 142.0764440851736,
+            "biasSeconds": 36.491374057080925,
+            "under180Rate": 0.057692307692307696,
+            "missedSeconds": 2745.2118207304093,
+            "under180Count": 3,
+            "baseMaeSeconds": 142.0764440851736,
+            "baseUnder180Rate": 0.057692307692307696,
+            "baseUnder180Count": 3,
+            "meanShortfallSeconds": 52.79253501404633
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "random_forest",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 175.0799962726406
+        }
+      },
+      "catboost": {
+        "maeSeconds": 184.4036187734151,
+        "biasSeconds": -3.781267534421632,
+        "gainSeconds": 0.0,
+        "low95Seconds": 0.0,
+        "high95Seconds": 0.0,
+        "incrementalGainSeconds": null,
+        "incrementalLow95Seconds": null,
+        "incrementalHigh95Seconds": null,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 277.41741572821985,
+            "biasSeconds": -277.41741572821985,
+            "under180Rate": 0.7613339480559398,
+            "missedSeconds": 3610310.248287053,
+            "under180Count": 9908,
+            "baseMaeSeconds": 277.41741572821985,
+            "baseUnder180Rate": 0.7613339480559398,
+            "baseUnder180Count": 9908,
+            "meanShortfallSeconds": 277.41741572821985
+          },
+          "baseline18Plus": {
+            "count": 0,
+            "games": 0,
+            "maeSeconds": null,
+            "biasSeconds": null,
+            "under180Rate": null,
+            "missedSeconds": 0.0,
+            "under180Count": 0,
+            "baseMaeSeconds": null,
+            "baseUnder180Rate": null,
+            "baseUnder180Count": 0,
+            "meanShortfallSeconds": null
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "catboost",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 177.8859157092189
+        }
+      },
+      "ebm": {
+        "maeSeconds": 183.83319122845845,
+        "biasSeconds": -4.308719318709732,
+        "gainSeconds": 0.0,
+        "low95Seconds": 0.0,
+        "high95Seconds": 0.0,
+        "incrementalGainSeconds": null,
+        "incrementalLow95Seconds": null,
+        "incrementalHigh95Seconds": null,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 261.1968733604536,
+            "biasSeconds": -260.70278575328734,
+            "under180Rate": 0.6720454894728753,
+            "missedSeconds": 3396001.081853112,
+            "under180Count": 8746,
+            "baseMaeSeconds": 261.1968733604536,
+            "baseUnder180Rate": 0.6720454894728753,
+            "baseUnder180Count": 8746,
+            "meanShortfallSeconds": 260.94982955687044
+          },
+          "baseline18Plus": {
+            "count": 1671,
+            "games": 1352,
+            "maeSeconds": 175.37741554986368,
+            "biasSeconds": 76.19927812608154,
+            "under180Rate": 0.06882106523040096,
+            "missedSeconds": 82863.33381756998,
+            "under180Count": 115,
+            "baseMaeSeconds": 175.37741554986368,
+            "baseUnder180Rate": 0.06882106523040096,
+            "baseUnder180Count": 115,
+            "meanShortfallSeconds": 49.589068711891066
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "ebm",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 175.93897256035888
+        }
+      }
+    },
+    "margin": {
+      "ridge": {
+        "maeSeconds": 181.68582496709647,
+        "biasSeconds": -3.4346438005156967,
+        "gainSeconds": -0.10940648157578153,
+        "low95Seconds": -0.179206653646242,
+        "high95Seconds": -0.03960630950532108,
+        "incrementalGainSeconds": -0.10940648157578153,
+        "incrementalLow95Seconds": -0.179206653646242,
+        "incrementalHigh95Seconds": -0.03960630950532108,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 254.93822518601272,
+            "biasSeconds": -253.68898468040123,
+            "under180Rate": 0.6622867680958967,
+            "missedSeconds": 3309637.254600755,
+            "under180Count": 8619,
+            "baseMaeSeconds": 255.01756034186687,
+            "baseUnder180Rate": 0.6644382972183802,
+            "baseUnder180Count": 8647,
+            "meanShortfallSeconds": 254.31360493320693
+          },
+          "baseline18Plus": {
+            "count": 2300,
+            "games": 1701,
+            "maeSeconds": 178.02401180577496,
+            "biasSeconds": 73.2207662719826,
+            "under180Rate": 0.08782608695652173,
+            "missedSeconds": 120523.7323638612,
+            "under180Count": 202,
+            "baseMaeSeconds": 177.84136761845926,
+            "baseUnder180Rate": 0.09,
+            "baseUnder180Count": 207,
+            "meanShortfallSeconds": 52.401622766896175
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "ridge",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 174.5399906502246
+        }
+      },
+      "random_forest": {
+        "maeSeconds": 177.50449896324548,
+        "biasSeconds": -2.8004236639198834,
+        "gainSeconds": 5.830952597275027,
+        "low95Seconds": 5.006909749679247,
+        "high95Seconds": 6.654995444870806,
+        "incrementalGainSeconds": 5.830952597275027,
+        "incrementalLow95Seconds": 5.006909749679247,
+        "incrementalHigh95Seconds": 6.654995444870806,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 260.1808574599054,
+            "biasSeconds": -260.1738475982669,
+            "under180Rate": 0.6612878438604579,
+            "missedSeconds": 3385948.0658135274,
+            "under180Count": 8606,
+            "baseMaeSeconds": 266.1299371518434,
+            "baseUnder180Rate": 0.7042415859843246,
+            "baseUnder180Count": 9165,
+            "meanShortfallSeconds": 260.1773525290862
+          },
+          "baseline18Plus": {
+            "count": 52,
+            "games": 52,
+            "maeSeconds": 152.44549430624394,
+            "biasSeconds": -29.98030627522474,
+            "under180Rate": 0.15384615384615385,
+            "missedSeconds": 4743.070815118186,
+            "under180Count": 8,
+            "baseMaeSeconds": 142.0764440851736,
+            "baseUnder180Rate": 0.057692307692307696,
+            "baseUnder180Count": 3,
+            "meanShortfallSeconds": 91.21290029073435
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "random_forest",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 167.80191530948042
+        }
+      },
+      "catboost": {
+        "maeSeconds": 179.00754406254867,
+        "biasSeconds": -3.877591738904285,
+        "gainSeconds": 5.396074710866444,
+        "low95Seconds": 4.680788468372476,
+        "high95Seconds": 6.111360953360413,
+        "incrementalGainSeconds": 5.396074710866444,
+        "incrementalLow95Seconds": 4.680788468372476,
+        "incrementalHigh95Seconds": 6.111360953360413,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 270.90334171686675,
+            "biasSeconds": -270.90334171686675,
+            "under180Rate": 0.7167665590902106,
+            "missedSeconds": 3525536.089103304,
+            "under180Count": 9328,
+            "baseMaeSeconds": 277.41741572821985,
+            "baseUnder180Rate": 0.7613339480559398,
+            "baseUnder180Count": 9908,
+            "meanShortfallSeconds": 270.90334171686675
+          },
+          "baseline18Plus": {
+            "count": 0,
+            "games": 0,
+            "maeSeconds": null,
+            "biasSeconds": null,
+            "under180Rate": null,
+            "missedSeconds": 0.0,
+            "under180Count": 0,
+            "baseMaeSeconds": null,
+            "baseUnder180Rate": null,
+            "baseUnder180Count": 0,
+            "meanShortfallSeconds": null
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "catboost",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 171.37895032024534
+        }
+      },
+      "ebm": {
+        "maeSeconds": 179.14078520429794,
+        "biasSeconds": -4.430293945108526,
+        "gainSeconds": 4.69240602416048,
+        "low95Seconds": 3.9510455829470947,
+        "high95Seconds": 5.433766465373865,
+        "incrementalGainSeconds": 4.69240602416048,
+        "incrementalLow95Seconds": 3.9510455829470947,
+        "incrementalHigh95Seconds": 5.433766465373865,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 255.00364558011933,
+            "biasSeconds": -253.689094962367,
+            "under180Rate": 0.636314737974489,
+            "missedSeconds": 3310063.6627099584,
+            "under180Count": 8281,
+            "baseMaeSeconds": 261.1968733604536,
+            "baseUnder180Rate": 0.6720454894728753,
+            "baseUnder180Count": 8746,
+            "meanShortfallSeconds": 254.34637027124316
+          },
+          "baseline18Plus": {
+            "count": 1671,
+            "games": 1352,
+            "maeSeconds": 168.18153029593879,
+            "biasSeconds": 65.1586526781886,
+            "under180Rate": 0.08497905445840814,
+            "missedSeconds": 86075.61424963025,
+            "under180Count": 142,
+            "baseMaeSeconds": 175.37741554986368,
+            "baseUnder180Rate": 0.06882106523040096,
+            "baseUnder180Count": 115,
+            "meanShortfallSeconds": 51.51143880887508
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "ebm",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 170.41216276476038
+        }
+      }
+    },
+    "role_margin": {
+      "ridge": {
+        "maeSeconds": 176.15246535941952,
+        "biasSeconds": -3.272923211842968,
+        "gainSeconds": 5.423953126101175,
+        "low95Seconds": 4.636317555329204,
+        "high95Seconds": 6.211588696873146,
+        "incrementalGainSeconds": 5.533359607676956,
+        "incrementalLow95Seconds": 4.750922732220962,
+        "incrementalHigh95Seconds": 6.315796483132949,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 246.29713018451037,
+            "biasSeconds": -243.34524151884364,
+            "under180Rate": 0.6167972952205317,
+            "missedSeconds": 3186102.912673725,
+            "under180Count": 8027,
+            "baseMaeSeconds": 255.01756034186687,
+            "baseUnder180Rate": 0.6644382972183802,
+            "baseUnder180Count": 8647,
+            "meanShortfallSeconds": 244.82118585167703
+          },
+          "baseline18Plus": {
+            "count": 2300,
+            "games": 1701,
+            "maeSeconds": 173.25528774457553,
+            "biasSeconds": 70.78671823082004,
+            "under180Rate": 0.09217391304347826,
+            "missedSeconds": 117838.85494081881,
+            "under180Count": 212,
+            "baseMaeSeconds": 177.84136761845926,
+            "baseUnder180Rate": 0.09,
+            "baseUnder180Count": 207,
+            "meanShortfallSeconds": 51.23428475687774
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "ridge",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 167.09873820613194
+        }
+      },
+      "random_forest": {
+        "maeSeconds": 177.23342917914204,
+        "biasSeconds": -2.8372351354350176,
+        "gainSeconds": 6.102022381378451,
+        "low95Seconds": 5.246349553837483,
+        "high95Seconds": 6.95769520891942,
+        "incrementalGainSeconds": 0.2710697841034252,
+        "incrementalLow95Seconds": 0.10864290544448943,
+        "incrementalHigh95Seconds": 0.433496662762361,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 259.25487031731757,
+            "biasSeconds": -259.2531750300327,
+            "under180Rate": 0.6588289534347626,
+            "missedSeconds": 3373931.8510752087,
+            "under180Count": 8574,
+            "baseMaeSeconds": 266.1299371518434,
+            "baseUnder180Rate": 0.7042415859843246,
+            "baseUnder180Count": 9165,
+            "meanShortfallSeconds": 259.2540226736752
+          },
+          "baseline18Plus": {
+            "count": 52,
+            "games": 52,
+            "maeSeconds": 149.14666763813787,
+            "biasSeconds": -28.500743167395406,
+            "under180Rate": 0.17307692307692307,
+            "missedSeconds": 4618.832680943866,
+            "under180Count": 9,
+            "baseMaeSeconds": 142.0764440851736,
+            "baseUnder180Rate": 0.057692307692307696,
+            "baseUnder180Count": 3,
+            "meanShortfallSeconds": 88.82370540276665
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "random_forest",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 167.57001353386008
+        }
+      },
+      "catboost": {
+        "maeSeconds": 179.29164799345352,
+        "biasSeconds": -3.9368717400108775,
+        "gainSeconds": 5.111970779961556,
+        "low95Seconds": 4.391987910796366,
+        "high95Seconds": 5.8319536491267465,
+        "incrementalGainSeconds": -0.28410393090488867,
+        "incrementalLow95Seconds": -0.4707638958210896,
+        "incrementalHigh95Seconds": -0.09744396598868774,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 271.0650336882163,
+            "biasSeconds": -271.0650336882163,
+            "under180Rate": 0.7176886429998464,
+            "missedSeconds": 3527640.348418447,
+            "under180Count": 9340,
+            "baseMaeSeconds": 277.41741572821985,
+            "baseUnder180Rate": 0.7613339480559398,
+            "baseUnder180Count": 9908,
+            "meanShortfallSeconds": 271.0650336882163
+          },
+          "baseline18Plus": {
+            "count": 0,
+            "games": 0,
+            "maeSeconds": null,
+            "biasSeconds": null,
+            "under180Rate": null,
+            "missedSeconds": 0.0,
+            "under180Count": 0,
+            "baseMaeSeconds": null,
+            "baseUnder180Rate": null,
+            "baseUnder180Count": 0,
+            "meanShortfallSeconds": null
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "catboost",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 171.65543368058357
+        }
+      },
+      "ebm": {
+        "maeSeconds": 178.2617383870693,
+        "biasSeconds": -4.591789540481717,
+        "gainSeconds": 5.571452841389153,
+        "low95Seconds": 4.724646465124302,
+        "high95Seconds": 6.418259217654004,
+        "incrementalGainSeconds": 0.879046817228673,
+        "incrementalLow95Seconds": 0.47268024947347126,
+        "incrementalHigh95Seconds": 1.2854133849838747,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 251.86251860064982,
+            "biasSeconds": -250.0410262208554,
+            "under180Rate": 0.6207161518364838,
+            "missedSeconds": 3265886.3661535345,
+            "under180Count": 8078,
+            "baseMaeSeconds": 261.1968733604536,
+            "baseUnder180Rate": 0.6720454894728753,
+            "baseUnder180Count": 8746,
+            "meanShortfallSeconds": 250.95177241075262
+          },
+          "baseline18Plus": {
+            "count": 1671,
+            "games": 1352,
+            "maeSeconds": 167.32145944266725,
+            "biasSeconds": 73.27379497342534,
+            "under180Rate": 0.07899461400359066,
+            "missedSeconds": 78576.82366405163,
+            "under180Count": 132,
+            "baseMaeSeconds": 175.37741554986368,
+            "baseUnder180Rate": 0.06882106523040096,
+            "baseUnder180Count": 115,
+            "meanShortfallSeconds": 47.02383223462096
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "ebm",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 168.76168368932102
+        }
+      }
+    },
+    "q4": {
+      "ridge": {
+        "maeSeconds": 174.46104599840436,
+        "biasSeconds": -2.4961439062458473,
+        "gainSeconds": 7.115372487116323,
+        "low95Seconds": 6.306776464187988,
+        "high95Seconds": 7.923968510044658,
+        "incrementalGainSeconds": 1.6914193610151482,
+        "incrementalLow95Seconds": 1.4714826179060014,
+        "incrementalHigh95Seconds": 1.911356104124295,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 242.13544829022513,
+            "biasSeconds": -238.75371294729507,
+            "under180Rate": 0.6020439526663593,
+            "missedSeconds": 3129145.7721725437,
+            "under180Count": 7835,
+            "baseMaeSeconds": 255.01756034186687,
+            "baseUnder180Rate": 0.6644382972183802,
+            "baseUnder180Count": 8647,
+            "meanShortfallSeconds": 240.44458061876009
+          },
+          "baseline18Plus": {
+            "count": 2300,
+            "games": 1701,
+            "maeSeconds": 173.3765508611137,
+            "biasSeconds": 68.0313018263784,
+            "under180Rate": 0.09521739130434782,
+            "missedSeconds": 121147.03638994563,
+            "under180Count": 219,
+            "baseMaeSeconds": 177.84136761845926,
+            "baseUnder180Rate": 0.09,
+            "baseUnder180Count": 207,
+            "meanShortfallSeconds": 52.672624517367666
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "ridge",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 165.34262102823723
+        }
+      },
+      "random_forest": {
+        "maeSeconds": 176.24048827265506,
+        "biasSeconds": -1.1555779007878526,
+        "gainSeconds": 7.0949632878654265,
+        "low95Seconds": 6.244176613803644,
+        "high95Seconds": 7.945749961927209,
+        "incrementalGainSeconds": 0.9929409064869743,
+        "incrementalLow95Seconds": 0.7713142539713439,
+        "incrementalHigh95Seconds": 1.2145675590026046,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 256.8704724698403,
+            "biasSeconds": -256.85658932776875,
+            "under180Rate": 0.6555248194252343,
+            "missedSeconds": 3342821.991117042,
+            "under180Count": 8531,
+            "baseMaeSeconds": 266.1299371518434,
+            "baseUnder180Rate": 0.7042415859843246,
+            "baseUnder180Count": 9165,
+            "meanShortfallSeconds": 256.8635308988045
+          },
+          "baseline18Plus": {
+            "count": 52,
+            "games": 52,
+            "maeSeconds": 154.7442610007411,
+            "biasSeconds": -29.737544217533273,
+            "under180Rate": 0.17307692307692307,
+            "missedSeconds": 4796.526935675133,
+            "under180Count": 9,
+            "baseMaeSeconds": 142.0764440851736,
+            "baseUnder180Rate": 0.057692307692307696,
+            "baseUnder180Count": 3,
+            "meanShortfallSeconds": 92.24090260913718
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "random_forest",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 166.54051674280268
+        }
+      },
+      "catboost": {
+        "maeSeconds": 178.03550215613006,
+        "biasSeconds": -2.456192451176131,
+        "gainSeconds": 6.368116617285066,
+        "low95Seconds": 5.658747032250142,
+        "high95Seconds": 7.0774862023199905,
+        "incrementalGainSeconds": 1.2561458373235113,
+        "incrementalLow95Seconds": 1.0310691308646018,
+        "incrementalHigh95Seconds": 1.4812225437824207,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 267.4278831002711,
+            "biasSeconds": -267.4278831002711,
+            "under180Rate": 0.7088520055325035,
+            "missedSeconds": 3480306.470666928,
+            "under180Count": 9225,
+            "baseMaeSeconds": 277.41741572821985,
+            "baseUnder180Rate": 0.7613339480559398,
+            "baseUnder180Count": 9908,
+            "meanShortfallSeconds": 267.4278831002711
+          },
+          "baseline18Plus": {
+            "count": 0,
+            "games": 0,
+            "maeSeconds": null,
+            "biasSeconds": null,
+            "under180Rate": null,
+            "missedSeconds": 0.0,
+            "under180Count": 0,
+            "baseMaeSeconds": null,
+            "baseUnder180Rate": null,
+            "baseUnder180Count": 0,
+            "meanShortfallSeconds": null
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "catboost",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 170.37346613846822
+        }
+      },
+      "ebm": {
+        "maeSeconds": 176.1875675850382,
+        "biasSeconds": -2.354694017324544,
+        "gainSeconds": 7.645623643420205,
+        "low95Seconds": 6.740758843313368,
+        "high95Seconds": 8.550488443527042,
+        "incrementalGainSeconds": 2.0741708020310523,
+        "incrementalLow95Seconds": 1.8033208665094191,
+        "incrementalHigh95Seconds": 2.3450207375526855,
+        "longMinutes": {
+          "actual18Plus": {
+            "count": 13014,
+            "games": 3560,
+            "maeSeconds": 246.248933558628,
+            "biasSeconds": -243.9987211463167,
+            "under180Rate": 0.6061164899339173,
+            "missedSeconds": 3190041.489165075,
+            "under180Count": 7888,
+            "baseMaeSeconds": 261.1968733604536,
+            "baseUnder180Rate": 0.6720454894728753,
+            "baseUnder180Count": 8746,
+            "meanShortfallSeconds": 245.12382735247235
+          },
+          "baseline18Plus": {
+            "count": 1671,
+            "games": 1352,
+            "maeSeconds": 168.02530741349693,
+            "biasSeconds": 68.13808511113113,
+            "under180Rate": 0.08617594254937164,
+            "missedSeconds": 83455.77423362664,
+            "under180Count": 144,
+            "baseMaeSeconds": 175.37741554986368,
+            "baseUnder180Rate": 0.06882106523040096,
+            "baseUnder180Count": 115,
+            "meanShortfallSeconds": 49.94361115118291
+          }
+        },
+        "pairedR05": {
+          "name": "R05",
+          "count": 79201,
+          "model": "ebm",
+          "maeSeconds": 174.96023948581663,
+          "modelMaeSeconds": 166.75378386024633
+        }
+      }
+    }
+  },
+  "ridgeCloseAndWideMargins": [
+    {
+      "group": "bench_played",
+      "band": "1-5",
+      "side": "leading",
+      "variant": "base",
+      "common": 6543,
+      "maeSeconds": 184.4468206745744,
+      "biasSeconds": 4.294702500736748,
+      "actual18Plus": 173,
+      "under180Count": 169
+    },
+    {
+      "group": "bench_played",
+      "band": "1-5",
+      "side": "leading",
+      "variant": "q4",
+      "common": 6543,
+      "maeSeconds": 182.20650652179788,
+      "biasSeconds": -13.314428445639056,
+      "actual18Plus": 173,
+      "under180Count": 166
+    },
+    {
+      "group": "bench_played",
+      "band": "1-5",
+      "side": "trailing",
+      "variant": "base",
+      "common": 6604,
+      "maeSeconds": 196.15500522109767,
+      "biasSeconds": 1.9744276558849674,
+      "actual18Plus": 193,
+      "under180Count": 189
+    },
+    {
+      "group": "bench_played",
+      "band": "1-5",
+      "side": "trailing",
+      "variant": "q4",
+      "common": 6604,
+      "maeSeconds": 193.62167313773017,
+      "biasSeconds": -12.03404339409618,
+      "actual18Plus": 193,
+      "under180Count": 190
+    },
+    {
+      "group": "bench_played",
+      "band": "21+",
+      "side": "leading",
+      "variant": "base",
+      "common": 1601,
+      "maeSeconds": 207.75543421637613,
+      "biasSeconds": -39.46040676390994,
+      "actual18Plus": 32,
+      "under180Count": 31
+    },
+    {
+      "group": "bench_played",
+      "band": "21+",
+      "side": "leading",
+      "variant": "q4",
+      "common": 1601,
+      "maeSeconds": 205.71571404874123,
+      "biasSeconds": -5.296395800548688,
+      "actual18Plus": 32,
+      "under180Count": 31
+    },
+    {
+      "group": "bench_played",
+      "band": "21+",
+      "side": "trailing",
+      "variant": "base",
+      "common": 1701,
+      "maeSeconds": 250.34572036037355,
+      "biasSeconds": -83.31154679513892,
+      "actual18Plus": 68,
+      "under180Count": 68
+    },
+    {
+      "group": "bench_played",
+      "band": "21+",
+      "side": "trailing",
+      "variant": "q4",
+      "common": 1701,
+      "maeSeconds": 242.5909463562635,
+      "biasSeconds": -24.54287094887013,
+      "actual18Plus": 68,
+      "under180Count": 65
+    },
+    {
+      "group": "bench_zero",
+      "band": "1-5",
+      "side": "leading",
+      "variant": "base",
+      "common": 4563,
+      "maeSeconds": 103.13685033259218,
+      "biasSeconds": 39.28719996988285,
+      "actual18Plus": 3,
+      "under180Count": 3
+    },
+    {
+      "group": "bench_zero",
+      "band": "1-5",
+      "side": "leading",
+      "variant": "q4",
+      "common": 4563,
+      "maeSeconds": 70.82714981168749,
+      "biasSeconds": -17.42145382369268,
+      "actual18Plus": 3,
+      "under180Count": 3
+    },
+    {
+      "group": "bench_zero",
+      "band": "1-5",
+      "side": "trailing",
+      "variant": "base",
+      "common": 4448,
+      "maeSeconds": 106.87391231984472,
+      "biasSeconds": 36.679301978684094,
+      "actual18Plus": 4,
+      "under180Count": 4
+    },
+    {
+      "group": "bench_zero",
+      "band": "1-5",
+      "side": "trailing",
+      "variant": "q4",
+      "common": 4448,
+      "maeSeconds": 78.1128759479507,
+      "biasSeconds": -12.97725425183351,
+      "actual18Plus": 4,
+      "under180Count": 4
+    },
+    {
+      "group": "bench_zero",
+      "band": "21+",
+      "side": "leading",
+      "variant": "base",
+      "common": 1218,
+      "maeSeconds": 243.64738109481146,
+      "biasSeconds": -187.72813172169975,
+      "actual18Plus": 6,
+      "under180Count": 6
+    },
+    {
+      "group": "bench_zero",
+      "band": "21+",
+      "side": "leading",
+      "variant": "q4",
+      "common": 1218,
+      "maeSeconds": 211.1369524529429,
+      "biasSeconds": -72.04583919716154,
+      "actual18Plus": 6,
+      "under180Count": 6
+    },
+    {
+      "group": "bench_zero",
+      "band": "21+",
+      "side": "trailing",
+      "variant": "base",
+      "common": 913,
+      "maeSeconds": 279.8537596266871,
+      "biasSeconds": -209.54047073073798,
+      "actual18Plus": 11,
+      "under180Count": 11
+    },
+    {
+      "group": "bench_zero",
+      "band": "21+",
+      "side": "trailing",
+      "variant": "q4",
+      "common": 913,
+      "maeSeconds": 254.64170400959472,
+      "biasSeconds": -24.042642392833617,
+      "actual18Plus": 11,
+      "under180Count": 11
+    },
+    {
+      "group": "starter",
+      "band": "1-5",
+      "side": "leading",
+      "variant": "base",
+      "common": 7135,
+      "maeSeconds": 179.15086091648482,
+      "biasSeconds": -34.59622609782073,
+      "actual18Plus": 2233,
+      "under180Count": 1366
+    },
+    {
+      "group": "starter",
+      "band": "1-5",
+      "side": "leading",
+      "variant": "q4",
+      "common": 7135,
+      "maeSeconds": 169.1798596541289,
+      "biasSeconds": 20.43857784967594,
+      "actual18Plus": 2233,
+      "under180Count": 903
+    },
+    {
+      "group": "starter",
+      "band": "1-5",
+      "side": "trailing",
+      "variant": "base",
+      "common": 7135,
+      "maeSeconds": 182.14791550215418,
+      "biasSeconds": -35.25434978877818,
+      "actual18Plus": 2268,
+      "under180Count": 1442
+    },
+    {
+      "group": "starter",
+      "band": "1-5",
+      "side": "trailing",
+      "variant": "q4",
+      "common": 7135,
+      "maeSeconds": 172.36418286822908,
+      "biasSeconds": 16.308219634157258,
+      "actual18Plus": 2268,
+      "under180Count": 991
+    },
+    {
+      "group": "starter",
+      "band": "21+",
+      "side": "leading",
+      "variant": "base",
+      "common": 1770,
+      "maeSeconds": 265.53544002067434,
+      "biasSeconds": 181.36439652535864,
+      "actual18Plus": 188,
+      "under180Count": 107
+    },
+    {
+      "group": "starter",
+      "band": "21+",
+      "side": "leading",
+      "variant": "q4",
+      "common": 1770,
+      "maeSeconds": 220.0783011986129,
+      "biasSeconds": 57.71581698679526,
+      "actual18Plus": 188,
+      "under180Count": 161
+    },
+    {
+      "group": "starter",
+      "band": "21+",
+      "side": "trailing",
+      "variant": "base",
+      "common": 1770,
+      "maeSeconds": 276.76221702020393,
+      "biasSeconds": 157.56287882699445,
+      "actual18Plus": 230,
+      "under180Count": 169
+    },
+    {
+      "group": "starter",
+      "band": "21+",
+      "side": "trailing",
+      "variant": "q4",
+      "common": 1770,
+      "maeSeconds": 243.26017659185808,
+      "biasSeconds": 5.978185086209326,
+      "actual18Plus": 230,
+      "under180Count": 219
+    }
+  ]
+}
