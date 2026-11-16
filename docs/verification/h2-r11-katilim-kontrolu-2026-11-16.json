@@ -1,0 +1,63 @@
+{
+  "checkedOn": "2026-11-16",
+  "question": "Geçmiş rol hesabında tam maç katılım kaydı kullanılsaydı R11 tahminleri ne kadar değişirdi?",
+  "allocationReportId": "cd594fa0-9f37-57eb-a1e0-3300eedd6f22",
+  "snapshotRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+  "comparisonRunId": "aac579aa-8080-4cab-9382-1262b2437806",
+  "scope": {
+    "snapshotGames": 4901,
+    "snapshotPlayerGames": 124711,
+    "warmupGames": 545,
+    "scoredGames": 4356,
+    "scoredPlayerGames": 110942,
+    "firstScoredDate": "2023-01-01",
+    "lastScoredDate": "2026-04-12"
+  },
+  "method": {
+    "publishedRoleObservation": "R03 kaydında Q1 veya Q2 katılımı, pozitif H2 süresi veya ilk beş işareti varsa oyuncunun o maçtaki ilk beş/yedek bilgisi rol geçmişine eklenir.",
+    "alternativeRoleObservation": "nba.game_players.participation_status = 'played' ise aynı ilk beş/yedek bilgisi rol geçmişine eklenir.",
+    "cutoff": "Her iki senaryoda da bir günün tüm tahminleri tamamlandıktan sonra o günün maçları geçmişe eklendi.",
+    "comparison": "Aynı kadro ve ayarlarda B0, B1 ve B2 ham tahminleri, kaynak etiketleri ve 7200 saniyelik takım dağıtımları oyuncu-maç bazında karşılaştırıldı. Dört öğrenen modelin arşiv tahminleri bu rol hesabını kullanmıyor."
+  },
+  "differences": {
+    "pastParticipationPlayerGames": 69,
+    "distinctPlayersWithParticipationDifference": 63,
+    "warmupParticipationDifferences": 5,
+    "scoredPeriodParticipationDifferences": 64,
+    "distinctScoredPlayerGamesWithRawChange": 2,
+    "rawChangedPlayerGames": { "b0": 0, "b1": 2, "b2": 2 },
+    "sourceLabelChangedPlayerGames": { "b0": 0, "b1": 2, "b2": 2 },
+    "allocatedChangedPlayerGames": { "b0": 0, "b1": 25, "b2": 23 },
+    "allocatedChangedTeamGames": { "b0": 0, "b1": 2, "b2": 2 }
+  },
+  "rawChangedCases": [
+    {
+      "day": "2023-11-17",
+      "gameId": 1405,
+      "teamSeasonId": 57,
+      "teamName": "Sacramento Kings",
+      "playerId": 2611,
+      "playerName": "Jalen Slawson",
+      "h1Seconds": 0,
+      "actualH2Seconds": 0,
+      "publishedRawSeconds": { "b0": 0, "b1": 0, "b2": 0 },
+      "alternativeRawSeconds": { "b0": 0, "b1": 49.142486772486772486772486774, "b2": 12.285621693121693121693121694 },
+      "publishedSources": { "b0": "h1", "b1": "insufficient_history_b0", "b2": "insufficient_history_b0" },
+      "alternativeSources": { "b0": "h1", "b1": "history_shrunk_team_role", "b2": "blend" }
+    },
+    {
+      "day": "2025-01-12",
+      "gameId": 3029,
+      "teamSeasonId": 84,
+      "teamName": "Utah Jazz",
+      "playerId": 3265,
+      "playerName": "Elijah Harkless",
+      "h1Seconds": 488,
+      "actualH2Seconds": 626,
+      "publishedRawSeconds": { "b0": 488, "b1": 488, "b2": 488 },
+      "alternativeRawSeconds": { "b0": 488, "b1": 292.36307692307692307692307692, "b2": 439.09076923076923076923076923 },
+      "publishedSources": { "b0": "h1", "b1": "insufficient_history_b0", "b2": "insufficient_history_b0" },
+      "alternativeSources": { "b0": "h1", "b1": "history_shrunk_team_role", "b2": "blend" }
+    }
+  ]
+}

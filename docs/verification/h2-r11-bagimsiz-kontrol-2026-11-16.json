@@ -1,0 +1,17 @@
+{
+  "reportId": "cd594fa0-9f37-57eb-a1e0-3300eedd6f22",
+  "comparisonRunId": "aac579aa-8080-4cab-9382-1262b2437806",
+  "snapshotRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+  "checkedReferencePlayerGames": 110942,
+  "checkedRawModelSlots": 443768,
+  "checkedAllocationTeamsByMethod": {
+    "catboost": 8700,
+    "b2": 8712,
+    "b1": 8712,
+    "b0": 8712,
+    "ridge": 8700,
+    "ebm": 8700,
+    "random_forest": 8700
+  },
+  "checkedNonemptyMethodSlices": 140
+}

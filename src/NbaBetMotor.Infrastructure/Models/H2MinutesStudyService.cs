@@ -69,6 +69,8 @@ public sealed class H2MinutesStudyService(NbaDbContext db, TimeProvider clock) :
             FROM ml.h2_comparison_reports p JOIN ml.h2_comparison_runs r ON p.run_id=r.id WHERE r.status='completed'
             UNION ALL
             SELECT id AS "Id",title AS "Title",created_at AS "CreatedAt" FROM ml.h2_published_research_reports
+            UNION ALL
+            SELECT id AS "Id",title AS "Title",created_at AS "CreatedAt" FROM ml.h2_allocation_reports WHERE document IS NOT NULL
             """);
         var rows = db.H2MinutesReports.AsNoTracking().Select(x => new { x.Id, x.Title, x.CreatedAt })
             .Concat(archivedTitles.Select(x => new { x.Id, x.Title, x.CreatedAt }))

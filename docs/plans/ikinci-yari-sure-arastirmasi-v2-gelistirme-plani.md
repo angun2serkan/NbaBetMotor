@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Son güncelleme 16 Kasım 2026. R10 tamamlandı. Altı araştırmanın sonuçları, süre tahminlerinin kalibrasyonu ve sekiz R12 adayı yayımlandı. Sıradaki adım R11. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md).
+Son güncelleme 16 Kasım 2026. R11 tamamlandı. Üç tarihsel referans ile dört R09 modeli aynı oyuncu-maçlarda takım dağıtımından önce ve sonra karşılaştırıldı. Sıradaki adım R12. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md).
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -247,11 +247,13 @@ Model Karşılaştırma sayfası ayarlanabilir bir dört sezon koşusu başlatı
 
 - **Amaç:** Öğrenen modellerin aşması gereken basit, aynı koşullarda çalışan referansları kurmak.
 - **Nihai önem:** Karmaşık modelin yalnız basit H1/geçmiş karışımını tekrar etmesini başarı saymayı önler.
-- **DB/backend:** B0=H1 başlangıcı; B1=yalnız geçmiş H2 rolü ve açık az-geçmiş davranışı; B2=`alpha*B0+(1-alpha)*B1`. Alpha koşu başında kaydedilen ayrı deney ayarıdır; eski .75 otomatik doğru kabul edilmez. Aynı aday ve ortak tahsis algoritması bütün adaylarda uygulanır.
+- **DB/backend.** Eski referans kurallarını güncel R03 kadrolarıyla hesapla. B0 eski H1/yedek başlangıcını, B1 son 10 uygun kadro gözlemi ve tarihsel rol yedeklerini kullanır. B2’nin tarihsel ağırlığı %75 H1 ve %25 B1 olarak sabittir. R09 tam girdi sürümünün dört öğrenen modeli için aynı takım tahsisini uygula.
 - **UI:** Referans denklemleri, parametreler, kaynak/yedek durumu, ham ve tahsis sonrası süreler.
-- **Çıktı:** Yeni referans manifesti ve pilot/ileri dönem referans raporu.
+- **Çıktı.** Sürümlü referans ve tahsis ayarları, dört sezonun aynı kadro üzerinde ham ve dağıtılmış süre karşılaştırması.
 - **Kabul:** Saniye cinsinden `0 <= m_i <= 1440`, takım toplamı `7200`. Kesin uygunsuz/senaryoda oynamayan oyuncu zorla pozitif yapılmaz. Uygun oyuncu sayısı beşten azsa açık başarısızlık/önceden tanımlı geri dönüş. Yuvarlamada toplam korunur. Tahsis öncesi ve sonrası hata ayrı ölçülür.
 - **Bağımlılık:** R03–R04, R01.
+
+**16 Kasım 2026 tarihinde tamamlandı.** Tarihsel %75 H1 ağırlığı yeniden seçilmeden kullanıldı. 4.350 ortak maçta, 110.785 oyuncu-maç için yedi yöntemin ham ve dağıtılmış hataları arşivlendi. Dağıtılmış Ridge MAE 173,49 sn, B2 MAE 174,29 sn. Eşlenmiş farkın yaklaşık %95 aralığı −0,26 ile +1,88 sn. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md).
 
 ### R12 — Özelliklerin kontrollü ekleme/çıkarma deneyleri
 
@@ -384,7 +386,7 @@ Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden ür
 - [x] R09 öncesi R04–R08 dört modelli karşılaştırma ve 85 arşiv raporu. [Model karşılaştırma raporu](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md).
 - [x] R09 H06 devre farkı, rol etkileşimi, geçmiş Q4 ve uzun oynayanlarda büyük eksik tahminler. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md).
 - [x] R10 Altı araştırma raporu, kalibrasyon incelemesi ve R12 adayları. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md).
-- [ ] R11 Referanslar ve ortak dakika tahsisi.
+- [x] R11 Sabit B2 dahil üç referans, dört R09 modeli ve aynı kadroda ortak dakika tahsisi. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md).
 - [ ] R12 Kontrollü özellik katkısı deneyleri.
 - [ ] R13 Seçilmiş özelliklerle dört modelin ayarlarını karşılaştırma ve nihai seçimi gerekçelendirme.
 - [ ] R14 Oyuna girme olasılığı, oynarsa beklenen süre ve ortak belirsizlik.

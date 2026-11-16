@@ -1,6 +1,6 @@
 # İkinci yarı süre araştırması v2 — geliştirme checklist'i
 
-**Sıradaki adım R11 — Referans tahminler ve ortak takım dakika dağıtımı.** R10’da altı araştırma raporu ve sekiz R12 adayı H2 Süre Modeli ve Reports ekranlarında yayımlandı. H2 ekranındaki checklist işaretlerini kullanıcı yönetir.
+**Sıradaki adım R12 — Bilgi gruplarını birlikte kullanıp tek tek çıkararak katkılarını sınama.** R11’in üç referans ve dört model karşılaştırması H2 Süre Modeli ve Reports ekranlarında yayımlandı. H2 ekranındaki checklist işaretlerini kullanıcı yönetir.
 
 R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşılaştırılacak. Her raporda hatanın büyüklüğü ve yönü gösterilecek. Oyuncu grupları ve devre farkı aralıkları R06 ile aynı olacak. [Ayrıntılı geliştirme planı ve ortak karşılaştırma düzeni](ikinci-yari-sure-arastirmasi-v2-gelistirme-plani.md#r06-sonrasında-ortak-karşılaştırma-düzeni).
 
@@ -18,7 +18,7 @@ R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşıl
 - [x] **R09 öncesi model karşılaştırması** — Beş araştırma için dört modelle 84 deney ve bir karşılaştırma raporu yayımlandı. [Model karşılaştırma raporu](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md).
 - [x] **R09** — Devre farkı, rol etkileşimi ve geçmiş Q4 kullanımı dört modelde karşılaştırıldı. H2’de en az 18 dakika oynayanlardaki 3+ dakikalık eksik tahminler model, sezon, rol ve devre farkıyla incelenebiliyor. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md).
 - [x] **R10** — H01–H06 araştırmaları, beklenen süre boyunca kalibrasyon, rol/sezon filtreleri, oyuncu içi ve oyuncular arası ilişkiler, eşlenmiş kazanımlar ve sekiz R12 adayı. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md).
-- [ ] **R11** — Referanslar ve ortak dakika tahsisi.
+- [x] **R11** — Tarihsel %75 H1 ağırlıklı B2, B0/B1 ve dört R09 modelinin aynı kadroda 120 dakika tahsisi öncesi ve sonrası hataları. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md).
 - [ ] **R12** — Kontrollü özellik katkısı deneyleri.
 - [ ] **R13** — Ridge, Random Forest, CatBoost ve EBM'yi ayrı deney ve raporlarla karşılaştır.
 - [ ] **R14** — H2’de oynama olasılığını ve oynarsa beklenen süreyi ayrı tahmin et. H1’i sıfır yedeklerde devre farkının her iki sonuca katkısını ve takım süre tahsisinden sonra kalibrasyonu ölç.
@@ -31,6 +31,7 @@ R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşıl
 
 | Tarih | İş | Durum | Kanıt / sonraki adım |
 | --- | --- | --- | --- |
+| 16 Kasım 2026 | R11 | Tamamlandı | 4.350 maç ve 110.785 ortak oyuncu-maçta yedi yöntem karşılaştırıldı. Dağıtım sonrası B2’ye göre Ridge kazanımı 0,81 saniye. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md). |
 | 16 Kasım 2026 | R10 | Tamamlandı | Altı sürümlü rapor, 600 filtre seçimi ve sekiz R12 adayı yayımlandı. 3.854 dolu grafik diliminin sayısal sonuçları kaynak tahminlerden bağımsız hesapla doğrulandı. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md). |
 | 16 Kasım 2026 | R09 | Tamamlandı | 110.785 ortak oyuncu-maç ve 17 Reports kaydı. Ridge’de ortalama mutlak hata 181,58 sn’den 174,46 sn’ye, uzun oynayanlardaki büyük eksik tahminler 8.647’den 7.835’e indi. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md). |
 | 16 Kasım 2026 | R04–R08 model karşılaştırması | Tamamlandı | Dört sezonda günlük tahminler, ortak örneklemde hata ve özellik kazanımı, filtreli grafikler, oyuncu-maç tablosu ve 85 Reports kaydı. [Model karşılaştırma raporu](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md). |
