@@ -1,0 +1,326 @@
+{
+  "publicationId": "77f86ef3-96f8-5174-a7d8-1d532c1d7a62",
+  "sourceVersion": "ffb51b6931a1471fa7ce1d10b8999fb86cd72ac601fa449565c43ac8ae02bd14",
+  "reports": [
+    {
+      "id": "7d07cfc4-03b1-51f3-8a81-12b8700a660f",
+      "questionId": "H01",
+      "step": "R04",
+      "scope": {
+        "seasons": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "firstScoredDate": "2023-01-01",
+        "lastScoredDate": "2026-04-12",
+        "eligible": 110942,
+        "common": 110785,
+        "games": 4350,
+        "eligibleGames": 4356,
+        "warmupGames": 545,
+        "excludedFromCommon": 157
+      },
+      "comparisonRunId": "2d34697e-114e-40e7-bc27-d60c0133bca5",
+      "primaryVariant": "h1",
+      "models": {
+        "ridge": {
+          "maeSeconds": 180.49648467341262,
+          "biasSeconds": -2.765965383593019,
+          "gainSeconds": 37.68425177780915,
+          "low95Seconds": 36.693632550917556,
+          "high95Seconds": 38.67487100470075
+        },
+        "random_forest": {
+          "maeSeconds": 181.7873474070795,
+          "biasSeconds": 0.37155348746388767,
+          "gainSeconds": 32.166843654029066,
+          "low95Seconds": 31.23091736737672,
+          "high95Seconds": 33.10276994068141
+        },
+        "catboost": {
+          "maeSeconds": 183.3945699464312,
+          "biasSeconds": -0.5706106651941918,
+          "gainSeconds": 32.0759903910798,
+          "low95Seconds": 31.18928094500666,
+          "high95Seconds": 32.96269983715293
+        },
+        "ebm": {
+          "maeSeconds": 181.05788993726387,
+          "biasSeconds": -3.5642072673931717,
+          "gainSeconds": 33.736398389670306,
+          "low95Seconds": 32.82535560541194,
+          "high95Seconds": 34.64744117392867
+        }
+      }
+    },
+    {
+      "id": "8eb44b73-c1ca-582e-9d66-b0c903c41c68",
+      "questionId": "H02",
+      "step": "R05",
+      "scope": {
+        "seasons": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "firstScoredDate": "2023-01-01",
+        "lastScoredDate": "2026-04-12",
+        "eligible": 110942,
+        "common": 110785,
+        "games": 4350,
+        "eligibleGames": 4356,
+        "warmupGames": 545,
+        "excludedFromCommon": 157
+      },
+      "comparisonRunId": "2d34697e-114e-40e7-bc27-d60c0133bca5",
+      "primaryVariant": "transfer",
+      "models": {
+        "ridge": {
+          "maeSeconds": 180.50039533018543,
+          "biasSeconds": -2.173256659431956,
+          "gainSeconds": -0.003910656772803268,
+          "low95Seconds": -0.16588580357052146,
+          "high95Seconds": 0.1580644900249149
+        },
+        "random_forest": {
+          "maeSeconds": 181.8348482840634,
+          "biasSeconds": 0.5853417734174998,
+          "gainSeconds": -0.04750087698390472,
+          "low95Seconds": -0.22446495797127114,
+          "high95Seconds": 0.12946320400346167
+        },
+        "catboost": {
+          "maeSeconds": 183.5785731135174,
+          "biasSeconds": -0.24897326562697422,
+          "gainSeconds": -0.18400316708619754,
+          "low95Seconds": -0.332342664217328,
+          "high95Seconds": -0.03566366995506709
+        },
+        "ebm": {
+          "maeSeconds": 181.17168927229307,
+          "biasSeconds": -1.8760230049610933,
+          "gainSeconds": -0.11379933502921159,
+          "low95Seconds": -0.3281210359144387,
+          "high95Seconds": 0.1005223658560155
+        }
+      }
+    },
+    {
+      "id": "b46e0464-ed61-53ea-93d8-5d8a7e698b73",
+      "questionId": "H03",
+      "step": "R06",
+      "scope": {
+        "seasons": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "firstScoredDate": "2023-01-01",
+        "lastScoredDate": "2026-04-12",
+        "eligible": 110942,
+        "common": 100338,
+        "games": 4132,
+        "eligibleGames": 4356,
+        "warmupGames": 545,
+        "excludedFromCommon": 10604
+      },
+      "comparisonRunId": "2d34697e-114e-40e7-bc27-d60c0133bca5",
+      "primaryVariant": "quarters",
+      "models": {
+        "ridge": {
+          "maeSeconds": 183.7065871168262,
+          "biasSeconds": -1.0085222548732022,
+          "gainSeconds": 0.7705022250259332,
+          "low95Seconds": 0.6070885193910547,
+          "high95Seconds": 0.9339159306608118
+        },
+        "random_forest": {
+          "maeSeconds": 184.82511624898876,
+          "biasSeconds": -1.624602435959549,
+          "gainSeconds": 0.7110917359146005,
+          "low95Seconds": 0.5096898533882278,
+          "high95Seconds": 0.9124936184409732
+        },
+        "catboost": {
+          "maeSeconds": 186.32650761918183,
+          "biasSeconds": -1.3638412580870722,
+          "gainSeconds": 0.5542698603616643,
+          "low95Seconds": 0.40489905337546284,
+          "high95Seconds": 0.7036406673478657
+        },
+        "ebm": {
+          "maeSeconds": 186.4987154618627,
+          "biasSeconds": -2.9228707388750204,
+          "gainSeconds": -0.8163541538573306,
+          "low95Seconds": -0.942850507841758,
+          "high95Seconds": -0.6898577998729032
+        }
+      }
+    },
+    {
+      "id": "d97050ab-96d4-5373-92d3-d346c3f4897b",
+      "questionId": "H04",
+      "step": "R07",
+      "scope": {
+        "seasons": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "firstScoredDate": "2023-01-01",
+        "lastScoredDate": "2026-04-12",
+        "eligible": 110942,
+        "common": 110785,
+        "games": 4350,
+        "eligibleGames": 4356,
+        "warmupGames": 545,
+        "excludedFromCommon": 157
+      },
+      "comparisonRunId": "2d34697e-114e-40e7-bc27-d60c0133bca5",
+      "primaryVariant": "quarters",
+      "models": {
+        "ridge": {
+          "maeSeconds": 182.0849844430746,
+          "biasSeconds": -3.5168045093130447,
+          "gainSeconds": 0.2392087754164114,
+          "low95Seconds": 0.15442121145181942,
+          "high95Seconds": 0.32399633938100336
+        },
+        "random_forest": {
+          "maeSeconds": 183.9832766001644,
+          "biasSeconds": -3.038076502037937,
+          "gainSeconds": 0.13890221691572927,
+          "low95Seconds": 0.02287544251680007,
+          "high95Seconds": 0.25492899131465846
+        },
+        "catboost": {
+          "maeSeconds": 184.79493847103504,
+          "biasSeconds": -3.791669323533851,
+          "gainSeconds": 0.03493114917485383,
+          "low95Seconds": -0.07654318670456448,
+          "high95Seconds": 0.14640548505427212
+        },
+        "ebm": {
+          "maeSeconds": 183.79899590876454,
+          "biasSeconds": -4.649034012265061,
+          "gainSeconds": -0.3221404615627787,
+          "low95Seconds": -0.4218442604125837,
+          "high95Seconds": -0.2224366627129737
+        }
+      }
+    },
+    {
+      "id": "7bd79576-c4d4-565c-bb06-3ded2d18197e",
+      "questionId": "H05",
+      "step": "R08",
+      "scope": {
+        "seasons": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "firstScoredDate": "2023-01-01",
+        "lastScoredDate": "2026-04-12",
+        "eligible": 110942,
+        "common": 105772,
+        "games": 4317,
+        "eligibleGames": 4356,
+        "warmupGames": 545,
+        "excludedFromCommon": 5170
+      },
+      "comparisonRunId": "2d34697e-114e-40e7-bc27-d60c0133bca5",
+      "primaryVariant": "raw",
+      "models": {
+        "ridge": {
+          "maeSeconds": 180.9996253220404,
+          "biasSeconds": -1.6410510702814347,
+          "gainSeconds": 0.5749332219023476,
+          "low95Seconds": 0.38005427133702874,
+          "high95Seconds": 0.7698121724676665
+        },
+        "random_forest": {
+          "maeSeconds": 182.8513108479284,
+          "biasSeconds": -3.2250347396771395,
+          "gainSeconds": 0.5004507226753647,
+          "low95Seconds": 0.3416398079374128,
+          "high95Seconds": 0.6592616374133167
+        },
+        "catboost": {
+          "maeSeconds": 183.93418152464164,
+          "biasSeconds": -2.9113549569539456,
+          "gainSeconds": 0.22245544289697153,
+          "low95Seconds": 0.0307377644826915,
+          "high95Seconds": 0.41417312131125156
+        },
+        "ebm": {
+          "maeSeconds": 183.16513178043257,
+          "biasSeconds": -2.244496344098085,
+          "gainSeconds": -0.11625494201300474,
+          "low95Seconds": -0.4134683485774746,
+          "high95Seconds": 0.18095846455146514
+        }
+      }
+    },
+    {
+      "id": "193dadfc-d341-52ab-8a43-d2b4790cec82",
+      "questionId": "H06",
+      "step": "R09",
+      "scope": {
+        "seasons": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "firstScoredDate": "2023-01-01",
+        "lastScoredDate": "2026-04-12",
+        "eligible": 110942,
+        "common": 110785,
+        "games": 4350,
+        "eligibleGames": 4356,
+        "warmupGames": 545,
+        "excludedFromCommon": 157
+      },
+      "comparisonRunId": "aac579aa-8080-4cab-9382-1262b2437806",
+      "primaryVariant": "q4",
+      "models": {
+        "ridge": {
+          "maeSeconds": 174.46104599840436,
+          "biasSeconds": -2.4961439062458473,
+          "gainSeconds": 7.115372487116323,
+          "low95Seconds": 6.306776464187988,
+          "high95Seconds": 7.923968510044658
+        },
+        "random_forest": {
+          "maeSeconds": 176.24048827265506,
+          "biasSeconds": -1.1555779007878526,
+          "gainSeconds": 7.0949632878654265,
+          "low95Seconds": 6.244176613803643,
+          "high95Seconds": 7.94574996192721
+        },
+        "catboost": {
+          "maeSeconds": 178.03550215613006,
+          "biasSeconds": -2.456192451176131,
+          "gainSeconds": 6.368116617285066,
+          "low95Seconds": 5.658747032250142,
+          "high95Seconds": 7.0774862023199905
+        },
+        "ebm": {
+          "maeSeconds": 176.1875675850382,
+          "biasSeconds": -2.354694017324544,
+          "gainSeconds": 7.645623643420205,
+          "low95Seconds": 6.740758843313368,
+          "high95Seconds": 8.550488443527042
+        }
+      }
+    }
+  ],
+  "slices": 600,
+  "calibrationBins": 7200
+}

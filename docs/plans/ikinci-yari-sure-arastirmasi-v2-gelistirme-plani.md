@@ -1,6 +1,6 @@
 # İkinci yarı oyuncu süresi — araştırma ve geliştirme planı v2
 
-Son güncelleme 16 Kasım 2026. R09 tamamlandı. Dört modelde devre farkı, rol etkileşimi ve geçmiş Q4 kullanımı ölçüldü. Sıradaki adım R10. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md).
+Son güncelleme 16 Kasım 2026. R10 tamamlandı. Altı araştırmanın sonuçları, süre tahminlerinin kalibrasyonu ve sekiz R12 adayı yayımlandı. Sıradaki adım R11. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md).
 
 Bu plan, eski ikinci yarı süre modülünün yerine geliştirilecek sistemin ana kaynağıdır. Eski modülün tamamlanmış checklist'i v2'nin tamamlanma kanıtı değildir. Yeni uygulama başlamadan önce eski modele ait aktif kod, ekranlar, üretilmiş koşular ve model çıktıları temizlenir; kaynak maçlar ve oyuncu kartları korunur. Temizliğin sonucu ayrı bir raporda kaydedilir.
 
@@ -241,6 +241,8 @@ Model Karşılaştırma sayfası ayarlanabilir bir dört sezon koşusu başlatı
 - **Kabul:** Her soruda “kaç gözlem?”, “hangi koşul?”, “ne kadar belirsiz?”, “gelecek tahminde test edilecek hipotez?” cevaplanır. Rapor seçilen testin dört sezon kapsamını ve başlangıç kesimini gösterir; gerçek tahmin girdisine gelecek hedef bilgisi eklemez. Uygulama aşamasında katkı henüz ölçülmediyse açıkça belirtilir.
 - **Bağımlılık:** R04–R09.
 
+**16 Kasım 2026 tarihinde tamamlandı.** Altı araştırma için dört modelde beklenen süre ile ortalama gerçekleşen H2, hatanın yönü ve büyüklüğü ve maç bazında belirsizlik yayımlandı. İkişer dakikalık grafik aralıkları, modelin devredeki tahminine göre oluşturulur. Her soru için oyuncunun kendi değişimi, oyuncu–takım–sezon ortalamaları arasındaki fark, eşlenmiş girdi katkısı ve sonraki deney ayrı gösterilir. R12 aday listesi sekiz bilgi grubu içerir. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md).
+
 ### R11 — Referanslar ve ortak takım dakika dağıtımı
 
 - **Amaç:** Öğrenen modellerin aşması gereken basit, aynı koşullarda çalışan referansları kurmak.
@@ -381,7 +383,7 @@ Migration `Down` şemayı geri getirse bile silinmiş deney verisini yeniden ür
 - [x] R08 H05 oyuncunun kendi normaline göre H1 performansının ek katkısı. [R08 sonuçları](../architecture/h2-sure-modeli-r08-ilk-yari-performansi.md).
 - [x] R09 öncesi R04–R08 dört modelli karşılaştırma ve 85 arşiv raporu. [Model karşılaştırma raporu](../architecture/h2-sure-modeli-r04-r08-model-karsilastirma.md).
 - [x] R09 H06 devre farkı, rol etkileşimi, geçmiş Q4 ve uzun oynayanlarda büyük eksik tahminler. [R09 sonuçları](../architecture/h2-sure-modeli-r09-devre-farki-rol-q4.md).
-- [ ] R10 Altı araştırma raporu ve inceleme UI'ı.
+- [x] R10 Altı araştırma raporu, kalibrasyon incelemesi ve R12 adayları. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md).
 - [ ] R11 Referanslar ve ortak dakika tahsisi.
 - [ ] R12 Kontrollü özellik katkısı deneyleri.
 - [ ] R13 Seçilmiş özelliklerle dört modelin ayarlarını karşılaştırma ve nihai seçimi gerekçelendirme.

@@ -1,0 +1,49 @@
+{
+  "publicationId": "77f86ef3-96f8-5174-a7d8-1d532c1d7a62",
+  "reports": [
+    {
+      "step": "R04",
+      "reportId": "7d07cfc4-03b1-51f3-8a81-12b8700a660f",
+      "checkedSlices": 100,
+      "checkedNonemptySlices": 80,
+      "checkedNonemptyBins": 653
+    },
+    {
+      "step": "R05",
+      "reportId": "8eb44b73-c1ca-582e-9d66-b0c903c41c68",
+      "checkedSlices": 100,
+      "checkedNonemptySlices": 80,
+      "checkedNonemptyBins": 662
+    },
+    {
+      "step": "R06",
+      "reportId": "b46e0464-ed61-53ea-93d8-5d8a7e698b73",
+      "checkedSlices": 100,
+      "checkedNonemptySlices": 80,
+      "checkedNonemptyBins": 596
+    },
+    {
+      "step": "R07",
+      "reportId": "d97050ab-96d4-5373-92d3-d346c3f4897b",
+      "checkedSlices": 100,
+      "checkedNonemptySlices": 80,
+      "checkedNonemptyBins": 600
+    },
+    {
+      "step": "R08",
+      "reportId": "7bd79576-c4d4-565c-bb06-3ded2d18197e",
+      "checkedSlices": 100,
+      "checkedNonemptySlices": 80,
+      "checkedNonemptyBins": 643
+    },
+    {
+      "step": "R09",
+      "reportId": "193dadfc-d341-52ab-8a43-d2b4790cec82",
+      "checkedSlices": 100,
+      "checkedNonemptySlices": 80,
+      "checkedNonemptyBins": 700
+    }
+  ],
+  "checkedNonemptySlices": 480,
+  "checkedNonemptyBins": 3854
+}

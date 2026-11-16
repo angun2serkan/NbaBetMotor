@@ -64,9 +64,14 @@ public sealed class H2MinutesStudyService(NbaDbContext db, TimeProvider clock) :
     public async Task<H2MinutesPage<H2MinutesReportListItem>> ListReportsAsync(int page, int pageSize, CancellationToken token)
     {
         Pagination(page, pageSize);
-        var comparisons = db.Database.SqlQueryRaw<ComparisonTitle>("SELECT p.id AS \"Id\",p.title AS \"Title\",p.created_at AS \"CreatedAt\" FROM ml.h2_comparison_reports p JOIN ml.h2_comparison_runs r ON p.run_id=r.id WHERE r.status='completed'");
+        var archivedTitles = db.Database.SqlQueryRaw<ComparisonTitle>("""
+            SELECT p.id AS "Id",p.title AS "Title",p.created_at AS "CreatedAt"
+            FROM ml.h2_comparison_reports p JOIN ml.h2_comparison_runs r ON p.run_id=r.id WHERE r.status='completed'
+            UNION ALL
+            SELECT id AS "Id",title AS "Title",created_at AS "CreatedAt" FROM ml.h2_published_research_reports
+            """);
         var rows = db.H2MinutesReports.AsNoTracking().Select(x => new { x.Id, x.Title, x.CreatedAt })
-            .Concat(comparisons.Select(x => new { x.Id, x.Title, x.CreatedAt }))
+            .Concat(archivedTitles.Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2FoulRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2PerformanceRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
             .Concat(db.H2DeviationRuns.Where(x => x.Status == "completed").Select(x => new { x.Id, x.Title, x.CreatedAt }))
