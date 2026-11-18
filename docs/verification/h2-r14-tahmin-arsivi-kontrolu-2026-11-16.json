@@ -1,0 +1,19 @@
+{
+  "runId": "2f2be7ed-e75d-5427-b3f7-c4de8aab2f5f",
+  "sources": 276,
+  "forecastRows": 30619992,
+  "nativeRowsCompared": 11870794,
+  "decodedSamplePlayerGames": 127257,
+  "independentlyAllocatedSampleTeams": 9802,
+  "sampledDates": [
+    "2023-01-01",
+    "2023-02-16",
+    "2023-10-24",
+    "2024-01-18",
+    "2024-10-22",
+    "2025-01-16",
+    "2025-10-21",
+    "2026-01-14"
+  ],
+  "invalidTeamBudgets": 0
+}

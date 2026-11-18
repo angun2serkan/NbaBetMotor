@@ -1,0 +1,23 @@
+{
+  "id": "26c22ff7-e446-56c0-a588-8db54d96e694",
+  "completedPublicationResumePassed": true,
+  "countsBefore": [
+    4437680,
+    41,
+    67248,
+    23160
+  ],
+  "countsAfter": [
+    4437680,
+    41,
+    67248,
+    23160
+  ],
+  "tableOrder": [
+    "h2_hurdle_rows",
+    "h2_hurdle_reports",
+    "h2_hurdle_scenarios",
+    "h2_hurdle_calibration"
+  ],
+  "reportSemanticallyUnchanged": true
+}

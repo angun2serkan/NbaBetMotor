@@ -1,0 +1,14 @@
+{
+  "runId": "26c22ff7-e446-56c0-a588-8db54d96e694",
+  "expectedPackets": 13896,
+  "savedPackets": 13896,
+  "scoredRoleRows": 110942,
+  "sourceRows": 124711,
+  "unknownRoleRows": 2627,
+  "priorRoleFactsMatched": 110942,
+  "finitePoints": 2658840,
+  "finiteProbabilities": 2215700,
+  "finiteConditionalMeans": 2215700,
+  "probabilityOnlyPlayerPackets": 0,
+  "method": "Independent packet inspection and exact R14 archived prior-role comparison"
+}

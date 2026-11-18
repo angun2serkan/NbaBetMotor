@@ -1,0 +1,19 @@
+{
+  "runId": "2f2be7ed-e75d-5427-b3f7-c4de8aab2f5f",
+  "playerGames": 110942,
+  "checkedHistoryRows": 443768,
+  "windows": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "noHistoryWindowRows": 8512,
+  "inputSha256": {
+    "2023": "e1aae8118cd440fdfc49df14080a1924add7bbad46000195cb6dbf03ddfcfcc3",
+    "2024": "3e7a240b8a13a7a27790ae662fc3736b05b81335fa611356b6e9904be3147123",
+    "2025": "2392225100de67fae5feb89454e07ff17f0b34752af2bae4e2e07c3c5bcb3c2c",
+    "2026": "5b8530796156cedbf9e89910fabf6cf96d934d90c87383f494fc1fe79a471d64"
+  },
+  "method": "Independent same-season/team prior-day roster replay with rational means and shared competition ranks"
+}

@@ -1,0 +1,9 @@
+{
+  "runId": "ca7dd542-9935-51ab-ac00-7497291d741a",
+  "sourceAblationId": "c5cd5a0e-ce23-5731-b1d7-c762fbb9c014",
+  "exactMatchingPackets": 2316,
+  "playerForecasts": 443768,
+  "learnedForecasts": 392076,
+  "missingForecasts": 51692,
+  "maximumDifferenceSeconds": 0
+}

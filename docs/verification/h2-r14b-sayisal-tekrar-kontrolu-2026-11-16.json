@@ -1,0 +1,96 @@
+{
+  "runId": "26c22ff7-e446-56c0-a588-8db54d96e694",
+  "season": 2023,
+  "day": "2023-03-16",
+  "model": "ridge",
+  "parameters": {
+    "alpha": 0.1
+  },
+  "trainingCount": 26300,
+  "positiveCount": 20940,
+  "players": 133,
+  "conclusion": "Identical logical matrices/targets and constructor parameters. C/F reduction order perturbs StandardScaler roundoff and L-BFGS convergence; F-layout independent fits reproduce frozen packets without relaxing tolerance.",
+  "absoluteToleranceSeconds": 2e-06,
+  "relativeTolerance": 1e-09,
+  "sensitivities": [
+    {
+      "featureSet": "core_margin",
+      "rows": 26300,
+      "positiveRows": 20940,
+      "columns": 32,
+      "logicalMatrixSha256C": "eeacbc5f0c861ef8d9dacc1bac67292e59d35a9c2124b5464746f74042f20c24",
+      "logicalMatrixSha256F": "eeacbc5f0c861ef8d9dacc1bac67292e59d35a9c2124b5464746f74042f20c24",
+      "identicalFeatureValues": true,
+      "targetSha256": "ea41469251c298c9db0a2575231c140f0d3a1913de91a1a49bab3ef27cf8a23c",
+      "positiveTargetSha256": "dd10ecf9a98e9c2d1337f6685126aa9226fdcd8627292d3cc58ed6f80a7c3deb",
+      "maximumScalerMeanDifference": 9.992007221626409e-15,
+      "maximumScalerScaleDifference": 1.41797684705125e-12,
+      "iterationsC": 103,
+      "iterationsF": 103,
+      "maximumProbabilityDifference": 2.2845357617762296e-05,
+      "maximumConditionalMeanDifferenceSeconds": 2.594333636807278e-10,
+      "maximumPointDifferenceSeconds": 0.014377248116829833,
+      "maximumProductBoundSeconds": 0.014377248167510353
+    },
+    {
+      "featureSet": "role_margin",
+      "rows": 26300,
+      "positiveRows": 20940,
+      "columns": 36,
+      "logicalMatrixSha256C": "fae8a0935d4798034e0c1d3acce94c2543021404a9402aa3e40df8963b225754",
+      "logicalMatrixSha256F": "fae8a0935d4798034e0c1d3acce94c2543021404a9402aa3e40df8963b225754",
+      "identicalFeatureValues": true,
+      "targetSha256": "ea41469251c298c9db0a2575231c140f0d3a1913de91a1a49bab3ef27cf8a23c",
+      "positiveTargetSha256": "dd10ecf9a98e9c2d1337f6685126aa9226fdcd8627292d3cc58ed6f80a7c3deb",
+      "maximumScalerMeanDifference": 9.992007221626409e-15,
+      "maximumScalerScaleDifference": 1.41797684705125e-12,
+      "iterationsC": 103,
+      "iterationsF": 103,
+      "maximumProbabilityDifference": 2.742047731735253e-06,
+      "maximumConditionalMeanDifferenceSeconds": 1.0095391189679503e-10,
+      "maximumPointDifferenceSeconds": 0.0013575384984392258,
+      "maximumProductBoundSeconds": 0.0013575384984585253
+    },
+    {
+      "featureSet": "role_no_margin",
+      "rows": 26300,
+      "positiveRows": 20940,
+      "columns": 27,
+      "logicalMatrixSha256C": "7994e9accbd13c7b30b52f76d812157addb25054662e12a14d8964b2fb0d0db0",
+      "logicalMatrixSha256F": "7994e9accbd13c7b30b52f76d812157addb25054662e12a14d8964b2fb0d0db0",
+      "identicalFeatureValues": true,
+      "targetSha256": "ea41469251c298c9db0a2575231c140f0d3a1913de91a1a49bab3ef27cf8a23c",
+      "positiveTargetSha256": "dd10ecf9a98e9c2d1337f6685126aa9226fdcd8627292d3cc58ed6f80a7c3deb",
+      "maximumScalerMeanDifference": 9.992007221626409e-15,
+      "maximumScalerScaleDifference": 1.41797684705125e-12,
+      "iterationsC": 94,
+      "iterationsF": 94,
+      "maximumProbabilityDifference": 0.00010699032172578615,
+      "maximumConditionalMeanDifferenceSeconds": 8.947154128691182e-11,
+      "maximumPointDifferenceSeconds": 0.04134274802981963,
+      "maximumProductBoundSeconds": 0.04134274806491075
+    }
+  ],
+  "archivedFLayoutComparisons": [
+    {
+      "variant": "hurdle_core_both",
+      "maximumPointDifferenceSeconds": 0.0
+    },
+    {
+      "variant": "hurdle_role_both",
+      "maximumPointDifferenceSeconds": 0.0
+    },
+    {
+      "variant": "hurdle_role_none",
+      "maximumPointDifferenceSeconds": 0.0
+    },
+    {
+      "variant": "hurdle_role_duration",
+      "maximumPointDifferenceSeconds": 0.0
+    },
+    {
+      "variant": "hurdle_role_probability",
+      "maximumPointDifferenceSeconds": 0.0
+    }
+  ]
+}

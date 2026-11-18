@@ -1,0 +1,16 @@
+{
+  "forecastRows": 4437680,
+  "methods": 40,
+  "dailyLedgers": 23160,
+  "referencePlayers": 443768,
+  "pointTeamBudgets": 348480,
+  "reports": 41,
+  "scenarioTeams": 67248,
+  "teamDraws": 17215488,
+  "scenarioPlayerRows": 854352,
+  "apiCases": 11,
+  "independentMetricComparisons": 3070,
+  "runId": "26c22ff7-e446-56c0-a588-8db54d96e694",
+  "sourceUsageId": "2f2be7ed-e75d-5427-b3f7-c4de8aab2f5f",
+  "passed": true
+}

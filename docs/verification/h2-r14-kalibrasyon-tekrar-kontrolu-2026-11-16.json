@@ -1,0 +1,93 @@
+{
+  "id": "26c22ff7-e446-56c0-a588-8db54d96e694",
+  "models": {
+    "ridge": {
+      "correction": {
+        "playerGames": 110942,
+        "days": 579,
+        "pastOnlyChoices": true,
+        "postAllocationSelectionReplayed": true
+      },
+      "uncertainty": {
+        "joint_core": {
+          "days": 579,
+          "scenarioTeams": 8406,
+          "isotonicPastOnlyReplayed": true,
+          "intervalScorePastOnlyReplayed": true
+        },
+        "joint_role": {
+          "days": 579,
+          "scenarioTeams": 8406,
+          "isotonicPastOnlyReplayed": true,
+          "intervalScorePastOnlyReplayed": true
+        }
+      }
+    },
+    "random_forest": {
+      "correction": {
+        "playerGames": 110942,
+        "days": 579,
+        "pastOnlyChoices": true,
+        "postAllocationSelectionReplayed": true
+      },
+      "uncertainty": {
+        "joint_core": {
+          "days": 579,
+          "scenarioTeams": 8406,
+          "isotonicPastOnlyReplayed": true,
+          "intervalScorePastOnlyReplayed": true
+        },
+        "joint_role": {
+          "days": 579,
+          "scenarioTeams": 8406,
+          "isotonicPastOnlyReplayed": true,
+          "intervalScorePastOnlyReplayed": true
+        }
+      }
+    },
+    "catboost": {
+      "correction": {
+        "playerGames": 110942,
+        "days": 579,
+        "pastOnlyChoices": true,
+        "postAllocationSelectionReplayed": true
+      },
+      "uncertainty": {
+        "joint_core": {
+          "days": 579,
+          "scenarioTeams": 8406,
+          "isotonicPastOnlyReplayed": true,
+          "intervalScorePastOnlyReplayed": true
+        },
+        "joint_role": {
+          "days": 579,
+          "scenarioTeams": 8406,
+          "isotonicPastOnlyReplayed": true,
+          "intervalScorePastOnlyReplayed": true
+        }
+      }
+    },
+    "ebm": {
+      "correction": {
+        "playerGames": 110942,
+        "days": 579,
+        "pastOnlyChoices": true,
+        "postAllocationSelectionReplayed": true
+      },
+      "uncertainty": {
+        "joint_core": {
+          "days": 579,
+          "scenarioTeams": 8406,
+          "isotonicPastOnlyReplayed": true,
+          "intervalScorePastOnlyReplayed": true
+        },
+        "joint_role": {
+          "days": 579,
+          "scenarioTeams": 8406,
+          "isotonicPastOnlyReplayed": true,
+          "intervalScorePastOnlyReplayed": true
+        }
+      }
+    }
+  }
+}

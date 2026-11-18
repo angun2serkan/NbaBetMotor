@@ -1,8 +1,8 @@
 # İkinci yarı süre araştırması v2 — geliştirme checklist'i
 
-**Sıradaki adım R13 — Seçilen girdilerle model ayarlarını ve dört model ailesini karşılaştırma.** R12 sonuçları H2 Süre Modeli → R12 ve Reports ekranlarında yayımlandı. H2 ekranındaki checklist işaretlerini kullanıcı yönetir.
+**R14 tamamlandı.** Arşiv incelemesi, dört modelde rol/grup düzeltmesi, iki aşamalı süre ve ortak takım senaryoları H2 Süre Modeli ile Reports'ta hazır. 40 yöntem, 4.437.680 tahmin ve 41 yeni rapor yayımlandı. [Sonuçlar ve doğrulama](../architecture/h2-sure-modeli-r14-rol-ve-iki-asamali-deneyler.md). Sıradaki adım R15. H2 ekranındaki checklist işaretlerini kullanıcı yönetir.
 
-R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşılaştırılacak. Her raporda hatanın büyüklüğü ve yönü gösterilecek. Oyuncu grupları ve devre farkı aralıkları R06 ile aynı olacak. [Ayrıntılı geliştirme planı ve ortak karşılaştırma düzeni](ikinci-yari-sure-arastirmasi-v2-gelistirme-plani.md#r06-sonrasında-ortak-karşılaştırma-düzeni).
+R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşılaştırılacak. Her raporda hatanın büyüklüğü ve yönü gösterilecek. R06’nın oyuncu rolleri ve devre farkı aralıklarına R14’te geçmiş süre dilimleri, tekil sıra ve ilk k grupları eklenir. [Ayrıntılı geliştirme planı ve ortak karşılaştırma düzeni](ikinci-yari-sure-arastirmasi-v2-gelistirme-plani.md#r06-sonrasında-ortak-karşılaştırma-düzeni).
 
 - [ ] **R00** — Hedef ve kapsam sözleşmesi.
 - [x] **R01** — Günlük sezon içi test protokolü, kalıcı test tanımları, Reports ve model açıklamaları.
@@ -20,8 +20,10 @@ R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşıl
 - [x] **R10** — H01–H06 araştırmaları, beklenen süre boyunca kalibrasyon, rol/sezon filtreleri, oyuncu içi ve oyuncular arası ilişkiler, eşlenmiş kazanımlar ve sekiz R12 adayı. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md).
 - [x] **R11** — Tarihsel %75 H1 ağırlıklı B2, B0/B1 ve dört R09 modelinin aynı kadroda 120 dakika tahsisi öncesi ve sonrası hataları. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md).
 - [x] **R12** — Dört modelde sekiz grup için ekleme ve çıkarma, 11 bileşen için ayrı çıkarma. 53.990 ortak oyuncu-maç ve B2 kullanılanlar dahil 110.942 aday değerlendirildi. [R12 sonuçları ve doğrulama](../architecture/h2-sure-modeli-r12-bilgi-gruplari.md).
-- [ ] **R13** — Ridge, Random Forest, CatBoost ve EBM'yi ayrı deney ve raporlarla karşılaştır.
-- [ ] **R14** — H2’de oynama olasılığını ve oynarsa beklenen süreyi ayrı tahmin et. H1’i sıfır yedeklerde devre farkının her iki sonuca katkısını ve takım süre tahsisinden sonra kalibrasyonu ölç.
+- [x] **R13** — Dört model, üç girdi kümesi ve üç ayar. 20.844 günlük aday, 9.843 geçmişe dayalı seçim ve 49 rapor. [R13 sonuçları, karar ve doğrulama](../architecture/h2-sure-modeli-r13-model-ayarlari.md).
+- [x] **R14** — R04–R13 tahminlerinde geçmiş süre dilimleri, tekil sıra ve ilk k gruplarında MAE ve fazla/eksik/tam eşleşme oranlarını UI ve Reports'ta göster. Ardından rol bilgisi, oynama olasılığı, oynarsa süre ve belirsizlik deneylerini aynı gruplarda değerlendir. [Ayrıntılı geliştirme ve kabul planı](h2-sure-modeli-r14-gelistirme-plani.md).
+- [x] **R14 ilk bölüm** — 276 kaynağın süre grupları, tekil sıra ve ilk k sonuçları, filtreli MAE/yüzde grafikleri, eşlenmiş karşılaştırma, sayfalı oyuncu-maç ayrıntıları ve Reports yayını. [Kullanım ve sayısal kontroller](../architecture/h2-sure-modeli-r14-sure-gruplari-inceleme.md).
+- [x] **R14 ikinci bölüm** — Dört ailede onar yöntem, geçmişten seçilen grup düzeltmesi, iki aşamalı modeller, 120 dakika ortak senaryoları ve 41 Reports kaydı. [Sonuçlar ve bütün kabul kanıtları](../architecture/h2-sure-modeli-r14-rol-ve-iki-asamali-deneyler.md).
 - [ ] **R15** — Deney yönetimi ve UI akışı.
 - [ ] **R16** — Tam sezon doğrulaması ve seçim kararı.
 - [ ] **R17** — Dört sezonun model karşılaştırma raporlarını tamamla.
@@ -31,6 +33,10 @@ R07, R08, R09 ve R14’te yeni tahminler R05 ile ortak oyuncu-maçlarda karşıl
 
 | Tarih | İş | Durum | Kanıt / sonraki adım |
 | --- | --- | --- | --- |
+| 16 Kasım 2026 | R14 ikinci bölüm | Tamamlandı | 40 yöntem, 110.942 aday, 41 rapor. CatBoost grup düzeltmesi MAE 168,35 sn; kendi referansına göre 3,11 sn kazanım. 17.215.488 senaryo ve 3.070 API ölçümü bağımsız doğrulandı. Sıradaki adım R15. [R14 sonuçları](../architecture/h2-sure-modeli-r14-rol-ve-iki-asamali-deneyler.md). |
+| 16 Kasım 2026 | R14 ilk bölüm | Tamamlandı | 276 kaynak, 110.942 oyuncu-maç ve dört geçmiş penceresi. UI ve Reports gerçek veriyle doğrulandı. Rol ve iki aşamalı model deneyleri açık. [R14 arşiv incelemesi](../architecture/h2-sure-modeli-r14-sure-gruplari-inceleme.md). |
+| 16 Kasım 2026 | R14 plan güncellemesi | Planlandı | İlk teslimat geçmiş tahminleri süre gruplarında inceleme alanı. Rol ve iki aşamalı model deneyleri bunu izler. Uygulama ve kabul kontrolleri açık. [R14 planı](h2-sure-modeli-r14-gelistirme-plani.md). |
+| 16 Kasım 2026 | R13 | Tamamlandı | 110.942 adayda CatBoost/geniş MAE 171,09 sn, CatBoost/çekirdek 171,46 sn, B2 174,24 sn. Günlük model/küme/ayar seçimi 171,59 sn. [R13 sonuçları](../architecture/h2-sure-modeli-r13-model-ayarlari.md). |
 | 16 Kasım 2026 | R12 | Tamamlandı | 579 maç gününde dört model ve 29 girdi sürümü. Üç grup tutuldu, bir grup elendi, dört grup kararsız. [R12 sonuçları](../architecture/h2-sure-modeli-r12-bilgi-gruplari.md). |
 | 16 Kasım 2026 | R11 | Tamamlandı | 4.350 maç ve 110.785 ortak oyuncu-maçta yedi yöntem karşılaştırıldı. Dağıtım sonrası B2’ye göre Ridge kazanımı 0,81 saniye. [R11 sonuçları](../architecture/h2-sure-modeli-r11-referanslar-ve-takim-dakikalari.md). |
 | 16 Kasım 2026 | R10 | Tamamlandı | Altı sürümlü rapor, 600 filtre seçimi ve sekiz R12 adayı yayımlandı. 3.854 dolu grafik diliminin sayısal sonuçları kaynak tahminlerden bağımsız hesapla doğrulandı. [R10 araştırma sonuçları](../architecture/h2-sure-modeli-r10-arastirma-sentezi.md). |

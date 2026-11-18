@@ -1,5 +1,11 @@
 # NBA Bet Motor backend
 
+R14 ikinci bölüm, dört modelde rol/grup düzeltmesi, iki aşamalı süre ve ortak takım senaryolarını karşılaştırır. 40 yöntem ve 41 rapor yayımlandı; en düşük MAE CatBoost grup düzeltmesiyle 168,35 saniye. [Deneyler, sonuçlar ve doğrulama](docs/architecture/h2-sure-modeli-r14-rol-ve-iki-asamali-deneyler.md).
+
+R14 ilk bölüm, 276 geçmiş tahmin kaynağını oyuncunun maç öncesi süre ortalaması ve takım içi sırasına göre inceler. MAE ve fazla/eksik/tam eşleşme oranları H2 Süre Modeli ile Reports'ta görülebilir. [Kullanım, kapsam ve bağımsız kontroller](docs/architecture/h2-sure-modeli-r14-sure-gruplari-inceleme.md).
+
+R13, dört model ve üç girdi kümesinde günlük ayar seçimini geçmiş tahmin hatalarıyla yapar. [Deney düzeni ve ekranlar](docs/architecture/h2-sure-modeli-r13-model-ayarlari.md).
+
 R12 çalışması sekiz bilgi grubunun ikinci yarı süre tahminine katkısını dört modelde ölçer. [Deney tanımı, kapsam ve çalıştırma](docs/architecture/h2-sure-modeli-r12-bilgi-gruplari.md).
 
 .NET 8 backend; PostgreSQL `nba_bet_motor` veritabanında canonical kaynaklar için `nba`, türetilmiş oyuncu kartları için `ml` şemasını kullanır.

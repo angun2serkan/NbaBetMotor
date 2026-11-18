@@ -1,0 +1,36 @@
+{
+  "publicationCodeHash": "e77ff212eb8514adfb17e7d1239e90f020d82140bd87d80dd72b972eb74b8360",
+  "passed": true,
+  "tests": 6,
+  "command": "tools/h2_comparison/.venv/bin/python -m unittest discover -s tools/h2_hurdle -p test_publication.py -v",
+  "checks": [
+    {
+      "name": "Exact conditioned Bernoulli sampling",
+      "draws": 50000,
+      "players": 7,
+      "oracle": "Enumerate all 128 gate states; compare conditional marginals within 0.006, preserve p=0 and p=1 and at least 5 active"
+    },
+    {
+      "name": "Active integer simplex projection",
+      "draws": 2000,
+      "players": 16,
+      "oracle": "Independent 60-step float bisection; each integer estimate differs by <1.000001 second; totals 7200, active>=1, inactive 0, cap 1440"
+    },
+    {
+      "name": "Same-distribution marginals",
+      "oracle": "Compare p,mean, conditional mean, median, P10/P90 directly with archived draw arrays"
+    },
+    {
+      "name": "Support/determinism",
+      "oracle": "No joint intervals before five dates/twenty teams/100 positive residuals; fixed seed repeats identical draws"
+    },
+    {
+      "name": "Correction chronology",
+      "oracle": "Only completed dates enter group correction and candidate choice"
+    },
+    {
+      "name": "Partial probability/calibration support",
+      "oracle": "Missing components remain missing; previous interval-score evidence selects scale"
+    }
+  ]
+}

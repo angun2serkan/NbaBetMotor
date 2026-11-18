@@ -1,0 +1,114 @@
+{
+  "id": "26c22ff7-e446-56c0-a588-8db54d96e694",
+  "scope": "publication/calibration; original fitted component packets are frozen",
+  "models": {
+    "ridge": {
+      "playerGames": 2139,
+      "cutoff": "2023-01-09",
+      "verifiedDates": [
+        "2023-01-01",
+        "2023-01-02",
+        "2023-01-03",
+        "2023-01-04",
+        "2023-01-05",
+        "2023-01-06",
+        "2023-01-07",
+        "2023-01-08",
+        "2023-01-09"
+      ],
+      "originalForecastHashes": {
+        "2023-01-01": "8197b048f6532375a259d41df7cdd495c3f0211a00ee5028dc836a1f0b415dda",
+        "2023-01-02": "076c4d2f46f296b07ef75ab76859b3f23b8d787eff30d8ec1aef81e446116905",
+        "2023-01-03": "9c7503bdcc91a45e800fafd595e3aeace5b94350458de62935548affbdcb3fce",
+        "2023-01-04": "e7d5312975b16fa7c079329e1a931796a8d33dd451dad5eab35cdd6272e7d7e5",
+        "2023-01-05": "16411e9adbb20bf959319743c5ce653b6f766b2af085d8d898466ee21c4b4bd4",
+        "2023-01-06": "511c795900e46918ca898f3476b239b1342db7c3626c3533c14c30d9a0d31e53",
+        "2023-01-07": "ff08415c1138a2ca3da7cc4dc6ea8f3060dde64d0ced0db7635d0ebaaa5159a5",
+        "2023-01-08": "7beb78106d71864fa4e23247fc30bfcdf2e42ac51176dc65ea15fea079838562",
+        "2023-01-09": "7349f8999d7d01850a9f7db4f3d9d7eb447ffd1bd8782f2b317c1bbe7f134bc2"
+      },
+      "futurePerturbationInvariant": true
+    },
+    "random_forest": {
+      "playerGames": 2139,
+      "cutoff": "2023-01-09",
+      "verifiedDates": [
+        "2023-01-01",
+        "2023-01-02",
+        "2023-01-03",
+        "2023-01-04",
+        "2023-01-05",
+        "2023-01-06",
+        "2023-01-07",
+        "2023-01-08",
+        "2023-01-09"
+      ],
+      "originalForecastHashes": {
+        "2023-01-01": "1726951afa4e31ecac245de6eaaf8d910bb90d90d64f23cbd3f03c8b799baf85",
+        "2023-01-02": "c0b3473f59c0853c2c0d41b67b6119542a117013891693f6a55dbccb4fd77501",
+        "2023-01-03": "42798c5b1b154304ebb4a68328a23ab92e5011e7dab0c6bcbc04ca04cb5e0240",
+        "2023-01-04": "27fbde82230a98d6e1be78e70d15d6fb8cd9a7bcd0f7c061e2689670ec497371",
+        "2023-01-05": "e5c3b37e3d4f6dc921ca370e2a141dd999535a47068a679b52cca70eddc6bfb6",
+        "2023-01-06": "b13aa7474882f594b249ab1d84037ffe62ff068197492fb65f9bda78374272cf",
+        "2023-01-07": "67adf4eeb25336bd352cb4e95b204d86e6c6e062911fae81dd614d963cde826a",
+        "2023-01-08": "cccc0455c23f0a0849a84ed7f9850fcc46cb756148347128ff1191eff361c0d0",
+        "2023-01-09": "c6f48833417d1f596a26222be1bd6f9f7c3e75c6e3fd7af3642977b3267b8790"
+      },
+      "futurePerturbationInvariant": true
+    },
+    "catboost": {
+      "playerGames": 2139,
+      "cutoff": "2023-01-09",
+      "verifiedDates": [
+        "2023-01-01",
+        "2023-01-02",
+        "2023-01-03",
+        "2023-01-04",
+        "2023-01-05",
+        "2023-01-06",
+        "2023-01-07",
+        "2023-01-08",
+        "2023-01-09"
+      ],
+      "originalForecastHashes": {
+        "2023-01-01": "554bbb2c7bb51050ede15a29bb6b69309e62b929a8545bff5e7f937b47b6e82b",
+        "2023-01-02": "eaaf6d48cf1a558fc0bd51daf6fa111ba88ad4657a75523ae01a0687abd3a98e",
+        "2023-01-03": "3de50a82ec0f3305532e09ae73d7adf5aed7e27321f44ffbf5e1f1e963a897e5",
+        "2023-01-04": "1b275389e4c3457a9accfd7d46f703f835fdfcb4b291aa898764a1c72318ffe0",
+        "2023-01-05": "42ce287f4617ca9d8a0627c758ed8096af950088a7ec32f841e72c7d6c3cfe61",
+        "2023-01-06": "8d5bd9d761834e31fc0a7bf8ec6fe49d9759ba19850e1bf408e453a82d8e11e8",
+        "2023-01-07": "d3685b6c618a7820811e13f20deb16b84865bc334b99f895f7831c6660a30996",
+        "2023-01-08": "f42a0b80a909edfe0496d63e3be539c5d8291594fcee92e1a0ec032ec46f5d3f",
+        "2023-01-09": "3d30350ea794a96787d0f306d253711082a12aa33cf10502a24f138b2c08e6e8"
+      },
+      "futurePerturbationInvariant": true
+    },
+    "ebm": {
+      "playerGames": 2139,
+      "cutoff": "2023-01-09",
+      "verifiedDates": [
+        "2023-01-01",
+        "2023-01-02",
+        "2023-01-03",
+        "2023-01-04",
+        "2023-01-05",
+        "2023-01-06",
+        "2023-01-07",
+        "2023-01-08",
+        "2023-01-09"
+      ],
+      "originalForecastHashes": {
+        "2023-01-01": "4f2daafc237e557fcca107f3431c5cf97098bd88be5d8d3c0c83ac6bca31e544",
+        "2023-01-02": "83faa7c36d341e4caa4e58918138dbe157df49fbf546fe1a8efab4e245f5becf",
+        "2023-01-03": "526a24b63e2556341ca46b2217a4959a8cb36bea237b73e95ae8a756c8c9a587",
+        "2023-01-04": "891b7106093a7c12671213c19d336c44b4ae7aa471db91cea6c15352a4e0c80f",
+        "2023-01-05": "802a89ca03fa2b4d1ae222aa1321a42bfc93866ba9f206ddf97a6a41860aaa32",
+        "2023-01-06": "8d8a5ae4fca6f4f7a5829e1cd66b75da39d8a58c9f575db22a17612e9984d305",
+        "2023-01-07": "a2866401401af9984f999579f92dd55866c496741fcc007c9d4cf996e49499e6",
+        "2023-01-08": "da15e060675ce24063247c9a21fe37d00c6a62f90e63fce64df358b7c6163cdd",
+        "2023-01-09": "c7184013941023c356cc6e658e0a127a9c883d47feeedc3d17aba85605b1ab49"
+      },
+      "futurePerturbationInvariant": true
+    }
+  }
+}

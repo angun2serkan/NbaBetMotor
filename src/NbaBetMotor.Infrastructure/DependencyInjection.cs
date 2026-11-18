@@ -68,6 +68,9 @@ public static class DependencyInjection
         services.AddScoped<NbaBetMotor.Infrastructure.H2Research.H2ResearchStore>();
         services.AddScoped<NbaBetMotor.Infrastructure.H2Allocation.H2AllocationStore>();
         services.AddScoped<NbaBetMotor.Infrastructure.H2Ablation.H2AblationStore>();
+        services.AddScoped<NbaBetMotor.Infrastructure.H2Tuning.H2TuningStore>();
+        services.AddScoped<NbaBetMotor.Infrastructure.H2Usage.H2UsageStore>();
+        services.AddScoped<NbaBetMotor.Infrastructure.H2Hurdle.H2HurdleStore>();
         services.AddSingleton<IDatabaseConnectionChecker, PostgresConnectionChecker>();
         services.AddDbContext<NbaDbContext>((provider, options) =>
             NbaDbContextOptions.Configure(options, provider.GetRequiredService<NpgsqlDataSource>()));

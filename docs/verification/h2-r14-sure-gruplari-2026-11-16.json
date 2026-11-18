@@ -1,0 +1,85 @@
+{
+  "id": "2f2be7ed-e75d-5427-b3f7-c4de8aab2f5f",
+  "scope": {
+    "seasons": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "sources": 276,
+    "eligibleGames": 4356,
+    "historyWindows": [
+      0,
+      5,
+      10,
+      20
+    ],
+    "lastScoredDate": "2026-04-12",
+    "firstScoredDate": "2023-01-01",
+    "eligibleTeamGames": 8712,
+    "eligiblePlayerGames": 110942
+  },
+  "sources": {
+    "older": "2d34697e-114e-40e7-bc27-d60c0133bca5",
+    "tuning": "ca7dd542-9935-51ab-ac00-7497291d741a",
+    "ablation": "c5cd5a0e-ce23-5731-b1d7-c762fbb9c014",
+    "snapshot": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+    "allocation": "cd594fa0-9f37-57eb-a1e0-3300eedd6f22",
+    "comparison": "aac579aa-8080-4cab-9382-1262b2437806"
+  },
+  "summary": "Geçmiş süre düzeyi ve takım içi sıraya göre dört modelin arşivlenmiş tahminleri incelenir. Ana ölçü H2 ortalama mutlak hatasıdır. Fazla, eksik ve tam eşleşme oranları aynı oyuncu-maçlarda hesaplanır.",
+  "settings": {
+    "scope": "R14_archive_first_part",
+    "lineage": {
+      "older": "2d34697e-114e-40e7-bc27-d60c0133bca5",
+      "tuning": "ca7dd542-9935-51ab-ac00-7497291d741a",
+      "ablation": "c5cd5a0e-ce23-5731-b1d7-c762fbb9c014",
+      "snapshot": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64",
+      "allocation": "cd594fa0-9f37-57eb-a1e0-3300eedd6f22",
+      "comparison": "aac579aa-8080-4cab-9382-1262b2437806"
+    },
+    "version": "r14-usage-audit-v1",
+    "codeHash": "d68aad30b15789eba97bff432e1abf00b7f5683f26ad372ff3a385026da433d7",
+    "rankRule": "İlgili maçın aday kadrosunda geçmiş ortalama süre büyükten küçüğe sıralanır. Eşit ortalamalar aynı sırayı paylaşır.",
+    "windowRule": "Son 5/10/20 kadro kaydı içindeki geçerli eşlenmiş süreler kullanılır. Sezon içi pencere bütün önceki kadro kayıtlarını kapsar.",
+    "historyRule": "Aynı takım ve sezonda yalnız önceki NBA maç günlerinin geçerli H1+H2 toplamları. Kadrodaki geçerli sıfırlar dahildir.",
+    "sourceCount": 276,
+    "defaultStage": "allocated",
+    "defaultWindow": 0,
+    "historyWindows": [
+      0,
+      5,
+      10,
+      20
+    ],
+    "interpretation": "Bu rapor mevcut tahminleri yeniden değerlendirir. Girdi veya grup düzeltmesinin tahmine katkısı sonraki model deneylerinde sınanır.",
+    "defaultSourceKey": "r13/catboost/core/tuned",
+    "sourceInputSha256": {
+      "2023": "e1aae8118cd440fdfc49df14080a1924add7bbad46000195cb6dbf03ddfcfcc3",
+      "2024": "3e7a240b8a13a7a27790ae662fc3736b05b81335fa611356b6e9904be3147123",
+      "2025": "2392225100de67fae5feb89454e07ff17f0b34752af2bae4e2e07c3c5bcb3c2c",
+      "2026": "5b8530796156cedbf9e89910fabf6cf96d934d90c87383f494fc1fe79a471d64"
+    },
+    "defaultWidthMinutes": 8
+  },
+  "verification": {
+    "codeHash": "d68aad30b15789eba97bff432e1abf00b7f5683f26ad372ff3a385026da433d7",
+    "inputSha256": {
+      "2023": "e1aae8118cd440fdfc49df14080a1924add7bbad46000195cb6dbf03ddfcfcc3",
+      "2024": "3e7a240b8a13a7a27790ae662fc3736b05b81335fa611356b6e9904be3147123",
+      "2025": "2392225100de67fae5feb89454e07ff17f0b34752af2bae4e2e07c3c5bcb3c2c",
+      "2026": "5b8530796156cedbf9e89910fabf6cf96d934d90c87383f494fc1fe79a471d64"
+    },
+    "sourceCount": 276,
+    "historyRecords": 443768,
+    "forecastRecords": 30619992
+  },
+  "sourceCoverage": {
+    "R10": "R10, R04–R09 tahminlerinden üretilmiş araştırma özetleridir. Ayrı tahmin kaynağı olarak tekrar sayılmaz.",
+    "R11": 7,
+    "R12": 116,
+    "R13": 53,
+    "R04_R09": 100
+  }
+}

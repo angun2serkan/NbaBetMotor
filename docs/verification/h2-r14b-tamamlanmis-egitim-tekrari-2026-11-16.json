@@ -1,0 +1,47 @@
+{
+  "runId": "26c22ff7-e446-56c0-a588-8db54d96e694",
+  "command": [
+    "/Users/ethemserkanangun/Documents/Projects/nba-bet-motor/server/tools/h2_comparison/.venv/bin/python",
+    "/Users/ethemserkanangun/Documents/Projects/nba-bet-motor/server/tools/h2_hurdle/train.py",
+    "--workspace",
+    "/private/tmp/h2-r14b-publication",
+    "--cached-inputs",
+    "/private/tmp/h2-r13-publication/inputs",
+    "--workers",
+    "8"
+  ],
+  "exitCode": 0,
+  "stdout": "R14b 26c22ff7-e446-56c0-a588-8db54d96e694: completed publication unchanged; 13896/13896 checkpoints.\n",
+  "stderr": "",
+  "before": {
+    "status": "completed",
+    "completedUnits": 13896,
+    "totalUnits": 13896,
+    "updatedAt": "2026-11-16 19:29:31.0764+03",
+    "packetCount": 13896,
+    "packetSha256": "94c68e615223df48fe9b76ededd3e7f1639cccbd08b9eef509726fcc95748ae1",
+    "rowCounts": {
+      "h2_hurdle_days": 13896,
+      "h2_hurdle_rows": 4437680,
+      "h2_hurdle_calibration": 23160,
+      "h2_hurdle_scenarios": 67248
+    }
+  },
+  "after": {
+    "status": "completed",
+    "completedUnits": 13896,
+    "totalUnits": 13896,
+    "updatedAt": "2026-11-16 19:29:31.0764+03",
+    "packetCount": 13896,
+    "packetSha256": "94c68e615223df48fe9b76ededd3e7f1639cccbd08b9eef509726fcc95748ae1",
+    "rowCounts": {
+      "h2_hurdle_days": 13896,
+      "h2_hurdle_rows": 4437680,
+      "h2_hurdle_calibration": 23160,
+      "h2_hurdle_scenarios": 67248
+    }
+  },
+  "unchanged": true,
+  "newFits": 0,
+  "method": "Actual train.py completed-publication guard execution; exact before/after packet checksum, status, updatedAt, progress and derived row counts unchanged."
+}

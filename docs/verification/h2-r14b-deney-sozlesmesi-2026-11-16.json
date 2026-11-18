@@ -1,0 +1,217 @@
+{
+  "id": "26c22ff7-e446-56c0-a588-8db54d96e694",
+  "totalUnits": 13896,
+  "featureColumns": {
+    "core_margin": [
+      "starter",
+      "starterUnknown",
+      "roleFirst",
+      "roleSecond",
+      "roleOther",
+      "card_0_meanH1",
+      "card_0_meanH2",
+      "card_0_validH1",
+      "card_0_validH2",
+      "card_5_meanH1",
+      "card_5_meanH2",
+      "card_5_validH1",
+      "card_5_validH2",
+      "card_10_meanH1",
+      "card_10_meanH2",
+      "card_10_validH1",
+      "card_10_validH2",
+      "card_20_meanH1",
+      "card_20_meanH2",
+      "card_20_validH1",
+      "card_20_validH2",
+      "currentH1",
+      "zeroH1",
+      "signedMargin",
+      "absoluteMargin",
+      "missingMargin",
+      "starter_signedMargin",
+      "starter_absoluteMargin",
+      "bench_zero_signedMargin",
+      "bench_zero_absoluteMargin",
+      "unknown_signedMargin",
+      "unknown_absoluteMargin"
+    ],
+    "role_margin": [
+      "starter",
+      "starterUnknown",
+      "roleFirst",
+      "roleSecond",
+      "roleOther",
+      "card_0_meanH1",
+      "card_0_meanH2",
+      "card_0_validH1",
+      "card_0_validH2",
+      "card_5_meanH1",
+      "card_5_meanH2",
+      "card_5_validH1",
+      "card_5_validH2",
+      "card_10_meanH1",
+      "card_10_meanH2",
+      "card_10_validH1",
+      "card_10_validH2",
+      "card_20_meanH1",
+      "card_20_meanH2",
+      "card_20_validH1",
+      "card_20_validH2",
+      "currentH1",
+      "zeroH1",
+      "signedMargin",
+      "absoluteMargin",
+      "missingMargin",
+      "starter_signedMargin",
+      "starter_absoluteMargin",
+      "bench_zero_signedMargin",
+      "bench_zero_absoluteMargin",
+      "unknown_signedMargin",
+      "unknown_absoluteMargin",
+      "usageRank",
+      "usageShare",
+      "usageSupport",
+      "usageUnknown"
+    ],
+    "role_no_margin": [
+      "starter",
+      "starterUnknown",
+      "roleFirst",
+      "roleSecond",
+      "roleOther",
+      "card_0_meanH1",
+      "card_0_meanH2",
+      "card_0_validH1",
+      "card_0_validH2",
+      "card_5_meanH1",
+      "card_5_meanH2",
+      "card_5_validH1",
+      "card_5_validH2",
+      "card_10_meanH1",
+      "card_10_meanH2",
+      "card_10_validH1",
+      "card_10_validH2",
+      "card_20_meanH1",
+      "card_20_meanH2",
+      "card_20_validH1",
+      "card_20_validH2",
+      "currentH1",
+      "zeroH1",
+      "usageRank",
+      "usageShare",
+      "usageSupport",
+      "usageUnknown"
+    ]
+  },
+  "variants": {
+    "single_role": {
+      "point": "role_margin"
+    },
+    "hurdle_core_both": {
+      "probability": "core_margin",
+      "positive": "core_margin"
+    },
+    "hurdle_role_none": {
+      "probability": "role_no_margin",
+      "positive": "role_no_margin"
+    },
+    "hurdle_role_probability": {
+      "probability": "role_margin",
+      "positive": "role_no_margin"
+    },
+    "hurdle_role_duration": {
+      "probability": "role_no_margin",
+      "positive": "role_margin"
+    },
+    "hurdle_role_both": {
+      "probability": "role_margin",
+      "positive": "role_margin"
+    }
+  },
+  "roleColumns": [
+    "usageRank",
+    "usageShare",
+    "usageSupport",
+    "usageUnknown"
+  ],
+  "minimumTrainingRows": 30,
+  "minimumPositiveRows": 30,
+  "seed": 42,
+  "classifierSettings": {
+    "ridge": "Past-training StandardScaler then L2 LogisticRegression(C=1/alpha, solver=lbfgs, max_iter=500); all-one-class training uses observed class frequency",
+    "random_forest": "RandomForestClassifier with the same trees/depth/leaf/bootstrap/sample settings as the R13 regression preset; unweighted classes",
+    "catboost": "CatBoostClassifier with R13 iterations/depth/learning rate, border_count=32 and Logloss; unweighted classes",
+    "ebm": "ExplainableBoostingClassifier with R13 rounds/bins/interactions, outer_bags=1, validation_size=0; unweighted classes"
+  },
+  "fixedRegressionSettings": {
+    "random_forest": {
+      "max_features": 0.65,
+      "max_samples": 0.35,
+      "bootstrap": true
+    },
+    "catboost": {
+      "border_count": 32,
+      "loss_function": "RMSE"
+    },
+    "ebm": {
+      "outer_bags": 1,
+      "validation_size": 0,
+      "smoothing_rounds": 0,
+      "interaction_smoothing_rounds": 0,
+      "max_interaction_bins": 8,
+      "greedy_ratio": 0
+    }
+  },
+  "parameterPolicy": "For each model/date use that date's saved R13 core preset, selected using only earlier dates. No new setting search.",
+  "eligibility": "The same finite core-plus-role prior rows are used for every variant; positive models further require prior H2>0.",
+  "roleDefinition": "Same-team/season prior-day roster mean H1+H2. Competition rank/16, mean divided by sum of known roster means, valid count/20, missing-role flag.",
+  "missingPolicy": "Unavailable probability, positive mean and raw point remain NaN separately; no probability or interval is inferred from a B2 point fallback.",
+  "sources": {
+    "tuningRunId": "ca7dd542-9935-51ab-ac00-7497291d741a",
+    "usageReportId": "2f2be7ed-e75d-5427-b3f7-c4de8aab2f5f",
+    "allocationReportId": "cd594fa0-9f37-57eb-a1e0-3300eedd6f22",
+    "snapshotRunId": "f5d2baf2-a2cd-4f9e-8e29-47173b6e8f64"
+  },
+  "inputSha256": {
+    "2023": {
+      "source": "e1aae8118cd440fdfc49df14080a1924add7bbad46000195cb6dbf03ddfcfcc3",
+      "features": "85793b4cb033183b513ad22359048f7a4964452ee698780dfde0143dcff2292b",
+      "choices": "4127880e24bb06ecfb6ad92fffca8634006a4634d188c575ffca4aaa46de9354"
+    },
+    "2024": {
+      "source": "3e7a240b8a13a7a27790ae662fc3736b05b81335fa611356b6e9904be3147123",
+      "features": "eb5bc4bad28347cf16f475dbb04094ddf5a323d8ce94bb8e48e50c0cebe6d6d1",
+      "choices": "3e4f3ec0c45fbe80ec18ab7825510e4eda239ff301a96acc99725c32e83edcc1"
+    },
+    "2025": {
+      "source": "2392225100de67fae5feb89454e07ff17f0b34752af2bae4e2e07c3c5bcb3c2c",
+      "features": "709413bb1136fbc8506b9df9df7eef2ed156d7ca506399bd0147ad5d09d2cd87",
+      "choices": "427a593c8a2f53744a2825e6da5f50ad6d240035920baf0047fe9909877ab785"
+    },
+    "2026": {
+      "source": "5b8530796156cedbf9e89910fabf6cf96d934d90c87383f494fc1fe79a471d64",
+      "features": "69446bef647dfb8429bbc7f967713ac1f70f5f8bf3ffb19a65097b3f0add1ee8",
+      "choices": "a9663224533aff137db16d10097312a89c2b60adadbb0477968dbb914e164fd9"
+    }
+  },
+  "sourceInputSha256": {
+    "2023": "e1aae8118cd440fdfc49df14080a1924add7bbad46000195cb6dbf03ddfcfcc3",
+    "2024": "3e7a240b8a13a7a27790ae662fc3736b05b81335fa611356b6e9904be3147123",
+    "2025": "2392225100de67fae5feb89454e07ff17f0b34752af2bae4e2e07c3c5bcb3c2c",
+    "2026": "5b8530796156cedbf9e89910fabf6cf96d934d90c87383f494fc1fe79a471d64"
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "catboost": "1.2.10",
+    "interpret-core": "0.7.8",
+    "psycopg": "3.3.9"
+  },
+  "trainingCodeHash": "d52c760d174b69a53cb0ddda6a378dd2dd9da7eb45e64a1f82f931ecaa95d66d",
+  "publicationVersion": "r14-role-hurdle-v1",
+  "scoredCutoff": "2023-01-01",
+  "elapsedPolicy": "Shared daily component fitting cost divided equally among six variant packets.",
+  "candidatePackets": "game/team/player identities, raw point, participation probability and positive conditional mean; no current outcomes"
+}

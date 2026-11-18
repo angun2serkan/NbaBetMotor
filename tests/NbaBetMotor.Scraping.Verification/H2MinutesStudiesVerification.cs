@@ -174,6 +174,9 @@ internal static partial class H2MinutesStudiesVerification
         await VerifyResearchPublication(client, connection);
         await VerifyAllocationArchive(client, connection);
         await VerifyAblationArchive(client, connection);
+        await VerifyTuningArchive(client, connection);
+        await VerifyUsageArchive(client, connection);
+        await VerifyHurdleExperiments(client,connection);
     }
 
     private static async Task<H2MinutesReport> SeedReport(IServiceProvider services, string connection)
